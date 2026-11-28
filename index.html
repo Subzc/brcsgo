@@ -1880,18 +1880,26 @@ function topPillHTML(top){
 
 function computeEloDelta(m){
   if(m.mode === '1v5'){
-    // No 1v5, é normal ter muitos kills contra 5 bots sozinho — o que difere skill de sorte
-    // é sobreviver (poucas mortes) e, principalmente, VENCER. Kills contam pouco aqui de propósito.
     const perf = ((m.pontos||0)*0.3) + ((m.mvps||0)*2) - (m.deaths*2.0) + ((m.assists||0)*0.3);
     let base = m.result === 'vitoria' ? 35 : (m.result === 'empate' ? 5 : -8);
     let delta = Math.round(base + (perf*0.4));
     return Math.max(-25, Math.min(50, delta));
   }
-  const perf = ((m.pontos||0)*0.5) + ((m.mvps||0)*3) - (m.deaths*1.0) + ((m.assists||0)*0.3);
-  let base = m.result === 'vitoria' ? 18 : (m.result === 'empate' ? 2 : -14);
-  let perfAdj = (perf - 18) * 0.6;
+
+  const perf =
+    ((m.pontos||0)*0.5) +
+    ((m.mvps||0)*3) -
+    (m.deaths*1.0) +
+    ((m.assists||0)*0.3);
+
+  let base =
+    m.result === 'vitoria' ? 100 :
+    (m.result === 'empate' ? 20 : -30);
+
+  let perfAdj = (perf - 18) * 1.5;
   let delta = Math.round(base + perfAdj);
-  return Math.max(-40, Math.min(45, delta));
+
+  return Math.max(-100, Math.min(200, delta));
 }
 
 function flagsFor(m){
