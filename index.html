@@ -1425,6 +1425,36 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
   .steam-msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line)}
   .steam-msg.ok{border-color:rgba(80,200,120,.5);color:#8be3a8}
   .steam-msg.err{border-color:rgba(229,38,43,.55);color:#ff8f92}
+
+  /* ===== BRCS2 Desktop · download obrigatório ===== */
+  .dl-btn{ display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:15px 26px; border-radius:8px; border:1px solid rgba(255,255,255,.2); background:linear-gradient(135deg,#F0484B,#C41E22); color:#fff; font:700 15px/1 'Rajdhani',sans-serif; letter-spacing:.08em; text-transform:uppercase; text-decoration:none; white-space:nowrap; cursor:pointer; box-shadow:0 12px 40px -12px rgba(229,38,43,.75); transition:transform .15s ease, filter .15s ease; }
+  .dl-btn:hover{ transform:translateY(-1px); filter:brightness(1.12); }
+  .dl-btn svg{ width:18px; height:18px; flex:none; }
+  .dl-banner{ position:relative; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; align-items:center; margin:0 0 18px; padding:22px 26px; border:1px solid rgba(229,38,43,.5); border-radius:10px; background:linear-gradient(120deg,rgba(229,38,43,.22),rgba(15,17,34,.94) 62%); box-shadow:var(--shadow-glow); }
+  .dl-banner h3{ margin:6px 0 6px; font:700 22px/1.1 'Rajdhani',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--white); }
+  .dl-banner p{ margin:0; color:var(--muted); font-size:13px; line-height:1.55; max-width:62ch; }
+  .dl-tag{ display:inline-block; padding:4px 9px; border-radius:4px; background:var(--orange); color:#fff; font:600 10px/1 'IBM Plex Mono',monospace; letter-spacing:.14em; text-transform:uppercase; }
+  .dl-banner.is-compact{ padding:12px 18px; border-color:var(--line); background:var(--panel); box-shadow:none; }
+  .dl-banner.is-compact h3{ margin:4px 0 0; font-size:15px; }
+  .dl-banner.is-compact p{ display:none; }
+  .dl-banner.is-compact .dl-tag{ background:rgba(70,210,130,.18); color:#46D282; }
+  .dl-banner.is-compact .dl-btn{ padding:11px 18px; font-size:13px; background:var(--panel2); box-shadow:none; }
+  .dl-gate{ position:fixed; inset:0; z-index:9999; display:grid; place-items:center; padding:20px; overflow:auto; background:rgba(5,6,12,.9); backdrop-filter:blur(10px); }
+  .dl-gate-card{ width:100%; max-width:560px; padding:32px; border:1px solid rgba(229,38,43,.5); border-radius:12px; background:linear-gradient(160deg,rgba(229,38,43,.16),var(--panel) 55%); box-shadow:var(--shadow-glow); }
+  .dl-gate-card h2{ margin:10px 0 8px; font:700 28px/1.1 'Rajdhani',sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--white); }
+  .dl-gate-card > p{ margin:0; color:var(--muted); font-size:14px; line-height:1.6; }
+  .dl-steps{ counter-reset:dl; list-style:none; margin:20px 0 24px; padding:0; display:grid; gap:10px; }
+  .dl-steps li{ counter-increment:dl; display:flex; align-items:center; gap:12px; color:var(--white); font-size:13px; }
+  .dl-steps li::before{ content:counter(dl); display:grid; place-items:center; width:26px; height:26px; flex:none; border-radius:50%; background:var(--orange-soft); border:1px solid rgba(229,38,43,.5); font:600 12px 'IBM Plex Mono',monospace; }
+  .dl-gate-actions{ display:grid; gap:10px; }
+  .dl-gate-actions .dl-btn{ width:100%; }
+  .dl-gate-actions button:disabled{ opacity:.45; cursor:not-allowed; }
+  .dl-note{ margin:14px 0 0; color:var(--muted-2); font-size:11px; text-align:center; }
+  .auth-dl{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; padding:16px 18px; border:1px solid rgba(229,38,43,.5); border-radius:8px; background:linear-gradient(120deg,rgba(229,38,43,.2),rgba(15,17,34,.7)); }
+  .auth-dl strong{ display:block; font:700 15px/1.2 'Rajdhani',sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--white); }
+  .auth-dl span{ color:var(--muted); font-size:12px; }
+  .auth-dl .dl-btn{ padding:12px 18px; font-size:13px; }
+  @media (max-width:820px){ .dl-banner{ grid-template-columns:1fr; padding:18px; } .dl-banner .dl-btn{ width:100%; } .auth-dl{ flex-direction:column; align-items:stretch; text-align:left; } .dl-gate-card{ padding:24px; } }
 </style>
 </head>
 <body>
@@ -1543,6 +1573,66 @@ async function socialSignIn(providerName){
   }
 }
 
+// ====================================================================
+//  BRCS2 Desktop — download obrigatório (anticheat + leitor de partidas)
+// ====================================================================
+const DESKTOP_APP_URL = 'https://github.com/Subzc/brcsgo/releases/latest/download/BRCS2Desktop.zip';
+const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>';
+let desktopDlClicked = false;
+
+function desktopKey(){ return 'brcsgo:desktopOk:' + (authUser ? authUser.uid : ''); }
+function desktopConfirmed(){ try{ return localStorage.getItem(desktopKey()) === '1'; }catch(e){ return false; } }
+
+function desktopAppBannerHTML(){
+  const ok = desktopConfirmed();
+  return `
+    <section class="dl-banner ${ok ? 'is-compact' : ''}" aria-label="BRCS2 Desktop">
+      <div>
+        <span class="dl-tag">${ok ? 'Instalado' : 'Obrigatório'}</span>
+        <h3>BRCS2 Desktop · Anticheat &amp; Leitor de partidas</h3>
+        <p>Obrigatório para competir: o app lê as suas partidas direto do CS2 e funciona como anticheat. Baixe, abra e entre com a mesma conta do site.</p>
+      </div>
+      <a class="dl-btn" data-dl-app href="${DESKTOP_APP_URL}" target="_blank" rel="noopener noreferrer">${DL_ICON}${ok ? 'Baixar de novo' : 'Baixar BRCS2 Desktop'}</a>
+    </section>`;
+}
+
+function desktopGateHTML(){
+  if(desktopConfirmed()) return '';
+  return `
+    <div class="dl-gate" role="dialog" aria-modal="true" aria-labelledby="dlGateTitle">
+      <div class="dl-gate-card">
+        <span class="dl-tag">Obrigatório</span>
+        <h2 id="dlGateTitle">Baixe o BRCS2 Desktop</h2>
+        <p>Para usar a BRCS2 você precisa do aplicativo. Ele lê as suas partidas do Counter-Strike 2 automaticamente e atua como anticheat para manter o ranking justo.</p>
+        <ol class="dl-steps">
+          <li>Baixe o arquivo <b>BRCS2Desktop.zip</b></li>
+          <li>Extraia a pasta e abra o <b>BRCS2Desktop.exe</b></li>
+          <li>Entre com a mesma conta que você usa aqui no site</li>
+        </ol>
+        <div class="dl-gate-actions">
+          <a class="dl-btn" data-dl-app href="${DESKTOP_APP_URL}" target="_blank" rel="noopener noreferrer">${DL_ICON}Baixar BRCS2 Desktop</a>
+          <button class="secondary" id="desktopConfirmBtn" type="button" ${desktopDlClicked ? '' : 'disabled'}>Já baixei e abri o app</button>
+        </div>
+        <p class="dl-note">Windows 10/11 · o botão acima libera depois que você clicar em baixar.</p>
+      </div>
+    </div>`;
+}
+
+function bindDesktopApp(){
+  document.querySelectorAll('[data-dl-app]').forEach(a => {
+    a.addEventListener('click', () => {
+      desktopDlClicked = true;
+      const b = document.getElementById('desktopConfirmBtn');
+      if(b) b.disabled = false;
+    });
+  });
+  const c = document.getElementById('desktopConfirmBtn');
+  if(c) c.addEventListener('click', () => {
+    try{ localStorage.setItem(desktopKey(), '1'); }catch(e){}
+    render();
+  });
+}
+
 function renderAuthGate(){
   const app = document.getElementById('app');
   app.innerHTML = `
@@ -1564,6 +1654,10 @@ function renderAuthGate(){
           <div class="auth-score"><strong>01</strong><span>Perfil de jogador</span></div>
           <div class="auth-score"><strong>02</strong><span>Histórico real</span></div>
           <div class="auth-score"><strong>03</strong><span>Ranking ativo</span></div>
+        </div>
+        <div class="auth-dl">
+          <div><strong>BRCS2 Desktop · obrigatório</strong><span>Anticheat e leitor das suas partidas. Baixe antes de jogar.</span></div>
+          <a class="dl-btn" href="${DESKTOP_APP_URL}" target="_blank" rel="noopener noreferrer">${DL_ICON}Baixar</a>
         </div>
       </div>
       <div class="auth-gradient-frame">
@@ -2159,6 +2253,8 @@ function render(){
       </div>
     </section>
 
+    ${desktopAppBannerHTML()}
+
     ${activeEventBannerHTML()}
 
 
@@ -2170,6 +2266,7 @@ function render(){
 
     <div id="tabContent"></div>
     </main></div>
+    ${desktopGateHTML()}
     <nav class="brc-dock" aria-label="Navegação rápida">
       <button class="dock-btn ${activeTab==='registrar'?'active':''}" data-tab="registrar">${ICONS.registrar}<span>Registrar</span></button>
       <button class="dock-btn ${activeTab==='perfil'?'active':''}" data-tab="perfil">${ICONS.perfil}<span>Perfil</span></button>
@@ -2197,6 +2294,7 @@ function render(){
     chip.addEventListener('click', () => { viewMode = chip.dataset.mode; render(); });
   });
 
+  bindDesktopApp();
   renderTab();
 }
 
