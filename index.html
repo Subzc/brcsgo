@@ -1777,11 +1777,11 @@ const LEVELS = [
   {level:7,  name:"Nível 7",  min:1351, max:1530, color:"#FF6309"},
   {level:8,  name:"Nível 8",  min:1531, max:1750, color:"#FF6309"},
   {level:9,  name:"Nível 9",  min:1751, max:2000, color:"#FF6309"},
-  {level:10, name:"Nível 10", min:2001, max:6999, color:"#FE1F00"}
+  {level:10, name:"Nível 10", min:2001, max:3999, color:"#FE1F00"}
 ];
 const TIERS = LEVELS;               // compatibilidade com o código antigo
 const ELO_MIN = 100;                // piso de ELO (início do Nível 1)
-const CHALLENGER_ELO = 7000;        // Challenger = rank acima do Nível 10, a partir de 7000 de ELO
+const CHALLENGER_ELO = 4000;        // Challenger = rank acima do Nível 10, a partir de 4000 de ELO
 const TOP_STEPS = [1000,500,250,125,100,75,50,25,10,5,3,2,1];   // degraus do TOP (entre TODOS os Challengers do site)
 const CHALLENGER_TIER = {level:10, name:"Challenger", min:CHALLENGER_ELO, max:null, color:"#E5262B", challenger:true, index:10};
 const REGION_NAMES = {NA:"América do Norte", CAM:"América Central e Caribe", SA:"América do Sul", EU:"Europa", CIS:"Rússia e CEI", ME:"Oriente Médio", AF:"África", AS:"Ásia", OCE:"Oceania"};
@@ -1829,9 +1829,11 @@ function getTier(elo){
   for(let i=0;i<LEVELS.length;i++){ if(elo >= LEVELS[i].min) idx = i; }
   return {...LEVELS[idx], index: idx};
 }
-// Nível 10 (2001–6999): o ELO fica OCULTO — ninguém descobre se está perto do Challenger
+// Nível 10 (2001–3999): o ELO fica OCULTO — ninguém descobre se está perto do Challenger
 function isEloHidden(elo){ return elo >= LEVELS[9].min && elo < CHALLENGER_ELO; }
-function canSeeHiddenElo(){ return !!(userProfile && userProfile.role === 'moderator'); }
+// O número do ELO não aparece em lugar nenhum (perfil, ranking, histórico, compartilhar). Pra staff voltar a ver, troque pra true.
+const ELO_SHOW_STAFF = false;
+function canSeeHiddenElo(){ return ELO_SHOW_STAFF && !!(userProfile && userProfile.role === 'moderator'); }
 // menor degrau do TOP que contém a posição (ex.: posição 300 → TOP 500). Acima de 1000 → sem TOP
 function topBucket(pos){
   if(!pos) return null;
@@ -2554,21 +2556,19 @@ function perfilHTML(){
       if(tier.challenger){
         const prog = topProgress(tier.pos, posMap.size);
         nameTxt = 'Challenger' + (tier.top ? ' · TOP ' + tier.top : '');
-        eloTxt = `${s.elo} ELO · Challenger${tier.pos ? ' · #' + tier.pos + ' do site' : ''}`;
+        eloTxt = `Challenger${tier.pos ? ' · #' + tier.pos + ' do site' : ''}`;
         barHTML = `<div class="progress-bar"><div class="progress-fill" data-target="${prog.pct}"></div></div>`;
         labelTxt = prog.label;
       } else if(lockedElo){
         nameTxt = tier.name;
-        eloTxt = 'ELO oculto · Nível 10' + (canSeeHiddenElo() ? ` (${s.elo})` : '');
-        barHTML = `<div class="secret-bar" title="Ninguém descobre quando está perto do Challenger"><span>🔒 ??? / ${CHALLENGER_ELO}</span></div>`;
+        eloTxt = 'Nível 10 · ELO oculto';
+        barHTML = `<div class="secret-bar" title="Ninguém descobre quando está perto do Challenger"><span>🔒 ???</span></div>`;
         labelTxt = 'Rumo ao Challenger — seu progresso é secreto. Continue vencendo.';
       } else {
-        const next = LEVELS[tier.index+1];
-        const pct = next ? Math.min(100, ((s.elo - tier.min) / (next.min - tier.min)) * 100) : 100;
         nameTxt = tier.name;
-        eloTxt = `${s.elo} ELO · Nível ${tier.level}`;
-        barHTML = `<div class="progress-bar"><div class="progress-fill" data-target="${pct}"></div></div>`;
-        labelTxt = next ? `${Math.round(pct)}% até ${next.name}` : 'Nível máximo alcançado';
+        eloTxt = `Nível ${tier.level} · ELO oculto`;
+        barHTML = `<div class="secret-bar" title="Seu ELO é secreto"><span>🔒 ???</span></div>`;
+        labelTxt = 'Seu ELO é secreto — continue jogando e vencendo pra subir de nível.';
       }
       rankBlock = `
         <div class="rank-row">
@@ -2646,12 +2646,9 @@ function historicoHTML(){
 
   const rows = all.map(m => {
     const approved = s.historyMap[m.id];
-    const deltaCell = cfg.hasPatente
-      ? (approved
-          ? ((!isMod && !approved.isPlacement && (isEloHidden(approved.eloBefore) || isEloHidden(approved.eloAfter)))
-              ? `<span class="elo-lock" title="ELO oculto no Nível 10">🔒</span>`
-              : `<span class="${approved.eloDelta>=0?'win':'loss'}">${approved.eloDelta>=0?'+':''}${approved.eloDelta}</span>`)
-          : `<span class="status-badge status-${m.status}">${m.status}</span>`)
+    const pts = m.status === 'aprovada' ? mkMatchPts(m) : null;
+    const deltaCell = pts !== null
+      ? `<span class="${pts>=0?'win':'loss'}" title="Pontos de Token desta partida (10 jogada + resultado + kills)">${pts>=0?'+':''}${pts} pts</span>`
       : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     return `
       <tr>
@@ -2677,7 +2674,7 @@ function historicoHTML(){
           ${cfg.hasResultado ? '<th>Resultado</th>' : ''}
           <th>K/D${cfg.fields.includes('assists')?'/A':''}</th><th>Pontos</th>
           ${cfg.fields.includes('mvps') ? '<th>MVPs</th>' : ''}
-          <th>Status / Δ Elo</th>${isMod ? '<th>Ação</th>' : ''}
+          <th>Status / Pontos</th>${isMod ? '<th>Ação</th>' : ''}
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -2739,9 +2736,8 @@ function rankingHTML(){
         ? `<span class="mini-badge" style="background:var(--panel2); color:var(--muted); border:1px dashed var(--line);">?</span>`
         : `<span class="mini-badge" style="background:none">${tierIconSVG(t, 28)}</span>`;
       const tierName = r.s.calibrating ? `Calibrando (${r.s.total}/10)` : (t.challenger ? `Challenger${topPillHTML(t.top)}` : t.name);
-      const eloCell = locked ? (seeAll ? `${r.s.elo} <span class="elo-lock">🔒</span>` : `<span class="elo-lock" title="ELO oculto no Nível 10">🔒</span>`) : r.s.elo;
       if(posCh){ posCell = '#' + posCh; rowCls = 'is-challenger'; } else if(locked){ posCell = '—'; }
-      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${eloCell}</td><td>${r.p.region || '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
+      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
     } else if(cfg.rankBy === 'winRate'){
       metricCols = `<td class="name-cell">${r.p.name}</td><td>${r.s.winRate.toFixed(0)}%</td><td>${r.s.total}</td><td>${r.s.kills}</td><td>${r.s.pontos}</td>`;
     } else {
@@ -2751,7 +2747,7 @@ function rankingHTML(){
   }).join('');
 
   let headCols;
-  if(isElo) headCols = '<th>Jogador</th><th>Nível</th><th>Elo</th><th>Região</th><th>Partidas</th><th>Vitória %</th>';
+  if(isElo) headCols = '<th>Jogador</th><th>Nível</th><th>Região</th><th>Partidas</th><th>Vitória %</th>';
   else if(cfg.rankBy === 'winRate') headCols = '<th>Jogador</th><th>Vitória %</th><th>Partidas</th><th>Kills</th><th>Pontos</th>';
   else headCols = '<th>Jogador</th><th>Kills Totais</th><th>Partidas</th><th>K/D</th><th>Pontos</th>';
 
@@ -3825,7 +3821,8 @@ function attachModAndActionEvents(){
 // ====================================================================
 //  MERCADO DE SKINS · INVENTÁRIO · UPGRADER (moeda: Tokens)
 // ====================================================================
-const MK = { TOKEN_POINTS:100, WIN:3, LOSS:-5, KILL:0.01, SELL:0.8, EDGE:0.05,
+// pontos por partida aprovada: jogar +10 · vitória +100 · vitória com MVP +150 (no lugar dos +100) · derrota -50 · cada kill +1
+const MK = { TOKEN_POINTS:100, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SELL:0.8, EDGE:0.05,
   URL:'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json' };
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
@@ -3988,12 +3985,15 @@ let mkOffline = false;
 
 
 // ---- pontos → Tokens ----
+function mkMatchPts(m){
+  let p = MK.PLAY + (m.kills||0) * MK.KILL;
+  if(m.result === 'vitoria') p += (m.mvps||0) > 0 ? MK.WIN_MVP : MK.WIN;
+  else if(m.result === 'derrota') p += MK.LOSS;
+  return Math.round(p*100)/100;
+}
 function mkPoints(){
   let p = 0;
-  matches.filter(m => m.playerId === currentPlayerId && m.status === 'aprovada').forEach(m => {
-    p += (m.kills||0) * MK.KILL;
-    if(m.result === 'vitoria') p += MK.WIN; else if(m.result === 'derrota') p += MK.LOSS;
-  });
+  matches.filter(m => m.playerId === currentPlayerId && m.status === 'aprovada').forEach(m => { p += mkMatchPts(m); });
   return Math.round(p*100)/100;
 }
 function mkAvail(){ return Math.max(0, Math.round((mkPoints() - wallet.spent)*100)/100); }
@@ -5189,13 +5189,13 @@ function shareInfo(p, s, tier){
     name: decodeEntities(p.name), mode: MODES[viewMode].label,
     rank: tier.challenger ? 'CHALLENGER' : 'NÍVEL ' + tier.level,
     top: tier.top ? 'TOP ' + tier.top : '', pos: tier.pos || 0,
-    eloLine: hidden ? 'ELO OCULTO' : s.elo + ' ELO',
+    eloLine: '',
     total: s.total, wins: s.wins, winRate: s.winRate, kd: s.kd, color: tier.color, tier
   };
 }
 function shareText(i){
   const rk = i.rank === 'CHALLENGER' ? 'Challenger' + (i.top ? ' ' + i.top : '') : 'Nível ' + i.rank.replace('NÍVEL ','');
-  return `Sou ${rk} no BRCS2 (${i.mode})! ${i.eloLine === 'ELO OCULTO' ? '' : i.eloLine + ' · '}${i.wins} vitórias · K/D ${i.kd.toFixed(2)}. Venha me desafiar!`;
+  return `Sou ${rk} no BRCS2 (${i.mode})! ${i.eloLine ? i.eloLine + ' · ' : ''}${i.wins} vitórias · K/D ${i.kd.toFixed(2)}. Venha me desafiar!`;
 }
 function svgToImage(svg, size){
   return new Promise(resolve => {
@@ -5225,7 +5225,7 @@ async function drawShareCard(canvas, info){
   c.fillStyle = info.color || '#E5262B'; c.font = '700 64px Rajdhani, sans-serif';
   c.fillText(info.rank + (info.top ? ' · ' + info.top : ''), X, 305);
   c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '500 34px "IBM Plex Mono", monospace';
-  c.fillText(info.eloLine + (info.pos ? ' · #' + info.pos + ' do site' : ''), X, 357);
+  c.fillText((info.eloLine ? info.eloLine + (info.pos ? ' · ' : '') : '') + (info.pos ? '#' + info.pos + ' do site' : ''), X, 357);
   const stats = [['PARTIDAS', info.total], ['VITÓRIAS', info.wins], ['K/D', info.kd.toFixed(2)]];
   stats.forEach((st, i) => {
     const x = X + i * 210, y = 410;
@@ -5622,7 +5622,7 @@ init();
         '<div class="cs10-iconwrap"><i class="cs10-streak"></i><i class="cs10-beam"></i><div class="cs10-icon"></div></div>'+
         '<div class="cs10-title"></div>'+
         '<div class="cs10-track"><div class="cs10-rail"><div class="cs10-fill"></div></div><div class="cs10-nodes">'+nodes+'</div></div>'+
-        '<div class="cs10-final"><div class="cs10-name"></div><h3>'+(info.challenger?T.doneCh:T.done)+'</h3><p><b>'+(info.challenger ? (info.elo||'')+' '+T.elo : T.hid)+'</b>'+(info.region?' · '+info.region:'')+'<br>'+(info.challenger?T.ch:T.sub)+'</p><button class="cs10-go" type="button">'+T.go+'</button></div>'+
+        '<div class="cs10-final"><div class="cs10-name"></div><h3>'+(info.challenger?T.doneCh:T.done)+'</h3><p><b>'+(info.challenger ? (info.mode||'') : T.hid)+'</b>'+(info.region?' · '+info.region:'')+'<br>'+(info.challenger?T.ch:T.sub)+'</p><button class="cs10-go" type="button">'+T.go+'</button></div>'+
       '</div><div class="cs10-flash"></div>';
     el.querySelector('.cs10-kicker').textContent = (info.mode||'')+(info.name?' · '+info.name:'');
     el.querySelector('.cs10-name').textContent = info.name || '';
@@ -5686,7 +5686,7 @@ init();
     sfxLevelUp();
     upTimer = setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); if(upEl===el) upEl=null; }, 600); }, 4000);
   }
-  window.playLevelUpPopup = function(n){ levelUpPopup({level:n||4, elo:1000, mode:'Competitivo'}); };
+  window.playLevelUpPopup = function(n){ levelUpPopup({level:n||4, mode:'Competitivo'}); };
   function topPopup(info){
     var T = L();
     if(upEl){ upEl.remove(); clearTimeout(upTimer); }
@@ -5734,12 +5734,12 @@ init();
           }
         }
         if(seen !== null && Number(seen) < 11 && lvl === 11){
-          play({mode: MODES[mode].label, name: p.name, elo: st.elo, region: p.region || '', challenger: true, from10: Number(seen) === 10});
+          play({mode: MODES[mode].label, name: p.name, region: p.region || '', challenger: true, from10: Number(seen) === 10});
         } else if(seen !== null && Number(seen) < 10 && lvl === 10 && !getSeen(doneKey)){
           setSeen(doneKey, '1');   // marca ANTES de tocar: nunca mais repete
-          play({mode: MODES[mode].label, name: p.name, elo: st.elo, region: p.region || '', challenger: false});
+          play({mode: MODES[mode].label, name: p.name, region: p.region || '', challenger: false});
         } else if(seen !== null && lvl > Number(seen) && lvl < 10){
-          levelUpPopup({level: lvl, elo: st.elo, mode: MODES[mode].label});   // subiu de nível (inclui sair da calibragem)
+          levelUpPopup({level: lvl, mode: MODES[mode].label});   // subiu de nível (inclui sair da calibragem)
         }
       });
     }catch(e){}
