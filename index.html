@@ -1487,6 +1487,7 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .tn-modal textarea{resize:vertical;min-height:70px}
 .tn-modal.tn-wide textarea{min-height:140px}
 .tn-modal .field input,.tn-modal .field select,.tn-modal .field textarea{width:100%}
+.tn-imgup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tn-imgprev{width:120px;height:68px;border:1px dashed var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--muted);font-size:11px}.tn-imgprev img{width:100%;height:100%;object-fit:cover}.tn-imgbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;flex:1}.tn-imgbtns input[type=file]{font-size:12px}
 .tn-tkbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .tn-tkbox.on{border-color:var(--orange)}.tn-tkbox label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}.tn-tkbox input[type=number]{width:140px}
 @media(min-width:900px){.tn-modal.tn-form .grid-2{grid-template-columns:repeat(3,1fr)}.tn-modal.tn-form.tn-wide .grid-2{grid-template-columns:repeat(4,1fr)}}.tn-vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0}.tn-side{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tn-side .tn-logo{width:44px;height:44px}.tn-big{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700}
@@ -3925,10 +3926,11 @@ function tnFormModal(t) {
   const c0 = t && t.stagesCfg ? t.stagesCfg : null, locked = !!(t && t.stages && t.stages.length), f = t || {};
   const preset = c0 ? (c0.length === 2 ? 'swiss+single' : c0[0].type) : 'single', bo = c0 ? c0[c0.length - 1].bo : { default: 1, semi: 3, final: 5 }, sw = c0 && c0[0].type === 'swiss' ? c0[0].bo : { default: 1, decider: 3 };
   const tk = t ? tnTok(t) : { enabled: false, amount: 0 };
+  TN_IMG = f.image || '';
   tnModal(`<h2>${t ? 'Editar' : 'Novo'} campeonato</h2><div class="modal-sub">Validado pelo servidor: formato × quantidade de equipes. Use o botão ⤢ no topo para ampliar a janela.</div>
   <div class="grid-2"><div class="field"><label>Nome</label><input id="tf_name" value="${tnEsc(f.name || '')}" maxlength="60"></div><div class="field"><label>Sigla</label><input id="tf_tag" value="${tnEsc(f.tag || '')}" maxlength="10"></div>
   <div class="field"><label>Início</label><input type="date" id="tf_start" value="${tnEsc(f.start || '')}"></div><div class="field"><label>Término</label><input type="date" id="tf_end" value="${tnEsc(f.end || '')}"></div>
-  <div class="field"><label>Premiação</label><input id="tf_prize" value="${tnEsc(f.prize || '')}" maxlength="200"></div><div class="field"><label>Imagem (link raw.githubusercontent.com)</label><input id="tf_image" value="${f.image && f.image.length < 400 ? tnEsc(f.image) : ''}"></div>
+  <div class="field"><label>Premiação</label><input id="tf_prize" value="${tnEsc(f.prize || '')}" maxlength="200"></div><div class="field"><label>Imagem do campeonato</label><div class="tn-imgup"><div class="tn-imgprev" id="tf_imgprev"></div><div class="tn-imgbtns"><input type="file" id="tf_imgfile" accept="image/png,image/jpeg,image/webp"><button type="button" class="secondary small" data-tn="imgclear">Remover imagem</button><small style="color:var(--muted)">PNG, JPEG ou WebP até 5 MB. É redimensionada automaticamente.</small></div></div></div>
   <div class="field"><label>Nº de equipes</label><input type="number" id="tf_n" value="${f.teamCount || 8}" ${locked ? 'disabled' : ''}></div>
   <div class="field"><label>Formato</label><select id="tf_preset" ${locked ? 'disabled' : ''}>${[['single', 'Single Elimination'], ['double', 'Double Elimination'], ['gsl', 'Grupo GSL (4 equipes)'], ['swiss', 'Swiss (8/16/32)'], ['swiss+single', 'Swiss → Playoffs (16 → 8)']].map(([v, l]) => `<option value="${v}" ${v === preset ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
   <div class="field"><label>Séries (rodadas) / semi / final</label><div style="display:flex;gap:6px">${tnBoSel('tf_bod', bo.default)}${tnBoSel('tf_bos', bo.semi || 3)}${tnBoSel('tf_bof', bo.final || 3)}</div></div>
@@ -3937,15 +3939,49 @@ function tnFormModal(t) {
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
   <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar Tokens ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="Qtd por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (1 Token = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
   <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`, 'tn-form');
+  tnImgPrev();
   const tkc = document.getElementById('tf_tk'), tka = document.getElementById('tf_tka');
   if (tkc) tkc.addEventListener('change', () => { tka.disabled = !tkc.checked; document.getElementById('tf_tkbox').classList.toggle('on', tkc.checked); if (tkc.checked) tka.focus(); });
 }
+let TN_IMG = '';
+const tnImgOk = v => /^(https:\/\/raw\.githubusercontent\.com\/|data:image\/(png|jpeg|webp);base64,)/.test(v || '');
+function tnImgPrev() {
+  const el = document.getElementById('tf_imgprev'); if (!el) return;
+  el.innerHTML = TN_IMG && tnImgOk(TN_IMG) ? `<img src="${tnEsc(TN_IMG)}" alt="">` : '<span>Sem imagem</span>';
+}
+function tnResizeImage(file, max) {
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('Não foi possível ler o arquivo.'));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => rej(new Error('Arquivo de imagem inválido.'));
+      im.onload = () => {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let out = c.toDataURL('image/webp', 0.82);
+        if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', 0.85);
+        res(out);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('change', async e => {
+  if (!e.target || e.target.id !== 'tf_imgfile') return;
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)) { e.target.value = ''; return showToast('Envie a imagem em PNG, JPEG ou WebP.'); }
+  if (f.size > 5 * 1024 * 1024) { e.target.value = ''; return showToast('A imagem deve ter no máximo 5 MB.'); }
+  try { TN_IMG = await tnResizeImage(f, 900); tnImgPrev(); } catch (err) { showToast(err.message || 'Falha ao processar a imagem.'); }
+});
 function tnCollectForm() {
   const p = tnV('tf_preset'), d = +tnV('tf_bod'), s = +tnV('tf_bos'), fi = +tnV('tf_bof'), n = +tnV('tf_n'), reset = tnV('tf_reset');
   const play = { default: d, semi: s, final: fi }, sw = { default: +tnV('tf_swd'), decider: +tnV('tf_swc') };
   const stages = p === 'single' ? [{ type: 'single', bo: play }] : p === 'double' ? [{ type: 'double', bo: play, reset }] : p === 'gsl' ? [{ type: 'gsl', bo: { default: d, semi: s } }]
     : p === 'swiss' ? [{ type: 'swiss', bo: sw }] : [{ type: 'swiss', bo: sw, advance: n / 2 }, { type: 'single', bo: play }];
-  return { name: tnV('tf_name'), tag: tnV('tf_tag'), start: tnV('tf_start'), end: tnV('tf_end'), prize: tnV('tf_prize'), image: tnV('tf_image'), description: tnV('tf_desc'), rules: tnV('tf_rules'),
+  return { name: tnV('tf_name'), tag: tnV('tf_tag'), start: tnV('tf_start'), end: tnV('tf_end'), prize: tnV('tf_prize'), image: TN_IMG, description: tnV('tf_desc'), rules: tnV('tf_rules'),
     teamCount: n, stages, regOpen: tnV('tf_reg'), autoApprove: tnV('tf_auto'), featured: tnV('tf_feat'), tokens: { enabled: tnV('tf_tk'), amount: +tnV('tf_tka') } };
 }
 function tnMatchModal(t, mid) {
@@ -3989,6 +4025,7 @@ document.addEventListener('click', async ev => {
   else if (act === 'stage') { TN.stage = +a; renderTab(); }
   else if (act === 'close') tnClose();
   else if (act === 'expand') tnToggleWide();
+  else if (act === 'imgclear') { TN_IMG = ''; tnImgPrev(); const i = document.getElementById('tf_imgfile'); if (i) i.value = ''; }
   else if (act === 'new') tnFormModal(null);
   else if (act === 'edit' && t) tnFormModal(t);
   else if (act === 'saveform') {
