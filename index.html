@@ -1455,6 +1455,33 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
   .auth-dl span{ color:var(--muted); font-size:12px; }
   .auth-dl .dl-btn{ padding:12px 18px; font-size:13px; }
   @media (max-width:820px){ .dl-banner{ grid-template-columns:1fr; padding:18px; } .dl-banner .dl-btn{ width:100%; } .auth-dl{ flex-direction:column; align-items:stretch; text-align:left; } .dl-gate-card{ padding:24px; } }
+/* ===== Campeonatos v2 ===== */
+.tn-h{font-family:'Rajdhani',sans-serif;font-size:20px;margin:22px 0 10px;display:flex;gap:8px;align-items:center}.tn-h span{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.tn-h4{font-family:'Rajdhani',sans-serif;margin:18px 0 8px;font-size:16px;color:var(--muted)}
+.tn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.tn-card{border:1px solid var(--line);border-radius:8px;background:var(--panel2);overflow:hidden;cursor:pointer;transition:border-color .2s,transform .2s}.tn-card:hover{border-color:var(--orange);transform:translateY(-2px)}
+.tn-cardimg{height:96px;background:linear-gradient(135deg,#1b0c0d,#2a0f12 60%,#111);position:relative;display:flex;align-items:flex-end;padding:10px}.tn-cardimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.tn-cardimg .ev-status{position:absolute;top:10px;right:10px}.tn-cardtag{position:relative;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:26px;letter-spacing:.08em;color:#fff}
+.tn-cardb{padding:12px 14px 14px}.tn-ct{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:20px}
+.tn-hero-img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.tn-logo{width:20px;height:20px;border-radius:4px;object-fit:cover;flex:none}.tn-ph{display:inline-flex;align-items:center;justify-content:center;background:var(--panel3);font-size:9px;font-weight:700;color:var(--muted)}
+.tn-bracket{position:relative;overflow:auto;padding:6px 2px 14px}.tn-lines{position:absolute;left:0;top:0;pointer-events:none;z-index:0}.tn-lines path{fill:none;stroke:rgba(255,255,255,.18);stroke-width:1.5;transition:stroke .4s}.tn-lines path.on{stroke:var(--orange)}
+.tn-sec{font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-2);margin:16px 0 8px;font-size:13px;position:relative}
+.tn-cols{display:flex;gap:46px;align-items:stretch;position:relative;z-index:1;width:max-content;min-width:100%}.tn-col{display:flex;flex-direction:column;width:216px}.tn-col h5{margin:0 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tn-colb{display:flex;flex-direction:column;justify-content:space-around;gap:12px;flex:1}
+.tn-m{border:1px solid var(--line);border-radius:6px;background:var(--panel2);cursor:pointer;font-size:12.5px;transition:border-color .2s,box-shadow .3s}.tn-m:hover{border-color:var(--orange)}
+.tn-m.s-live{border-color:var(--red);box-shadow:0 0 14px rgba(255,59,63,.35)}.tn-m.s-pending{border-color:#d9a441}.tn-m.s-done{opacity:.97}
+.tn-mh,.tn-mf{display:flex;justify-content:space-between;padding:3px 8px;font-size:10px;color:var(--muted);font-family:'IBM Plex Mono',monospace}.tn-mf{border-top:1px solid var(--line)}
+.tn-r{display:flex;align-items:center;gap:7px;padding:6px 8px;border-top:1px solid var(--line)}.tn-r .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn-r b{font-family:'IBM Plex Mono',monospace;min-width:14px;text-align:right}
+.tn-r.w{background:rgba(229,38,43,.14);font-weight:700}.tn-r.l{opacity:.45;text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}.tn-r.tbd,.tn-r.bye{color:var(--muted-2);font-style:italic}
+.tn-row{display:flex;gap:12px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:6px;margin-bottom:6px;cursor:pointer;flex-wrap:wrap}.tn-row:hover{border-color:var(--orange)}
+.tn-rs{font-size:10px;text-transform:uppercase;letter-spacing:.06em;padding:2px 8px;border-radius:20px;background:var(--panel3);color:var(--muted)}.tn-rs.s-live{background:var(--red);color:#fff}.tn-rs.s-pending{background:#d9a441;color:#000}.tn-rs.s-done{background:rgba(255,255,255,.1);color:var(--white)}
+.tn-rt{color:var(--muted);font-size:12px;flex:1;min-width:140px}.tn-rv b{margin:0 6px;font-family:'IBM Plex Mono',monospace}
+.tn-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.tn-team{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel2)}.tn-team .tn-logo{width:38px;height:38px;font-size:13px}.tn-team.pending{border-style:dashed}.tn-team.rejected{opacity:.45}
+.tn-tb{flex:1;min-width:0}.tn-mem{font-size:11.5px;color:var(--muted)}.tn-ta{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.tn-seed{width:54px}
+.tn-modal{max-width:640px;max-height:90vh;overflow:auto}.tn-vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0}.tn-side{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tn-side .tn-logo{width:44px;height:44px}.tn-big{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700}
+.tn-mapin{display:flex;gap:8px;align-items:center;margin-bottom:8px}.tn-mapin input{width:70px}.tn-adm{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+@media(max-width:640px){.tn-col{width:190px}.tn-cols{gap:34px}}
 </style>
 </head>
 <body>
@@ -3393,10 +3420,518 @@ function eventModalHTML(){
   `;
 }
 
+/* BRCS2 — Motor de campeonatos CS2 (puro, sem DOM/Firebase). Mesmo arquivo roda no site e no Worker.
+   Formatos: single (SE), double (DE c/ Grand Final e reset opcional), gsl (grupo de 4, DE sem GF), swiss (Valve/Buchholz).
+   Status da partida: waiting | scheduled | live | pending (aguardando confirmação) | done. */
+(function (root) {
+'use strict';
+const BYE = '__BYE__';
+const err = (code, msg) => ({ ok: false, code, error: msg || code });
+const p2 = n => { let s = 1; while (s < n) s <<= 1; return s; };
+const lg = n => Math.round(Math.log2(n));
+function seedOrder(n) { let o = [1, 2]; while (o.length < n) { const m = o.length * 2 + 1; o = o.flatMap(x => [x, m - x]); } return o; }
+
+function mk(st, id, stage, round, idx, bo, a, b) {
+  const m = { id, stage, round, idx, bo, slots: [{ team: a == null ? null : a, from: null }, { team: b == null ? null : b, from: null }],
+    next: { w: null, l: null }, status: 'waiting', score: [0, 0], maps: [], winner: null, loser: null, v: 0, startsAt: null };
+  st.matches[id] = m; st.order.push(id); return m;
+}
+function link(from, r, to, s) { from.next[r] = { m: to.id, s }; to.slots[s].from = { m: from.id, r }; }
+const boOf = (st, k) => (st.bo && (st.bo[k] || st.bo.default)) || 1;
+
+function create(cfg) {
+  const type = cfg.type;
+  const teams = (cfg.teams || []).map((t, i) => ({ id: t.id, name: t.name, seed: t.seed || i + 1 })).sort((a, b) => a.seed - b.seed);
+  const n = teams.length;
+  if (new Set(teams.map(t => t.id)).size !== n) throw new Error('IDs de equipe duplicados.');
+  if (new Set(teams.map(t => t.seed)).size !== n) throw new Error('Seeds duplicados.');
+  if (type === 'single' && (n < 2 || n > 128)) throw new Error('Single Elimination exige de 2 a 128 equipes.');
+  if (type === 'double' && (n < 4 || n > 64)) throw new Error('Double Elimination exige de 4 a 64 equipes.');
+  if (type === 'gsl' && n !== 4) throw new Error('Grupo GSL exige exatamente 4 equipes.');
+  if (type === 'swiss' && ![8, 16, 32].includes(n)) throw new Error('Swiss exige 8, 16 ou 32 equipes.');
+  if (!['single', 'double', 'gsl', 'swiss'].includes(type)) throw new Error('Formato desconhecido: ' + type);
+  const st = { v: 1, type, teams, bo: cfg.bo || {}, matches: {}, order: [], elim: [], status: 'live', champion: null,
+    reset: !!cfg.grandFinalReset, round: 0, W: type === 'swiss' ? lg(n) - 1 : 0 };
+  const bySeed = {}; teams.forEach((t, i) => bySeed[i + 1] = t.id);
+  const tm = s => (s <= n ? bySeed[s] : BYE);
+  if (type === 'swiss') { swissGen(st); return st; }
+
+  const size = p2(n), k = lg(size), ord = seedOrder(size);
+  const U = [];                                   // upper (ou única) por rodada
+  for (let r = 1; r <= k; r++) {
+    U[r] = [];
+    const key = type === 'single' ? (r === k ? 'final' : r === k - 1 ? 'semi' : 'default') : (r === k ? 'semi' : 'default');
+    for (let i = 0; i < size / 2 ** r; i++)
+      U[r][i] = mk(st, (type === 'single' ? 'W' : 'U') + r + '-' + i, type === 'single' ? 'W' : 'U', r, i, boOf(st, key),
+        r === 1 ? tm(ord[2 * i]) : null, r === 1 ? tm(ord[2 * i + 1]) : null);
+    if (r > 1) U[r - 1].forEach((m, i) => link(m, 'w', U[r][i >> 1], i & 1));
+  }
+  if (type !== 'single') {
+    const L = [], J = 2 * (k - 1);
+    for (let j = 1; j <= J; j++) {
+      L[j] = [];
+      const cnt = size / 2 ** (Math.ceil(j / 2) + 1);
+      for (let i = 0; i < cnt; i++) L[j][i] = mk(st, 'L' + j + '-' + i, 'L', j, i, boOf(st, j === J ? 'semi' : 'default'));
+      if (j === 1) U[1].forEach((m, i) => link(m, 'l', L[1][i >> 1], i & 1));
+      else if (j % 2 === 0) L[j].forEach((m, i) => { link(L[j - 1][i], 'w', m, 0); link(U[j / 2 + 1][cnt - 1 - i], 'l', m, 1); });
+      else L[j - 1].forEach((m, i) => link(m, 'w', L[j][i >> 1], i & 1));
+    }
+    if (type === 'double') {
+      const g1 = mk(st, 'G1', 'G', 1, 0, boOf(st, 'final'));
+      link(U[k][0], 'w', g1, 0); link(L[J][0], 'w', g1, 1);
+      if (st.reset) mk(st, 'G2', 'G', 2, 0, boOf(st, 'final'));
+    }
+  }
+  const c = new Set();
+  st.order.slice().forEach(id => autoBye(st, st.matches[id], c));
+  return st;
+}
+
+/* ---------- propagação ---------- */
+function autoBye(st, m, ch) {
+  if (m.status === 'done') return;
+  const a = m.slots[0].team, b = m.slots[1].team;
+  if (a == null || b == null || (a !== BYE && b !== BYE)) return;
+  m.bye = true; settle(st, m, a === BYE ? b : a, BYE, ch, a === BYE ? 1 : 0);
+}
+function settle(st, m, w, l, ch, wi) {
+  m.winner = w; m.loser = l; m.status = 'done'; m.pending = false; ch.add(m.id);
+  if (m.id === 'G1' && st.reset) {
+    const g2 = st.matches.G2;
+    if (wi === 1) { g2.slots[0].team = m.slots[0].team; g2.slots[1].team = m.slots[1].team; ch.add('G2'); }
+    else { g2.status = 'done'; g2.skipped = true; ch.add('G2'); }
+  }
+  for (const r of ['w', 'l']) {
+    const nx = m.next[r], t = r === 'w' ? w : l;
+    if (nx) { const nm = st.matches[nx.m]; nm.slots[nx.s].team = t; ch.add(nm.id); autoBye(st, nm, ch); }
+  }
+  if (!m.next.l && l && l !== BYE && !(m.id === 'G1' && st.reset && wi === 1)) st.elim.push(l);
+  if (st.type !== 'swiss') checkEnd(st);
+}
+function checkEnd(st) {
+  const M = st.matches;
+  if (st.type === 'gsl') { const u = M['U2-0'], l = M['L2-0']; if (u.status === 'done' && l.status === 'done') { st.status = 'done'; st.champion = u.winner; } return; }
+  const fin = st.type === 'single' ? M['W' + lg(p2(st.teams.length)) + '-0'] : (st.reset ? M.G2 : M.G1);
+  let f = fin;
+  if (st.reset && M.G1.status === 'done' && M.G1.winner === M.G1.slots[0].team) f = M.G1;
+  if (f.status === 'done' && !f.skipped) { st.status = 'done'; st.champion = f.winner; }
+}
+
+/* ---------- Swiss (Valve): R1 = seed i x i+n/2; depois mesma campanha, Buchholz (vitórias − derrotas dos adversários) alto x baixo ---------- */
+function swissRecs(st) {
+  const R = {}; st.teams.forEach(t => R[t.id] = { id: t.id, seed: t.seed, w: 0, l: 0, opp: [] });
+  Object.values(st.matches).filter(m => m.status === 'done').forEach(m => {
+    const a = m.slots[0].team, b = m.slots[1].team; R[a].opp.push(b); R[b].opp.push(a); R[m.winner].w++; R[m.loser].l++;
+  });
+  Object.values(R).forEach(r => r.diff = r.opp.reduce((s, o) => s + R[o].w - R[o].l, 0));
+  return R;
+}
+function pairBucket(list, played) {          // list ordenada por prioridade; tenta alto x baixo sem repetir confronto
+  const go = arr => {
+    if (!arr.length) return [];
+    const a = arr[0];
+    for (let j = arr.length - 1; j >= 1; j--) {
+      if (played[a.id] && played[a.id].has(arr[j].id)) continue;
+      const rest = go(arr.filter((_, x) => x !== 0 && x !== j));
+      if (rest) return [[a, arr[j]], ...rest];
+    }
+    return null;
+  };
+  return go(list) || list.slice(0, list.length / 2).map((a, i) => [a, list[list.length - 1 - i]]);
+}
+function swissGen(st) {
+  const R = swissRecs(st), n = st.teams.length, W = st.W, r = ++st.round, pairs = [];
+  if (r === 1) for (let i = 0; i < n / 2; i++) pairs.push([R[st.teams[i].id], R[st.teams[i + n / 2].id]]);
+  else {
+    const played = {}; Object.values(R).forEach(x => played[x.id] = new Set(x.opp));
+    const act = Object.values(R).filter(x => x.w < W && x.l < W), g = {};
+    act.forEach(x => (g[x.w + '-' + x.l] = g[x.w + '-' + x.l] || []).push(x));
+    Object.keys(g).sort((a, b) => parseInt(b) - parseInt(a)).forEach(k => {
+      g[k].sort((a, b) => b.diff - a.diff || a.seed - b.seed);
+      pairBucket(g[k], played).forEach(p => pairs.push(p));
+    });
+  }
+  pairs.forEach(([a, b], i) => {
+    const edge = a.w === W - 1 || a.l === W - 1;
+    mk(st, 'S' + r + '-' + i, 'S', r, i, edge ? (st.bo.decider || st.bo.default || 1) : (st.bo.default || 1), a.id, b.id);
+  });
+}
+function swissAdvance(st, ch) {
+  const cur = st.order.map(i => st.matches[i]).filter(m => m.round === st.round);
+  if (!cur.every(m => m.status === 'done')) return;
+  const R = swissRecs(st);
+  if (!Object.values(R).some(x => x.w < st.W && x.l < st.W)) { st.status = 'done'; return; }
+  const before = st.order.length; swissGen(st); st.order.slice(before).forEach(i => ch.add(i));
+}
+function swissStandings(st) {
+  const R = swissRecs(st);
+  return Object.values(R).sort((a, b) => b.w - a.w || a.l - b.l || b.diff - a.diff || a.seed - b.seed)
+    .map(x => ({ id: x.id, w: x.w, l: x.l, buchholz: x.diff, status: x.w >= st.W ? 'qualified' : x.l >= st.W ? 'eliminated' : 'active' }));
+}
+
+/* ---------- resultados (validação → confirmação) ---------- */
+function validMap(a, b) {
+  if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a === b) return false;
+  const hi = Math.max(a, b), lo = Math.min(a, b);
+  return hi >= 13 && (hi === 13 ? lo <= 11 : lo >= 12 && hi - lo <= 4);
+}
+function report(st, id, res, o) {
+  o = o || {}; const m = st.matches[id];
+  if (!m) return err('not_found', 'Partida inexistente.');
+  if (m.status === 'done') return err('already_done', 'Partida já finalizada.');
+  if (o.v != null && o.v !== m.v) return err('version_conflict', 'A partida foi alterada por outra pessoa. Recarregue.');
+  if (m.slots.some(s => s.team == null || s.team === BYE)) return err('teams_undefined', 'Equipes ainda não definidas.');
+  const need = (m.bo + 1) / 2, w = [0, 0], maps = [];
+  for (const mp of (res && res.maps) || []) {
+    if (w[0] >= need || w[1] >= need) return err('extra_map', 'Mapa além do necessário para encerrar a série.');
+    if (!validMap(mp.a, mp.b)) return err('invalid_score', 'Placar de mapa inválido (' + mp.a + '-' + mp.b + ').');
+    w[mp.a > mp.b ? 0 : 1]++; maps.push({ map: String(mp.map || ''), a: mp.a, b: mp.b });
+  }
+  if (Math.max(w[0], w[1]) < need) return err('series_incomplete', 'Série MD' + m.bo + ' incompleta.');
+  Object.assign(m, { maps, score: w, status: 'pending', pending: true, reportedBy: o.by || null }); m.v++;
+  return { ok: true, changed: [id] };
+}
+function confirm(st, id, o) {
+  o = o || {}; const m = st.matches[id];
+  if (!m) return err('not_found', 'Partida inexistente.');
+  if (m.status === 'done') return err('already_done', 'Resultado já confirmado (avanço duplicado bloqueado).');
+  if (m.status !== 'pending') return err('no_report', 'Não há resultado registrado.');
+  if (o.v != null && o.v !== m.v) return err('version_conflict', 'A partida foi alterada por outra pessoa. Recarregue.');
+  const wi = m.score[0] > m.score[1] ? 0 : 1, ch = new Set();
+  m.confirmedBy = o.by || null; m.v++;
+  settle(st, m, m.slots[wi].team, m.slots[1 - wi].team, ch, wi);
+  if (st.type === 'swiss') swissAdvance(st, ch);
+  return { ok: true, changed: [...ch] };
+}
+function reject(st, id) {
+  const m = st.matches[id]; if (!m || m.status !== 'pending') return err('no_report');
+  Object.assign(m, { maps: [], score: [0, 0], pending: false, status: m.startsAt ? 'scheduled' : 'waiting' }); m.v++;
+  return { ok: true, changed: [id] };
+}
+function reopen(st, id) {
+  const m = st.matches[id];
+  if (!m || m.status !== 'done' || m.bye) return err('not_reopenable');
+  if (st.type === 'swiss') { if (st.order.some(i => st.matches[i].round > m.round)) return err('downstream_started', 'A próxima rodada já foi gerada.'); }
+  for (const r of ['w', 'l']) { const nx = m.next[r]; if (nx && st.matches[nx.m].status !== 'waiting' && st.matches[nx.m].status !== 'scheduled') return err('downstream_started', 'A partida seguinte já começou.'); }
+  if (m.id === 'G1' && st.matches.G2 && st.matches.G2.status !== 'waiting') { if (st.matches.G2.skipped) { st.matches.G2.status = 'waiting'; delete st.matches.G2.skipped; } else return err('downstream_started'); }
+  const ch = new Set([id]);
+  for (const r of ['w', 'l']) { const nx = m.next[r]; if (nx) { st.matches[nx.m].slots[nx.s].team = null; ch.add(nx.m); } }
+  st.elim = st.elim.filter(t => t !== m.loser);
+  Object.assign(m, { status: 'pending', winner: null, loser: null, pending: true }); st.status = 'live'; st.champion = null; m.v++;
+  return { ok: true, changed: [...ch] };
+}
+
+/* ---------- classificação / quem avança ---------- */
+function placements(st) {
+  if (st.type === 'swiss') return swissStandings(st).map(x => x.id);
+  if (st.status !== 'done') return null;
+  if (st.type === 'gsl') return [st.matches['U2-0'].winner, st.matches['L2-0'].winner];
+  return [st.champion, ...st.elim.slice().reverse()];
+}
+function advancers(st, count) {
+  if (st.status !== 'done') return null;
+  if (st.type === 'swiss') return swissStandings(st).filter(x => x.status === 'qualified').map(x => x.id).slice(0, count || 99);
+  return placements(st).slice(0, count || 99);
+}
+function stageName(m, st) {
+  if (m.stage === 'S') return 'Swiss — Rodada ' + m.round;
+  if (m.stage === 'G') return m.id === 'G2' ? 'Grand Final (reset)' : 'Grand Final';
+  if (st.type === 'gsl') return ['Partidas de abertura', 'Partida de vencedores / eliminação'][m.round - 1];
+  const k = lg(p2(st.teams.length));
+  if (m.stage === 'W') return m.round === k ? 'Grande Final' : m.round === k - 1 ? 'Semifinal' : m.round === k - 2 ? 'Quartas de final' : 'Rodada ' + m.round;
+  return (m.stage === 'U' ? 'Upper Bracket — Rodada ' : 'Lower Bracket — Rodada ') + m.round;
+}
+
+const API = { BYE, create, report, confirm, reject, reopen, placements, advancers, swissStandings, stageName, seedOrder };
+if (typeof module !== 'undefined' && module.exports) module.exports = API; else root.BRCSEngine = API;
+})(typeof self !== 'undefined' ? self : this);
+
+// ====================================================================
+//  CAMPEONATOS v2 — lê tn:index / tn:<id> do Firestore; toda ação oficial passa pelo Worker (/tn/*)
+// ====================================================================
+const TN = { list: [], docs: {}, sel: null, tab: 'chave', stage: null, unsubs: {}, loaded: false, started: false, err: '' };
+const TN_ST = { waiting: 'Aguardando', scheduled: 'Agendada', live: 'Em andamento', pending: 'Aguardando confirmação', done: 'Finalizada' };
+const TN_FMT = { single: 'Single Elimination', double: 'Double Elimination', gsl: 'Grupo GSL', swiss: 'Swiss' };
+const tnEsc = escapeUntrustedText;
+const tnMod = () => !!(userProfile && userProfile.role === 'moderator');
+function tnParse(s) { if (!s.exists) return null; try { return JSON.parse(s.data().value); } catch (e) { return null; } }
+function tnEnsure() {
+  if (TN.started || !db) return; TN.started = true;
+  db.collection('brcsgo').doc('tn:index').onSnapshot(s => { TN.list = tnParse(s) || []; TN.loaded = true; tnRefresh(); tnClaimAll(); },
+    () => { TN.err = 'Não foi possível carregar os campeonatos.'; TN.loaded = true; tnRefresh(); });
+}
+function tnWatch(id) {
+  if (!db || TN.unsubs[id]) return;
+  TN.unsubs[id] = db.collection('brcsgo').doc('tn:' + id).onSnapshot(s => { const t = tnParse(s); if (t) { TN.docs[id] = t; tnClaim(t); } tnRefresh(); }, () => { });
+}
+function tnRefresh() { if (typeof activeTab !== 'undefined' && activeTab === 'eventos' && !selectedEventId) renderTab(); }
+async function tnCall(act, body) {
+  try {
+    const r = await fetch(STEAM_WORKER + '/tn/' + act, { method: 'POST', headers: { ...(await steamAuthHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { showToast(d.error || 'Erro ' + r.status); return null; }
+    return d;
+  } catch (e) { showToast(e.message || 'Falha de rede'); return null; }
+}
+async function tnClaim(t) {
+  if (!t || t.status !== 'finished' || !t.tokenPrize || !t.tokenPrize.released || !authUser || typeof wallet === 'undefined' || !wallet || typeof wallet.tokens !== 'number') return;
+  if (!(t.tokenPrize.winners || []).includes(authUser.uid)) return;
+  if (!Array.isArray(wallet.claimed)) wallet.claimed = [];
+  if (wallet.claimed.includes(t.id)) return;
+  const amt = Math.floor(+t.tokenPrize.amount);
+  wallet.tokens = Math.round((wallet.tokens + amt) * 100) / 100; wallet.claimed.push(t.id);
+  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(amt) + ' Token(s) de campeonato!');
+}
+async function tnClaimAll() {
+  for (const s of TN.list) {
+    if (s.status === 'finished' && s.tokens > 0 && typeof wallet !== 'undefined' && wallet && !(wallet.claimed || []).includes(s.id)) {
+      try { tnClaim(tnParse(await db.collection('brcsgo').doc('tn:' + s.id).get())); } catch (e) { }
+    }
+  }
+}
+
+/* ---------- pedaços de HTML ---------- */
+function tnLogo(src, name, tag) {
+  if (src && /^(https:\/\/raw\.githubusercontent\.com\/|data:image\/(png|jpeg|webp);base64,)/.test(src)) return `<img class="tn-logo" src="${tnEsc(src)}" alt="">`;
+  return `<span class="tn-logo tn-ph">${tnEsc((tag || name || '?').slice(0, 2).toUpperCase())}</span>`;
+}
+const tnTeam = (t, id) => (t.teams || []).find(x => x.id === id);
+function tnSlot(t, s) {
+  if (s.team === BRCSEngine.BYE) return { name: 'BYE', cls: 'bye' };
+  if (s.team) { const x = tnTeam(t, s.team) || {}; return { name: x.name || '?', logo: tnLogo(x.logo, x.name, x.tag), cls: '' }; }
+  return { name: s.from ? (s.from.r === 'w' ? 'Venc. ' : 'Perd. ') + s.from.m : 'A definir', cls: 'tbd' };
+}
+function tnMatchBox(t, st, m) {
+  const sc = (m.status === 'pending' || m.status === 'done') ? m.score : ['', ''];
+  const rows = m.slots.map((s, i) => {
+    const o = tnSlot(t, s), w = m.status === 'done' && m.winner && m.winner === s.team, l = m.status === 'done' && m.loser && m.loser === s.team;
+    return `<div class="tn-r ${o.cls} ${w ? 'w' : ''} ${l ? 'l' : ''}">${o.logo || ''}<span class="nm">${tnEsc(o.name)}</span><b>${sc[i]}</b></div>`;
+  }).join('');
+  const when = m.startsAt ? new Date(m.startsAt).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+  return `<div class="tn-m s-${m.status}" data-tn="match" data-a="${m.id}" data-id="${m.id}" data-nw="${m.next && m.next.w ? m.next.w.m : ''}">
+    <div class="tn-mh"><span>${m.id}</span><span>MD${m.bo}${when ? ' · ' + when : ''}</span></div>${rows}<div class="tn-mf">${TN_ST[m.status]}${m.bye ? ' (BYE)' : ''}</div></div>`;
+}
+function tnCols(t, st, ms) {
+  const rounds = {}; ms.forEach(m => (rounds[m.round] = rounds[m.round] || []).push(m));
+  return Object.keys(rounds).map(Number).sort((a, b) => a - b).map(r => `<div class="tn-col"><h5>${tnEsc(BRCSEngine.stageName(rounds[r][0], st))}</h5><div class="tn-colb">${rounds[r].map(m => tnMatchBox(t, st, m)).join('')}</div></div>`).join('');
+}
+function tnBracket(t, st) {
+  const all = st.order.map(i => st.matches[i]), by = k => all.filter(m => m.stage === k);
+  let h = '';
+  if (st.type === 'swiss') {
+    const rs = {}; all.forEach(m => (rs[m.round] = rs[m.round] || []).push(m));
+    h = `<div class="tn-cols">${Object.keys(rs).map(r => `<div class="tn-col"><h5>Rodada ${r}</h5><div class="tn-colb">${rs[r].map(m => tnMatchBox(t, st, m)).join('')}</div></div>`).join('')}</div>`;
+  } else if (st.type === 'single') h = `<div class="tn-cols">${tnCols(t, st, by('W'))}</div>`;
+  else {
+    h = `<div class="tn-sec">${st.type === 'gsl' ? 'Chave de vencedores' : 'Upper Bracket'}</div><div class="tn-cols">${tnCols(t, st, by('U'))}${st.type === 'double' ? tnCols(t, st, by('G')) : ''}</div>
+      <div class="tn-sec">${st.type === 'gsl' ? 'Chave de eliminação' : 'Lower Bracket'}</div><div class="tn-cols">${tnCols(t, st, by('L'))}</div>`;
+  }
+  return `<div class="tn-bracket"><svg class="tn-lines"></svg>${h}</div>`;
+}
+function tnDraw() {
+  document.querySelectorAll('.tn-bracket').forEach(c => {
+    const svg = c.querySelector('svg.tn-lines'); if (!svg) return;
+    svg.setAttribute('width', c.scrollWidth); svg.setAttribute('height', c.scrollHeight);
+    const cr = c.getBoundingClientRect(); let p = '';
+    c.querySelectorAll('.tn-m[data-nw]').forEach(el => {
+      if (!el.dataset.nw) return; const to = c.querySelector('.tn-m[data-id="' + el.dataset.nw + '"]'); if (!to) return;
+      const a = el.getBoundingClientRect(), b = to.getBoundingClientRect(), ox = c.scrollLeft - cr.left, oy = c.scrollTop - cr.top;
+      const x1 = a.right + ox, y1 = a.top + a.height / 2 + oy, x2 = b.left + ox, y2 = b.top + b.height / 2 + oy, mx = (x1 + x2) / 2;
+      p += `<path class="${el.classList.contains('s-done') ? 'on' : ''}" d="M${x1} ${y1}H${mx}V${y2}H${x2}"/>`;
+    });
+    svg.innerHTML = p;
+  });
+}
+window.addEventListener('resize', () => tnDraw());
+
+function tnStatusPill(t) { return t.status === 'live' ? '<span class="ev-status live">Ao vivo</span>' : t.status === 'finished' ? '<span class="ev-status finished">Encerrado</span>' : t.regOpen ? '<span class="ev-status upcoming">Inscrições abertas</span>' : '<span class="ev-status upcoming">Em breve</span>'; }
+function tnCard(s) {
+  return `<div class="tn-card" data-tn="open" data-a="${tnEsc(s.id)}">
+    <div class="tn-cardimg">${s.image ? `<img src="${tnEsc(s.image)}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
+    <div class="tn-cardb"><div class="tn-ct">${tnEsc(s.name)}</div>
+    <div class="ev-meta"><span>Formato <b>${tnEsc((s.format || '').split(' → ').map(f => TN_FMT[f] || f).join(' → '))}</b></span><span>Equipes <b>${s.teams}/${s.max}</b></span>${s.start ? `<span>Início <b>${tnEsc(s.start)}</b></span>` : ''}</div>
+    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${s.tokens ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(s.tokens)}</b></div>` : ''}
+    ${s.champion ? `<div class="ev-reward">👑 Campeão: <b>${tnEsc(s.champion)}</b></div>` : ''}</div></div>`;
+}
+function tnListHTML() {
+  const L = TN.list, sec = (title, arr) => arr.length ? `<h3 class="tn-h">${title} <span>${arr.length}</span></h3><div class="tn-grid">${arr.map(tnCard).join('')}</div>` : '';
+  const up = L.filter(s => s.status === 'upcoming');
+  const body = !TN.loaded ? '<p class="empty-note">Carregando campeonatos…</p>' : TN.err ? `<p class="empty-note">${tnEsc(TN.err)}</p>` : !L.length ? '<p class="empty-note">Nenhum campeonato publicado ainda.</p>' :
+    sec('⭐ Em destaque', L.filter(s => s.featured && s.status !== 'finished')) + sec('Em andamento', L.filter(s => s.status === 'live')) + sec('Inscrições abertas', up.filter(s => s.regOpen)) +
+    sec('Próximos campeonatos', up.filter(s => !s.regOpen)) + sec('Encerrados', L.filter(s => s.status === 'finished').sort((a, b) => b.createdAt - a.createdAt));
+  return `<div class="panel"><h2>Campeonatos CS2 <span class="sub">Chaves, Swiss e playoffs oficiais do BRCS2</span></h2>
+    <div class="events-toolbar"><div class="toolbar-info"><b>${L.length}</b> campeonato(s)</div>${tnMod() ? '<button class="primary" data-tn="new">+ Novo campeonato</button>' : ''}</div>${body}</div>`;
+}
+
+/* ---------- página do campeonato ---------- */
+function tnDetailHTML(id) {
+  tnWatch(id); const t = TN.docs[id];
+  if (!t) return `<div class="panel"><button class="secondary" data-tn="back">← Voltar</button><p class="empty-note">Carregando campeonato…</p></div>`;
+  const mod = tnMod(), uid = authUser && authUser.uid, started = t.stages && t.stages.length, tabs = [['chave', 'Chaveamento'], ['partidas', 'Partidas'], ['class', 'Classificação'], ['equipes', 'Equipes'], ['info', 'Regras & Prêmios']];
+  const mine = uid && t.teams.some(x => x.captainUid === uid && x.status !== 'rejected');
+  const acts = [`<button class="secondary" data-tn="back">← Voltar</button>`];
+  if (t.regOpen && !started && uid && !mine) acts.push('<button class="primary" data-tn="register">Inscrever equipe</button>');
+  if (mod && t.status !== 'finished') acts.push('<button class="secondary" data-tn="edit">Editar</button>');
+  if (mod && t.status === 'upcoming') acts.push('<button class="primary" data-tn="start">Iniciar campeonato</button>');
+  const stIdx = TN.stage != null && t.stages[TN.stage] ? TN.stage : t.cur;
+  return `<div class="event-detail-hero"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
+    <div style="display:flex;gap:16px;align-items:center">${t.image ? `<img class="tn-hero-img" src="${tnEsc(t.image)}" alt="">` : ''}<div>
+      ${t.tag ? `<div class="ev-sigla" style="display:inline-block;margin-bottom:8px">${tnEsc(t.tag)}</div>` : ''}<h1>${tnEsc(t.name)}</h1><div class="hero-sub">${tnEsc(t.description || '')}</div>
+      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${acts.join('')}</div></div></div>
+    <div class="panel"><div class="stage-nav">${tabs.map(([k, l]) => `<button class="st-btn ${TN.tab === k ? 'active' : ''}" data-tn="tab" data-a="${k}">${l}</button>`).join('')}</div>
+    ${TN.tab === 'chave' ? tnTabChave(t, stIdx) : TN.tab === 'partidas' ? tnTabPartidas(t, stIdx) : TN.tab === 'class' ? tnTabClass(t, stIdx) : TN.tab === 'equipes' ? tnTabEquipes(t, mod) : tnTabInfo(t)}</div>`;
+}
+function tnStageNav(t, i) { return t.stages.length > 1 ? `<div class="stage-nav">${t.stages.map((s, k) => `<button class="st-btn ${k === i ? 'active' : ''} ${s.status === 'done' ? 'done' : ''}" data-tn="stage" data-a="${k}">Fase ${k + 1}: ${TN_FMT[s.type]}</button>`).join('')}</div>` : ''; }
+function tnTabChave(t, i) {
+  if (!t.stages.length) return `<p class="empty-note">O chaveamento é gerado automaticamente quando o campeonato começar (${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount} equipes aprovadas).</p>`;
+  return tnStageNav(t, i) + tnBracket(t, t.stages[i]);
+}
+function tnTabPartidas(t, i) {
+  if (!t.stages.length) return '<p class="empty-note">Nenhuma partida ainda.</p>';
+  const st = t.stages[i], ms = st.order.map(k => st.matches[k]).filter(m => !m.bye && !m.skipped), row = m => {
+    const a = tnSlot(t, m.slots[0]), b = tnSlot(t, m.slots[1]);
+    return `<div class="tn-row" data-tn="match" data-a="${m.id}"><span class="tn-rs s-${m.status}">${TN_ST[m.status]}</span><span class="tn-rt">${tnEsc(BRCSEngine.stageName(m, st))} · MD${m.bo}</span>
+      <span class="tn-rv">${tnEsc(a.name)} <b>${m.status === 'done' || m.status === 'pending' ? m.score[0] + ' × ' + m.score[1] : 'vs'}</b> ${tnEsc(b.name)}</span></div>`; };
+  const g = (title, f) => { const a = ms.filter(f); return a.length ? `<h4 class="tn-h4">${title}</h4>${a.map(row).join('')}` : ''; };
+  return tnStageNav(t, i) + g('Em andamento / aguardando confirmação', m => m.status === 'live' || m.status === 'pending') + g('Próximas partidas', m => m.status === 'scheduled' || m.status === 'waiting') + g('Histórico de resultados', m => m.status === 'done');
+}
+function tnTabClass(t, i) {
+  if (!t.stages.length) return '<p class="empty-note">A classificação aparece depois do início.</p>';
+  const st = t.stages[i];
+  if (st.type === 'swiss') {
+    const rows = BRCSEngine.swissStandings(st);
+    return tnStageNav(t, i) + `<table class="group-table"><thead><tr><th>#</th><th>Equipe</th><th>V–D</th><th title="Vitórias − derrotas dos adversários">Buchholz</th><th>Situação</th></tr></thead><tbody>${rows.map((r, k) => `<tr class="${r.status === 'qualified' ? 'qualified' : ''}"><td>${k + 1}</td><td>${tnEsc((tnTeam(t, r.id) || {}).name)}</td><td>${r.w}–${r.l}</td><td>${r.buchholz}</td><td>${r.status === 'qualified' ? 'Classificada' : r.status === 'eliminated' ? 'Eliminada' : 'Em disputa'}</td></tr>`).join('')}</tbody></table>`;
+  }
+  const pl = BRCSEngine.placements(st);
+  return tnStageNav(t, i) + (pl ? `<table class="group-table"><thead><tr><th>#</th><th>Equipe</th></tr></thead><tbody>${pl.map((id, k) => `<tr class="${k === 0 ? 'qualified' : ''}"><td>${k + 1}</td><td>${tnEsc((tnTeam(t, id) || {}).name)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty-note">A classificação final sai quando a fase terminar.</p>');
+}
+function tnTabEquipes(t, mod) {
+  const seedable = mod && !t.stages.length;
+  const cards = t.teams.filter(x => mod || x.status === 'approved').sort((a, b) => (a.seed || 999) - (b.seed || 999)).map(x => `
+    <div class="tn-team ${x.status}">${tnLogo(x.logo, x.name, x.tag)}<div class="tn-tb"><b>${tnEsc(x.name)}</b> ${x.tag ? `<small>[${tnEsc(x.tag)}]</small>` : ''}<div class="tn-mem">${(x.members || []).map(m => tnEsc(m.nick)).join(', ')}</div>
+    ${x.seed ? `<small>Seed #${x.seed}</small>` : ''}${mod && x.status !== 'approved' ? ` <small>(${x.status === 'pending' ? 'pendente' : 'rejeitada'})</small>` : ''}</div>
+    ${seedable ? `<div class="tn-ta">${x.status === 'approved' ? `<input type="number" min="1" class="tn-seed" data-id="${x.id}" value="${x.seed || ''}" title="Seed">` : '<button class="ok small" data-tn="team" data-a="approve" data-b="' + x.id + '">Aprovar</button>'}
+      ${x.status !== 'rejected' ? `<button class="secondary small" data-tn="team" data-a="reject" data-b="${x.id}">Rejeitar</button>` : ''}<button class="danger small" data-tn="team" data-a="remove" data-b="${x.id}">✕</button></div>` : ''}</div>`).join('');
+  return `${seedable ? `<div class="auto-bar"><span>Seeds: ${t.seeded ? 'definidos' : 'por ordem de inscrição (padrão)'}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary small" data-tn="addteam">+ Adicionar equipe</button><button class="secondary small" data-tn="seed" data-a="registration">Ordem de inscrição</button><button class="secondary small" data-tn="seed" data-a="random">Sortear</button><button class="primary small" data-tn="seed" data-a="manual">Aplicar números</button></span></div>` : ''}
+    <div class="tn-teams">${cards || '<p class="empty-note">Nenhuma equipe inscrita ainda.</p>'}</div>`;
+}
+function tnTabInfo(t) {
+  return `<h4 class="tn-h4">Regras</h4><p style="white-space:pre-wrap">${tnEsc(t.rules || 'Sem regras específicas informadas.')}</p>
+    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${t.tokenPrize && t.tokenPrize.enabled ? `<br>🪙 ${mkFmt(t.tokenPrize.amount)} Token(s) por jogador da equipe campeã${t.tokenPrize.released ? ' — já liberados.' : '.'}` : ''}</p>
+    <h4 class="tn-h4">Formato</h4><p>${t.stagesCfg.map((s, k) => `Fase ${k + 1}: ${TN_FMT[s.type]} (série padrão MD${s.bo.default}${s.bo.semi ? ', semi/decisivas MD' + s.bo.semi : ''}${s.bo.decider ? ', decisivas MD' + s.bo.decider : ''}${s.bo.final ? ', final MD' + s.bo.final : ''})${s.advance ? ' — ' + s.advance + ' avançam' : ''}`).join('<br>')}</p>`;
+}
+
+/* ---------- modais ---------- */
+function tnModal(html) {
+  let o = document.getElementById('tnModal');
+  if (!o) { o = document.createElement('div'); o.id = 'tnModal'; o.className = 'modal-overlay'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) tnClose(); }); }
+  o.innerHTML = '<div class="modal tn-modal"><button class="modal-close" data-tn="close" type="button">✕</button>' + html + '</div>';
+}
+const tnClose = () => { const o = document.getElementById('tnModal'); if (o) o.remove(); };
+const tnV = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
+const tnBoSel = (id, val, opts) => `<select id="${id}">${(opts || [1, 3, 5]).map(v => `<option value="${v}" ${v == val ? 'selected' : ''}>MD${v}</option>`).join('')}</select>`;
+function tnFormModal(t) {
+  const c0 = t && t.stagesCfg ? t.stagesCfg : null, locked = !!(t && t.stages && t.stages.length), f = t || {};
+  const preset = c0 ? (c0.length === 2 ? 'swiss+single' : c0[0].type) : 'single', bo = c0 ? c0[c0.length - 1].bo : { default: 1, semi: 3, final: 5 }, sw = c0 && c0[0].type === 'swiss' ? c0[0].bo : { default: 1, decider: 3 };
+  tnModal(`<h2>${t ? 'Editar' : 'Novo'} campeonato</h2><div class="modal-sub">Validado pelo servidor: formato × quantidade de equipes.</div>
+  <div class="grid-2"><div class="field"><label>Nome</label><input id="tf_name" value="${tnEsc(f.name || '')}" maxlength="60"></div><div class="field"><label>Sigla</label><input id="tf_tag" value="${tnEsc(f.tag || '')}" maxlength="10"></div>
+  <div class="field"><label>Início</label><input type="date" id="tf_start" value="${tnEsc(f.start || '')}"></div><div class="field"><label>Término</label><input type="date" id="tf_end" value="${tnEsc(f.end || '')}"></div>
+  <div class="field"><label>Premiação</label><input id="tf_prize" value="${tnEsc(f.prize || '')}" maxlength="200"></div><div class="field"><label>Imagem (link raw.githubusercontent.com)</label><input id="tf_image" value="${f.image && f.image.length < 400 ? tnEsc(f.image) : ''}"></div>
+  <div class="field"><label>Nº de equipes</label><input type="number" id="tf_n" value="${f.teamCount || 8}" ${locked ? 'disabled' : ''}></div>
+  <div class="field"><label>Formato</label><select id="tf_preset" ${locked ? 'disabled' : ''}>${[['single', 'Single Elimination'], ['double', 'Double Elimination'], ['gsl', 'Grupo GSL (4 equipes)'], ['swiss', 'Swiss (8/16/32)'], ['swiss+single', 'Swiss → Playoffs (16 → 8)']].map(([v, l]) => `<option value="${v}" ${v === preset ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+  <div class="field"><label>Séries (rodadas) / semi / final</label><div style="display:flex;gap:6px">${tnBoSel('tf_bod', bo.default)}${tnBoSel('tf_bos', bo.semi || 3)}${tnBoSel('tf_bof', bo.final || 3)}</div></div>
+  <div class="field"><label>Swiss: rodadas / decisivas</label><div style="display:flex;gap:6px">${tnBoSel('tf_swd', sw.default, [1, 3])}${tnBoSel('tf_swc', sw.decider || 3, [1, 3, 5])}</div></div></div>
+  <div class="field"><label>Descrição</label><textarea id="tf_desc" rows="2">${tnEsc(f.description || '')}</textarea></div><div class="field"><label>Regras</label><textarea id="tf_rules" rows="4">${tnEsc(f.rules || '')}</textarea></div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
+  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><label><input type="checkbox" id="tf_tk" ${f.tokenPrize && f.tokenPrize.enabled ? 'checked' : ''}> 🪙 Tokens ao campeão</label><input type="number" id="tf_tka" min="1" style="width:110px" value="${f.tokenPrize && f.tokenPrize.amount || ''}" placeholder="Qtd por jogador"></div>
+  <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`);
+}
+function tnCollectForm() {
+  const p = tnV('tf_preset'), d = +tnV('tf_bod'), s = +tnV('tf_bos'), fi = +tnV('tf_bof'), n = +tnV('tf_n'), reset = tnV('tf_reset');
+  const play = { default: d, semi: s, final: fi }, sw = { default: +tnV('tf_swd'), decider: +tnV('tf_swc') };
+  const stages = p === 'single' ? [{ type: 'single', bo: play }] : p === 'double' ? [{ type: 'double', bo: play, reset }] : p === 'gsl' ? [{ type: 'gsl', bo: { default: d, semi: s } }]
+    : p === 'swiss' ? [{ type: 'swiss', bo: sw }] : [{ type: 'swiss', bo: sw, advance: n / 2 }, { type: 'single', bo: play }];
+  return { name: tnV('tf_name'), tag: tnV('tf_tag'), start: tnV('tf_start'), end: tnV('tf_end'), prize: tnV('tf_prize'), image: tnV('tf_image'), description: tnV('tf_desc'), rules: tnV('tf_rules'),
+    teamCount: n, stages, regOpen: tnV('tf_reg'), autoApprove: tnV('tf_auto'), featured: tnV('tf_feat'), tokens: { enabled: tnV('tf_tk'), amount: +tnV('tf_tka') } };
+}
+function tnMatchModal(t, mid) {
+  const st = t.stages[t.cur], m = st && st.matches[mid]; if (!m) return;
+  const mod = tnMod(), uid = authUser && authUser.uid, cap = m.slots.some(s => t.teams.some(x => x.id === s.team && x.captainUid === uid));
+  const side = i => { const o = tnSlot(t, m.slots[i]); return `<div class="tn-side">${o.logo || ''}<b>${tnEsc(o.name)}</b><div class="tn-big">${m.status === 'done' || m.status === 'pending' ? m.score[i] : '–'}</div></div>`; };
+  const ready = m.slots.every(s => s.team && s.team !== BRCSEngine.BYE);
+  const maps = (m.maps || []).map((x, k) => `<tr><td>${k + 1}</td><td>${tnEsc(x.map)}</td><td>${x.a} × ${x.b}</td></tr>`).join('');
+  let form = '';
+  if ((mod || cap) && ready && (m.status !== 'done' && m.status !== 'pending')) {
+    const ml = typeof MAPS !== 'undefined' ? MAPS : [];
+    form = `<h4 class="tn-h4">Registrar resultado (MD${m.bo})</h4>${Array.from({ length: m.bo }, (_, k) => `<div class="tn-mapin">Mapa ${k + 1}<select class="tn-mp"><option value="">—</option>${ml.map(x => `<option>${tnEsc(x)}</option>`).join('')}</select><input type="number" min="0" class="tn-sa" placeholder="A"><span>×</span><input type="number" min="0" class="tn-sb" placeholder="B"></div>`).join('')}
+      <button class="primary" data-tn="report" data-a="${m.id}" data-b="${m.v}">Enviar resultado</button><p class="empty-note">Deixe em branco os mapas que não foram jogados. O moderador valida antes de a chave avançar.</p>`;
+  }
+  const adm = mod ? `<div class="tn-adm">${ready && ['waiting', 'scheduled'].includes(m.status) ? `<input type="datetime-local" id="tm_when"><button class="secondary small" data-tn="schedule" data-a="${m.id}">Agendar</button><button class="secondary small" data-tn="live" data-a="${m.id}">Iniciar</button>` : ''}
+    ${m.status === 'pending' ? `<button class="ok" data-tn="confirm" data-a="${m.id}" data-b="${m.v}">Confirmar resultado</button><button class="danger small" data-tn="rejectm" data-a="${m.id}">Rejeitar</button>` : ''}
+    ${m.status === 'done' && !m.bye && t.status === 'live' ? `<button class="secondary small" data-tn="reopen" data-a="${m.id}">Reabrir</button>` : ''}</div>` : '';
+  tnModal(`<h2>${tnEsc(BRCSEngine.stageName(m, st))}</h2><div class="modal-sub">${m.id} · MD${m.bo} · ${TN_ST[m.status]}${m.startsAt ? ' · ' + new Date(m.startsAt).toLocaleString('pt-BR') : ''}</div>
+    <div class="tn-vs">${side(0)}<span>VS</span>${side(1)}</div>${maps ? `<table class="group-table"><thead><tr><th>#</th><th>Mapa</th><th>Placar</th></tr></thead><tbody>${maps}</tbody></table>` : ''}${form}${adm}`);
+}
+function tnRegModal() {
+  tnModal(`<h2>Inscrever equipe</h2><div class="modal-sub">Você será o capitão. Informe os nicks dos jogadores (separados por vírgula).</div>
+    <div class="grid-2"><div class="field"><label>Nome da equipe</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
+    <div class="field"><label>Logo (link raw.githubusercontent.com, opcional)</label><input id="tr_logo"></div><div class="field"><label>Jogadores</label><input id="tr_mem" placeholder="nick1, nick2, nick3"></div>
+    <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doreg">Inscrever</button></div>`);
+}
+function tnAddTeamModal() {
+  tnModal(`<h2>Adicionar equipe (convidada)</h2><div class="grid-2"><div class="field"><label>Nome</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
+    <div class="field"><label>Logo (opcional)</label><input id="tr_logo"></div><div class="field"><label>Jogadores</label><input id="tr_mem"></div>
+    <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doadd">Adicionar</button></div>`);
+}
+
+/* ---------- ações ---------- */
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-tn]'); if (!b) return;
+  const act = b.dataset.tn, a = b.dataset.a, x = b.dataset.b, id = TN.sel, t = id && TN.docs[id];
+  const done = d => { if (d) { tnClose(); } return d; };
+  if (act === 'open') { TN.sel = a; TN.tab = 'chave'; TN.stage = null; renderTab(); }
+  else if (act === 'back') { TN.sel = null; renderTab(); }
+  else if (act === 'tab') { TN.tab = a; renderTab(); }
+  else if (act === 'stage') { TN.stage = +a; renderTab(); }
+  else if (act === 'close') tnClose();
+  else if (act === 'new') tnFormModal(null);
+  else if (act === 'edit' && t) tnFormModal(t);
+  else if (act === 'saveform') { const body = tnCollectForm(); const r = a ? await tnCall('update', { ...body, id: a }) : await tnCall('create', body); if (done(r) && r.id) { TN.sel = r.id; renderTab(); } }
+  else if (act === 'register') tnRegModal();
+  else if (act === 'addteam') tnAddTeamModal();
+  else if (act === 'doreg' || act === 'doadd') {
+    const team = { name: tnV('tr_name'), tag: tnV('tr_tag'), logo: tnV('tr_logo'), members: tnV('tr_mem').split(',').map(s => s.trim()).filter(Boolean) };
+    const r = act === 'doreg' ? await tnCall('register', { id, ...team }) : await tnCall('team', { id, op: 'add', team });
+    if (done(r)) showToast(act === 'doreg' ? (r.status === 'approved' ? 'Equipe inscrita!' : 'Inscrição enviada — aguarde aprovação.') : 'Equipe adicionada.');
+  }
+  else if (act === 'team') await tnCall('team', { id, op: a, teamId: x });
+  else if (act === 'seed') {
+    if (a === 'manual') {
+      const rows = [...document.querySelectorAll('.tn-seed')].filter(i => i.value).sort((p, q) => +p.value - +q.value);
+      await tnCall('seed', { id, order: rows.map(i => i.dataset.id) });
+    } else await tnCall('seed', { id, mode: a });
+  }
+  else if (act === 'start') { if (confirm('Iniciar o campeonato? As equipes e os seeds não poderão mais ser alterados.')) { const r = await tnCall('start', { id }); if (r) showToast('Campeonato iniciado!'); } }
+  else if (act === 'match' && t) tnMatchModal(t, a);
+  else if (act === 'report') {
+    const maps = [...document.querySelectorAll('.tn-mapin')].map(r => ({ map: r.querySelector('.tn-mp').value, a: r.querySelector('.tn-sa').value, b: r.querySelector('.tn-sb').value })).filter(m => m.a !== '' || m.b !== '').map(m => ({ map: m.map, a: +m.a, b: +m.b }));
+    const r = await tnCall('report', { id, matchId: a, maps, v: +x }); if (done(r)) showToast('Resultado enviado para validação.');
+  }
+  else if (act === 'confirm') { const r = await tnCall('confirm', { id, matchId: a, v: +x }); if (done(r)) showToast('Resultado confirmado. A chave foi atualizada!'); }
+  else if (act === 'rejectm') done(await tnCall('reject', { id, matchId: a }));
+  else if (act === 'reopen') { if (confirm('Reabrir este resultado?')) done(await tnCall('reopen', { id, matchId: a })); }
+  else if (act === 'schedule') { const v = tnV('tm_when'); if (!v) return showToast('Escolha data e hora.'); done(await tnCall('schedule', { id, matchId: a, startsAt: new Date(v).toISOString() })); }
+  else if (act === 'live') done(await tnCall('live', { id, matchId: a }));
+});
+function tnHTML() { tnEnsure(); if (TN.sel) return tnDetailHTML(TN.sel); return tnListHTML(); }
+
 function eventosHTML(){
   const detail = selectedEventId ? events.find(e => e.id === selectedEventId) : null;
-  const body = detail ? eventDetailHTML(detail) : eventsListHTML();
-  return body + eventModalHTML();
+  if(detail) return eventDetailHTML(detail) + eventModalHTML();   // campeonato antigo (legado)
+  setTimeout(tnDraw, 0); setTimeout(tnDraw, 300);
+  const legacy = (!TN.sel && events.length) ? eventsListHTML().replace(/<button class="primary" id="btnCreateEvent"[^>]*>[^<]*<\/button>/, '').replace('Eventos &amp; Campeonatos', 'Campeonatos antigos') : '';
+  return tnHTML() + legacy + eventModalHTML();
 }
 
 function openEventModal(){
