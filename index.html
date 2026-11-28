@@ -1479,7 +1479,17 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .tn-rt{color:var(--muted);font-size:12px;flex:1;min-width:140px}.tn-rv b{margin:0 6px;font-family:'IBM Plex Mono',monospace}
 .tn-teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.tn-team{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel2)}.tn-team .tn-logo{width:38px;height:38px;font-size:13px}.tn-team.pending{border-style:dashed}.tn-team.rejected{opacity:.45}
 .tn-tb{flex:1;min-width:0}.tn-mem{font-size:11.5px;color:var(--muted)}.tn-ta{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.tn-seed{width:54px}
-.tn-modal{max-width:640px;max-height:90vh;overflow:auto}.tn-vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0}.tn-side{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tn-side .tn-logo{width:44px;height:44px}.tn-big{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700}
+.tn-modal{width:100%;max-width:min(920px,96vw);max-height:92vh;overflow:auto;transition:max-width .2s ease}
+.modal-overlay.tn-ow{padding:12px 8px;align-items:center}
+.tn-modal.tn-wide{max-width:98vw;max-height:96vh}
+.tn-modal .modal-expand{position:absolute;top:14px;right:54px;width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;padding:0}
+.tn-modal .modal-expand:hover{color:#fff;border-color:var(--orange)}
+.tn-modal textarea{resize:vertical;min-height:70px}
+.tn-modal.tn-wide textarea{min-height:140px}
+.tn-modal .field input,.tn-modal .field select,.tn-modal .field textarea{width:100%}
+.tn-tkbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.tn-tkbox.on{border-color:var(--orange)}.tn-tkbox label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}.tn-tkbox input[type=number]{width:140px}
+@media(min-width:900px){.tn-modal.tn-form .grid-2{grid-template-columns:repeat(3,1fr)}.tn-modal.tn-form.tn-wide .grid-2{grid-template-columns:repeat(4,1fr)}}.tn-vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0}.tn-side{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tn-side .tn-logo{width:44px;height:44px}.tn-big{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700}
 .tn-mapin{display:flex;gap:8px;align-items:center;margin-bottom:8px}.tn-mapin input{width:70px}.tn-adm{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
 @media(max-width:640px){.tn-col{width:190px}.tn-cols{gap:34px}}
 </style>
@@ -3657,12 +3667,12 @@ const tnMod = () => !!(userProfile && userProfile.role === 'moderator');
 function tnParse(s) { if (!s.exists) return null; try { return JSON.parse(s.data().value); } catch (e) { return null; } }
 function tnEnsure() {
   if (TN.started || !db) return; TN.started = true;
-  db.collection('brcsgo').doc('tn:index').onSnapshot(s => { TN.list = tnParse(s) || []; TN.loaded = true; tnRefresh(); tnClaimAll(); },
+  db.collection('brcsgo').doc('tn:index').onSnapshot(async s => { TN.list = tnParse(s) || []; await tnpLoad(); TN.loaded = true; tnRefresh(); tnClaimAll(); },
     () => { TN.err = 'Não foi possível carregar os campeonatos.'; TN.loaded = true; tnRefresh(); });
 }
 function tnWatch(id) {
   if (!db || TN.unsubs[id]) return;
-  TN.unsubs[id] = db.collection('brcsgo').doc('tn:' + id).onSnapshot(s => { const t = tnParse(s); if (t) { TN.docs[id] = t; tnClaim(t); } tnRefresh(); }, () => { });
+  TN.unsubs[id] = db.collection('brcsgo').doc('tn:' + id).onSnapshot(async s => { const t = tnParse(s); if (t) { TN.docs[id] = t; if (!TNP.loaded) await tnpLoad(); await tnClaim(t); await tnAutoRelease(t); } tnRefresh(); }, () => { });
 }
 function tnRefresh() { if (typeof activeTab !== 'undefined' && activeTab === 'eventos' && !selectedEventId) renderTab(); }
 async function tnCall(act, body) {
@@ -3673,22 +3683,92 @@ async function tnCall(act, body) {
     return d;
   } catch (e) { showToast(e.message || 'Falha de rede'); return null; }
 }
+// ---- Tokens do campeão (config + entrega ficam em brcsgo:tnprizes; também lê tokenPrize do Worker, se existir) ----
+const TNP = { data: {}, loaded: false, auto: {} };
+async function tnpLoad() {
+  try { const v = await loadShared('brcsgo:tnprizes'); TNP.data = (v && !Array.isArray(v) && typeof v === 'object') ? v : {}; } catch (e) { TNP.data = TNP.data || {}; }
+  TNP.loaded = true;
+}
+async function tnpSetCfg(id, tk) {
+  if (!id || !tk) return;
+  await tnpLoad();
+  const cur = TNP.data[id] || {};
+  TNP.data[id] = { ...cur, enabled: !!tk.enabled, amount: Math.floor(+tk.amount) || 0 };
+  await saveShared('brcsgo:tnprizes', TNP.data);
+}
+function tnTok(t) {
+  const a = (t && t.tokenPrize) || {}, b = (t && TNP.data[t.id]) || {};
+  const amount = Math.floor(+(b.amount || a.amount || 0));
+  const winners = Array.from(new Set([].concat(a.winners || [], b.winners || [])));
+  const enabled = !!(a.enabled || b.enabled) && amount >= 1;
+  return { enabled, amount, winners, released: !!(a.released || b.released) && winners.length > 0, by: b.releasedBy || a.releasedBy || '' };
+}
+const tnNorm = v => String(v == null ? '' : v).trim().toLowerCase();
+function tnChampTeam(t) { return t && t.champion ? tnTeam(t, t.champion) : null; }
+// usuário cadastrado cujo nick bate EXATAMENTE com um jogador da equipe campeã
+function tnMemberUsers(t) {
+  const ct = tnChampTeam(t); if (!ct) return { uids: [], total: 0 };
+  const nicks = (ct.members || []).map(m => tnNorm(m.nick)).filter(Boolean), uids = [];
+  nicks.forEach(n => { const u = (users || []).find(x => tnNorm(x.playerName) === n); if (u && !uids.includes(u.uid)) uids.push(u.uid); });
+  return { uids, total: nicks.length };
+}
 async function tnClaim(t) {
-  if (!t || t.status !== 'finished' || !t.tokenPrize || !t.tokenPrize.released || !authUser || typeof wallet === 'undefined' || !wallet || typeof wallet.tokens !== 'number') return;
-  if (!(t.tokenPrize.winners || []).includes(authUser.uid)) return;
+  if (!t || t.status !== 'finished' || !authUser || typeof wallet === 'undefined' || !wallet || typeof wallet.tokens !== 'number') return;
+  const tk = tnTok(t); if (!tk.enabled || !tk.released || !tk.winners.includes(authUser.uid)) return;
   if (!Array.isArray(wallet.claimed)) wallet.claimed = [];
   if (wallet.claimed.includes(t.id)) return;
-  const amt = Math.floor(+t.tokenPrize.amount);
-  wallet.tokens = Math.round((wallet.tokens + amt) * 100) / 100; wallet.claimed.push(t.id);
-  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(amt) + ' Token(s) de campeonato!');
+  wallet.tokens = Math.round((wallet.tokens + tk.amount) * 100) / 100; wallet.claimed.push(t.id);
+  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(tk.amount) + ' Token(s) de campeonato!');
+  if (typeof activeTab !== 'undefined' && activeTab === 'eventos') renderTab();
 }
 async function tnClaimAll() {
+  if (!TNP.loaded) await tnpLoad();
   for (const s of TN.list) {
-    if (s.status === 'finished' && s.tokens > 0 && typeof wallet !== 'undefined' && wallet && !(wallet.claimed || []).includes(s.id)) {
-      try { tnClaim(tnParse(await db.collection('brcsgo').doc('tn:' + s.id).get())); } catch (e) { }
-    }
+    if (s.status !== 'finished' || typeof wallet === 'undefined' || !wallet || (wallet.claimed || []).includes(s.id)) continue;
+    try { const t = TN.docs[s.id] || tnParse(await db.collection('brcsgo').doc('tn:' + s.id).get()); if (t) await tnClaim(t); } catch (e) { }
   }
 }
+// moderador: ao encerrar, entrega sozinho se TODOS os jogadores da equipe campeã foram identificados pelo nick
+async function tnAutoRelease(t) {
+  if (!tnMod() || !t || t.status !== 'finished' || TNP.auto[t.id]) return;
+  const tk = tnTok(t); if (!tk.enabled || tk.released) return;
+  const m = tnMemberUsers(t); if (!m.total || m.uids.length !== m.total) return;
+  TNP.auto[t.id] = true; await tnTokenDeliver(t, m.uids, true);
+}
+async function tnTokenDeliver(t, uids, auto) {
+  await tnpLoad(); const tk = tnTok(t);
+  TNP.data[t.id] = { ...(TNP.data[t.id] || {}), enabled: true, amount: tk.amount, winners: Array.from(new Set(uids)), released: true, releasedAt: Date.now(), releasedBy: userProfile ? userProfile.playerName : '' };
+  await saveShared('brcsgo:tnprizes', TNP.data);
+  showToast(auto ? '🪙 ' + mkFmt(tk.amount) + ' Token(s) entregues à equipe campeã.' : 'Tokens entregues!');
+  await tnClaim(t); tnRefresh(); if (TN.sel) renderTab();
+}
+async function tnTokenRelease(t) {
+  const uids = [...document.querySelectorAll('.tn-tk-cb:checked')].map(i => i.value);
+  if (!uids.length) return showToast('Marque pelo menos um jogador.');
+  if (!confirm('Entregar ' + mkFmt(tnTok(t).amount) + ' Token(s) para cada um dos ' + uids.length + ' jogador(es) marcado(s)? Não dá pra desfazer.')) return;
+  await tnTokenDeliver(t, uids, false);
+}
+async function tnTokenDefine(t) {
+  const v = Math.floor(+tnV('tn_tkdef')); if (!(v >= 1 && v <= 1000000)) return showToast('Informe uma quantidade de Tokens (mínimo 1).');
+  await tnpSetCfg(t.id, { enabled: true, amount: v }); showToast('Prêmio em Tokens definido.'); renderTab();
+}
+function tnTokenPanel(t) {
+  if (t.status !== 'finished') return '';
+  const tk = tnTok(t), mod = tnMod(), uid = authUser && authUser.uid, ct = tnChampTeam(t);
+  const nameOf = u => { const x = (users || []).find(y => y.uid === u); return x ? tnEsc(x.playerName) : '(jogador removido)'; };
+  if (!tk.enabled) return mod ? `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0 0 10px">Este campeonato não tem Tokens definidos. Defina agora para entregar à equipe campeã:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="tn_tkdef" min="1" step="1" placeholder="Qtd por jogador" style="width:160px"><button class="primary" data-tn="tkdefine" type="button">Definir prêmio</button></div></div>` : '';
+  if (tk.released) return `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0 0 6px"><b>${mkFmt(tk.amount)}</b> Token(s) por jogador entregues a: <b>${tk.winners.map(nameOf).join(', ')}</b>.</p>${uid && tk.winners.includes(uid) ? `<p style="margin:0;color:var(--orange-2)">Você ganhou ${mkFmt(tk.amount)} Token(s)! Confira no Mercado.</p>` : ''}</div>`;
+  if (!mod) return `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0">A equipe campeã ganha <b>${mkFmt(tk.amount)}</b> Token(s) por jogador. A staff vai entregar em breve.</p></div>`;
+  const sug = tnMemberUsers(t).uids;
+  const rows = (users || []).slice().sort((a, b) => String(a.playerName).localeCompare(String(b.playerName))).map(u => `<label class="tn-tk-row" data-name="${tnEsc(tnNorm(u.playerName))}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer"><input type="checkbox" class="tn-tk-cb" value="${tnEsc(u.uid)}" ${sug.includes(u.uid) ? 'checked' : ''}> ${tnEsc(u.playerName)}</label>`).join('');
+  return `<div class="panel"><h2>🪙 Entregar Tokens à equipe campeã</h2><p style="margin:0 0 10px">Campeã: <b>${tnEsc(ct ? ct.name : '—')}</b>${ct && (ct.members || []).length ? ' (' + (ct.members || []).map(m => tnEsc(m.nick)).join(', ') + ')' : ''} · cada jogador marcado recebe <b>${mkFmt(tk.amount)}</b> Token(s).</p>
+    <input id="tnTkSearch" placeholder="Buscar jogador..." style="margin-bottom:8px"><div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px">${rows || '<p class="empty-note">Nenhum jogador cadastrado.</p>'}</div>
+    <div style="margin-top:12px"><button class="primary" data-tn="tkrelease" type="button">Entregar Tokens</button></div></div>`;
+}
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'tnTkSearch') return;
+  const q = tnNorm(e.target.value); document.querySelectorAll('.tn-tk-row').forEach(r => { r.style.display = !q || r.dataset.name.includes(q) ? 'flex' : 'none'; });
+});
 
 /* ---------- pedaços de HTML ---------- */
 function tnLogo(src, name, tag) {
@@ -3750,7 +3830,7 @@ function tnCard(s) {
     <div class="tn-cardimg">${s.image ? `<img src="${tnEsc(s.image)}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
     <div class="tn-cardb"><div class="tn-ct">${tnEsc(s.name)}</div>
     <div class="ev-meta"><span>Formato <b>${tnEsc((s.format || '').split(' → ').map(f => TN_FMT[f] || f).join(' → '))}</b></span><span>Equipes <b>${s.teams}/${s.max}</b></span>${s.start ? `<span>Início <b>${tnEsc(s.start)}</b></span>` : ''}</div>
-    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${s.tokens ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(s.tokens)}</b></div>` : ''}
+    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
     ${s.champion ? `<div class="ev-reward">👑 Campeão: <b>${tnEsc(s.champion)}</b></div>` : ''}</div></div>`;
 }
 function tnListHTML() {
@@ -3777,10 +3857,11 @@ function tnDetailHTML(id) {
   return `<div class="event-detail-hero"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
     <div style="display:flex;gap:16px;align-items:center">${t.image ? `<img class="tn-hero-img" src="${tnEsc(t.image)}" alt="">` : ''}<div>
       ${t.tag ? `<div class="ev-sigla" style="display:inline-block;margin-bottom:8px">${tnEsc(t.tag)}</div>` : ''}<h1>${tnEsc(t.name)}</h1><div class="hero-sub">${tnEsc(t.description || '')}</div>
-      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
+      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>🪙 Tokens ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${acts.join('')}</div></div></div>
     <div class="panel"><div class="stage-nav">${tabs.map(([k, l]) => `<button class="st-btn ${TN.tab === k ? 'active' : ''}" data-tn="tab" data-a="${k}">${l}</button>`).join('')}</div>
-    ${TN.tab === 'chave' ? tnTabChave(t, stIdx) : TN.tab === 'partidas' ? tnTabPartidas(t, stIdx) : TN.tab === 'class' ? tnTabClass(t, stIdx) : TN.tab === 'equipes' ? tnTabEquipes(t, mod) : tnTabInfo(t)}</div>`;
+    ${TN.tab === 'chave' ? tnTabChave(t, stIdx) : TN.tab === 'partidas' ? tnTabPartidas(t, stIdx) : TN.tab === 'class' ? tnTabClass(t, stIdx) : TN.tab === 'equipes' ? tnTabEquipes(t, mod) : tnTabInfo(t)}</div>
+    ${tnTokenPanel(t)}`;
 }
 function tnStageNav(t, i) { return t.stages.length > 1 ? `<div class="stage-nav">${t.stages.map((s, k) => `<button class="st-btn ${k === i ? 'active' : ''} ${s.status === 'done' ? 'done' : ''}" data-tn="stage" data-a="${k}">Fase ${k + 1}: ${TN_FMT[s.type]}</button>`).join('')}</div>` : ''; }
 function tnTabChave(t, i) {
@@ -3818,15 +3899,24 @@ function tnTabEquipes(t, mod) {
 }
 function tnTabInfo(t) {
   return `<h4 class="tn-h4">Regras</h4><p style="white-space:pre-wrap">${tnEsc(t.rules || 'Sem regras específicas informadas.')}</p>
-    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${t.tokenPrize && t.tokenPrize.enabled ? `<br>🪙 ${mkFmt(t.tokenPrize.amount)} Token(s) por jogador da equipe campeã${t.tokenPrize.released ? ' — já liberados.' : '.'}` : ''}</p>
+    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${tnTok(t).enabled ? `<br>🪙 ${mkFmt(tnTok(t).amount)} Token(s) por jogador da equipe campeã${tnTok(t).released ? ' — já liberados.' : '.'}` : ''}</p>
     <h4 class="tn-h4">Formato</h4><p>${t.stagesCfg.map((s, k) => `Fase ${k + 1}: ${TN_FMT[s.type]} (série padrão MD${s.bo.default}${s.bo.semi ? ', semi/decisivas MD' + s.bo.semi : ''}${s.bo.decider ? ', decisivas MD' + s.bo.decider : ''}${s.bo.final ? ', final MD' + s.bo.final : ''})${s.advance ? ' — ' + s.advance + ' avançam' : ''}`).join('<br>')}</p>`;
 }
 
 /* ---------- modais ---------- */
-function tnModal(html) {
+let TN_WIDE = false; try { TN_WIDE = localStorage.getItem('tnModalWide') === '1'; } catch (e) { }
+function tnModal(html, cls) {
   let o = document.getElementById('tnModal');
   if (!o) { o = document.createElement('div'); o.id = 'tnModal'; o.className = 'modal-overlay'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) tnClose(); }); }
-  o.innerHTML = '<div class="modal tn-modal"><button class="modal-close" data-tn="close" type="button">✕</button>' + html + '</div>';
+  o.classList.toggle('tn-ow', TN_WIDE);
+  o.innerHTML = '<div class="modal tn-modal ' + (cls || '') + (TN_WIDE ? ' tn-wide' : '') + '"><button class="modal-expand" data-tn="expand" type="button" title="Ampliar / reduzir janela" aria-label="Ampliar ou reduzir janela">' + (TN_WIDE ? '⤡' : '⤢') + '</button><button class="modal-close" data-tn="close" type="button">✕</button>' + html + '</div>';
+}
+function tnToggleWide() {
+  TN_WIDE = !TN_WIDE; try { localStorage.setItem('tnModalWide', TN_WIDE ? '1' : '0'); } catch (e) { }
+  const o = document.getElementById('tnModal'); if (!o) return;
+  o.classList.toggle('tn-ow', TN_WIDE);
+  const m = o.querySelector('.tn-modal'); if (m) m.classList.toggle('tn-wide', TN_WIDE);
+  const b = o.querySelector('.modal-expand'); if (b) b.textContent = TN_WIDE ? '⤡' : '⤢';
 }
 const tnClose = () => { const o = document.getElementById('tnModal'); if (o) o.remove(); };
 const tnV = id => { const e = document.getElementById(id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
@@ -3834,7 +3924,8 @@ const tnBoSel = (id, val, opts) => `<select id="${id}">${(opts || [1, 3, 5]).map
 function tnFormModal(t) {
   const c0 = t && t.stagesCfg ? t.stagesCfg : null, locked = !!(t && t.stages && t.stages.length), f = t || {};
   const preset = c0 ? (c0.length === 2 ? 'swiss+single' : c0[0].type) : 'single', bo = c0 ? c0[c0.length - 1].bo : { default: 1, semi: 3, final: 5 }, sw = c0 && c0[0].type === 'swiss' ? c0[0].bo : { default: 1, decider: 3 };
-  tnModal(`<h2>${t ? 'Editar' : 'Novo'} campeonato</h2><div class="modal-sub">Validado pelo servidor: formato × quantidade de equipes.</div>
+  const tk = t ? tnTok(t) : { enabled: false, amount: 0 };
+  tnModal(`<h2>${t ? 'Editar' : 'Novo'} campeonato</h2><div class="modal-sub">Validado pelo servidor: formato × quantidade de equipes. Use o botão ⤢ no topo para ampliar a janela.</div>
   <div class="grid-2"><div class="field"><label>Nome</label><input id="tf_name" value="${tnEsc(f.name || '')}" maxlength="60"></div><div class="field"><label>Sigla</label><input id="tf_tag" value="${tnEsc(f.tag || '')}" maxlength="10"></div>
   <div class="field"><label>Início</label><input type="date" id="tf_start" value="${tnEsc(f.start || '')}"></div><div class="field"><label>Término</label><input type="date" id="tf_end" value="${tnEsc(f.end || '')}"></div>
   <div class="field"><label>Premiação</label><input id="tf_prize" value="${tnEsc(f.prize || '')}" maxlength="200"></div><div class="field"><label>Imagem (link raw.githubusercontent.com)</label><input id="tf_image" value="${f.image && f.image.length < 400 ? tnEsc(f.image) : ''}"></div>
@@ -3844,8 +3935,10 @@ function tnFormModal(t) {
   <div class="field"><label>Swiss: rodadas / decisivas</label><div style="display:flex;gap:6px">${tnBoSel('tf_swd', sw.default, [1, 3])}${tnBoSel('tf_swc', sw.decider || 3, [1, 3, 5])}</div></div></div>
   <div class="field"><label>Descrição</label><textarea id="tf_desc" rows="2">${tnEsc(f.description || '')}</textarea></div><div class="field"><label>Regras</label><textarea id="tf_rules" rows="4">${tnEsc(f.rules || '')}</textarea></div>
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
-  <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><label><input type="checkbox" id="tf_tk" ${f.tokenPrize && f.tokenPrize.enabled ? 'checked' : ''}> 🪙 Tokens ao campeão</label><input type="number" id="tf_tka" min="1" style="width:110px" value="${f.tokenPrize && f.tokenPrize.amount || ''}" placeholder="Qtd por jogador"></div>
-  <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`);
+  <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar Tokens ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="Qtd por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (1 Token = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
+  <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`, 'tn-form');
+  const tkc = document.getElementById('tf_tk'), tka = document.getElementById('tf_tka');
+  if (tkc) tkc.addEventListener('change', () => { tka.disabled = !tkc.checked; document.getElementById('tf_tkbox').classList.toggle('on', tkc.checked); if (tkc.checked) tka.focus(); });
 }
 function tnCollectForm() {
   const p = tnV('tf_preset'), d = +tnV('tf_bod'), s = +tnV('tf_bos'), fi = +tnV('tf_bof'), n = +tnV('tf_n'), reset = tnV('tf_reset');
@@ -3895,9 +3988,18 @@ document.addEventListener('click', async ev => {
   else if (act === 'tab') { TN.tab = a; renderTab(); }
   else if (act === 'stage') { TN.stage = +a; renderTab(); }
   else if (act === 'close') tnClose();
+  else if (act === 'expand') tnToggleWide();
   else if (act === 'new') tnFormModal(null);
   else if (act === 'edit' && t) tnFormModal(t);
-  else if (act === 'saveform') { const body = tnCollectForm(); const r = a ? await tnCall('update', { ...body, id: a }) : await tnCall('create', body); if (done(r) && r.id) { TN.sel = r.id; renderTab(); } }
+  else if (act === 'saveform') {
+    const body = tnCollectForm();
+    if (body.tokens.enabled && !(Math.floor(body.tokens.amount) >= 1 && body.tokens.amount <= 1000000)) return showToast('Informe quantos Tokens o vencedor vai ganhar (mínimo 1).');
+    body.tokens.amount = Math.floor(body.tokens.amount) || 0;
+    const r = a ? await tnCall('update', { ...body, id: a }) : await tnCall('create', body);
+    if (done(r)) { await tnpSetCfg(r.id || a, body.tokens); if (r.id) TN.sel = r.id; renderTab(); }
+  }
+  else if (act === 'tkrelease' && t) await tnTokenRelease(t);
+  else if (act === 'tkdefine' && t) await tnTokenDefine(t);
   else if (act === 'register') tnRegModal();
   else if (act === 'addteam') tnAddTeamModal();
   else if (act === 'doreg' || act === 'doadd') {
@@ -5294,7 +5396,7 @@ async function init(){
       return;
     }
     currentPlayerId = user.uid;
-    try{ await mkLoadWallet(); await claimEventTokens(events); }catch(e){ console.error(e); }
+    try{ await mkLoadWallet(); await claimEventTokens(events); await tnClaimAll(); }catch(e){ console.error(e); }
     if(activeTab === 'moderacao' && userProfile.role !== 'moderator') activeTab = 'ranking';
     steamHandleReturn();
     render();
