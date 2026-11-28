@@ -1788,6 +1788,9 @@ const REGION_NAMES = {NA:"América do Norte", CAM:"América Central e Caribe", S
 const REGIONS = Object.keys(REGION_NAMES);
 function regionLabel(c){ return c + " · " + REGION_NAMES[c]; }
 let rankRegion = 'all';
+let rankPage = 1;
+let rankPageSize = 250;
+const RANK_PAGE_SIZES = [100, 250, 500, 700, 1000];
 const MAPS = ["Dust II","Mirage","Inferno","Nuke","Overpass","Ancient","Anubis","Vertigo","Train","Cache","Cobblestone"];
 
 const ICONS = {
@@ -2300,9 +2303,13 @@ function render(){
   document.querySelectorAll('.dock-btn').forEach(btn => {
     btn.addEventListener('click', () => { activeTab = btn.dataset.tab; render(); });
   });
-  document.querySelectorAll('.mode-chip').forEach(chip => {
-    chip.addEventListener('click', () => { viewMode = chip.dataset.mode; render(); });
+  document.querySelectorAll('.mode-chip[data-mode]').forEach(chip => {
+  chip.addEventListener('click', () => {
+    viewMode = chip.dataset.mode;
+    rankPage = 1;
+    render();
   });
+});
 
   bindDesktopApp();
   renderTab();
@@ -2328,7 +2335,37 @@ function renderTab(){
   if(activeTab === 'mapchooser') attachMapChooserEvents();
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
-  document.querySelectorAll('[data-region]').forEach(chip => chip.addEventListener('click', () => { rankRegion = chip.dataset.region; renderTab(); }));
+  document.querySelectorAll('[data-region]').forEach(chip =>
+  chip.addEventListener('click', () => {
+    rankRegion = chip.dataset.region;
+    rankPage = 1;
+    renderTab();
+  })
+);
+
+// Seletor de quantidade por página
+const rankSizeSelect = document.getElementById('rankPageSize');
+
+if(rankSizeSelect){
+  rankSizeSelect.addEventListener('change', () => {
+    rankPageSize = Number(rankSizeSelect.value);
+    rankPage = 1;
+    renderTab();
+  });
+}
+
+// Navegação entre páginas
+document.querySelectorAll('[data-rank-page]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    if(btn.dataset.rankPage === 'prev'){
+      rankPage--;
+    } else if(btn.dataset.rankPage === 'next'){
+      rankPage++;
+    }
+
+    renderTab();
+  });
+});
   const regionSel = document.getElementById('regionSelect');
   if(regionSel) regionSel.addEventListener('change', async () => {
     const region = regionSel.value;
@@ -2712,6 +2749,46 @@ function rankingHTML(){
     ordered = chRows.concat(l10, rest);
   }
   const leader = isElo ? chRows[0] : filtered[0];
+  // PAGINAÇÃO DO RANKING
+const totalPages = Math.max(1, Math.ceil(ordered.length / rankPageSize));
+
+rankPage = Math.min(Math.max(1, rankPage), totalPages);
+
+const pageStart = (rankPage - 1) * rankPageSize;
+const pageRows = ordered.slice(pageStart, pageStart + rankPageSize);
+const pageEnd = Math.min(pageStart + pageRows.length, ordered.length);
+
+const paginationHTML = `
+  <div class="region-row" style="justify-content:space-between; margin:18px 0;">
+    <span class="empty-note">
+      Mostrando ${pageStart + 1}–${pageEnd} de ${ordered.length} jogadores
+    </span>
+
+    <select id="rankPageSize" aria-label="Jogadores por página">
+      ${RANK_PAGE_SIZES.map(n =>
+        `<option value="${n}" ${rankPageSize === n ? 'selected' : ''}>
+          ${n} por página
+        </option>`
+      ).join('')}
+    </select>
+  </div>
+
+  <div class="mode-chips" style="justify-content:center; margin-top:16px;">
+    <button class="secondary small" data-rank-page="prev"
+      ${rankPage <= 1 ? 'disabled' : ''}>
+      ← Anterior
+    </button>
+
+    <span class="mode-chip active">
+      Página ${rankPage} de ${totalPages}
+    </span>
+
+    <button class="secondary small" data-rank-page="next"
+      ${rankPage >= totalPages ? 'disabled' : ''}>
+      Próxima →
+    </button>
+  </div>
+`;
   const regionChips = `<div class="mode-chips"><div class="mode-chip ${rankRegion==='all'?'active':''}" data-region="all">Todas as regiões</div>${REGIONS.map(r => `<div class="mode-chip ${rankRegion===r?'active':''}" data-region="${r}">${regionLabel(r)}</div>`).join('')}</div>`;
   const myTop = (isElo && posMap.has(currentPlayerId)) ? topBucket(posMap.get(currentPlayerId)) : null;
   const chList = isElo ? (() => {
@@ -2734,8 +2811,8 @@ function rankingHTML(){
 
   if(filtered.length === 0) return `<div class="panel"><h2>Ranking <span class="sub">${cfg.label}</span></h2>${regionChips}${hero}${chList}<p class="empty-note">Nenhum jogador com partidas aprovadas neste modo ainda.</p></div>`;
 
-  const rows = ordered.map((r, i) => {
-    let metricCols, posCell = i + 1, rowCls = '';
+  const rows = pageRows.map((r, i) => {
+    let metricCols, posCell = pageStart + i + 1, rowCls = '';
     if(isElo){
       const posCh = posMap.get(r.p.id);
       const locked = !r.s.calibrating && isEloHidden(r.s.elo);
@@ -2765,6 +2842,7 @@ function rankingHTML(){
       ${regionChips}
       ${hero}
       ${chList}
+      ${paginationHTML}
       <table>
         <thead><tr><th>#</th>${headCols}</tr></thead>
         <tbody>${rows}</tbody>
