@@ -1488,6 +1488,8 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .tn-modal.tn-wide textarea{min-height:140px}
 .tn-modal .field input,.tn-modal .field select,.tn-modal .field textarea{width:100%}
 .tn-imgup{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tn-imgprev{width:120px;height:68px;border:1px dashed var(--line);border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--muted);font-size:11px}.tn-imgprev img{width:100%;height:100%;object-fit:cover}.tn-imgbtns{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0;flex:1}.tn-imgbtns input[type=file]{font-size:12px}
+.toast{z-index:600!important}
+.tn-err{display:none;margin-top:12px;padding:10px 12px;border:1px solid var(--red);border-radius:8px;background:rgba(255,59,63,.12);color:#fff;font-size:13px}
 .tn-tkbox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
 .tn-tkbox.on{border-color:var(--orange)}.tn-tkbox label{display:flex;gap:8px;align-items:center;cursor:pointer;font-weight:600}.tn-tkbox input[type=number]{width:140px}
 @media(min-width:900px){.tn-modal.tn-form .grid-2{grid-template-columns:repeat(3,1fr)}.tn-modal.tn-form.tn-wide .grid-2{grid-template-columns:repeat(4,1fr)}}.tn-vs{display:flex;align-items:center;justify-content:space-around;gap:10px;margin:14px 0}.tn-side{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.tn-side .tn-logo{width:44px;height:44px}.tn-big{font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700}
@@ -3680,9 +3682,9 @@ async function tnCall(act, body) {
   try {
     const r = await fetch(STEAM_WORKER + '/tn/' + act, { method: 'POST', headers: { ...(await steamAuthHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) { showToast(d.error || 'Erro ' + r.status); return null; }
+    if (!r.ok || !d.ok) { TN.lastErr = d.error || ('Erro ' + r.status); showToast(TN.lastErr); return null; }
     return d;
-  } catch (e) { showToast(e.message || 'Falha de rede'); return null; }
+  } catch (e) { TN.lastErr = e.message || 'Falha de rede'; showToast(TN.lastErr); return null; }
 }
 // ---- Tokens do campeão (config + entrega ficam em brcsgo:tnprizes; também lê tokenPrize do Worker, se existir) ----
 const TNP = { data: {}, loaded: false, auto: {} };
@@ -3828,7 +3830,7 @@ window.addEventListener('resize', () => tnDraw());
 function tnStatusPill(t) { return t.status === 'live' ? '<span class="ev-status live">Ao vivo</span>' : t.status === 'finished' ? '<span class="ev-status finished">Encerrado</span>' : t.regOpen ? '<span class="ev-status upcoming">Inscrições abertas</span>' : '<span class="ev-status upcoming">Em breve</span>'; }
 function tnCard(s) {
   return `<div class="tn-card" data-tn="open" data-a="${tnEsc(s.id)}">
-    <div class="tn-cardimg">${s.image ? `<img src="${tnEsc(s.image)}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
+    <div class="tn-cardimg">${(s.image || (tnImgEnsure(s.id), tnImgGet(s.id))) ? `<img src="${tnEsc(s.image || tnImgGet(s.id))}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
     <div class="tn-cardb"><div class="tn-ct">${tnEsc(s.name)}</div>
     <div class="ev-meta"><span>Formato <b>${tnEsc((s.format || '').split(' → ').map(f => TN_FMT[f] || f).join(' → '))}</b></span><span>Equipes <b>${s.teams}/${s.max}</b></span>${s.start ? `<span>Início <b>${tnEsc(s.start)}</b></span>` : ''}</div>
     ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
@@ -3856,7 +3858,7 @@ function tnDetailHTML(id) {
   if (mod && t.status === 'upcoming') acts.push('<button class="primary" data-tn="start">Iniciar campeonato</button>');
   const stIdx = TN.stage != null && t.stages[TN.stage] ? TN.stage : t.cur;
   return `<div class="event-detail-hero"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
-    <div style="display:flex;gap:16px;align-items:center">${t.image ? `<img class="tn-hero-img" src="${tnEsc(t.image)}" alt="">` : ''}<div>
+    <div style="display:flex;gap:16px;align-items:center">${(t.image || (tnImgEnsure(t.id), tnImgGet(t.id))) ? `<img class="tn-hero-img" src="${tnEsc(t.image || tnImgGet(t.id))}" alt="">` : ''}<div>
       ${t.tag ? `<div class="ev-sigla" style="display:inline-block;margin-bottom:8px">${tnEsc(t.tag)}</div>` : ''}<h1>${tnEsc(t.name)}</h1><div class="hero-sub">${tnEsc(t.description || '')}</div>
       <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>🪙 Tokens ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${acts.join('')}</div></div></div>
@@ -3926,7 +3928,7 @@ function tnFormModal(t) {
   const c0 = t && t.stagesCfg ? t.stagesCfg : null, locked = !!(t && t.stages && t.stages.length), f = t || {};
   const preset = c0 ? (c0.length === 2 ? 'swiss+single' : c0[0].type) : 'single', bo = c0 ? c0[c0.length - 1].bo : { default: 1, semi: 3, final: 5 }, sw = c0 && c0[0].type === 'swiss' ? c0[0].bo : { default: 1, decider: 3 };
   const tk = t ? tnTok(t) : { enabled: false, amount: 0 };
-  TN_IMG = f.image || '';
+  TN_IMG = f.image || (f.id ? tnImgGet(f.id) : '');
   tnModal(`<h2>${t ? 'Editar' : 'Novo'} campeonato</h2><div class="modal-sub">Validado pelo servidor: formato × quantidade de equipes. Use o botão ⤢ no topo para ampliar a janela.</div>
   <div class="grid-2"><div class="field"><label>Nome</label><input id="tf_name" value="${tnEsc(f.name || '')}" maxlength="60"></div><div class="field"><label>Sigla</label><input id="tf_tag" value="${tnEsc(f.tag || '')}" maxlength="10"></div>
   <div class="field"><label>Início</label><input type="date" id="tf_start" value="${tnEsc(f.start || '')}"></div><div class="field"><label>Término</label><input type="date" id="tf_end" value="${tnEsc(f.end || '')}"></div>
@@ -3936,14 +3938,32 @@ function tnFormModal(t) {
   <div class="field"><label>Séries (rodadas) / semi / final</label><div style="display:flex;gap:6px">${tnBoSel('tf_bod', bo.default)}${tnBoSel('tf_bos', bo.semi || 3)}${tnBoSel('tf_bof', bo.final || 3)}</div></div>
   <div class="field"><label>Swiss: rodadas / decisivas</label><div style="display:flex;gap:6px">${tnBoSel('tf_swd', sw.default, [1, 3])}${tnBoSel('tf_swc', sw.decider || 3, [1, 3, 5])}</div></div></div>
   <div class="field"><label>Descrição</label><textarea id="tf_desc" rows="2">${tnEsc(f.description || '')}</textarea></div><div class="field"><label>Regras</label><textarea id="tf_rules" rows="4">${tnEsc(f.rules || '')}</textarea></div>
+  ${locked ? '' : `<div class="field"><label>${t ? 'Adicionar mais equipes' : 'Equipes participantes'} (uma por linha)</label><textarea id="tf_teams" rows="5" placeholder="Nome da equipe&#10;Outra equipe: nick1, nick2, nick3"></textarea><small style="color:var(--muted)">Opcional. Depois dos dois pontos você pode listar os jogadores (usado para entregar os Tokens ao campeão). Também dá pra adicionar na aba Equipes.</small></div>`}
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
   <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar Tokens ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="Qtd por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (1 Token = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
+  <div class="tn-err" id="tf_err" role="alert"></div>
   <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`, 'tn-form');
   tnImgPrev();
   const tkc = document.getElementById('tf_tk'), tka = document.getElementById('tf_tka');
   if (tkc) tkc.addEventListener('change', () => { tka.disabled = !tkc.checked; document.getElementById('tf_tkbox').classList.toggle('on', tkc.checked); if (tkc.checked) tka.focus(); });
 }
 let TN_IMG = '';
+const TNI = {};
+function tnImgGet(id) { const v = TNI[id]; return typeof v === 'string' && /^data:image\/(png|jpeg|webp);base64,/.test(v) ? v : ''; }
+function tnImgEnsure(id) {
+  if (!id || TNI[id] !== undefined || typeof loadShared !== 'function') return; TNI[id] = null;
+  loadShared('brcsgo:tnimg:' + id).then(v => { TNI[id] = typeof v === 'string' ? v : ''; if (TNI[id]) tnRefresh(); }).catch(() => { TNI[id] = ''; });
+}
+async function tnImgSave(id, data) { TNI[id] = data || ''; await saveShared('brcsgo:tnimg:' + id, data || ''); }
+function tnParseTeams(txt) {
+  const out = [], seen = new Set();
+  String(txt || '').split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+    const i = l.indexOf(':');
+    const items = i > 0 ? [[l.slice(0, i), l.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean)]] : l.split(',').map(x => [x, []]);
+    items.forEach(([n, members]) => { const name = n.trim().slice(0, 32), k = name.toLowerCase(); if (name && !seen.has(k)) { seen.add(k); out.push({ name, tag: '', logo: '', members }); } });
+  });
+  return out;
+}
 const tnImgOk = v => /^(https:\/\/raw\.githubusercontent\.com\/|data:image\/(png|jpeg|webp);base64,)/.test(v || '');
 function tnImgPrev() {
   const el = document.getElementById('tf_imgprev'); if (!el) return;
@@ -4029,11 +4049,26 @@ document.addEventListener('click', async ev => {
   else if (act === 'new') tnFormModal(null);
   else if (act === 'edit' && t) tnFormModal(t);
   else if (act === 'saveform') {
-    const body = tnCollectForm();
-    if (body.tokens.enabled && !(Math.floor(body.tokens.amount) >= 1 && body.tokens.amount <= 1000000)) return showToast('Informe quantos Tokens o vencedor vai ganhar (mínimo 1).');
+    const err = m => { const e = document.getElementById('tf_err'); if (e) { e.textContent = m; e.style.display = 'block'; } showToast(m); };
+    const body = tnCollectForm(), teams = tnParseTeams(tnV('tf_teams'));
+    if (!String(body.name).trim()) return err('Informe o nome do campeonato.');
+    if (body.tokens.enabled && !(Math.floor(body.tokens.amount) >= 1 && body.tokens.amount <= 1000000)) return err('Informe quantos Tokens o vencedor vai ganhar (mínimo 1).');
+    if (!a && teams.length > body.teamCount) return err('Você listou ' + teams.length + ' equipes, mas o campeonato tem ' + body.teamCount + ' vagas. Aumente o "Nº de equipes" ou remova algumas.');
     body.tokens.amount = Math.floor(body.tokens.amount) || 0;
+    const fileImg = body.image && body.image.startsWith('data:') ? body.image : '';
+    if (fileImg) body.image = '';            // o Worker só recebe link; o arquivo fica guardado à parte
+    b.disabled = true; const old = b.textContent; b.textContent = 'Salvando…';
     const r = a ? await tnCall('update', { ...body, id: a }) : await tnCall('create', body);
-    if (done(r)) { await tnpSetCfg(r.id || a, body.tokens); if (r.id) TN.sel = r.id; renderTab(); }
+    b.disabled = false; b.textContent = old;
+    if (!r) return err(TN.lastErr || 'Não foi possível salvar o campeonato.');
+    const tid = r.id || a;
+    try { await tnpSetCfg(tid, body.tokens); if (fileImg || a) await tnImgSave(tid, fileImg); } catch (e) { console.error(e); }
+    let fail = 0;
+    for (const tm of teams) { if (!(await tnCall('team', { id: tid, op: 'add', team: tm }))) fail++; }
+    tnClose();
+    if (teams.length) showToast(fail ? (teams.length - fail) + ' equipe(s) adicionada(s); ' + fail + ' falharam (' + (TN.lastErr || 'erro') + ').' : teams.length + ' equipe(s) adicionada(s).');
+    else showToast(a ? 'Campeonato salvo.' : 'Campeonato criado!');
+    if (r.id) TN.sel = r.id; renderTab();
   }
   else if (act === 'tkrelease' && t) await tnTokenRelease(t);
   else if (act === 'tkdefine' && t) await tnTokenDefine(t);
