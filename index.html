@@ -2745,7 +2745,7 @@ function rankingHTML(){
         : `<span class="mini-badge" style="background:none">${tierIconSVG(t, 28)}</span>`;
       const tierName = r.s.calibrating ? `Calibrando (${r.s.total}/10)` : (t.challenger ? `Challenger${topPillHTML(t.top)}` : t.name);
       if(posCh){ posCell = '#' + posCh; rowCls = 'is-challenger'; } else if(locked){ posCell = '—'; }
-      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
+      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td class="mono">${posCh ? Math.round(r.s.elo).toLocaleString('pt-BR') + ' pts' : '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
     } else if(cfg.rankBy === 'winRate'){
       metricCols = `<td class="name-cell">${r.p.name}</td><td>${r.s.winRate.toFixed(0)}%</td><td>${r.s.total}</td><td>${r.s.kills}</td><td>${r.s.pontos}</td>`;
     } else {
@@ -2755,7 +2755,7 @@ function rankingHTML(){
   }).join('');
 
   let headCols;
-  if(isElo) headCols = '<th>Jogador</th><th>Nível</th><th>Região</th><th>Partidas</th><th>Vitória %</th>';
+  if(isElo) headCols = '<th>Jogador</th><th>Nível</th><th>Região</th><th>Pontos de classificação</th><th>Partidas</th><th>Vitória %</th>';
   else if(cfg.rankBy === 'winRate') headCols = '<th>Jogador</th><th>Vitória %</th><th>Partidas</th><th>Kills</th><th>Pontos</th>';
   else headCols = '<th>Jogador</th><th>Kills Totais</th><th>Partidas</th><th>K/D</th><th>Pontos</th>';
 
