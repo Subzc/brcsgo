@@ -1536,6 +1536,7 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .mn{aspect-ratio:1;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);font-size:26px;cursor:pointer;padding:0}
 .mn.ok{background:rgba(60,220,140,.16);border-color:#3cdc8c}.mn.bm{background:rgba(255,60,80,.2);border-color:#ff3c50}
 .gm-res{text-align:center;font:700 20px 'Rajdhani',sans-serif}.gm-res.w{color:#7CFF9B}.gm-res.l{color:#ff6b78}
+.cr-qty{align-items:center}.cr-skip{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:var(--muted);cursor:pointer}.cr-w{color:#7CFF9B}.cr-l{color:#ff6b78}
 </style>
 <script>
 (function(){
@@ -5361,7 +5362,8 @@ const CR_EMB = {
  crown:(f) => `<path d="M-26 20-30-14-14 2 0-22 14 2 30-14 26 20Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><rect x="-26" y="23" width="52" height="7" rx="2" fill="${f}" stroke="#000" stroke-opacity=".5"/><circle cx="-30" cy="-16" r="3.4" fill="${f}"/><circle cx="0" cy="-24" r="3.4" fill="${f}"/><circle cx="30" cy="-16" r="3.4" fill="${f}"/>`
 };
 // ---- estado e telas ----
-let cr = { f:'all', sel:null, spin:false, strip:null, fx:null, cur:null, res:null, hist:[], tm:null };
+let cr = { qty:1, skip:false, multi:null, f:'all', sel:null, spin:false, strip:null, fx:null, cur:null, res:null, hist:[], tm:null };
+try{ cr.skip = localStorage.getItem('crSkip') === '1'; }catch(e){}
 function crWearRange(s){ const a = mkWearName(s.min), b = mkWearName(s.max); return a === b ? a : a + ' → ' + b; }
 function crShortName(it){ const p = it.name.split(' | '); return [p[0], p[1] || 'Vanilla']; }
 function crSc(d, x){ const s = x.it.s, p = crShortName(x.it); return `<div class="cr-sc" style="--rc:${crTC(d, x.t)}">${mkImgTag(s.img, x.it.name, s.cat, crTC(d, x.t))}<small>${mkE(p[0])}</small><b>${mkE(p[1])}</b></div>`; }
@@ -5382,19 +5384,20 @@ function crResHTML(r){
   const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), can = wallet.tokens >= d.price;
   return `<div class="cr-res" style="--rc:${mkE(crTC(d, r.t))}"><div class="cr-res-h">Você abriu: <b>${mkE(crTN(d, r.t))}</b></div>${mkItemCard(it, '', 'cr-res-item')}
     ${p.m > 1.5 ? `<div class="cr-flag">✦ ${mkE(p.n)} — pattern valorizado!</div>` : ''}${it.st ? '<div class="cr-flag st">StatTrak™</div>' : ''}
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(d.price)} T</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)} T</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(d.price * (cr.qty || 1))} T</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)} T</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 function crDetailHTML(d){
-  const can = wallet.tokens >= d.price, busy = cr.spin;
+  const q = cr.qty || 1, tot = d.price * q, can = wallet.tokens >= tot, busy = cr.spin;
   const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(d.p[i] * 100).toFixed(2)}%</td><td>${a.length}</td></tr>` : '').join('');
   const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(d.p[i] * 100).toFixed(2)}%</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
   const stage = busy && cr.strip ? `<div class="cr-stage" id="crView"><div class="cr-mark"></div><div class="cr-track" id="crTrack" style="${cr.fx != null ? 'transform:translateX(-' + cr.fx + 'px)' : ''}">${cr.strip.map(x => crSc(d, x)).join('')}</div></div>` : '';
-  const res = !busy && cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : '';
+  const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
   const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))} T</span>`).join('')}</div>` : '';
   return `<button class="secondary small" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
   <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND[d.kind]}</span><h3>${mkE(d.n)}</h3><p class="mk-meta">${mkE(d.d)}</p>
     <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th></tr>${odds}</table>
-    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir caixa · ' + mkFmt(d.price) + ' T' : 'Faltam ' + mkFmt(d.price - wallet.tokens) + ' T')}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
+    <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
+    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) + ' T' : 'Faltam ' + mkFmt(tot - wallet.tokens) + ' T')}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
 function cratesHTML(){
@@ -5420,18 +5423,34 @@ function crAnimate(){
 }
 function crFinish(){
   if(!cr.spin || !cr.cur) return;
-  const r = cr.cur; cr.spin = false; cr.fx = null; cr.strip = null; cr.res = r; cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop();
+  const r = cr.cur; cr.spin = false; cr.fx = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
   if(activeTab === 'crates'){ renderTab(); if(window.SFX) window.SFX.play(r.d.kind === 'knife' || r.t >= 2 ? 'upWin' : 'confirm'); }
 }
 async function crOpen(){
   const d = cr.sel ? crGet(cr.sel) : null; if(!d || cr.spin) return;
-  if(wallet.tokens < d.price){ showToast('Tokens insuficientes: faltam ' + mkFmt(d.price - wallet.tokens) + ' Tokens.'); return; }
-  cr.spin = true; cr.res = null; cr.fx = null;
-  const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st);
-  wallet.tokens = Math.round((wallet.tokens - d.price) * 100) / 100; wallet.inv.push(inv);
-  cr.cur = { d, it:r.it, t:r.t, inv }; cr.strip = crStrip(d, r);
+  const q = cr.qty || 1, tot = d.price * q;
+  if(wallet.tokens < tot){ showToast('Tokens insuficientes: faltam ' + mkFmt(tot - wallet.tokens) + ' Tokens.'); return; }
+  const rs = [];
+  for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv); }
+  wallet.tokens = Math.round((wallet.tokens - tot) * 100) / 100;
+  const best = rs.reduce((a, b) => mkItemVal(b.inv) > mkItemVal(a.inv) ? b : a);
+  cr.res = null; cr.fx = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
+  if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
   try{ await mkSave(); }catch(e){ console.error(e); }
-  renderTab();
+  if(cr.skip){ cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab(); if(window.SFX) window.SFX.play(best.t >= 2 || d.kind === 'knife' ? 'upWin' : 'confirm'); return; }
+  cr.spin = true; cr.cur = best; cr.strip = crStrip(d, best); renderTab();
+}
+function crMultiHTML(m){
+  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= m.d.price * (cr.qty || 1);
+  const rows = live.slice().sort((a, b) => mkItemVal(b.inv) - mkItemVal(a.inv)).map(r => mkItemCard(r.inv, '', '')).join('');
+  return `<div class="cr-res" style="--rc:#e4ae39"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)} T</b> · <b class="${diff >= 0 ? 'cr-w' : 'cr-l'}">${diff >= 0 ? '+' : ''}${mkFmt(diff)} T</b> (custo ${mkFmt(m.cost)} T)</div><div class="mk-grid">${rows}</div>
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(m.d.price * (cr.qty || 1))} T</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)} T</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+}
+async function crSellAll(){
+  const m = cr.multi; if(!m || cr.spin) return; const ids = new Set(m.list.map(r => r.inv.u)); let g = 0;
+  wallet.inv.forEach(i => { if(ids.has(i.u)) g += mkItemVal(i) * MK.SELL; });
+  wallet.inv = wallet.inv.filter(i => !ids.has(i.u)); wallet.tokens = Math.round((wallet.tokens + g) * 100) / 100;
+  cr.hist = cr.hist.filter(h => !ids.has(h.inv.u)); cr.multi = null; await mkSave(); showToast('Skins vendidas por ' + mkFmt(g) + ' T.'); renderTab();
 }
 async function crSellRes(){
   const r = cr.res; if(!r || cr.spin) return; const it = wallet.inv.find(i => i.u === r.inv.u); if(!it){ cr.res = null; renderTab(); return; }
@@ -5442,10 +5461,12 @@ function attachCratesEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
   on('[data-crf]', 'click', e => { cr.f = e.currentTarget.dataset.crf; renderTab(); });
-  on('[data-crate]', 'click', e => { cr.sel = e.currentTarget.dataset.crate; cr.res = null; renderTab(); window.scrollTo(0, 0); });
-  on('#crBack', 'click', () => { if(cr.spin) return; cr.sel = null; cr.res = null; renderTab(); });
+  on('[data-crate]', 'click', e => { cr.sel = e.currentTarget.dataset.crate; cr.res = null; cr.multi = null; renderTab(); window.scrollTo(0, 0); });
+  on('#crBack', 'click', () => { if(cr.spin) return; cr.sel = null; cr.res = null; cr.multi = null; renderTab(); });
   on('[data-cropen]', 'click', crOpen);
-  on('#crSell', 'click', crSellRes);
+  on('#crSell', 'click', crSellRes); on('#crSellAll', 'click', crSellAll);
+  on('[data-crq]', 'click', e => { if(cr.spin) return; cr.qty = +e.currentTarget.dataset.crq; renderTab(); });
+  on('#crSkip', 'change', e => { cr.skip = e.target.checked; try{ localStorage.setItem('crSkip', cr.skip ? '1' : '0'); }catch(x){} });
   on('#crInv', 'click', () => { activeTab = 'inventario'; render(); });
 }
 
