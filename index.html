@@ -4671,6 +4671,7 @@ const MK_SPEC = [
 ];
 const MK_NS = {};
 function mkNeutralSeed(name){ if(MK_NS[name]) return MK_NS[name]; let sd = 1; while(sd < 400 && mkPat(name, sd).m !== 1) sd++; return (MK_NS[name] = sd); }
+function mkHigh(s){ return mkPrice(s.base, s.name, s.min, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); }
 function mkSq(s, q){ return (s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : '')).toLowerCase().indexOf(q) >= 0; }
 function mkKindOk(s, k){ return !k || (k === 'rare' && !!s.rare) || (k === 'sv' && !!s.svEv) || (k === 'st' && s.st && !s.svEv) || (k === 'elite' && !!s.elite); }
 function mkTagHTML(s){
@@ -4891,7 +4892,7 @@ function mkPat(name, seed){
   return { n:'Padrão', m:1 };
 }
 const MK_ELN = { 'AWP | Gungnir':1200, 'AWP | Dragon Lore':800, 'AWP | Medusa':350, 'M4A4 | Howl':60, 'AK-47 | Fire Serpent':100 };
-const MK_ELS = { 'AK-47 | Case Hardened': { 661:100, 670:25, 321:15, 955:10 } };
+const MK_ELS = { 'AK-47 | Case Hardened': { 661:105, 670:25, 321:15, 955:10 } };
 function mkEl(n, sd){ const nm = String(n).replace(/^(Souvenir |StatTrak™ )/, ''); return (MK_ELN[nm] || 1) * ((MK_ELS[nm] && MK_ELS[nm][sd]) || 1); }
 function mkPrice(base, name, f, seed, st, sv){
   return Math.max(1, Math.round(base * mkWearMult(f) * mkPat(name, seed).m * mkEl(name, seed) * (st ? 1.6 : 1) * (sv ? (MK_SV_EV[sv] || 2) : 1)));
@@ -4934,7 +4935,7 @@ function mkSkinGrid(){
     <select id="mkRar"><option value="">Toda raridade</option>${opt(rars, mk.rar)}</select>
     <select id="mkSort"><option value="asc" ${mk.sort==='asc'?'selected':''}>Menor preço</option><option value="desc" ${mk.sort==='desc'?'selected':''}>Maior preço</option></select></div>
     <div class="mk-count">${list.length} skins</div>
-    <div class="mk-grid">${list.slice(0, mk.n).map(s => `<button class="mk-card" data-skin="${mkE(s.id)}" type="button" style="--rc:${mkE(s.col)}">${mkImgTag(s.img, s.name, s.cat, s.col)}<span class="mk-n">${mkE(s.name)}</span>${mkTagHTML(s)}<span class="mk-p">${s.sp ? '' : 'a partir de '}<b>${mkFmt(s.low)}</b> T</span></button>`).join('')}</div>
+    <div class="mk-grid">${list.slice(0, mk.n).map(s => `<button class="mk-card" data-skin="${mkE(s.id)}" type="button" style="--rc:${mkE(s.col)}">${mkImgTag(s.img, s.name, s.cat, s.col)}<span class="mk-n">${mkE(s.name)}</span>${mkTagHTML(s)}<span class="mk-p">${s.elite ? '<b>' + mkFmt(s.low) + '</b> – <b>' + mkFmt(mkHigh(s)) + '</b>' : (s.sp ? '' : 'a partir de ') + '<b>' + mkFmt(s.low) + '</b>'} T</span></button>`).join('')}</div>
     ${list.length > mk.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" id="mkMore" type="button">Carregar mais</button></div>' : ''}`;
 }
 function mercadoHTML(){
