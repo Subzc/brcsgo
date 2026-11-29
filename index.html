@@ -4671,6 +4671,7 @@ const MK_SPEC = [
 ];
 const MK_NS = {};
 function mkNeutralSeed(name){ if(MK_NS[name]) return MK_NS[name]; let sd = 1; while(sd < 400 && mkPat(name, sd).m !== 1) sd++; return (MK_NS[name] = sd); }
+function mkSq(s, q){ return (s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : '')).toLowerCase().indexOf(q) >= 0; }
 function mkKindOk(s, k){ return !k || (k === 'rare' && !!s.rare) || (k === 'sv' && !!s.svEv) || (k === 'st' && s.st && !s.svEv) || (k === 'elite' && !!s.elite); }
 function mkTagHTML(s){
   if(s.sp) return `<span class="mk-tag" style="--tc:${mkE(s.col)}">${mkE(s.sp.tag)} #${s.sp.seed}</span>`;
@@ -4921,7 +4922,7 @@ function mkSkinGrid(){
   if(skinErr) return `<div class="panel"><p>Não foi possível carregar o catálogo de skins.</p><button class="secondary small" id="mkRetry" type="button">Tentar de novo</button></div>`;
   if(!skinDB) return `<div class="panel"><p>Carregando todas as skins do CS2…</p></div>`;
   const q = mk.q.trim().toLowerCase();
-  let list = skinDB.filter(s => (!q || s.name.toLowerCase().indexOf(q) >= 0) && (!mk.cat || s.cat === mk.cat) && (!mk.rar || s.rar === mk.rar) && mkKindOk(s, mk.kind));
+  let list = skinDB.filter(s => (!q || mkSq(s, q)) && (!mk.cat || s.cat === mk.cat) && (!mk.rar || s.rar === mk.rar) && mkKindOk(s, mk.kind));
   list.sort((a,b) => mk.sort === 'asc' ? a.low - b.low : b.low - a.low);
   const cats = Array.from(new Set(skinDB.map(s => s.cat))).sort(), rars = Array.from(new Set(skinDB.map(s => s.rar))).filter(Boolean).sort();
   const opt = (arr, cur, lab) => arr.map(v => `<option value="${mkE(v)}" ${cur === v ? 'selected' : ''}>${mkE(lab ? lab(v) : v)}</option>`).join('');
@@ -4972,7 +4973,7 @@ function mkUpState(){
 function upgraderHTML(){
   if(!skinDB) return mkSkinGrid();
   const u = mkUpState(), circ = 2*Math.PI*88, q = mk.tq.trim().toLowerCase(), sel = new Set(mk.tgs.map(x => x.id));
-  let tl = skinDB.filter(s => !sel.has(s.id) && (!q || s.name.toLowerCase().indexOf(q) >= 0) && (!mk.tcat || s.cat === mk.tcat) && mkKindOk(s, mk.tk)).map(s => ({ s, v:mkTargetVal(s, mkBestWear(s)) }));
+  let tl = skinDB.filter(s => !sel.has(s.id) && (!q || mkSq(s, q)) && (!mk.tcat || s.cat === mk.tcat) && mkKindOk(s, mk.tk)).map(s => ({ s, v:mkTargetVal(s, mkBestWear(s)) }));
   if(u.sv > 0){ if(mk.tm) tl = tl.filter(x => x.v >= u.sv * mk.tm * 0.6 && x.v <= u.sv * mk.tm * 1.6); else tl = tl.filter(x => x.v >= u.sv * 0.3); }
   tl.sort((a,b) => mk.ts === 'asc' ? a.v - b.v : b.v - a.v);
   const found = tl.length; tl = tl.slice(0, 30);
