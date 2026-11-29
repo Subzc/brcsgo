@@ -2425,7 +2425,18 @@ function render(){
   renderTab();
 }
 
+let rtLast = null;
 function renderTab(){
+  const el = document.getElementById('tabContent'), same = el && rtLast === activeTab;
+  if(!same){ renderTabRaw(); rtLast = activeTab; return; }
+  const y = window.scrollY, sel = '.up-list,.up-tgs,.mk-grid,.cr-hist,.up-got', inner = Array.from(el.querySelectorAll(sel)).map(n => n.scrollTop);
+  el.style.minHeight = el.offsetHeight + 'px';
+  renderTabRaw();
+  el.querySelectorAll(sel).forEach((n, i) => { if(inner[i]) n.scrollTop = inner[i]; });
+  window.scrollTo({ top:y, left:0, behavior:'instant' });
+  el.style.minHeight = '';
+}
+function renderTabRaw(){
   if(activeTab === 'moderacao' && (!userProfile || userProfile.role !== 'moderator')) activeTab = 'ranking';
   if(activeTab === 'registrar') activeTab = 'perfil';
   const el = document.getElementById('tabContent');
