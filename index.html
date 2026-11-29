@@ -1513,6 +1513,29 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .acc-reset{width:100%;margin-top:12px;padding:8px;border-radius:8px;border:1px solid var(--line-strong);background:transparent;color:#F4F4F5;font-size:12px;cursor:pointer}
 .acc-reset:hover{border-color:var(--accent);color:var(--accent)}
 @media (max-width:820px){.acc-w{bottom:104px;left:10px}}
+/* ===== caixas v2 + modos extras ===== */
+.cr-card{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c1) 42%,#0b0b0e),#0b0b0e 72%)!important;border:1px solid color-mix(in srgb,var(--c2) 45%,transparent)!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 12px 34px -14px var(--c1);transition:transform .2s,box-shadow .2s}
+.cr-card:hover{transform:translateY(-6px) scale(1.025);box-shadow:0 0 0 1px var(--c2),0 24px 48px -12px var(--c1)}
+.cr-art{filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}
+.cr-rays{transform-origin:120px 112px;animation:crSpin 28s linear infinite}@keyframes crSpin{to{transform:rotate(360deg)}}
+.cr-shine{animation:crShine 3.8s ease-in-out infinite}@keyframes crShine{0%,50%{transform:translateX(0)}100%{transform:translateX(380px)}}
+.cr-sp{transform-box:fill-box;transform-origin:center;animation:crTw 2.4s ease-in-out infinite}@keyframes crTw{50%{opacity:.15;transform:scale(.45)}}
+.cr-tag{position:absolute;top:9px;left:9px;z-index:2;padding:3px 8px;border-radius:4px;background:linear-gradient(135deg,var(--c2),var(--c1));color:#000;font:700 10px 'Rajdhani',sans-serif;letter-spacing:.14em;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.mk-sub{flex-wrap:wrap}
+.gm-box{display:grid;gap:14px;max-width:780px;margin:0 auto}
+.gm-bet{display:grid;gap:8px}.gm-bet label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.gm-bet input{max-width:200px}
+.gm-coin{width:150px;height:150px;border-radius:50%;margin:8px auto;display:grid;place-items:center;font:700 22px 'Rajdhani',sans-serif;letter-spacing:.1em;background:radial-gradient(circle at 35% 30%,#fff3b0,#e4ae39 45%,#7a5210);color:#2a1a02;box-shadow:0 0 40px rgba(228,174,57,.35),inset 0 0 0 6px rgba(0,0,0,.18)}
+.gm-coin.fl{animation:gmFlip 1.3s ease-in-out}@keyframes gmFlip{to{transform:rotateY(1800deg)}}
+.gm-crash{text-align:center;padding:30px;border:1px solid var(--line-strong);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.04),transparent)}
+.gm-crash b{display:block;font:700 68px 'Rajdhani',sans-serif;color:#7CFF9B}.gm-crash.bust b{color:#ff4d5e}.gm-crash small{color:var(--muted)}
+.gm-rou{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:10px;background:#0b0b0e}
+.gm-rtrack{display:flex;width:max-content}.gm-rtrack i{width:64px;height:64px;flex:none;display:grid;place-items:center;font:700 20px 'Rajdhani',sans-serif;font-style:normal;border-right:2px solid #0b0b0e;color:#fff}
+.rc-r{background:#c4122b}.rc-b{background:#26262c}.rc-g{background:#1fa152}.rcb-r.on{background:#c4122b!important}.rcb-g.on{background:#1fa152!important}
+.gm-rmark{position:absolute;left:50%;top:0;bottom:0;width:3px;background:#ffd86b;z-index:2;box-shadow:0 0 12px #ffd86b}
+.mn-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:420px;width:100%;margin:0 auto}
+.mn{aspect-ratio:1;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);font-size:26px;cursor:pointer;padding:0}
+.mn.ok{background:rgba(60,220,140,.16);border-color:#3cdc8c}.mn.bm{background:rgba(255,60,80,.2);border-color:#ff3c50}
+.gm-res{text-align:center;font:700 20px 'Rajdhani',sans-serif}.gm-res.w{color:#7CFF9B}.gm-res.l{color:#ff6b78}
 </style>
 <script>
 (function(){
@@ -4897,10 +4920,10 @@ function mkSkinGrid(){
     ${list.length > mk.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" id="mkMore" type="button">Carregar mais</button></div>' : ''}`;
 }
 function mercadoHTML(){
-  const tabs = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer']];
+  const tabs = GM_TABS;
   return `<div class="panel mk-wrap">${mkBar()}
     <div class="mk-sub">${tabs.map(t => `<button class="${mk.tab===t[0]?'on':''}" data-mktab="${t[0]}" type="button">${t[1]}</button>`).join('')}</div>
-    ${mk.tab === 'loja' ? mkSkinGrid() : mk.tab === 'changer' ? changerHTML() : upgraderHTML()}</div>`;
+    ${gmRoute()}</div>`;
 }
 function mkItemCard(it, extra, cls){
   const p = mkPat(it.n, it.sd);
@@ -5121,6 +5144,7 @@ function attachMarketEvents(){
   on('#chC', 'change', e => { mk.ch.cat = e.target.value; mk.ch.n = 36; renderTab(); });
   on('#chMore', 'click', () => { mk.ch.n += 36; renderTab(); });
   on('#chGo', 'click', mkChange);
+  gmAttach(on);
 }
 
 // ====================================================================
@@ -5129,8 +5153,8 @@ function attachMarketEvents(){
 const CR_ODDS_W = [79.92, 15.98, 3.2, 0.9], CR_ODDS_K = [55, 28, 13, 4];
 const CR_TN_W = ['Mil-Spec', 'Restricted', 'Classified', 'Covert'], CR_TC_W = ['#4b69ff', '#8847ff', '#d32ee6', '#eb4b4b'];
 const CR_TN_K = ['Básica', 'Clássica', 'Premium', 'Lendária'], CR_TC_K = ['#b9a46a', '#e4ae39', '#f5c24a', '#ffe08a'];
-const CR_KIND = { knife:'Somente facas', weapon:'Somente armas', theme:'Temática' };
-const CR_KIND_H = { knife:'Caixas de facas', weapon:'Caixas de armas', theme:'Caixas temáticas' };
+const CR_KIND = { knife:'Somente facas', glove:'Somente luvas', weapon:'Somente armas', theme:'Temática', classic:'Clássica' };
+const CR_KIND_H = { classic:'Caixas clássicas', theme:'Caixas temáticas', knife:'Caixas de facas', glove:'Caixas de luvas', weapon:'Caixas de armas' };
 const CR_WIN = 42, CR_LEN = 54, CR_D = 5.8, CR_EDGE = 1.08, CR_ST = 0.1;
 const CR_RAR = { c:'Consumer Grade', i:'Industrial Grade', m:'Mil-Spec Grade', r:'Restricted', l:'Classified', v:'Covert' };
 
@@ -5201,7 +5225,37 @@ const CR_DEFS = [
    list:`Galil AR|Tuxedo:m;CZ75-Auto|Tuxedo:m;Dual Berettas|Black Limba:m;Dual Berettas|Cartel:r;P250|Cartel:r;P250|Franklin:r;P2000|Scorpion:r;Dual Berettas|Hemoglobin:r;Sawed-Off|Highwayman:l;Desert Eagle|Conspiracy:l;Desert Eagle|Crimson Web:l;Five-SeveN|Triumvirate:l;Glock-18|Vogue:l;AK-47|Cartel:l;AK-47|Head Shot:l;Desert Eagle|Kumicho Dragon:l;USP-S|Kill Confirmed:v` },
  { id:'royal', kind:'theme', n:'Royal Court Case', s:'ROYAL COURT', sil:'chest', pat:'diamonds', em:'crown', c:['#1b0a33','#6a2bd1','#ffd86b'],
    d:'Só skins da realeza: reis, rainhas, imperadores, cavaleiros e ouro.',
-   list:`Sawed-Off|Yorick:r;Glock-18|Royal Legion:r;AUG|Aristocrat:r;Dual Berettas|Royal Consorts:l;M4A4|Royal Paladin:l;CZ75-Auto|Victoria:l;MAG-7|Praetorian:l;M4A1-S|Knight:v;AK-47|The Empress:v;M4A4|The Emperor:v;M4A1-S|Golden Coil:v;AWP|Queen's Gambit:v;AK-47|Gold Arabesque:v` }
+   list:`Sawed-Off|Yorick:r;Glock-18|Royal Legion:r;AUG|Aristocrat:r;Dual Berettas|Royal Consorts:l;M4A4|Royal Paladin:l;CZ75-Auto|Victoria:l;MAG-7|Praetorian:l;M4A1-S|Knight:v;AK-47|The Empress:v;M4A4|The Emperor:v;M4A1-S|Golden Coil:v;AWP|Queen's Gambit:v;AK-47|Gold Arabesque:v` },
+ { id:'starter', kind:'classic', tag:'INICIANTE', n:'Starter Case', s:'STARTER', sil:'crate', pat:'stripes', em:'star', c:['#10131a','#3d6fb0','#cfe3ff'],
+   d:'Caixa clássica e econômica para começar: skins acessíveis de todas as armas, com chance rara de Classified e Covert.',
+   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;MP9|Sand Dashed:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;AK-47|Safari Mesh:c;Nova|Polar Mesh:m;MP7|Anodized Navy:m;AK-47|Slate:m;AK-47|Elite Build:m;M4A4|Magnesium:m;Five-SeveN|Kami:m;AWP|Phobos:m;MAC-10|Heat:r;AK-47|Blue Laminate:r;USP-S|Guardian:r;AWP|Redline:r;Glock-18|Bunsen Burner:r;M4A1-S|Atomic Alloy:r;P250|Asiimov:l;M4A1-S|Cyrex:l;AWP|Neo-Noir:l;AK-47|Vulcan:v;AWP|Asiimov:v` },
+ { id:'goldrush', kind:'classic', tag:'HOT', n:'Gold Rush Case', s:'GOLD RUSH', sil:'chest', pat:'rays', em:'coin', c:['#2a1b02','#c8921b','#fff1b8'],
+   d:'Caixa clássica premium: só o filé — Classified e Covert dominam o conteúdo, com Dragon Lore, Gungnir e Golden Coil.',
+   list:`AK-47|Redline:r;M4A1-S|Guardian:r;AWP|Redline:r;USP-S|Guardian:r;Desert Eagle|Light Rail:r;AWP|Lightning Strike:l;M4A4|Desolate Space:l;P250|Asiimov:l;Desert Eagle|Blaze:l;Glock-18|Fade:l;AK-47|Head Shot:l;AK-47|Cartel:l;M4A1-S|Cyrex:l;AK-47|Bloodsport:v;AK-47|Fuel Injector:v;M4A4|The Emperor:v;AWP|Dragon Lore:v;AWP|Gungnir:v;M4A1-S|Golden Coil:v;Desert Eagle|Printstream:v;AK-47|Gold Arabesque:v;USP-S|Kill Confirmed:v` },
+ { id:'gloves', kind:'glove', tag:'NOVO', n:'Gloves Case', s:'GLOVES', sil:'briefcase', pat:'diamonds', em:'gem', c:['#0e1a16','#1f8f6a','#c2ffe6'],
+   d:'Só luvas e hand wraps: de Bloodhound básicas até Pandora\'s Box, Cobalt Skulls e Hydra Emerald.',
+   t:['Bloodhound Gloves|Charred;Driver Gloves|Lunar Weave;Hand Wraps|Duct Tape;Moto Gloves|Eclipse','Specialist Gloves|Forest DDPAT;Sport Gloves|Arid;Driver Gloves|Overtake;Hand Wraps|Badlands','Specialist Gloves|Crimson Kimono;Moto Gloves|Spearmint;Sport Gloves|Hedge Maze;Driver Gloves|King Snake','Sport Gloves|Pandora\'s Box;Hand Wraps|Cobalt Skulls;Specialist Gloves|Emerald Web;Hydra Gloves|Emerald'] },
+ { id:'gilded', kind:'knife', tag:'NOVO', n:'Gilded Knife Case', s:'GILDED', sil:'chest', pat:'rays', em:'sword', c:['#2a1a02','#d9a21b','#fff0b0'],
+   d:'Facas douradas: Fade, Marble Fade, Tiger Tooth e Lore em vários modelos.',
+   t:['Gut Knife|Tiger Tooth;Flip Knife|Marble Fade;Bayonet|Fade;Navaja Knife|Tiger Tooth','Huntsman Knife|Fade;Falchion Knife|Tiger Tooth;Bowie Knife|Marble Fade;Skeleton Knife|Fade','M9 Bayonet|Tiger Tooth;Talon Knife|Marble Fade;Stiletto Knife|Fade;Flip Knife|Lore','Karambit|Lore;Butterfly Knife|Fade;Karambit|Tiger Tooth;M9 Bayonet|Lore'] },
+ { id:'frostbite', kind:'knife', tag:'NOVO', n:'Frostbite Knife Case', s:'FROSTBITE', sil:'canister', pat:'snow', em:'snow', c:['#06182a','#3aa8e8','#e6f8ff'],
+   d:'Lâminas geladas: Ultraviolet e Blue Steel em todos os modelos, de Gut a Karambit.',
+   t:['Gut Knife|Ultraviolet;Navaja Knife|Ultraviolet;Flip Knife|Blue Steel;Bayonet|Blue Steel','Huntsman Knife|Ultraviolet;Falchion Knife|Blue Steel;Bowie Knife|Ultraviolet;Ursus Knife|Blue Steel','M9 Bayonet|Ultraviolet;Talon Knife|Blue Steel;Stiletto Knife|Ultraviolet;Skeleton Knife|Blue Steel','Karambit|Ultraviolet;Butterfly Knife|Ultraviolet;Karambit|Blue Steel;Butterfly Knife|Blue Steel'] },
+ { id:'toxic', kind:'theme', tag:'NOVO', n:'Toxic Waste Case', s:'TOXIC WASTE', sil:'canister', pat:'hazard', em:'flask', c:['#0e1d05','#7bd11a','#f4ff7a'],
+   d:'Só skins tóxicas: veneno, ácido, escorpiões, cobras e lixo radioativo.',
+   list:`M249|Emerald Poison Dart:m;MAC-10|Malachite:m;AWP|Atheris:m;CZ75-Auto|Poison Dart:r;Glock-18|Bunsen Burner:r;XM1014|Teclu Burner:r;P2000|Scorpion:r;AUG|Chameleon:r;Nova|Gila:l;USP-S|Overgrowth:l;AK-47|Hydroponic:v;Five-SeveN|Hyper Beast:v` },
+ { id:'cosmos', kind:'theme', tag:'NOVO', n:'Cosmos Case', s:'COSMOS', sil:'hex', pat:'stars', em:'rocket', c:['#05061a','#4a3bd8','#b9c4ff'],
+   d:'Só skins espaciais: órbitas, supernovas, estrelas e naves.',
+   list:`P250|Supernova:r;Glock-18|Moonrise:r;AWP|Fever Dream:r;MP7|Nemesis:r;AK-47|Orbit Mk01:l;USP-S|Orion:l;M4A4|Asiimov:l;MP9|Starlight Protector:l;Galil AR|Chatterbox:l;P90|Asiimov:l;Desert Eagle|Blaze:l;AUG|Akihabara Accept:v;M4A1-S|Hyper Beast:v;SSG 08|Blood in the Water:v` },
+ { id:'bones', kind:'theme', tag:'NOVO', n:'Dead Men Case', s:'DEAD MEN', sil:'chest', pat:'scales', em:'skull', c:['#0d0d10','#7a1f2b','#e8d9c4'],
+   d:'Só skins macabras: caveiras, veneno mortal, cães do inferno e Kill Confirmed.',
+   list:`MP7|Skulls:r;Glock-18|Death Rattle:r;MP9|Deadly Poison:r;Dual Berettas|Hemoglobin:r;P90|Death by Kitty:l;AK-47|Head Shot:l;Desert Eagle|Conspiracy:l;AWP|Wildfire:l;Sawed-Off|The Kraken:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v` },
+ { id:'shogun', kind:'theme', tag:'NOVO', n:'Shogun Case', s:'SHOGUN', sil:'briefcase', pat:'diamonds', em:'sword', c:['#1a0508','#b3122c','#ffe9d6'],
+   d:'Só skins samurai e do Japão: koi, kami, dragões Kumicho, Oni Taiji e Emerald Dragon.',
+   list:`Nova|Koi:m;Five-SeveN|Kami:m;Galil AR|Kami:m;MP7|Akoben:m;Glock-18|Dragon Tattoo:l;Desert Eagle|Kumicho Dragon:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v` },
+ { id:'racer', kind:'theme', tag:'HOT', n:'Street Racer Case', s:'STREET RACER', sil:'canister', pat:'stripes', em:'bolt', c:['#0b0b12','#e8180f','#ffe14d'],
+   d:'Só skins de corrida de rua: neon, hot rod, nitro e muita velocidade.',
+   list:`SG 553|Pulse:m;AUG|Random Access:m;MP5-SD|Gauss:m;AK-47|Redline:r;MAC-10|Heat:r;P2000|Pulse:r;Galil AR|Eco:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;AUG|Hot Rod:l;MP9|Hot Rod:l;Desert Eagle|Ocean Drive:l;Glock-18|Neo-Noir:l;P90|Asiimov:l;M4A4|Neo-Noir:l;USP-S|Cortex:l;AK-47|Neon Rider:v;AK-47|Fuel Injector:v;AK-47|Neon Revolution:v` }
 ];
 
 // ---- resolução das skins (usa o catálogo do Mercado; sem foto/preço da API cai num item local) ----
@@ -5230,7 +5284,7 @@ const CR_PE = {};
 function crPatAvg(name){ if(CR_PE[name] != null) return CR_PE[name]; let a = 0, n = 0; for(let sd = 1; sd <= 1000; sd += 3){ a += mkPat(name, sd).m; n++; } return (CR_PE[name] = a / n); }
 function crItemEV(it){ const s = it.s; return s.base * crWearAvg(s) * crPatAvg(it.name) * (s.st ? 1 + CR_ST * 0.6 : 1); }
 function crBuild(d){
-  const knife = d.kind === 'knife', tiers = [[], [], [], []];
+  const knife = d.kind === 'knife' || d.kind === 'glove', tiers = [[], [], [], []];
   if(knife) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()) tiers[i].push(crResolve(x, i)); }));
   else d.list.split(';').forEach(x => { if(x.trim()){ const it = crResolve(x); tiers[it.tier].push(it); } });
   const W = knife ? CR_ODDS_K : CR_ODDS_W, act = tiers.map((a, i) => a.length ? W[i] : 0), tot = act.reduce((a, b) => a + b, 0), p = act.map(w => w / tot);
@@ -5241,8 +5295,8 @@ function crBuild(d){
 let crCache = null, crCacheDB = 0;
 function crAll(){ if(!crCache || crCacheDB !== (skinDB || 0)){ crCache = CR_DEFS.map(crBuild); crCacheDB = skinDB || 0; } return crCache; }
 function crGet(id){ return crAll().find(d => d.id === id) || null; }
-const crTC = (d, i) => (d.kind === 'knife' ? CR_TC_K : CR_TC_W)[i];
-const crTN = (d, i) => (d.kind === 'knife' ? CR_TN_K : CR_TN_W)[i];
+const crTC = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TC_K : CR_TC_W)[i];
+const crTN = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TN_K : CR_TN_W)[i];
 
 // ---- sorteio ----
 function crPickTier(d){ const r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += d.p[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
@@ -5306,27 +5360,18 @@ const CR_EMB = {
  spade:(f) => `<path d="M0-30C20-8 28 4 18 14 12 20 4 16 2 10 3 20 6 26 10 30H-10C-6 26-3 20-2 10-4 16-12 20-18 14-28 4-20-8 0-30Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/>`,
  crown:(f) => `<path d="M-26 20-30-14-14 2 0-22 14 2 30-14 26 20Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><rect x="-26" y="23" width="52" height="7" rx="2" fill="${f}" stroke="#000" stroke-opacity=".5"/><circle cx="-30" cy="-16" r="3.4" fill="${f}"/><circle cx="0" cy="-24" r="3.4" fill="${f}"/><circle cx="30" cy="-16" r="3.4" fill="${f}"/>`
 };
-function crArt(d){
-  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2], S = CR_SIL[d.sil], nm = mkE(d.s), tl = Math.min(S.pw - 14, d.s.length * 9.4);
-  return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient><radialGradient id="${u}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c1}" stop-opacity=".6"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient><clipPath id="${u}c">${S.clip}</clipPath></defs>
-<ellipse cx="120" cy="198" rx="88" ry="9" fill="#000" opacity=".5"/><circle cx="120" cy="112" r="104" fill="url(#${u}g)"/>
-${S.body(u)}<g clip-path="url(#${u}c)">${CR_PAT[d.pat](c0, c1, c2)}<path d="M10 0L110 0 30 230-70 230Z" fill="#fff" opacity=".07"/></g>${S.hw(c0, c1, c2, u)}
-<g transform="translate(${S.ex} ${S.ey}) scale(${S.es})">${CR_EMB[d.em](c2, c0)}</g>
-<rect x="${S.px}" y="${S.py}" width="${S.pw}" height="${S.ph}" rx="3" fill="#000" fill-opacity=".66" stroke="${c2}" stroke-opacity=".85"/><text x="${S.px + S.pw / 2}" y="${S.py + S.ph / 2 + 4.5}" text-anchor="middle" font-family="Rajdhani,Inter,Arial,sans-serif" font-weight="700" font-size="13" letter-spacing="1.2" fill="#fff" textLength="${tl}" lengthAdjust="spacingAndGlyphs">${nm}</text></svg>`;
-}
-
 // ---- estado e telas ----
 let cr = { f:'all', sel:null, spin:false, strip:null, fx:null, cur:null, res:null, hist:[], tm:null };
 function crWearRange(s){ const a = mkWearName(s.min), b = mkWearName(s.max); return a === b ? a : a + ' → ' + b; }
 function crShortName(it){ const p = it.name.split(' | '); return [p[0], p[1] || 'Vanilla']; }
 function crSc(d, x){ const s = x.it.s, p = crShortName(x.it); return `<div class="cr-sc" style="--rc:${crTC(d, x.t)}">${mkImgTag(s.img, x.it.name, s.cat, crTC(d, x.t))}<small>${mkE(p[0])}</small><b>${mkE(p[1])}</b></div>`; }
 function crCard(d){
-  return `<button type="button" class="cr-card" data-crate="${mkE(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${crArt(d)}<span class="cr-nm">${mkE(d.n)}</span><span class="cr-kind">${CR_KIND[d.kind]}</span><span class="cr-pr"><b>${mkFmt(d.price)}</b> T · ${d.count} skins</span></button>`;
+  return `<button type="button" class="cr-card" data-crate="${mkE(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag">${mkE(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${mkE(d.n)}</span><span class="cr-kind">${CR_KIND[d.kind]}</span><span class="cr-pr"><b>${mkFmt(d.price)}</b> T · ${d.count} skins</span></button>`;
 }
 function crListHTML(){
-  const all = crAll(), kinds = [['all', 'Todas'], ['knife', 'Facas'], ['weapon', 'Armas'], ['theme', 'Temáticas']];
+  const all = crAll(), kinds = [['all', 'Todas'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
   const chips = `<div class="mk-chips">${kinds.map(k => `<button type="button" data-crf="${k[0]}" class="${cr.f === k[0] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>`;
-  const groups = ['knife', 'weapon', 'theme'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4><div class="cr-grid">${all.filter(d => d.kind === k).map(crCard).join('')}</div>`).join('');
+  const groups = ['classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4><div class="cr-grid">${all.filter(d => d.kind === k).map(crCard).join('')}</div>`).join('');
   return `${chips}<div class="mk-count">${all.length} caixas · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
 }
 function crItemCard(d, it, i){
@@ -5403,6 +5448,117 @@ function attachCratesEvents(){
   on('#crSell', 'click', crSellRes);
   on('#crInv', 'click', () => { activeTab = 'inventario'; render(); });
 }
+
+// ====================================================================
+//  MODOS EXTRAS (Contratos · Coin Flip · Crash · Roleta · Mines) + arte das caixas v2
+// ====================================================================
+Object.assign(CR_PAT, {
+ stars:(a,b,c)=>{let s='';for(let i=0;i<28;i++){const x=(i*53)%230+6,y=50+(i*37)%140;s+=`<path d="M${x} ${y-3}V${y+3}M${x-3} ${y}H${x+3}"/>`;}return `<g stroke="${c}" stroke-width="1.5" opacity=".6">${s}</g>`;},
+ hazard:(a,b,c)=>{let s='';for(let x=-120;x<260;x+=34)s+=`<path d="M${x} 230L${x+120} 40L${x+138} 40L${x+18} 230Z"/>`;return `<g fill="${c}" opacity=".28">${s}</g>`;},
+ snow:(a,b,c)=>{let s='';for(let i=0;i<30;i++){s+=`<circle cx="${(i*47)%236+4}" cy="${50+(i*29)%150}" r="${1+i%3}"/>`;}return `<g fill="${c}" opacity=".6">${s}</g>`;}
+});
+Object.assign(CR_EMB, {
+ snow:f=>`<g stroke="${f}" stroke-width="4" stroke-linecap="round" fill="none">${[0,60,120].map(r=>`<path transform="rotate(${r})" d="M0-28V28M-8-20L0-12L8-20M-8 20L0 12L8 20"/>`).join('')}</g>`,
+ skull:f=>`<path d="M0-28C-18-28-24-14-24-4C-24 6-18 10-14 12V22H14V12C18 10 24 6 24-4 24-14 18-28 0-28Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle cx="-9" cy="-2" r="6" fill="#000"/><circle cx="9" cy="-2" r="6" fill="#000"/><path d="M-4 8H4L0 3Z" fill="#000"/>`,
+ star:f=>`<polygon points="0,-30 9,-10 30,-9 13,5 19,27 0,15 -19,27 -13,5 -30,-9 -9,-10" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/>`,
+ gem:(f,d)=>`<polygon points="-24,-10 -12,-26 12,-26 24,-10 0,28" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><path d="M-24-10H24M-12-26L-5-10 0 28 5-10 12-26" stroke="${d}" stroke-opacity=".55" stroke-width="2" fill="none"/>`,
+ rocket:f=>`<path d="M0-32C14-18 14 6 10 18H-10C-14 6-14-18 0-32Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle cy="-8" r="5" fill="#000" opacity=".6"/><path d="M-10 8L-22 22 -10 18ZM10 8L22 22 10 18ZM-5 22H5L0 34Z" fill="${f}"/>`,
+ flask:f=>`<path d="M-8-28H8V-10L24 22C26 28 22 30 18 30H-18C-22 30-26 28-24 22L-8-10Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><circle cx="-4" cy="18" r="4" fill="#000" opacity=".45"/><circle cx="7" cy="10" r="3" fill="#000" opacity=".45"/>`,
+ coin:(f,d)=>`<circle r="26" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle r="19" fill="none" stroke="${d}" stroke-opacity=".6" stroke-width="2.5"/><text y="9" text-anchor="middle" font-family="Rajdhani,Arial" font-weight="700" font-size="26" fill="${d}">$</text>`,
+ sword:f=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><path d="M0-32L6-20V10H-6V-20Z"/><rect x="-16" y="10" width="32" height="6" rx="2"/><rect x="-3.5" y="16" width="7" height="14"/></g>`
+});
+function crArt(d){
+  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2], S = CR_SIL[d.sil], nm = mkE(d.s), tl = Math.min(S.pw - 14, d.s.length * 9.4);
+  let rays = ''; for(let i = 0; i < 12; i++){ const a = i * Math.PI / 6, b = a + .16; rays += `<path d="M120 112L${(120 + Math.cos(a) * 150).toFixed(1)} ${(112 + Math.sin(a) * 150).toFixed(1)}L${(120 + Math.cos(b) * 150).toFixed(1)} ${(112 + Math.sin(b) * 150).toFixed(1)}Z"/>`; }
+  const sp = [[34,52,5],[208,44,6],[22,150,4],[216,138,5],[120,22,5],[196,190,3.5]].map((p, i) => { const x = p[0], y = p[1], r = p[2]; return `<path class="cr-sp" style="animation-delay:${i * .4}s" d="M${x} ${y - r * 2}L${x + r * .5} ${y - r * .5}L${x + r * 2} ${y}L${x + r * .5} ${y + r * .5}L${x} ${y + r * 2}L${x - r * .5} ${y + r * .5}L${x - r * 2} ${y}L${x - r * .5} ${y - r * .5}Z" fill="${c2}"/>`; }).join('');
+  return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}"><defs><linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient><linearGradient id="${u}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient><radialGradient id="${u}g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${c2}" stop-opacity=".55"/><stop offset=".5" stop-color="${c1}" stop-opacity=".3"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient><clipPath id="${u}c">${S.clip}</clipPath></defs>
+<rect x="2" y="2" width="236" height="216" rx="14" fill="none" stroke="url(#${u}m)" stroke-opacity=".35" stroke-width="1.5"/><circle cx="120" cy="112" r="108" fill="url(#${u}g)"/><g class="cr-rays" fill="${c2}" opacity=".16">${rays}</g><circle cx="120" cy="112" r="96" fill="none" stroke="${c2}" stroke-opacity=".28" stroke-dasharray="3 7"/>
+<ellipse cx="120" cy="198" rx="92" ry="9" fill="#000" opacity=".55"/>${S.body(u)}<g clip-path="url(#${u}c)">${CR_PAT[d.pat](c0, c1, c2)}<path d="M10 0L110 0 30 230-70 230Z" fill="#fff" opacity=".08"/><g transform="skewX(-18)"><rect class="cr-shine" x="-90" y="30" width="34" height="190" fill="#fff" opacity=".3"/></g></g>${S.hw(c0, c1, c2, u)}
+<g transform="translate(${S.ex} ${S.ey}) scale(${S.es})"><circle r="38" fill="${c2}" opacity=".2"/>${CR_EMB[d.em](c2, c0)}</g>
+<rect x="${S.px}" y="${S.py}" width="${S.pw}" height="${S.ph}" rx="3" fill="#000" fill-opacity=".74" stroke="url(#${u}m)" stroke-width="2"/><path d="M${S.px - 7} ${S.py + S.ph / 2}l5-4v8zM${S.px + S.pw + 7} ${S.py + S.ph / 2}l-5-4v8z" fill="${c2}"/><text x="${S.px + S.pw / 2}" y="${S.py + S.ph / 2 + 4.5}" text-anchor="middle" font-family="Rajdhani,Inter,Arial,sans-serif" font-weight="700" font-size="13" letter-spacing="1.2" fill="#fff" textLength="${tl}" lengthAdjust="spacingAndGlyphs">${nm}</text>${sp}</svg>`;
+}
+
+// ---- modos de jogo ----
+const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer'],['contrato','Contratos'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
+const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
+const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k); };
+function gmRoute(){ const t = mk.tab; return t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
+function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (Tokens) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
+function gmBetVal(){ const el = document.getElementById('gmBet'), v = Math.floor(+(el ? el.value : gm.bet)); gm.bet = v >= 1 ? v : 1; return gm.bet; }
+function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Tokens insuficientes.'); return false; }
+
+// Coin Flip: 48,5% de chance, paga 2x
+function coinHTML(){ const c = gm.coin, r = c.res;
+  return `${gmBetBox(c.spin)}<div class="gm-coin ${c.spin ? 'fl' : ''}"><span>${r && !c.spin ? (r.o === 'h' ? 'CARA' : 'COROA') : '?'}</span></div>
+  <div class="mk-chips"><button type="button" data-gmside="h" class="${c.side === 'h' ? 'on' : ''}">Cara</button><button type="button" data-gmside="t" class="${c.side === 't' ? 'on' : ''}">Coroa</button></div>
+  <button class="primary" id="gmCoinGo" type="button" ${c.spin ? 'disabled' : ''}>Girar moeda · paga 2x</button>${r && !c.spin ? `<div class="gm-res ${r.win ? 'w' : 'l'}">${r.win ? '+' + mkFmt(r.b) : '-' + mkFmt(r.b)} T</div>` : ''}`; }
+async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVal(); if(!gmCan(b)) return;
+  const win = mkRand() < 0.485, o = win ? c.side : (c.side === 'h' ? 't' : 'h');
+  wallet.tokens = gmR2(wallet.tokens - b + (win ? b * 2 : 0)); c.spin = true; c.res = { o, win, b }; await mkSave(); renderTab();
+  setTimeout(() => { c.spin = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 1300); }
+
+// Crash: o multiplicador sobe; retire antes de explodir
+function crashHTML(){ const s = gm.cs, live = s && s.on;
+  return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? '💥 Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) + ' T' : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b) + ' T') : 'Aposte e retire antes que exploda'}</small></div>
+  ${live ? '<button class="primary" id="gmCashout" type="button">Retirar agora</button>' : '<button class="primary" id="gmCrashGo" type="button">Apostar</button>'}`; }
+async function gmCrashGo(){ if(gm.cs && gm.cs.on) return; const b = gmBetVal(); if(!gmCan(b)) return;
+  wallet.tokens = gmR2(wallet.tokens - b); await mkSave();
+  const s = gm.cs = { on:true, b, m:1, at:Math.min(200, Math.max(1, Math.floor(97 / (1 - mkRand())) / 100)), t0:Date.now(), bust:false, win:0 }; renderTab();
+  s.iv = setInterval(() => { const el = document.getElementById('gmCm'); s.m = Math.exp(0.12 * (Date.now() - s.t0) / 1000);
+    if(s.m >= s.at){ s.m = s.at; gmCrashEnd(false); return; } if(!el){ gmCrashEnd(true); return; } el.textContent = s.m.toFixed(2) + 'x'; }, 50); }
+async function gmCrashEnd(cash){ const s = gm.cs; if(!s || !s.on) return; clearInterval(s.iv); s.on = false; s.m = Math.floor(s.m * 100) / 100;
+  if(cash){ s.win = gmR2(s.b * s.m); wallet.tokens = gmR2(wallet.tokens + s.win); await mkSave(); } else s.bust = true;
+  if(activeTab === 'mercado' && mk.tab === 'crash') renderTab(); gmSfx(cash ? 'upWin' : 'upLose'); }
+
+// Roleta: vermelho/preto x2, verde x14 (15 casas)
+const GM_RC = n => n === 0 ? 'g' : n <= 7 ? 'r' : 'b';
+function roletaHTML(){ const s = gm.ro, anim = s && s.anim, cell = n => `<i class="rc-${GM_RC(n)}">${n}</i>`;
+  return `${gmBetBox(anim)}<div class="gm-rou"><div class="gm-rmark"></div><div class="gm-rtrack" id="gmRt">${(anim ? s.cells : [...Array(15).keys()]).map(cell).join('')}</div></div>
+  <div class="mk-chips">${[['r','Vermelho x2'],['b','Preto x2'],['g','Verde x14']].map(x => `<button type="button" data-gmc="${x[0]}" class="rcb-${x[0]} ${gm.color === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
+  <button class="primary" id="gmRouGo" type="button" ${anim ? 'disabled' : ''}>Girar roleta</button>${s && !anim ? `<div class="gm-res ${s.win ? 'w' : 'l'}">Caiu ${s.n} · ${s.win ? '+' + mkFmt(s.pay - s.b) : '-' + mkFmt(s.b)} T</div>` : ''}`; }
+async function gmRou(){ const s0 = gm.ro; if(s0 && s0.anim) return; const b = gmBetVal(); if(!gmCan(b)) return;
+  const n = Math.floor(mkRand() * 15), col = GM_RC(n), win = col === gm.color, pay = win ? b * (col === 'g' ? 14 : 2) : 0;
+  wallet.tokens = gmR2(wallet.tokens - b + pay); await mkSave();
+  gm.ro = { anim:true, n, win, b, pay, cells:Array.from({ length:50 }, (_, i) => i === 38 ? n : Math.floor(mkRand() * 15)) }; renderTab();
+  const tr = document.getElementById('gmRt'); if(tr){ const half = tr.parentNode.clientWidth / 2; void tr.offsetWidth; tr.style.transition = 'transform 4.5s cubic-bezier(.12,.7,.1,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + (-(38 * 64 + 32 - half)) + 'px)'; })); }
+  setTimeout(() => { gm.ro.anim = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 4900); }
+
+// Mines: 25 casas, ache diamantes e retire antes de pisar numa mina
+function mnMult(m, k){ let x = .97; for(let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return x; }
+function minesHTML(){ const s = gm.mn, live = s && s.on, k = s ? s.open.length : 0;
+  const cells = [...Array(25).keys()].map(i => { const o = s && s.open.includes(i), bm = s && !s.on && s.mines.includes(i); return `<button type="button" class="mn ${o ? 'ok' : ''} ${bm ? 'bm' : ''}" data-mn="${i}" ${live && !o ? '' : 'disabled'}>${o ? '💎' : bm ? '💣' : ''}</button>`; }).join('');
+  return `${gmBetBox(live)}${live ? '' : `<div class="mk-chips"><span class="mk-meta">Minas:</span>${[1,3,5,10,20].map(v => `<button type="button" data-gmm="${v}" class="${gm.mc === v ? 'on' : ''}">${v}</button>`).join('')}</div>`}<div class="mn-grid">${cells}</div>
+  ${live ? `<div class="mk-meta" style="text-align:center">${k} 💎 · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)} T</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
+async function gmMnGo(){ if(gm.mn && gm.mn.on) return; const b = gmBetVal(); if(!gmCan(b)) return; const m = gm.mc || 3, idx = [...Array(25).keys()];
+  for(let i = 24; i > 0; i--){ const j = Math.floor(mkRand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  wallet.tokens = gmR2(wallet.tokens - b); await mkSave(); gm.mn = { on:true, b, m, mines:idx.slice(0, m), open:[], msg:'', won:false }; renderTab(); }
+function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) return;
+  if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b) + ' T'; gmSfx('upLose'); renderTab(); return; }
+  s.open.push(i); if(s.open.length >= 25 - s.m){ gmMnCash(); return; } gmSfx('confirm'); renderTab(); }
+async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) return; const win = Math.floor(s.b * mnMult(s.m, s.open.length) * 100) / 100;
+  s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' T (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
+
+// Contratos (trade-up): 3 a 10 skins viram 1 skin sorteada (0,45x a 2,35x do valor, média ~0,93x)
+function contratoHTML(){ const c = gm.ct, inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0);
+  return `<div class="mk-meta">Escolha de 3 a 10 skins do inventário. Elas somem e você recebe 1 skin sorteada de valor entre ~0,45x e ~2,35x do total — quanto maior o contrato, maior o jackpot possível.</div>
+  <div class="up-tools"><button class="secondary small" id="ctClr" type="button">Limpar</button><span class="mk-meta">${sel.length}/10 · ${mkFmt(sv)} T</span><button class="primary small" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div>
+  ${c.res ? `<div class="up-resbox"><b class="win">Contrato fechado! ${mkFmt(c.res.sv)} T → ${mkFmt(mkItemVal(c.res.it))} T</b><div class="up-got">${mkItemCard(c.res.it, '', '')}</div></div>` : ''}
+  <div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-ctitem="${mkE(i.u)}"`, c.sel.indexOf(i.u) >= 0 ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div>`; }
+async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.sel.indexOf(i.u) >= 0); if(items.length < 3 || items.length > 10) return;
+  const sv = items.reduce((a, i) => a + mkItemVal(i), 0), u = mkRand(), goal = sv * (0.45 + 1.9 * u * u * u), pool = skinDB.filter(s => !s.svEv); let best = null, bd = 1e18;
+  for(let k = 0; k < 500; k++){ const s = pool[Math.floor(mkRand() * pool.length)], d = Math.abs(mkTargetVal(s, mkBestWear(s)) - goal); if(d < bd){ bd = d; best = s; } }
+  const wb = MK_WEARS[mkBestWear(best)], lo = Math.max(best.min, wb[1]), hi = Math.min(best.max, wb[2]), f = hi >= lo ? lo + (hi - lo) * mkRand() : best.min;
+  const it = mkNewItem(best, f, best.sp ? best.sp.seed : 1 + Math.floor(mkRand() * 1000), false);
+  wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); await mkSave(); gm.ct = { sel:[], res:{ it, sv } }; gmSfx('upWin'); renderTab(); }
+function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
+  on('[data-gmb]', 'click', e => { const k = e.currentTarget.dataset.gmb; let v = gmBetVal(); v = k === 'half' ? Math.max(1, Math.floor(v / 2)) : k === 'dbl' ? v * 2 : k === 'max' ? Math.max(1, Math.floor(wallet.tokens)) : +k; gm.bet = v; const el = document.getElementById('gmBet'); if(el) el.value = v; });
+  on('#gmBet', 'input', () => gmBetVal());
+  on('[data-gmside]', 'click', e => { gm.coin.side = e.currentTarget.dataset.gmside; gm.coin.res = null; R(); }); on('#gmCoinGo', 'click', gmCoin);
+  on('#gmCrashGo', 'click', gmCrashGo); on('#gmCashout', 'click', () => gmCrashEnd(true));
+  on('[data-gmc]', 'click', e => { gm.color = e.currentTarget.dataset.gmc; R(); }); on('#gmRouGo', 'click', gmRou);
+  on('[data-gmm]', 'click', e => { gm.mc = +e.currentTarget.dataset.gmm; R(); }); on('#gmMnGo', 'click', gmMnGo); on('[data-mn]', 'click', e => gmMnPick(+e.currentTarget.dataset.mn)); on('#gmMnCash', 'click', gmMnCash);
+  on('[data-ctitem]', 'click', e => { const u = e.currentTarget.dataset.ctitem, s = gm.ct.sel, i = s.indexOf(u); if(i >= 0) s.splice(i, 1); else if(s.length < 10) s.push(u); gm.ct.res = null; renderTab(); });
+  on('#ctClr', 'click', () => { gm.ct.sel = []; renderTab(); }); on('#ctGo', 'click', gmContract); }
 
 async function init(){
   if(!db){
