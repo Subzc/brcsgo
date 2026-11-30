@@ -1433,6 +1433,13 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
   .prof-opt img{width:36px;height:36px;border-radius:6px;object-fit:cover;flex:none}
   .prof-opt .prof-name{font-weight:600}
   .prof-opt .prof-tag{margin-left:auto;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange-2,#ff6b6e)}
+
+  .steam-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-top:14px}
+  .steam-slot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;border:1px dashed var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+  .steam-slot.on{border-style:solid;background:rgba(255,255,255,.04)}.steam-slot.act{border-color:var(--orange-2,#ff6b6e);box-shadow:0 0 0 1px rgba(255,107,110,.25)}
+  .steam-avatar{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none}.steam-ph{display:inline-flex;align-items:center;justify-content:center;background:var(--panel3);font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--muted)}
+  .steam-info{flex:1;min-width:150px}.steam-persona{font-weight:700;font-size:15px}.steam-slot-act{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+  .steam-slot-act a{font-size:12px;color:var(--orange-2,#ff6b6e);text-decoration:none}
   .steam-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .steam-msg{margin-top:12px;padding:10px 12px;border-radius:8px;font-size:13px;border:1px solid var(--line)}
   .steam-msg.ok{border-color:rgba(80,200,120,.5);color:#8be3a8}
@@ -2604,23 +2611,37 @@ function steamPanelHTML(){
   const uid = authUser ? authUser.uid : null;
   if(steamLinks.uid !== uid) steamLinks = { uid, loaded: false, loading: false, busy: false, ids: [], error: '', msg: '' };
   if(uid && !steamLinks.loaded && !steamLinks.loading) setTimeout(steamLoad, 0);
-  const rows = steamLinks.ids.map(id => `
-    <div class="steam-row">
-      <div><div class="steam-label">SteamID${steamTag(id)}</div><div class="steam-id">${id}</div></div>
-      <a href="https://steamcommunity.com/profiles/${id}" target="_blank" rel="noopener noreferrer">Ver perfil na Steam ↗</a>
-    </div>`).join('');
-  const list = steamLinks.loading && !steamLinks.ids.length ? '<p class="empty-note">Carregando contas…</p>'
-    : steamLinks.ids.length ? `<div class="steam-list">${rows}</div>`
-    : steamLinks.loaded && !steamLinks.error ? '<p class="empty-note">Nenhuma conta Steam vinculada ainda.</p>' : '';
+  const AV = /^https:\/\/avatars\.(?:[a-z]+\.)?steamstatic\.com\//;
+  const profs = (steamLinks.profiles && steamLinks.profiles.length) ? steamLinks.profiles : steamLinks.ids.map((id, i) => ({ steamId: id, playerId: uid, primary: i === 0 }));
+  const slots = Math.max(2, profs.length), esc = escapeUntrustedText;
+  const linkBtn = `<button type="button" class="primary small" data-steam-act="link" ${steamLinks.busy ? 'disabled' : ''}>${steamLinks.busy ? 'Abrindo Steam…' : 'Vincular Steam'}</button>`;
+  let freeShown = false;
+  const cards = Array.from({ length: slots }, (_, i) => {
+    const pr = profs[i];
+    if(pr){
+      const active = pr.playerId === currentPlayerId, mine = myProfileIds().includes(pr.playerId);
+      const av = pr.avatar && AV.test(pr.avatar) ? `<img class="steam-avatar" src="${esc(pr.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="steam-avatar steam-ph">${i + 1}</span>`;
+      return `<div class="steam-slot on ${active ? 'act' : ''}">${av}
+        <div class="steam-info"><div class="steam-label">Steam ${i + 1} · ${pr.primary ? 'Perfil principal' : 'Perfil independente'}</div>
+        <div class="steam-persona">${esc(pr.persona || profileName(pr.playerId) || 'Conta Steam')}</div><div class="steam-id">${esc(pr.steamId)}</div></div>
+        <div class="steam-slot-act"><a href="https://steamcommunity.com/profiles/${esc(pr.steamId)}" target="_blank" rel="noopener noreferrer">Ver na Steam ↗</a>
+        ${active ? '<span class="prof-tag">Perfil ativo</span>' : (mine ? `<button type="button" class="secondary small" data-steam-act="use" data-pid="${esc(pr.playerId)}">Usar este perfil</button>` : '')}</div></div>`;
+    }
+    const first = !freeShown; freeShown = true;
+    return `<div class="steam-slot"><span class="steam-avatar steam-ph">${i + 1}</span><div class="steam-info"><div class="steam-label">Steam ${i + 1}</div><div class="steam-persona" style="color:var(--muted)">Nenhuma conta vinculada</div></div>
+      <div class="steam-slot-act">${first ? linkBtn : '<small style="color:var(--muted)">Vincule a anterior primeiro</small>'}</div></div>`;
+  }).join('');
   return `
-    <div class="panel accent-muted" id="steamPanel">
+    <div class="panel accent-blue" id="steamPanel">
       <h2>Contas Steam <span class="sub">${steamLinks.ids.length} vinculada(s)</span></h2>
-      <p class="empty-note">Vincule uma ou mais contas Steam. A primeira usa o seu perfil atual; cada Steam adicional vira um perfil independente (MD10, ELO e histórico próprios). Cada conta Steam só pode pertencer a um usuário do BRCS2.</p>
-      ${list}
-      ${steamLinks.msg ? `<div class="steam-msg ok">${escapeUntrustedText(steamLinks.msg)}</div>` : ''}
-      ${steamLinks.error ? `<div class="steam-msg err">${escapeUntrustedText(steamLinks.error)}</div>` : ''}
+      <p class="empty-note">Você pode ter duas (ou mais) contas Steam no BRCS2. A primeira usa o seu perfil atual; cada Steam adicional vira um perfil independente, com MD10, ELO e histórico próprios.</p>
+      ${steamLinks.loading && !profs.length ? '<p class="empty-note">Carregando contas…</p>' : ''}
+      <div class="steam-slots">${cards}</div>
+      <p class="empty-note" style="margin-top:12px"><b>Para vincular a segunda conta:</b> abra steamcommunity.com, saia da conta atual e entre na outra Steam. Depois volte aqui e clique em “Vincular Steam”. A Steam confirma qual conta está logada no navegador. Cada conta Steam só pode pertencer a um usuário do BRCS2.</p>
+      ${steamLinks.msg ? `<div class="steam-msg ok">${esc(steamLinks.msg)}</div>` : ''}
+      ${steamLinks.error ? `<div class="steam-msg err">${esc(steamLinks.error)}</div>` : ''}
       <div class="steam-actions">
-        <button type="button" class="primary" data-steam-act="link" ${steamLinks.busy ? 'disabled' : ''}>${steamLinks.busy ? 'Abrindo Steam…' : 'Vincular Steam'}</button>
+        ${freeShown && profs.length < slots ? '' : linkBtn.replace('primary small', 'secondary small').replace('Vincular Steam', 'Vincular outra Steam')}
         <button type="button" class="secondary small" data-steam-act="refresh" ${steamLinks.loading ? 'disabled' : ''}>Atualizar lista</button>
       </div>
     </div>`;
@@ -2629,6 +2650,7 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest && ev.target.closest('[data-steam-act]');
   if(!b) return;
   if(b.dataset.steamAct === 'link') steamStart();
+  else if(b.dataset.steamAct === 'use') switchProfile(b.dataset.pid);
   else if(b.dataset.steamAct === 'refresh'){ steamLinks.msg = ''; steamLoad(); }
 });
 window.addEventListener('pageshow', (e) => { if(e.persisted && steamLinks.busy){ steamLinks.busy = false; steamRefreshPanel(); } });
@@ -2725,8 +2747,9 @@ function steamBoot(){
 }
 
 function perfilHTML(){
-  const p = players.find(p => p.id === currentPlayerId);
-  if(!p) return `<div class="panel accent-muted"><p class="empty-note">Selecione ou crie um jogador acima para ver o perfil.</p></div>`;
+  let p = players.find(p => p.id === currentPlayerId);
+  if(!p && authUser){ p = players.find(x => x.id === authUser.uid); if(p) currentPlayerId = p.id; }
+  if(!p) return `<div class="panel accent-muted"><p class="empty-note">Selecione ou crie um jogador acima para ver o perfil.</p></div>${steamPanelHTML()}`;
   const cfg = MODES[viewMode];
   const s = computeModeStats(p.id, viewMode);
   const pendingOwn = matches.filter(m => m.playerId === p.id && m.status === 'pendente' && (m.mode||'competitivo') === viewMode).length;
@@ -2834,8 +2857,8 @@ function perfilHTML(){
       ${pendingOwn > 0 ? `<div class="helper-note">Você tem ${pendingOwn} partida(s) de ${MODES[viewMode].label} aguardando aprovação.</div>` : ''}
       <div class="stat-cards">${cards.join('')}</div>
     </div>
-    ${claimBlock}
     ${steamPanelHTML()}
+    ${claimBlock}
   `;
 }
 
