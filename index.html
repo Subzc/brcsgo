@@ -2645,6 +2645,48 @@ async function steamSplit(sid){
   }catch(e){ steamLinks.error = e && e.message ? e.message : 'Não foi possível separar a Steam.'; }
   steamLinks.busy = false; steamLinks.loaded = false; steamLoad();
 }
+// ====================================================================
+//  Partidas em tempo real: o Worker (Receiver/GSI) grava em brcsgo:matches enquanto o site está aberto.
+//  Sem isto, o site só lia as partidas no login e novas partidas só apareciam após recarregar.
+// ====================================================================
+let matchesUnsub = null, matchesTimer = null;
+function matchesNormalize(list){
+  list.forEach(m => {
+    if(!m.status) m.status = 'aprovada';
+    if(!m.mode) m.mode = 'competitivo';
+    if(m.pontos === undefined) m.pontos = (m.kills || 0) * 2;
+  });
+  return list;
+}
+function matchesWatch(){
+  if(!db || matchesUnsub) return;
+  let first = true;
+  matchesUnsub = db.collection('brcsgo').doc('brcsgo:matches').onSnapshot(snap => {
+    if(first){ first = false; return; }              // a carga inicial já foi feita no login
+    if(snap.metadata && snap.metadata.hasPendingWrites) return;   // gravação local ainda não confirmada
+    clearTimeout(matchesTimer);
+    matchesTimer = setTimeout(async () => {
+      const fresh = await loadShared('brcsgo:matches');
+      if(!Array.isArray(fresh) || (!fresh.length && matches.length)) return;   // leitura falhou: não apaga o que já tem
+      matches = matchesNormalize(fresh);
+      const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+      if(!typing){ try{ render(); }catch(e){ console.error(e); } }
+    }, 500);
+  }, e => console.error('Erro ao acompanhar partidas', e));
+}
+function matchesUnwatch(){ if(matchesUnsub){ matchesUnsub(); matchesUnsub = null; } clearTimeout(matchesTimer); }
+
+// Diagnóstico: no console do navegador (F12) digite brcsDiag()
+window.brcsDiag = async function(){
+  const fresh = await loadShared('brcsgo:matches');
+  const cs2 = fresh.filter(m => String(m.id || '').indexOf('cs2_') === 0), by = {};
+  cs2.forEach(m => { by[m.playerId] = (by[m.playerId] || 0) + 1; });
+  const out = { partidasNoSite: matches.length, partidasNoFirestore: fresh.length, partidasCS2NoFirestore: cs2.length, cs2PorPerfil: by,
+    perfilAtivo: currentPlayerId, meusPerfis: myProfileIds(), modoAberto: viewMode,
+    ultimasCS2: cs2.slice(-3).map(m => ({ id: m.id, playerId: m.playerId, mode: m.mode, date: m.date, status: m.status })) };
+  console.log(out); return out;
+};
+
 function steamPanelHTML(){
   const uid = authUser ? authUser.uid : null;
   if(steamLinks.uid !== uid) steamLinks = { uid, loaded: false, loading: false, busy: false, ids: [], error: '', msg: '' };
@@ -5440,12 +5482,6 @@ const CR_DEFS = [
  { id:'frostbite', kind:'knife', tag:'NOVO', n:'Frostbite Knife Case', s:'FROSTBITE', sil:'canister', pat:'snow', em:'snow', c:['#06182a','#3aa8e8','#e6f8ff'],
    d:'Lâminas geladas: Ultraviolet e Blue Steel em todos os modelos, de Gut a Karambit.',
    t:['Gut Knife|Ultraviolet;Navaja Knife|Ultraviolet;Flip Knife|Blue Steel;Bayonet|Blue Steel','Huntsman Knife|Ultraviolet;Falchion Knife|Blue Steel;Bowie Knife|Ultraviolet;Ursus Knife|Blue Steel','M9 Bayonet|Ultraviolet;Talon Knife|Blue Steel;Stiletto Knife|Ultraviolet;Skeleton Knife|Blue Steel','Karambit|Ultraviolet;Butterfly Knife|Ultraviolet;Karambit|Blue Steel;Butterfly Knife|Blue Steel'] },
- { id:'kukri', kind:'knife', tag:'NOVO', n:'Kukri Knife Case', s:'KUKRI', sil:'hex', pat:'leaves', em:'sword', c:['#0d1a18','#3f8a76','#f2e6b8'],
-   d:'Só Kukri Knife, a faca curva nepalesa: de camuflagens a Slaughter, Crimson Web, Fade e Case Hardened com chance de Blue Gem.',
-   t:['Kukri Knife|Safari Mesh;Kukri Knife|Boreal Forest;Kukri Knife|Forest DDPAT;Kukri Knife|Scorched;Kukri Knife|Urban Masked',
-      'Kukri Knife|Night Stripe;Kukri Knife|Stained;Kukri Knife|Blue Steel',
-      'Kukri Knife|Vanilla;Kukri Knife|Crimson Web;Kukri Knife|Slaughter',
-      'Kukri Knife|Fade;Kukri Knife|Case Hardened'] },
  { id:'toxic', kind:'theme', tag:'NOVO', n:'Toxic Waste Case', s:'TOXIC WASTE', sil:'canister', pat:'hazard', em:'flask', c:['#0e1d05','#7bd11a','#f4ff7a'],
    d:'Só skins tóxicas: veneno, ácido, escorpiões, cobras e lixo radioativo.',
    list:`M249|Emerald Poison Dart:m;MAC-10|Malachite:m;AWP|Atheris:m;CZ75-Auto|Poison Dart:r;Glock-18|Bunsen Burner:r;XM1014|Teclu Burner:r;P2000|Scorpion:r;AUG|Chameleon:r;Nova|Gila:l;USP-S|Overgrowth:l;AK-47|Hydroponic:v;Five-SeveN|Hyper Beast:v` },
@@ -5810,6 +5846,7 @@ async function init(){
     if(!user){
       authUser = null;
       userProfile = null;
+      if(typeof matchesUnwatch === 'function') matchesUnwatch();
       stopChat();
       renderAuthGate();
       return;
@@ -5840,6 +5877,7 @@ async function init(){
     render();
     startChat();
     steamBoot();
+    matchesWatch();
   });
 }
 
