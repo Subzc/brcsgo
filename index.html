@@ -2104,45 +2104,7 @@ function computeModeStats(playerId, mode){
       });
     });
 
-    let e = placementElo;
 
-    pm.slice(10).forEach(m => {
-      const delta = computeEloDelta(m);
-      const before = e;
-      e = Math.max(ELO_MIN, e + delta);
-
-      hist.push({
-        ...m,
-        eloBefore: before,
-        eloAfter: e,
-        eloDelta: delta,
-        isPlacement: false
-      });
-    });
-
-    elo = e;
-    historyMap = Object.fromEntries(hist.map(h => [h.id, h]));
-  }
-
-  return {
-    playerId,
-    steamId: activeSteamId,
-    mode,
-    total,
-    kills,
-    deaths,
-    assists,
-    pontos,
-    mvps,
-    wins,
-    losses,
-    winRate,
-    kd,
-    elo,
-    calibrating: cfg.hasPatente && total < 10,
-    historyMap
-  };
-}
 
   let elo = 0, historyMap = {};
   if(cfg.hasPatente && total >= 10){
