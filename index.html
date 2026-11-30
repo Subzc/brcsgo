@@ -2056,10 +2056,26 @@ function computePlacementElo(first10, mode){
   return Math.max(ELO_MIN, Math.round(skill));
 }
 
+function getMatchSteamId(m){
+  if(m.steamId) return String(m.steamId);
+
+  // Compatibilidade com partidas antigas
+  const match = String(m.id || '').match(/^cs2_(\d{17})_/);
+  return match ? match[1] : null;
+}
+
 function computeModeStats(playerId, mode){
   const cfg = MODES[mode];
-  const pm = matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode)
-    .sort((a,b) => a.createdAt - b.createdAt);
+  const activeSteamId = steamLinks.activeSteamId;
+
+  const pm = matches.filter(m =>
+    m.playerId === playerId &&
+    m.status === 'aprovada' &&
+    (m.mode || 'competitivo') === mode &&
+    activeSteamId &&
+    getMatchSteamId(m) === activeSteamId
+  ).sort((a,b) => a.createdAt - b.createdAt);
+
   const total = pm.length;
   const kills = pm.reduce((s,m) => s + m.kills, 0);
   const deaths = pm.reduce((s,m) => s + m.deaths, 0);
@@ -2070,6 +2086,63 @@ function computeModeStats(playerId, mode){
   const losses = pm.filter(m => m.result === 'derrota').length;
   const winRate = total > 0 ? (wins/total*100) : 0;
   const kd = deaths > 0 ? (kills/deaths) : kills;
+
+  let elo = 0, historyMap = {};
+
+  if(cfg.hasPatente && total >= 10){
+    const first10 = pm.slice(0, 10);
+    const placementElo = computePlacementElo(first10, mode);
+    const hist = [];
+
+    first10.forEach((m, i) => {
+      hist.push({
+        ...m,
+        eloBefore: i === 0 ? 0 : placementElo,
+        eloAfter: placementElo,
+        eloDelta: i === 9 ? placementElo : 0,
+        isPlacement: true
+      });
+    });
+
+    let e = placementElo;
+
+    pm.slice(10).forEach(m => {
+      const delta = computeEloDelta(m);
+      const before = e;
+      e = Math.max(ELO_MIN, e + delta);
+
+      hist.push({
+        ...m,
+        eloBefore: before,
+        eloAfter: e,
+        eloDelta: delta,
+        isPlacement: false
+      });
+    });
+
+    elo = e;
+    historyMap = Object.fromEntries(hist.map(h => [h.id, h]));
+  }
+
+  return {
+    playerId,
+    steamId: activeSteamId,
+    mode,
+    total,
+    kills,
+    deaths,
+    assists,
+    pontos,
+    mvps,
+    wins,
+    losses,
+    winRate,
+    kd,
+    elo,
+    calibrating: cfg.hasPatente && total < 10,
+    historyMap
+  };
+}
 
   let elo = 0, historyMap = {};
   if(cfg.hasPatente && total >= 10){
@@ -2530,7 +2603,16 @@ function regionBlockHTML(p){
 //  Nenhum segredo fica aqui: só o token da sessão do próprio usuário.
 // ====================================================================
 const STEAM_WORKER = 'https://brcsgoia.ttyfit518.workers.dev';
-let steamLinks = { uid: null, loaded: false, loading: false, busy: false, ids: [], error: '', msg: '' };
+let steamLinks = {
+  uid: null,
+  loaded: false,
+  loading: false,
+  busy: false,
+  ids: [],
+  activeSteamId: null,
+  error: '',
+  msg: ''
+};
 
 async function steamAuthHeader(){
   if(!authUser) throw new Error('Faça login no BRCS2 primeiro.');
@@ -2550,6 +2632,9 @@ async function steamLoad(){
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || 'Falha ao carregar as contas Steam.');
     steamLinks.ids = Array.isArray(d.steamIds) ? d.steamIds.map(String).filter(x => /^\d{17}$/.test(x)) : [];
+    if (!steamLinks.activeSteamId || !steamLinks.ids.includes(steamLinks.activeSteamId)) {
+      steamLinks.activeSteamId = steamLinks.ids[0] || null;
+}
   }catch(e){
     steamLinks.error = e && e.message ? e.message : 'Falha ao carregar as contas Steam.';
   }
