@@ -2607,6 +2607,18 @@ function steamHandleReturn(){
     else steamLinks.error = 'Não foi possível vincular a conta Steam.';
   }catch(e){}
 }
+async function steamSplit(sid){
+  if(steamLinks.busy || !/^\d{17}$/.test(String(sid))) return;
+  if(!confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD10, ELO e histórico próprios).')) return;
+  steamLinks.busy = true; steamLinks.error = ''; steamLinks.msg = ''; steamRefreshPanel();
+  try{
+    const r = await fetch(STEAM_WORKER + '/steam/split', { method: 'POST', headers: { ...(await steamAuthHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify({ steamId: String(sid) }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Não foi possível separar a Steam.');
+    steamLinks.msg = 'Steam separada! Agora use "Trocar usuário" para alternar entre os perfis.';
+  }catch(e){ steamLinks.error = e && e.message ? e.message : 'Não foi possível separar a Steam.'; }
+  steamLinks.busy = false; steamLinks.loaded = false; steamLoad();
+}
 function steamPanelHTML(){
   const uid = authUser ? authUser.uid : null;
   if(steamLinks.uid !== uid) steamLinks = { uid, loaded: false, loading: false, busy: false, ids: [], error: '', msg: '' };
@@ -2620,12 +2632,13 @@ function steamPanelHTML(){
     const pr = profs[i];
     if(pr){
       const active = pr.playerId === currentPlayerId, mine = myProfileIds().includes(pr.playerId);
+      const shared = pr.playerId === uid && profs.findIndex(x => x.playerId === uid) !== i;
       const av = pr.avatar && AV.test(pr.avatar) ? `<img class="steam-avatar" src="${esc(pr.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="steam-avatar steam-ph">${i + 1}</span>`;
       return `<div class="steam-slot on ${active ? 'act' : ''}">${av}
-        <div class="steam-info"><div class="steam-label">Steam ${i + 1} · ${pr.primary ? 'Perfil principal' : 'Perfil independente'}</div>
+        <div class="steam-info"><div class="steam-label">Steam ${i + 1} · ${shared ? 'Dividindo o perfil principal' : pr.primary ? 'Perfil principal' : 'Perfil independente'}</div>
         <div class="steam-persona">${esc(pr.persona || profileName(pr.playerId) || 'Conta Steam')}</div><div class="steam-id">${esc(pr.steamId)}</div></div>
         <div class="steam-slot-act"><a href="https://steamcommunity.com/profiles/${esc(pr.steamId)}" target="_blank" rel="noopener noreferrer">Ver na Steam ↗</a>
-        ${active ? '<span class="prof-tag">Perfil ativo</span>' : (mine ? `<button type="button" class="secondary small" data-steam-act="use" data-pid="${esc(pr.playerId)}">Usar este perfil</button>` : '')}</div></div>`;
+        ${shared ? `<button type="button" class="primary small" data-steam-act="split" data-sid="${esc(pr.steamId)}" ${steamLinks.busy ? 'disabled' : ''}>Separar em perfil próprio</button>` : active ? '<span class="prof-tag">Perfil ativo</span>' : (mine ? `<button type="button" class="secondary small" data-steam-act="use" data-pid="${esc(pr.playerId)}">Usar este perfil</button>` : '')}</div></div>`;
     }
     const first = !freeShown; freeShown = true;
     return `<div class="steam-slot"><span class="steam-avatar steam-ph">${i + 1}</span><div class="steam-info"><div class="steam-label">Steam ${i + 1}</div><div class="steam-persona" style="color:var(--muted)">Nenhuma conta vinculada</div></div>
@@ -2642,6 +2655,7 @@ function steamPanelHTML(){
       ${steamLinks.error ? `<div class="steam-msg err">${esc(steamLinks.error)}</div>` : ''}
       <div class="steam-actions">
         ${freeShown && profs.length < slots ? '' : linkBtn.replace('primary small', 'secondary small').replace('Vincular Steam', 'Vincular outra Steam')}
+        ${myProfileIds().length >= 2 ? '<button type="button" class="primary small" data-switch-profile>Trocar usuário</button>' : ''}
         <button type="button" class="secondary small" data-steam-act="refresh" ${steamLinks.loading ? 'disabled' : ''}>Atualizar lista</button>
       </div>
     </div>`;
@@ -2651,6 +2665,7 @@ document.addEventListener('click', (ev) => {
   if(!b) return;
   if(b.dataset.steamAct === 'link') steamStart();
   else if(b.dataset.steamAct === 'use') switchProfile(b.dataset.pid);
+  else if(b.dataset.steamAct === 'split') steamSplit(b.dataset.sid);
   else if(b.dataset.steamAct === 'refresh'){ steamLinks.msg = ''; steamLoad(); }
 });
 window.addEventListener('pageshow', (e) => { if(e.persisted && steamLinks.busy){ steamLinks.busy = false; steamRefreshPanel(); } });
