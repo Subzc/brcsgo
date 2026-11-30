@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com; connect-src 'self' https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
 <title>BRCS2 — Counter-Strike 2 · Partidas &amp; Ranking</title>
@@ -2607,6 +2607,32 @@ function steamHandleReturn(){
     else steamLinks.error = 'Não foi possível vincular a conta Steam.';
   }catch(e){}
 }
+// Nomes vindos da Steam são texto não confiável: remove símbolos que quebram HTML antes de salvar.
+function steamCleanName(v){
+  return String(v || '').replace(/[\u0000-\u001f\u007f]/g, '').replace(/[<>&"'`\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+}
+async function steamRenameProfile(pid, raw){
+  if(!authUser || !myProfileIds().includes(pid)) return;
+  const name = steamCleanName(raw);
+  if(name.length < 2){ showToast('Nome muito curto (mínimo 2 caracteres).'); return; }
+  const p = players.find(x => x.id === pid); if(!p || p.name === name) return;
+  const low = name.toLowerCase(), primary = pid === authUser.uid;
+  if(players.some(x => x.id !== pid && String(x.name).toLowerCase() === low) || users.some(u => u.uid !== authUser.uid && String(u.playerName).toLowerCase() === low)){
+    showToast('Esse nome já está em uso por outro jogador.'); return;
+  }
+  if(primary && !confirm('Este é o seu perfil principal: o nick muda no site inteiro (ranking, chat, eventos). Continuar?')) return;
+  const oldName = p.name; p.name = name;
+  if(primary){
+    const us = users.find(x => x.uid === authUser.uid); if(us) us.playerName = name;
+    if(userProfile) userProfile.playerName = name;
+  }
+  try{
+    await saveShared('brcsgo:players', players);
+    if(primary) await saveShared('brcsgo:users', users);
+    showToast('Nome do perfil: ' + name);
+  }catch(e){ p.name = oldName; showToast('Não foi possível salvar o nome.'); }
+  render();
+}
 async function steamSplit(sid){
   if(steamLinks.busy || !/^\d{17}$/.test(String(sid))) return;
   if(!confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD10, ELO e histórico próprios).')) return;
@@ -2633,12 +2659,14 @@ function steamPanelHTML(){
     if(pr){
       const active = pr.playerId === currentPlayerId, mine = myProfileIds().includes(pr.playerId);
       const shared = pr.playerId === uid && profs.findIndex(x => x.playerId === uid) !== i;
+      const pName = profileName(pr.playerId), cleanP = steamCleanName(pr.persona);
+      const nameBtns = (mine && !shared) ? `${cleanP.length >= 2 && cleanP !== pName ? `<button type="button" class="secondary small" data-steam-act="name-steam" data-sid="${esc(pr.steamId)}" data-pid="${esc(pr.playerId)}">Usar nome da Steam</button>` : ''}<button type="button" class="secondary small" data-steam-act="name-edit" data-pid="${esc(pr.playerId)}">Editar nome</button>` : '';
       const av = pr.avatar && AV.test(pr.avatar) ? `<img class="steam-avatar" src="${esc(pr.avatar)}" alt="" referrerpolicy="no-referrer">` : `<span class="steam-avatar steam-ph">${i + 1}</span>`;
       return `<div class="steam-slot on ${active ? 'act' : ''}">${av}
         <div class="steam-info"><div class="steam-label">Steam ${i + 1} · ${shared ? 'Dividindo o perfil principal' : pr.primary ? 'Perfil principal' : 'Perfil independente'}</div>
-        <div class="steam-persona">${esc(pr.persona || profileName(pr.playerId) || 'Conta Steam')}</div><div class="steam-id">${esc(pr.steamId)}</div></div>
+        <div class="steam-persona">${esc(pName || pr.persona || 'Conta Steam')}</div>${pr.persona ? `<div class="steam-label" style="text-transform:none;letter-spacing:0">Nome na Steam: ${esc(pr.persona)}</div>` : ''}<div class="steam-id">${esc(pr.steamId)}</div></div>
         <div class="steam-slot-act"><a href="https://steamcommunity.com/profiles/${esc(pr.steamId)}" target="_blank" rel="noopener noreferrer">Ver na Steam ↗</a>
-        ${shared ? `<button type="button" class="primary small" data-steam-act="split" data-sid="${esc(pr.steamId)}" ${steamLinks.busy ? 'disabled' : ''}>Separar em perfil próprio</button>` : active ? '<span class="prof-tag">Perfil ativo</span>' : (mine ? `<button type="button" class="secondary small" data-steam-act="use" data-pid="${esc(pr.playerId)}">Usar este perfil</button>` : '')}</div></div>`;
+        ${nameBtns}${shared ? `<button type="button" class="primary small" data-steam-act="split" data-sid="${esc(pr.steamId)}" ${steamLinks.busy ? 'disabled' : ''}>Separar em perfil próprio</button>` : active ? '<span class="prof-tag">Perfil ativo</span>' : (mine ? `<button type="button" class="secondary small" data-steam-act="use" data-pid="${esc(pr.playerId)}">Usar este perfil</button>` : '')}</div></div>`;
     }
     const first = !freeShown; freeShown = true;
     return `<div class="steam-slot"><span class="steam-avatar steam-ph">${i + 1}</span><div class="steam-info"><div class="steam-label">Steam ${i + 1}</div><div class="steam-persona" style="color:var(--muted)">Nenhuma conta vinculada</div></div>
@@ -2666,6 +2694,14 @@ document.addEventListener('click', (ev) => {
   if(b.dataset.steamAct === 'link') steamStart();
   else if(b.dataset.steamAct === 'use') switchProfile(b.dataset.pid);
   else if(b.dataset.steamAct === 'split') steamSplit(b.dataset.sid);
+  else if(b.dataset.steamAct === 'name-steam'){
+    const pr = (steamLinks.profiles || []).find(x => x.steamId === b.dataset.sid);
+    if(pr && pr.persona) steamRenameProfile(b.dataset.pid, pr.persona);
+  }
+  else if(b.dataset.steamAct === 'name-edit'){
+    const v = prompt('Nome do perfil (2 a 24 caracteres):', profileName(b.dataset.pid));
+    if(v !== null) steamRenameProfile(b.dataset.pid, v);
+  }
   else if(b.dataset.steamAct === 'refresh'){ steamLinks.msg = ''; steamLoad(); }
 });
 window.addEventListener('pageshow', (e) => { if(e.persisted && steamLinks.busy){ steamLinks.busy = false; steamRefreshPanel(); } });
