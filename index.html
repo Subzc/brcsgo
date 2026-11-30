@@ -2088,25 +2088,6 @@ function computeModeStats(playerId, mode){
   const kd = deaths > 0 ? (kills/deaths) : kills;
 
   let elo = 0, historyMap = {};
-
-  if(cfg.hasPatente && total >= 10){
-    const first10 = pm.slice(0, 10);
-    const placementElo = computePlacementElo(first10, mode);
-    const hist = [];
-
-    first10.forEach((m, i) => {
-      hist.push({
-        ...m,
-        eloBefore: i === 0 ? 0 : placementElo,
-        eloAfter: placementElo,
-        eloDelta: i === 9 ? placementElo : 0,
-        isPlacement: true
-      });
-    });
-
-
-
-  let elo = 0, historyMap = {};
   if(cfg.hasPatente && total >= 10){
     const first10 = pm.slice(0, 10);
     const placementElo = computePlacementElo(first10, mode);
