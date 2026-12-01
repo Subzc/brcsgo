@@ -2558,7 +2558,7 @@ function keepScroll(fn){
 function renderTab(){
   const el = document.getElementById('tabContent'), same = el && rtLast === activeTab;
   if(!same){ renderTabRaw(); rtLast = activeTab; return; }
-  const sel = '.up-list,.up-tgs,.mk-grid,.cr-hist,.up-got', inner = Array.from(el.querySelectorAll(sel)).map(n => n.scrollTop);
+  const sel = '.up-list,.up-tgs,.mk-grid,.cr-hist,.up-got,.up2-list,.up2-got,.up2-tgs,.group-matches,.tn-bracket', inner = Array.from(el.querySelectorAll(sel)).map(n => n.scrollTop);
   keepScroll(() => {
     renderTabRaw();
     el.querySelectorAll(sel).forEach((n, i) => { if(inner[i]) n.scrollTop = inner[i]; });
