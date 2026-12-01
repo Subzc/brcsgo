@@ -7100,7 +7100,7 @@ init();
 </script>
 <!-- ===================== BRCS2 · CONSOLE ADMIN (oculto) =====================
   Só funciona para os UIDs listados em ADMIN_UIDS (abaixo). Sem botão visível.
-  Abrir:  Alt+Shift+K   |   URL: #cmd   |   URL: #cmd=skins   |   URL: #cmd=tokens%20add%205000
+  Abrir:  F9 ou Alt+Shift+K   |   URL: #cmd   |   URL: #cmd=skins   |   URL: #cmd=tokens%20add%205000
   Para descobrir seu UID: logue, aperte F12 > Console e digite  brcsUid()
 =========================================================================== -->
 <style>
@@ -7170,7 +7170,7 @@ init();
   function fresh(){ return mkLoadWallet(); }
   function refreshUI(){ if(typeof activeTab !== 'undefined' && ['mercado','inventario','crates'].indexOf(activeTab) >= 0) try{ renderTab(); }catch(e){} }
 
-  function openCon(){ if(!isAdmin()) return; con.classList.add('on'); if(!log.children.length) say('Digite "help" para ver os comandos.', 'in'); setTimeout(function(){ inp.focus(); }, 0); }
+  function openCon(){ if(!isAdmin()){ console.info('[BRCS2 console] bloqueado: seu UID (' + (typeof authUser !== 'undefined' && authUser ? authUser.uid : 'não logado') + ') não está em ADMIN_UIDS.'); return; } con.classList.add('on'); if(!log.children.length) say('Digite "help" para ver os comandos.', 'in'); setTimeout(function(){ inp.focus(); }, 0); }
   function closeCon(){ con.classList.remove('on'); inp.blur(); }
 
   // ---------- painel com TODAS as skins ----------
@@ -7293,7 +7293,7 @@ init();
   });
   $('adm-x').addEventListener('click', closeCon);
   document.addEventListener('keydown', function(e){
-    if(e.altKey && e.shiftKey && e.code === 'KeyK'){ e.preventDefault(); con.classList.contains('on') ? closeCon() : openCon(); }
+    if((e.altKey && e.shiftKey && e.code === 'KeyK') || e.key === 'F9'){ e.preventDefault(); con.classList.contains('on') ? closeCon() : openCon(); }
     else if(e.key === 'Escape' && sk.classList.contains('on')) closeSkins();
   });
 
