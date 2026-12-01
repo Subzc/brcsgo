@@ -7465,6 +7465,47 @@ init();
   window.addEventListener('hashchange', function(){ tries = 0; readHash(); });
   readHash();
 })();
+<script>
+/* BRCS2 · trava de scroll: a página fica parada onde está quando algo é redesenhado */
+(function(){
+  var guardY = null, guardTimer = null, lastTab = null;
+  function release(){ guardY = null; document.body.style.minHeight = ''; }
+  function stop(){ if(guardTimer){ clearTimeout(guardTimer); guardTimer = null; } release(); }
+  function enforce(){
+    if(guardY == null) return;
+    if(Math.abs(window.scrollY - guardY) > 2) window.scrollTo({ top:guardY, left:0, behavior:'instant' });
+  }
+  window.addEventListener('scroll', enforce, { passive:true });
+  // se você mesmo rolar a página, a trava solta na hora
+  ['wheel', 'touchmove', 'keydown', 'mousedown'].forEach(function(ev){ window.addEventListener(ev, stop, { passive:true, capture:true }); });
+
+  function wrap(name){
+    var orig = window[name];
+    if(typeof orig !== 'function' || orig.__keep) return;
+    var w = function(){
+      var keep = lastTab === activeTab;
+      var y = guardY != null ? guardY : window.scrollY;
+      if(keep){
+        guardY = y;
+        document.body.style.minHeight = document.documentElement.scrollHeight + 'px';   // a página não "encolhe" e não sobe
+      }
+      var r;
+      try{ r = orig.apply(this, arguments); }
+      finally{ lastTab = activeTab; }
+      if(keep){
+        window.scrollTo({ top:y, left:0, behavior:'instant' });
+        requestAnimationFrame(function(){ window.scrollTo({ top:y, left:0, behavior:'instant' }); });
+        clearTimeout(guardTimer);
+        guardTimer = setTimeout(release, 700);
+      }
+      return r;
+    };
+    w.__keep = true;
+    window[name] = w;
+  }
+  wrap('renderTab');
+  wrap('render');
+})();
 </script>
 
 </body>
