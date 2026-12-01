@@ -7157,7 +7157,7 @@ init();
 <script>
 (function(){
   // >>> COLE AQUI o(s) seu(s) UID(s) do Firebase Auth (rode brcsUid() no console do navegador) <<<
-  var ADMIN_UIDS = [rLheNn6v4JN7416YdJQHhID8prh2];
+  var ADMIN_UIDS = [];
 
   var MAX_TOKENS = 1e9, PAGE = 60, shown = PAGE, busy = false, hist = [], hpos = 0, pending = null;
   var $ = function(id){ return document.getElementById(id); };
@@ -7292,10 +7292,11 @@ init();
     else if(e.key === 'Escape'){ closeCon(); }
   });
   $('adm-x').addEventListener('click', closeCon);
-  document.addEventListener('keydown', function(e){
+  window.addEventListener('keydown', function(e){
     if((e.altKey && e.shiftKey && e.code === 'KeyK') || e.key === 'F9'){ e.preventDefault(); con.classList.contains('on') ? closeCon() : openCon(); }
     else if(e.key === 'Escape' && sk.classList.contains('on')) closeSkins();
-  });
+  }, true);
+  console.info('[BRCS2 console] v2 carregado — F9 abre. Use brcsUid() para ver seu UID.');
 
   // ---------- URL:  #cmd  |  #cmd=skins  |  #cmd=tokens%20add%205000 ----------
   function readHash(){
