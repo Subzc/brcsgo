@@ -7173,12 +7173,19 @@ init();
       if(typeof activeTab !== 'undefined' && ['mercado', 'inventario', 'crates', 'config'].indexOf(activeTab) >= 0) renderTab();
     }catch(e){ console.error(e); }
   }
+  // tenta primeiro a rota /prices do seu Worker (sem bloqueio de CORS); se não existir, tenta direto no Skinport
+  var PRICE_URLS = ['https://brcsgoia.ttyfit518.workers.dev/prices', 'https://api.skinport.com/v1/items?app_id=730&currency=BRL'];
+  function pull(i){
+    return fetch(PRICE_URLS[i]).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function(a){ if(!Array.isArray(a)) throw new Error('resposta inesperada'); return a; })
+      .catch(function(e){ if(i + 1 < PRICE_URLS.length) return pull(i + 1); throw e; });
+  }
   function loadMarket(force){
     if(loading) return Promise.resolve();
     var c = lsGet(K_MKT);
     if(!force && c && c.d && Date.now() - c.t < MKT_TTL){ MKT = c.d; mktAt = c.t; mktErr = ''; applyMarket(); return Promise.resolve(); }
     loading = true; mktErr = '';
-    return fetch('https://api.skinport.com/v1/items?app_id=730&currency=BRL').then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(arr){
+    return pull(0).then(function(arr){
       var d = {};
       arr.forEach(function(i){ var p = i.min_price != null ? i.min_price : (i.median_price != null ? i.median_price : i.mean_price); if(p != null && i.market_hash_name) d[i.market_hash_name] = Math.round(p * 100) / 100; });
       if(!Object.keys(d).length) throw new Error('lista vazia');
