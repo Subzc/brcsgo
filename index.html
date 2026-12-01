@@ -1077,6 +1077,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 @media (max-width:820px){.lang-switch{bottom:88px;right:10px}}
 
 
+
+/* ===== Economia · Depósito / Saque ===== */
+.eco-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.eco-card{padding:18px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.02)}
+.eco-card h3{margin:0 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+.eco-card p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
+.eco-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.eco-row input{flex:1;min-width:110px}
+.eco-promo{margin-top:16px;border-color:rgba(var(--accent-rgb),.35)}
+.eco-hist{margin-top:16px}.eco-hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.eco-hist .in{color:#4ade80}.eco-hist .out{color:var(--red)}.eco-hist small{color:var(--muted)}
+@media(max-width:760px){.eco-grid{grid-template-columns:1fr}}
 /* ===== Mercado · Inventário · Upgrader (minimalista) ===== */
 .mk-bar{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:16px}
 .mk-bar span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -2024,6 +2035,7 @@ const MAPS = ["Dust II","Mirage","Inferno","Nuke","Overpass","Ancient","Anubis",
 const ICONS = {
   crates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M3 9v8l9 5 9-5V9"/><path d="M12 14v8"/></svg>',
   mercado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16l-1.5 12h-13L4 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>',
+  economia: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="16.5" cy="14.5" r="1.5"/></svg>',
   inventario: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M8 8V5h8v3M3 13h18"/></svg>',
   registrar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/></svg>',
   perfil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>',
@@ -2458,6 +2470,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
+      <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
@@ -2519,6 +2532,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
+      <button class="dock-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}<span>Economia</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
       <button class="dock-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Config</span></button>
     </nav>
@@ -2578,6 +2592,7 @@ function renderTabRaw(){
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
+  else if(activeTab === 'economia') el.innerHTML = economiaHTML();
   else if(activeTab === 'config') el.innerHTML = configHTML();
   attachTabEvents();
   attachShareEvents();
@@ -2585,6 +2600,7 @@ function renderTabRaw(){
   if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
+  if(activeTab === 'economia'){ attachEconomiaEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
   document.querySelectorAll('[data-region]').forEach(chip =>
   chip.addEventListener('click', () => {
@@ -4970,7 +4986,7 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SE
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[] };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[] };
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
@@ -5147,7 +5163,7 @@ function mkPoints(){
 function mkAvail(){ return Math.max(0, Math.round((mkPoints() - wallet.spent)*100)/100); }
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[] };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[] };
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }
 
@@ -5472,6 +5488,82 @@ async function mkUpgrade(){
     mk.res = { win, won, lost }; mk.ang = roll*360; renderTab();
     if(window.SFX) window.SFX.play(win ? 'upWin' : 'upLose');
   }, 4500);
+}
+
+// ====================================================================
+//  ECONOMIA · DEPÓSITO / SAQUE · CÓDIGOS PROMOCIONAIS (somente staff)
+// ====================================================================
+// Códigos promocionais válidos. A chave é o código em MAIÚSCULAS (a digitação não diferencia maiúsculas/minúsculas).
+// 'credit' = qualquer valor digitado é creditado no saldo do site e aparece como um depósito normal.
+const ECO_PROMO = { 'STAFF10': { type: 'credit' } };
+const ECO_MAX = 1000000;
+function ecoIsStaff(){ return !!(userProfile && userProfile.role === 'moderator'); }
+function ecoLog(kind, v){ wallet.eco = [{ k: kind, v: v, t: Date.now() }].concat(Array.isArray(wallet.eco) ? wallet.eco : []).slice(0, 30); }
+function ecoWithdrawable(){ return Math.max(0, Math.min(wallet.tokens, wallet.spent)); }
+function economiaHTML(){
+  const hist = (wallet.eco || []);
+  const histHTML = hist.length
+    ? hist.map(h => `<div><span class="${h.k === 'saque' ? 'out' : 'in'}">${h.k === 'saque' ? '− Saque' : '+ Depósito'} · ${mkFmt(h.v)}</span><small>${new Date(h.t).toLocaleString('pt-BR')}</small></div>`).join('')
+    : '<p style="color:var(--muted);font-size:13px;margin:0">Nenhuma movimentação ainda.</p>';
+  const staffBox = ecoIsStaff() ? `
+    <div class="eco-card eco-promo">
+      <h3>🎟️ Códigos Promocionais <span class="status-badge status-aprovada">STAFF</span></h3>
+      <p>Digite um código promocional e o valor. O valor é creditado no saldo do site como um depósito.</p>
+      <div class="eco-row">
+        <input type="text" id="ecoPromoCode" placeholder="Código (ex: Staff10)" autocomplete="off" maxlength="40" aria-label="Código promocional">
+        <input type="number" id="ecoPromoAmt" min="0.01" step="0.01" placeholder="Valor em R$" aria-label="Valor em R$">
+        <button class="primary small" id="ecoPromoBtn" type="button">Aplicar</button>
+      </div>
+    </div>` : '';
+  return `<div class="panel">
+    <h2>💰 Economia</h2>
+    <div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkNum(mkAvail())}</b></div><div><span>Disponível p/ saque</span><b>${mkFmt(ecoWithdrawable())}</b></div></div>
+    <div class="eco-grid">
+      <div class="eco-card">
+        <h3>Depositar</h3>
+        <p>Converte seus pontos em saldo (${mkFmt(1)} = ${MK.TOKEN_POINTS} ponto).</p>
+        <div class="eco-row"><input type="number" id="ecoDepAmt" min="1" step="1" value="1" aria-label="Valor do depósito em R$"><button class="primary small" id="ecoDepBtn" type="button">Depositar</button></div>
+      </div>
+      <div class="eco-card">
+        <h3>Sacar</h3>
+        <p>Converte saldo de volta em pontos (até ${mkFmt(ecoWithdrawable())}).</p>
+        <div class="eco-row"><input type="number" id="ecoWdAmt" min="1" step="1" value="1" aria-label="Valor do saque em R$"><button class="secondary small" id="ecoWdBtn" type="button">Sacar</button></div>
+      </div>
+    </div>
+    ${staffBox}
+    <div class="eco-hist"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Movimentações</h3>${histHTML}</div>
+  </div>`;
+}
+function attachEconomiaEvents(){
+  const root = document.getElementById('tabContent'); if(!root) return;
+  const $ = id => root.querySelector('#' + id);
+  const dep = $('ecoDepBtn'), wd = $('ecoWdBtn'), pr = $('ecoPromoBtn');
+  if(dep) dep.addEventListener('click', async () => {
+    const q = Math.floor(+$('ecoDepAmt').value);
+    if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
+    if(mkAvail() < q) return showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(q) + '.');
+    wallet.tokens = Math.round((wallet.tokens + q) * 100) / 100;
+    wallet.spent = Math.round((wallet.spent + q * MK.TOKEN_POINTS) * 100) / 100;
+    ecoLog('deposito', q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
+  });
+  if(wd) wd.addEventListener('click', async () => {
+    const q = Math.floor(+$('ecoWdAmt').value);
+    if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
+    if(q > ecoWithdrawable()) return showToast('Saldo insuficiente para saque. Disponível: ' + mkFmt(ecoWithdrawable()) + '.');
+    wallet.tokens = Math.round((wallet.tokens - q) * 100) / 100;
+    wallet.spent = Math.max(0, Math.round((wallet.spent - q * MK.TOKEN_POINTS) * 100) / 100);
+    ecoLog('saque', q); await mkSave(); showToast(mkFmt(q) + ' sacado(s).'); renderTab();
+  });
+  if(pr) pr.addEventListener('click', async () => {
+    if(!ecoIsStaff()) return showToast('Apenas a equipe pode usar códigos promocionais.');
+    const code = String($('ecoPromoCode').value || '').trim().toUpperCase();
+    const amt = Math.round((+$('ecoPromoAmt').value) * 100) / 100;
+    const promo = Object.prototype.hasOwnProperty.call(ECO_PROMO, code) ? ECO_PROMO[code] : null;
+    if(!promo) return showToast('Código promocional inválido.');
+    if(!(amt >= 0.01 && amt <= ECO_MAX)) return showToast('Informe um valor entre 0,01 e ' + mkNum(ECO_MAX) + '.');
+    wallet.tokens = Math.round((wallet.tokens + amt) * 100) / 100;
+    ecoLog('deposito', amt); await mkSave(); showToast(mkFmt(amt) + ' depositado(s)!'); renderTab();
+  });
 }
 function attachMarketEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
