@@ -7158,7 +7158,7 @@ init();
     var nm = String(name).replace(/^(Souvenir |StatTrak™ )/, '');
     var pat = mkPat(name, seed).m, sp = (MK_ELS[nm] && MK_ELS[nm][seed]) || 1;
     var svm = sv ? (MK_SV_EV[sv] || 2) / 2 : 1;
-    return Math.max(1, Math.round(m * pat * sp * svm * 100) / 100);
+    return Math.max(0.01, Math.round(m * pat * sp * svm * 100) / 100);
   };
   // valor esperado das caixas passa a usar o mesmo preço de mercado
   crItemEV = function(it){
