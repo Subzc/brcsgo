@@ -7098,6 +7098,225 @@ init();
   mark();
 })();
 </script>
+<!-- ===================== BRCS2 · CONSOLE ADMIN (oculto) =====================
+  Só funciona para os UIDs listados em ADMIN_UIDS (abaixo). Sem botão visível.
+  Abrir:  Alt+Shift+K   |   URL: #cmd   |   URL: #cmd=skins   |   URL: #cmd=tokens%20add%205000
+  Para descobrir seu UID: logue, aperte F12 > Console e digite  brcsUid()
+=========================================================================== -->
+<style>
+#adm-con{position:fixed;left:12px;bottom:12px;width:min(460px,calc(100vw - 24px));z-index:9998;background:rgba(8,8,12,.96);border:1px solid rgba(var(--accent-rgb),.55);border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.6);font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e8e6f2;display:none}
+#adm-con.on{display:block}
+#adm-con .h{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+#adm-con .h b{color:var(--accent)}
+#adm-con .h button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:15px;padding:0 4px}
+#adm-log{max-height:220px;overflow:auto;padding:8px 10px;white-space:pre-wrap;word-break:break-word}
+#adm-log .ok{color:#6ee7a0}#adm-log .er{color:#ff6b81}#adm-log .in{color:var(--muted)}
+#adm-con .p{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line)}
+#adm-con .p span{color:var(--accent)}
+#adm-in{flex:1;background:transparent;border:0;outline:0;color:#fff;font:inherit;padding:2px 0;box-shadow:none}
+#adm-sk{position:fixed;inset:0;z-index:9999;background:rgba(4,4,8,.92);display:none;flex-direction:column;backdrop-filter:blur(4px)}
+#adm-sk.on{display:flex}
+#adm-sk .top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+#adm-sk .top h3{margin:0 8px 0 0;font-size:15px;letter-spacing:.1em;text-transform:uppercase}
+#adm-sk .top input,#adm-sk .top select{background:var(--panel2);border:1px solid var(--line-strong);color:#fff;border-radius:8px;padding:8px 10px;font-size:13px}
+#adm-sk .top input[type=search]{flex:1;min-width:180px}
+#adm-sk .cnt{color:var(--muted);font-size:12px;margin-left:auto}
+#adm-sk .x{background:var(--panel3);border:1px solid var(--line-strong);color:#fff;border-radius:8px;padding:8px 12px;cursor:pointer}
+#adm-grid{flex:1;overflow:auto;padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-content:start}
+.adm-c{background:var(--panel2);border:1px solid var(--line);border-top:3px solid var(--rc,#888);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.adm-c img{width:100%;height:110px;object-fit:contain;background:rgba(0,0,0,.25);border-radius:6px}
+.adm-c .n{font-size:12.5px;font-weight:600;line-height:1.3;min-height:32px}
+.adm-c .m{font-size:11px;color:var(--muted)}
+.adm-c .r{display:flex;gap:6px}
+.adm-c select,.adm-c input[type=number]{background:var(--panel);border:1px solid var(--line-strong);color:#fff;border-radius:6px;padding:5px 6px;font-size:12px;min-width:0}
+.adm-c select{flex:1}.adm-c input[type=number]{width:58px}
+.adm-c label{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+.adm-c .add{background:var(--accent);border:0;color:#fff;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;font-size:12px}
+.adm-c .add:disabled{opacity:.5;cursor:wait}
+#adm-more{margin:4px auto 20px;grid-column:1/-1}
+</style>
+
+<div id="adm-con" role="dialog" aria-label="Console">
+  <div class="h"><span><b>BRCS2</b> · console</span><button type="button" id="adm-x" aria-label="Fechar">✕</button></div>
+  <div id="adm-log"></div>
+  <div class="p"><span>&gt;</span><input id="adm-in" autocomplete="off" spellcheck="false" placeholder="help"></div>
+</div>
+
+<div id="adm-sk" role="dialog" aria-label="Todas as skins">
+  <div class="top">
+    <h3>Skins</h3>
+    <input type="search" id="adm-q" placeholder="Buscar skin (ex: AK-47 Redline, Gungnir, Karambit)">
+    <select id="adm-cat"><option value="">Todas as categorias</option></select>
+    <select id="adm-rar"><option value="">Todas as raridades</option></select>
+    <span class="cnt" id="adm-cnt"></span>
+    <button class="x" type="button" id="adm-skx">Fechar (Esc)</button>
+  </div>
+  <div id="adm-grid"></div>
+</div>
+
+<script>
+(function(){
+  // >>> COLE AQUI o(s) seu(s) UID(s) do Firebase Auth (rode brcsUid() no console do navegador) <<<
+  var ADMIN_UIDS = [];
+
+  var MAX_TOKENS = 1e9, PAGE = 60, shown = PAGE, busy = false, hist = [], hpos = 0, pending = null;
+  var $ = function(id){ return document.getElementById(id); };
+  var con = $('adm-con'), log = $('adm-log'), inp = $('adm-in'), sk = $('adm-sk'), grid = $('adm-grid');
+
+  window.brcsUid = function(){ var u = (typeof authUser !== 'undefined' && authUser) ? authUser.uid : null; console.info('Seu UID:', u); return u; };
+  function isAdmin(){ return typeof authUser !== 'undefined' && !!authUser && ADMIN_UIDS.indexOf(authUser.uid) >= 0; }
+
+  function say(t, c){ var d = document.createElement('div'); d.className = c || ''; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+  function fresh(){ return mkLoadWallet(); }
+  function refreshUI(){ if(typeof activeTab !== 'undefined' && ['mercado','inventario','crates'].indexOf(activeTab) >= 0) try{ renderTab(); }catch(e){} }
+
+  function openCon(){ if(!isAdmin()) return; con.classList.add('on'); if(!log.children.length) say('Digite "help" para ver os comandos.', 'in'); setTimeout(function(){ inp.focus(); }, 0); }
+  function closeCon(){ con.classList.remove('on'); inp.blur(); }
+
+  // ---------- painel com TODAS as skins ----------
+  function fillFilters(){
+    if(!skinDB) return;
+    var cats = {}, rars = {};
+    skinDB.forEach(function(s){ if(s.cat) cats[s.cat] = 1; if(s.rar) rars[s.rar] = 1; });
+    $('adm-cat').innerHTML = '<option value="">Todas as categorias</option>' + Object.keys(cats).sort().map(function(c){ return '<option>' + mkE(c) + '</option>'; }).join('');
+    $('adm-rar').innerHTML = '<option value="">Todas as raridades</option>' + Object.keys(rars).sort().map(function(c){ return '<option>' + mkE(c) + '</option>'; }).join('');
+  }
+  function wearOpts(s){
+    var o = [];
+    MK_WEARS.forEach(function(w, i){
+      var lo = Math.max(w[1], s.min), hi = Math.min(w[2], s.max);
+      if(lo <= hi) o.push('<option value="' + ((lo + hi) / 2) + '">' + mkE(w[0]) + '</option>');
+    });
+    return o.join('') || '<option value="' + s.min + '">Único</option>';
+  }
+  function filtered(){
+    var q = $('adm-q').value.trim().toLowerCase(), c = $('adm-cat').value, r = $('adm-rar').value;
+    return skinDB.filter(function(s){ return (!c || s.cat === c) && (!r || s.rar === r) && (!q || mkSq(s, q)); });
+  }
+  function draw(){
+    if(!skinDB){ grid.innerHTML = '<div style="color:var(--muted)">Carregando catálogo…</div>'; return; }
+    var list = filtered();
+    $('adm-cnt').textContent = list.length.toLocaleString('pt-BR') + ' skins';
+    grid.innerHTML = list.slice(0, shown).map(function(s){
+      var st = (s.st && !s.svEv) ? '<label><input type="checkbox" class="a-st"> StatTrak™</label>' : '';
+      var seed = s.sp ? '<span class="m">Pattern fixo #' + s.sp.seed + '</span>' : '<input type="number" class="a-sd" min="1" max="1000" placeholder="seed">';
+      return '<div class="adm-c" style="--rc:' + mkE(s.col) + '" data-id="' + mkE(s.id) + '">' +
+        (s.img ? '<img loading="lazy" src="' + mkE(s.img) + '" alt="">' : '<div style="height:110px"></div>') +
+        '<div class="n">' + mkE(s.name) + '</div><div class="m">' + mkE(s.rar || s.cat) + ' · ~' + mkFmt(s.low) + ' Tokens</div>' +
+        '<div class="r"><select class="a-w">' + wearOpts(s) + '</select>' + seed + '</div>' +
+        '<div class="r">' + st + '<input type="number" class="a-q" min="1" max="50" value="1" title="Quantidade"></div>' +
+        '<button type="button" class="add">+ Adicionar</button></div>';
+    }).join('') + (list.length > shown ? '<button type="button" class="x" id="adm-more">Mostrar mais</button>' : '');
+  }
+  function openSkins(){
+    if(!isAdmin()) return;
+    sk.classList.add('on'); shown = PAGE; draw();
+    if(!skinDB){ mkEnsureDB(); var t = setInterval(function(){ if(skinDB){ clearInterval(t); fillFilters(); draw(); } else if(skinErr){ clearInterval(t); grid.innerHTML = '<div class="er">Falha ao carregar o catálogo.</div>'; } }, 400); }
+    else if($('adm-cat').options.length < 2) fillFilters();
+    setTimeout(function(){ $('adm-q').focus(); }, 0);
+  }
+  function closeSkins(){ sk.classList.remove('on'); }
+
+  async function giveSkin(s, f, sd, st, qty){
+    await fresh();
+    for(var i = 0; i < qty; i++) wallet.inv.push(mkNewItem(s, f, sd || (s.sp ? s.sp.seed : mkNeutralSeed(s.name)), !!st));
+    await mkSave(); refreshUI();
+  }
+  var qT; ['adm-q','adm-cat','adm-rar'].forEach(function(id){ $(id).addEventListener('input', function(){ clearTimeout(qT); qT = setTimeout(function(){ shown = PAGE; draw(); }, 150); }); });
+  $('adm-skx').addEventListener('click', closeSkins);
+  grid.addEventListener('click', async function(e){
+    if(e.target.id === 'adm-more'){ shown += PAGE; draw(); return; }
+    var b = e.target.closest('.add'); if(!b || busy || !isAdmin()) return;
+    var c = b.closest('.adm-c'), s = skinMap[c.dataset.id]; if(!s) return;
+    var q = Math.max(1, Math.min(50, Math.floor(+c.querySelector('.a-q').value) || 1));
+    var sdEl = c.querySelector('.a-sd'), sd = sdEl ? Math.floor(+sdEl.value) : 0;
+    var st = c.querySelector('.a-st') ? c.querySelector('.a-st').checked : false;
+    busy = true; b.disabled = true;
+    try{ await giveSkin(s, +c.querySelector('.a-w').value, sd >= 1 && sd <= 1000 ? sd : 0, st, q); showToast('+' + q + ' × ' + s.name); }
+    catch(err){ console.error(err); showToast('Erro ao adicionar a skin.'); }
+    busy = false; b.disabled = false;
+  });
+
+  // ---------- comandos ----------
+  var HELP = [
+    'help                      lista os comandos',
+    'tokens                    mostra seu saldo',
+    'tokens add <n>            soma Tokens',
+    'tokens remove <n>         tira Tokens',
+    'tokens set <n>            define o saldo',
+    'skins                     abre a aba com TODAS as skins',
+    'give <busca> [qtd]        adiciona a 1ª skin que bater com a busca',
+    'inv                       resumo do inventário',
+    'clear | exit'
+  ];
+  async function run(line){
+    if(!isAdmin()) return say('Acesso negado.', 'er');
+    var p = line.trim().split(/\s+/), cmd = (p[0] || '').toLowerCase();
+    if(!cmd) return;
+    try{
+      if(cmd === 'help') return HELP.forEach(function(l){ say(l, 'in'); });
+      if(cmd === 'clear') { log.innerHTML = ''; return; }
+      if(cmd === 'exit' || cmd === 'close') return closeCon();
+      if(cmd === 'skins') { openSkins(); return say('Abrindo painel de skins…', 'ok'); }
+      if(cmd === 'inv'){ await fresh(); var tot = wallet.inv.reduce(function(a, i){ return a + mkItemVal(i); }, 0); return say(wallet.inv.length + ' itens · valor ~' + mkFmt(tot) + ' Tokens · saldo ' + mkFmt(wallet.tokens), 'ok'); }
+      if(cmd === 'tokens'){
+        await fresh();
+        if(!p[1]) return say('Saldo: ' + mkFmt(wallet.tokens) + ' Tokens', 'ok');
+        var sub = p[1].toLowerCase(), n = Number(String(p[2] || '').replace(',', '.'));
+        if(['add','remove','set'].indexOf(sub) < 0 || !isFinite(n) || n < 0 || n > MAX_TOKENS) return say('Uso: tokens add|remove|set <0 a 1.000.000.000>', 'er');
+        var v = sub === 'add' ? wallet.tokens + n : sub === 'remove' ? wallet.tokens - n : n;
+        wallet.tokens = Math.max(0, Math.round(v * 100) / 100);
+        await mkSave(); refreshUI();
+        return say('Saldo agora: ' + mkFmt(wallet.tokens) + ' Tokens', 'ok');
+      }
+      if(cmd === 'give'){
+        if(!skinDB){ mkEnsureDB(); return say('Catálogo carregando, tente de novo em alguns segundos.', 'er'); }
+        var last = p[p.length - 1], qty = /^\d+$/.test(last) && p.length > 2 ? Math.min(50, +last) : 1;
+        var q = p.slice(1, /^\d+$/.test(last) && p.length > 2 ? -1 : undefined).join(' ').toLowerCase();
+        if(!q) return say('Uso: give <busca> [qtd]', 'er');
+        var s = skinDB.filter(function(x){ return mkSq(x, q); })[0];
+        if(!s) return say('Nenhuma skin encontrada para "' + q + '".', 'er');
+        var w = MK_WEARS.map(function(w){ return [Math.max(w[1], s.min), Math.min(w[2], s.max)]; }).filter(function(r){ return r[0] <= r[1]; })[0] || [s.min, s.min];
+        await giveSkin(s, (w[0] + w[1]) / 2, 0, false, qty);
+        return say('+' + qty + ' × ' + s.name, 'ok');
+      }
+      say('Comando desconhecido. Digite "help".', 'er');
+    }catch(err){ console.error(err); say('Erro: ' + (err && err.message || err), 'er'); }
+  }
+
+  inp.addEventListener('keydown', function(e){
+    e.stopPropagation();
+    if(e.key === 'Enter'){ var v = inp.value; if(v.trim()){ hist.push(v); hpos = hist.length; say('> ' + v, 'in'); } inp.value = ''; run(v); }
+    else if(e.key === 'ArrowUp'){ if(hpos > 0) inp.value = hist[--hpos] || ''; e.preventDefault(); }
+    else if(e.key === 'ArrowDown'){ hpos = Math.min(hist.length, hpos + 1); inp.value = hist[hpos] || ''; e.preventDefault(); }
+    else if(e.key === 'Escape'){ closeCon(); }
+  });
+  $('adm-x').addEventListener('click', closeCon);
+  document.addEventListener('keydown', function(e){
+    if(e.altKey && e.shiftKey && e.code === 'KeyK'){ e.preventDefault(); con.classList.contains('on') ? closeCon() : openCon(); }
+    else if(e.key === 'Escape' && sk.classList.contains('on')) closeSkins();
+  });
+
+  // ---------- URL:  #cmd  |  #cmd=skins  |  #cmd=tokens%20add%205000 ----------
+  function readHash(){
+    var h = location.hash || '';
+    if(h.indexOf('#cmd') !== 0) return;
+    var cmd = h.length > 5 && h.charAt(4) === '=' ? decodeURIComponent(h.slice(5)).replace(/\+/g, ' ') : '';
+    history.replaceState(null, '', location.pathname + location.search);   // não deixa o comando na URL (evita repetir ao recarregar)
+    pending = { cmd: cmd };
+    consume();
+  }
+  var tries = 0;
+  function consume(){
+    if(!pending) return;
+    if(isAdmin()){ var c = pending.cmd; pending = null; if(c){ openCon(); say('> ' + c, 'in'); run(c); } else openCon(); return; }
+    if(++tries < 120) setTimeout(consume, 500); else pending = null;   // espera o login carregar (até 1 min); se não for admin, ignora em silêncio
+  }
+  window.addEventListener('hashchange', function(){ tries = 0; readHash(); });
+  readHash();
+})();
+</script>
+
 </body>
 </html>
 
