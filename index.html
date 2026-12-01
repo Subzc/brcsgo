@@ -5260,7 +5260,7 @@ function mkSkinGrid(){
     <select id="mkRar"><option value="">Toda raridade</option>${opt(rars, mk.rar)}</select>
     <select id="mkSort"><option value="asc" ${mk.sort==='asc'?'selected':''}>Menor preço</option><option value="desc" ${mk.sort==='desc'?'selected':''}>Maior preço</option></select></div>
     <div class="mk-count">${list.length} skins</div>
-    <div class="mk-grid">${list.slice(0, mk.n).map(s => `<button class="mk-card" data-skin="${mkE(s.id)}" type="button" style="--rc:${mkE(s.col)}">${mkImgTag(s.img, s.name, s.cat, s.col)}<span class="mk-n">${mkE(s.name)}</span>${mkTagHTML(s)}<span class="mk-p">${s.elite ? '<b>' + mkFmt(s.low) + '</b> – <b>' + mkFmt(mkHigh(s)) + '</b>' : (s.sp ? '' : 'a partir de ') + '<b>' + mkFmt(s.low) + '</b>'} T</span></button>`).join('')}</div>
+    <div class="mk-grid">${list.slice(0, mk.n).map(s => `<button class="mk-card" data-skin="${mkE(s.id)}" type="button" style="--rc:${mkE(s.col)}">${mkImgTag(s.img, s.name, s.cat, s.col)}<span class="mk-n">${mkE(s.name)}</span>${mkTagHTML(s)}<span class="mk-p">${s.elite ? '<b>' + mkFmt(s.low) + '</b> – <b>' + mkFmt(mkHigh(s)) + '</b>' : (s.sp ? '' : 'a partir de ') + '<b>' + mkFmt(s.low) + '</b>'}</span></button>`).join('')}</div>
     ${list.length > mk.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" id="mkMore" type="button">Carregar mais</button></div>' : ''}`;
 }
 function mercadoHTML(){
@@ -5338,7 +5338,7 @@ function upgraderHTML(){
           <g id="upPtr" style="transform-origin:100px 100px;transform:rotate(${mk.ang||0}deg)"><polygon points="100,0 92,17 108,17" fill="#fff"/><line x1="100" y1="17" x2="100" y2="94" stroke="rgba(255,255,255,.3)" stroke-width="1.4"/></g></svg>
         <div class="up2-center"><div class="up2-pct">${(u.chance*100).toFixed(2)}<small>%</small></div><div class="up2-lbl">chance de ganhar</div></div>
       </div>
-      <div class="up2-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' T → ' + u.tgs.length + (u.tgs.length > 1 ? ' alvos ' : ' alvo ') + mkFmt(u.tv) : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}</div>
+      <div class="up2-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' → ' + u.tgs.length + (u.tgs.length > 1 ? ' alvos ' : ' alvo ') + mkFmt(u.tv) : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}</div>
       ${streak ? `<div class="up2-hint up2-pity">Sequência de ${streak} derrota(s) · bônus +${(u.pity*100).toFixed(1)}%</div>` : ''}
       <button class="up2-go" id="upGo" type="button" ${u.chance && !mk.spin ? '' : 'disabled'}>${mk.spin ? 'Girando…' : 'UPGRADE'}</button>
       ${tot ? `<div class="up2-hist"><div class="up2-hh">${wins}/${tot} vitórias recentes</div>${wallet.hist.slice(0,5).map(h => `<div><b class="${h.win ? 'w' : 'l'}">${h.win ? '✓' : '✗'}</b> ${mkFmt(h.sv)} → ${mkFmt(h.tv)} <span>${(h.ch*100).toFixed(1)}%</span></div>`).join('')}</div>` : ''}
@@ -5821,7 +5821,7 @@ async function crSellAll(){
   const m = cr.multi; if(!m || cr.spin) return; const ids = new Set(m.list.map(r => r.inv.u)); let g = 0;
   wallet.inv.forEach(i => { if(ids.has(i.u)) g += mkItemVal(i) * MK.SELL; });
   wallet.inv = wallet.inv.filter(i => !ids.has(i.u)); wallet.tokens = Math.round((wallet.tokens + g) * 100) / 100;
-  cr.hist = cr.hist.filter(h => !ids.has(h.inv.u)); cr.multi = null; await mkSave(); showToast('Skins vendidas por ' + mkFmt(g) + ' T.'); renderTab();
+  cr.hist = cr.hist.filter(h => !ids.has(h.inv.u)); cr.multi = null; await mkSave(); showToast('Skins vendidas por ' + mkFmt(g) + '.'); renderTab();
 }
 async function crSellRes(){
   const r = cr.res; if(!r || cr.spin) return; const it = wallet.inv.find(i => i.u === r.inv.u); if(!it){ cr.res = null; renderTab(); return; }
@@ -5928,7 +5928,7 @@ function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) ret
   if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b); gmSfx('upLose'); renderTab(); return; }
   s.open.push(i); if(s.open.length >= 25 - s.m){ gmMnCash(); return; } gmSfx('confirm'); renderTab(); }
 async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) return; const win = Math.floor(s.b * mnMult(s.m, s.open.length) * 100) / 100;
-  s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' T (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
+  s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
 
 // Contratos (trade-up): 3 a 10 skins viram 1 skin (0,2x a 1,6x do valor). Jackpot: 0,025% Blue Gem TOP · 0,05% ultra raros (escala com nº de skins e valor até 1000 T)
 function gmJpK(n, sv){ return Math.min(1, n / 10) * Math.min(1, sv / 1000); }
