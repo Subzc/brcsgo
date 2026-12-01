@@ -7174,10 +7174,14 @@ init();
     }catch(e){ console.error(e); }
   }
   // tenta primeiro a rota /prices do seu Worker (sem bloqueio de CORS); se não existir, tenta direto no Skinport
-  var PRICE_URLS = ['https://brcsgoia.ttyfit518.workers.dev/prices', 'https://api.skinport.com/v1/items?app_id=730&currency=BRL'];
+ var PRICE_URLS = [
+  'https://raw.githubusercontent.com/Subzc/brcsgo/main/prices.json',
+  'https://brcsgoia.ttyfit518.workers.dev/prices',
+  'https://api.skinport.com/v1/items?app_id=730&currency=BRL'
+];
   function pull(i, errs){
     errs = errs || [];
-    var label = i === 0 ? 'Worker /prices' : 'direto no Skinport';
+    var label = ['GitHub prices.json', 'Worker /prices', 'direto no Skinport'][i];
     return fetch(PRICE_URLS[i]).then(function(r){
       if(!r.ok) return r.text().then(function(t){ throw new Error('http ' + r.status + (t ? ' — ' + t.slice(0, 160) : '')); });
       return r.json();
