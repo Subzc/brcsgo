@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev https://api.skinport.com https://open.er-api.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
 <title>BRCS2 — Counter-Strike 2 · Partidas &amp; Ranking</title>
@@ -2458,6 +2458,7 @@ function render(){
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
+      <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
     </div>
       <div class="header-controls">
@@ -2518,6 +2519,7 @@ function render(){
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
+      <button class="dock-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Config</span></button>
     </nav>
   `;
 
@@ -2567,9 +2569,11 @@ function renderTabRaw(){
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
+  else if(activeTab === 'config') el.innerHTML = configHTML();
   attachTabEvents();
   attachShareEvents();
   if(activeTab === 'chat') attachChatEvents();
+  if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
@@ -3068,7 +3072,7 @@ function historicoHTML(){
     const approved = s.historyMap[m.id];
     const pts = m.status === 'aprovada' ? mkMatchPts(m) : null;
     const deltaCell = pts !== null
-      ? `<span class="${pts>=0?'win':'loss'}" title="Pontos de Token desta partida (10 jogada + resultado + kills)">${pts>=0?'+':''}${pts} pts</span>`
+      ? `<span class="${pts>=0?'win':'loss'}" title="Pontos desta partida (10 jogada + resultado + kills)">${pts>=0?'+':''}${pts} pts</span>`
       : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     return `
       <tr>
@@ -3533,7 +3537,7 @@ function eventsListHTML(){
           ${ev.startDate ? `<span>Início: <b>${ev.startDate}</b></span>` : ''}
           ${ev.winner ? `<span>Campeão: <b>${teamName(ev, ev.winner)}</b></span>` : ''}
         </div>
-        ${evTokenPrizeOn(ev) ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></div>` : ''}
+        ${evTokenPrizeOn(ev) ? `<div class="ev-reward">🪙 Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></div>` : ''}
         ${ev.reward ? `<div class="ev-reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg>Premiação: ${ev.reward}</div>` : ''}
       </div>
     `;
@@ -3608,7 +3612,7 @@ function eventDetailHTML(ev){
             <span>🎯 <b>${stages.length}</b> fases</span>
             ${ev.startDate ? `<span>📅 <b>${ev.startDate}</b></span>` : ''}
             ${ev.reward ? `<span>🏆 ${ev.reward}</span>` : ''}
-            ${evTokenPrizeOn(ev) ? `<span>🪙 Tokens ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></span>` : ''}
+            ${evTokenPrizeOn(ev) ? `<span>🪙 Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></span>` : ''}
             ${ev.winner ? `<span>👑 Campeão: <b>${teamName(ev, ev.winner)}</b></span>` : ''}
           </div>
         </div>
@@ -3732,12 +3736,12 @@ function eventModalHTML(){
         <div class="field" style="margin-top:14px;">
           <label class="fmt-chip ${d.tokenOn?'on':''}" id="ev_tokenChip" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
             <input type="checkbox" id="ev_tokenOn" ${d.tokenOn?'checked':''}>
-            🪙 Dar Tokens ao vencedor do campeonato
+            🪙 Dar prêmio em dinheiro ao vencedor do campeonato
           </label>
           <div id="ev_tokenBox" style="display:${d.tokenOn?'block':'none'};margin-top:10px;">
-            <label>Quantidade de Tokens por jogador vencedor</label>
+            <label>Valor em R$ por jogador vencedor</label>
             <input type="number" id="ev_tokenAmt" min="1" step="1" value="${escapeUntrustedText(d.tokenAmount)}" placeholder="Ex: 50">
-            <small style="color:var(--muted);display:block;margin-top:6px;">Entregues ao fim do campeonato e usados no Mercado (1 Token = ${MK.TOKEN_POINTS} pontos).</small>
+            <small style="color:var(--muted);display:block;margin-top:6px;">Entregues ao fim do campeonato e usados no Mercado (${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos).</small>
           </div>
         </div>
         <div class="field" style="margin-top:14px;">
@@ -4021,7 +4025,7 @@ async function tnCall(act, body) {
     return d;
   } catch (e) { TN.lastErr = e.message || 'Falha de rede'; showToast(TN.lastErr); return null; }
 }
-// ---- Tokens do campeão (config + entrega ficam em brcsgo:tnprizes; também lê tokenPrize do Worker, se existir) ----
+// ---- Prêmio do campeão (config + entrega ficam em brcsgo:tnprizes; também lê tokenPrize do Worker, se existir) ----
 const TNP = { data: {}, loaded: false, auto: {} };
 async function tnpLoad() {
   try { const v = await loadShared('brcsgo:tnprizes'); TNP.data = (v && !Array.isArray(v) && typeof v === 'object') ? v : {}; } catch (e) { TNP.data = TNP.data || {}; }
@@ -4056,7 +4060,7 @@ async function tnClaim(t) {
   if (!Array.isArray(wallet.claimed)) wallet.claimed = [];
   if (wallet.claimed.includes(t.id)) return;
   wallet.tokens = Math.round((wallet.tokens + tk.amount) * 100) / 100; wallet.claimed.push(t.id);
-  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(tk.amount) + ' Token(s) de campeonato!');
+  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(tk.amount) + ' de campeonato!');
   if (typeof activeTab !== 'undefined' && activeTab === 'eventos') renderTab();
 }
 async function tnClaimAll() {
@@ -4077,31 +4081,31 @@ async function tnTokenDeliver(t, uids, auto) {
   await tnpLoad(); const tk = tnTok(t);
   TNP.data[t.id] = { ...(TNP.data[t.id] || {}), enabled: true, amount: tk.amount, winners: Array.from(new Set(uids)), released: true, releasedAt: Date.now(), releasedBy: userProfile ? userProfile.playerName : '' };
   await saveShared('brcsgo:tnprizes', TNP.data);
-  showToast(auto ? '🪙 ' + mkFmt(tk.amount) + ' Token(s) entregues à equipe campeã.' : 'Tokens entregues!');
+  showToast(auto ? '🪙 ' + mkFmt(tk.amount) + ' entregues à equipe campeã.' : 'Prêmio entregue!');
   await tnClaim(t); tnRefresh(); if (TN.sel) renderTab();
 }
 async function tnTokenRelease(t) {
   const uids = [...document.querySelectorAll('.tn-tk-cb:checked')].map(i => i.value);
   if (!uids.length) return showToast('Marque pelo menos um jogador.');
-  if (!confirm('Entregar ' + mkFmt(tnTok(t).amount) + ' Token(s) para cada um dos ' + uids.length + ' jogador(es) marcado(s)? Não dá pra desfazer.')) return;
+  if (!confirm('Entregar ' + mkFmt(tnTok(t).amount) + ' para cada um dos ' + uids.length + ' jogador(es) marcado(s)? Não dá pra desfazer.')) return;
   await tnTokenDeliver(t, uids, false);
 }
 async function tnTokenDefine(t) {
-  const v = Math.floor(+tnV('tn_tkdef')); if (!(v >= 1 && v <= 1000000)) return showToast('Informe uma quantidade de Tokens (mínimo 1).');
-  await tnpSetCfg(t.id, { enabled: true, amount: v }); showToast('Prêmio em Tokens definido.'); renderTab();
+  const v = Math.floor(+tnV('tn_tkdef')); if (!(v >= 1 && v <= 1000000)) return showToast('Informe um valor em R$ (mínimo 1).');
+  await tnpSetCfg(t.id, { enabled: true, amount: v }); showToast('Prêmio em dinheiro definido.'); renderTab();
 }
 function tnTokenPanel(t) {
   if (t.status !== 'finished') return '';
   const tk = tnTok(t), mod = tnMod(), uid = authUser && authUser.uid, ct = tnChampTeam(t);
   const nameOf = u => { const x = (users || []).find(y => y.uid === u); return x ? tnEsc(x.playerName) : '(jogador removido)'; };
-  if (!tk.enabled) return mod ? `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0 0 10px">Este campeonato não tem Tokens definidos. Defina agora para entregar à equipe campeã:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="tn_tkdef" min="1" step="1" placeholder="Qtd por jogador" style="width:160px"><button class="primary" data-tn="tkdefine" type="button">Definir prêmio</button></div></div>` : '';
-  if (tk.released) return `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0 0 6px"><b>${mkFmt(tk.amount)}</b> Token(s) por jogador entregues a: <b>${tk.winners.map(nameOf).join(', ')}</b>.</p>${uid && tk.winners.includes(uid) ? `<p style="margin:0;color:var(--orange-2)">Você ganhou ${mkFmt(tk.amount)} Token(s)! Confira no Mercado.</p>` : ''}</div>`;
-  if (!mod) return `<div class="panel"><h2>🪙 Tokens do campeão</h2><p style="margin:0">A equipe campeã ganha <b>${mkFmt(tk.amount)}</b> Token(s) por jogador. A staff vai entregar em breve.</p></div>`;
+  if (!tk.enabled) return mod ? `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0 0 10px">Este campeonato não tem prêmio em dinheiro definido. Defina agora para entregar à equipe campeã:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="tn_tkdef" min="1" step="1" placeholder="R$ por jogador" style="width:160px"><button class="primary" data-tn="tkdefine" type="button">Definir prêmio</button></div></div>` : '';
+  if (tk.released) return `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0 0 6px"><b>${mkFmt(tk.amount)}</b> por jogador entregues a: <b>${tk.winners.map(nameOf).join(', ')}</b>.</p>${uid && tk.winners.includes(uid) ? `<p style="margin:0;color:var(--orange-2)">Você ganhou ${mkFmt(tk.amount)}! Confira no Mercado.</p>` : ''}</div>`;
+  if (!mod) return `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0">A equipe campeã ganha <b>${mkFmt(tk.amount)}</b> por jogador. A staff vai entregar em breve.</p></div>`;
   const sug = tnMemberUsers(t).uids;
   const rows = (users || []).slice().sort((a, b) => String(a.playerName).localeCompare(String(b.playerName))).map(u => `<label class="tn-tk-row" data-name="${tnEsc(tnNorm(u.playerName))}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer"><input type="checkbox" class="tn-tk-cb" value="${tnEsc(u.uid)}" ${sug.includes(u.uid) ? 'checked' : ''}> ${tnEsc(u.playerName)}</label>`).join('');
-  return `<div class="panel"><h2>🪙 Entregar Tokens à equipe campeã</h2><p style="margin:0 0 10px">Campeã: <b>${tnEsc(ct ? ct.name : '—')}</b>${ct && (ct.members || []).length ? ' (' + (ct.members || []).map(m => tnEsc(m.nick)).join(', ') + ')' : ''} · cada jogador marcado recebe <b>${mkFmt(tk.amount)}</b> Token(s).</p>
+  return `<div class="panel"><h2>🪙 Entregar prêmio à equipe campeã</h2><p style="margin:0 0 10px">Campeã: <b>${tnEsc(ct ? ct.name : '—')}</b>${ct && (ct.members || []).length ? ' (' + (ct.members || []).map(m => tnEsc(m.nick)).join(', ') + ')' : ''} · cada jogador marcado recebe <b>${mkFmt(tk.amount)}</b>.</p>
     <input id="tnTkSearch" placeholder="Buscar jogador..." style="margin-bottom:8px"><div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px">${rows || '<p class="empty-note">Nenhum jogador cadastrado.</p>'}</div>
-    <div style="margin-top:12px"><button class="primary" data-tn="tkrelease" type="button">Entregar Tokens</button></div></div>`;
+    <div style="margin-top:12px"><button class="primary" data-tn="tkrelease" type="button">Entregar prêmio</button></div></div>`;
 }
 document.addEventListener('input', e => {
   if (!e.target || e.target.id !== 'tnTkSearch') return;
@@ -4168,7 +4172,7 @@ function tnCard(s) {
     <div class="tn-cardimg">${(s.image || (tnImgEnsure(s.id), tnImgGet(s.id))) ? `<img src="${tnEsc(s.image || tnImgGet(s.id))}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
     <div class="tn-cardb"><div class="tn-ct">${tnEsc(s.name)}</div>
     <div class="ev-meta"><span>Formato <b>${tnEsc((s.format || '').split(' → ').map(f => TN_FMT[f] || f).join(' → '))}</b></span><span>Equipes <b>${s.teams}/${s.max}</b></span>${s.start ? `<span>Início <b>${tnEsc(s.start)}</b></span>` : ''}</div>
-    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">🪙 Tokens ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
+    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">🪙 Prêmio ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
     ${s.champion ? `<div class="ev-reward">👑 Campeão: <b>${tnEsc(s.champion)}</b></div>` : ''}</div></div>`;
 }
 function tnListHTML() {
@@ -4195,7 +4199,7 @@ function tnDetailHTML(id) {
   return `<div class="event-detail-hero"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
     <div style="display:flex;gap:16px;align-items:center">${(t.image || (tnImgEnsure(t.id), tnImgGet(t.id))) ? `<img class="tn-hero-img" src="${tnEsc(t.image || tnImgGet(t.id))}" alt="">` : ''}<div>
       ${t.tag ? `<div class="ev-sigla" style="display:inline-block;margin-bottom:8px">${tnEsc(t.tag)}</div>` : ''}<h1>${tnEsc(t.name)}</h1><div class="hero-sub">${tnEsc(t.description || '')}</div>
-      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>🪙 Tokens ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
+      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>🪙 Prêmio ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${acts.join('')}</div></div></div>
     <div class="panel"><div class="stage-nav">${tabs.map(([k, l]) => `<button class="st-btn ${TN.tab === k ? 'active' : ''}" data-tn="tab" data-a="${k}">${l}</button>`).join('')}</div>
     ${TN.tab === 'chave' ? tnTabChave(t, stIdx) : TN.tab === 'partidas' ? tnTabPartidas(t, stIdx) : TN.tab === 'class' ? tnTabClass(t, stIdx) : TN.tab === 'equipes' ? tnTabEquipes(t, mod) : tnTabInfo(t)}</div>
@@ -4237,7 +4241,7 @@ function tnTabEquipes(t, mod) {
 }
 function tnTabInfo(t) {
   return `<h4 class="tn-h4">Regras</h4><p style="white-space:pre-wrap">${tnEsc(t.rules || 'Sem regras específicas informadas.')}</p>
-    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${tnTok(t).enabled ? `<br>🪙 ${mkFmt(tnTok(t).amount)} Token(s) por jogador da equipe campeã${tnTok(t).released ? ' — já liberados.' : '.'}` : ''}</p>
+    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${tnTok(t).enabled ? `<br>🪙 ${mkFmt(tnTok(t).amount)} por jogador da equipe campeã${tnTok(t).released ? ' — já liberados.' : '.'}` : ''}</p>
     <h4 class="tn-h4">Formato</h4><p>${t.stagesCfg.map((s, k) => `Fase ${k + 1}: ${TN_FMT[s.type]} (série padrão MD${s.bo.default}${s.bo.semi ? ', semi/decisivas MD' + s.bo.semi : ''}${s.bo.decider ? ', decisivas MD' + s.bo.decider : ''}${s.bo.final ? ', final MD' + s.bo.final : ''})${s.advance ? ' — ' + s.advance + ' avançam' : ''}`).join('<br>')}</p>`;
 }
 
@@ -4273,9 +4277,9 @@ function tnFormModal(t) {
   <div class="field"><label>Séries (rodadas) / semi / final</label><div style="display:flex;gap:6px">${tnBoSel('tf_bod', bo.default)}${tnBoSel('tf_bos', bo.semi || 3)}${tnBoSel('tf_bof', bo.final || 3)}</div></div>
   <div class="field"><label>Swiss: rodadas / decisivas</label><div style="display:flex;gap:6px">${tnBoSel('tf_swd', sw.default, [1, 3])}${tnBoSel('tf_swc', sw.decider || 3, [1, 3, 5])}</div></div></div>
   <div class="field"><label>Descrição</label><textarea id="tf_desc" rows="2">${tnEsc(f.description || '')}</textarea></div><div class="field"><label>Regras</label><textarea id="tf_rules" rows="4">${tnEsc(f.rules || '')}</textarea></div>
-  ${locked ? '' : `<div class="field"><label>${t ? 'Adicionar mais equipes' : 'Equipes participantes'} (uma por linha)</label><textarea id="tf_teams" rows="5" placeholder="Nome da equipe&#10;Outra equipe: nick1, nick2, nick3"></textarea><small style="color:var(--muted)">Opcional. Depois dos dois pontos você pode listar os jogadores (usado para entregar os Tokens ao campeão). Também dá pra adicionar na aba Equipes.</small></div>`}
+  ${locked ? '' : `<div class="field"><label>${t ? 'Adicionar mais equipes' : 'Equipes participantes'} (uma por linha)</label><textarea id="tf_teams" rows="5" placeholder="Nome da equipe&#10;Outra equipe: nick1, nick2, nick3"></textarea><small style="color:var(--muted)">Opcional. Depois dos dois pontos você pode listar os jogadores (usado para entregar os Prêmio ao campeão). Também dá pra adicionar na aba Equipes.</small></div>`}
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
-  <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar Tokens ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="Qtd por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (1 Token = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
+  <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar prêmio em dinheiro ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="R$ por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
   <div class="tn-err" id="tf_err" role="alert"></div>
   <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`, 'tn-form');
   tnImgPrev();
@@ -4387,7 +4391,7 @@ document.addEventListener('click', async ev => {
     const err = m => { const e = document.getElementById('tf_err'); if (e) { e.textContent = m; e.style.display = 'block'; } showToast(m); };
     const body = tnCollectForm(), teams = tnParseTeams(tnV('tf_teams'));
     if (!String(body.name).trim()) return err('Informe o nome do campeonato.');
-    if (body.tokens.enabled && !(Math.floor(body.tokens.amount) >= 1 && body.tokens.amount <= 1000000)) return err('Informe quantos Tokens o vencedor vai ganhar (mínimo 1).');
+    if (body.tokens.enabled && !(Math.floor(body.tokens.amount) >= 1 && body.tokens.amount <= 1000000)) return err('Informe quanto o vencedor vai ganhar (mínimo R$ 1).');
     if (!a && teams.length > body.teamCount) return err('Você listou ' + teams.length + ' equipes, mas o campeonato tem ' + body.teamCount + ' vagas. Aumente o "Nº de equipes" ou remova algumas.');
     body.tokens.amount = Math.floor(body.tokens.amount) || 0;
     const fileImg = body.image && body.image.startsWith('data:') ? body.image : '';
@@ -4465,7 +4469,7 @@ async function saveNewEvent(){
   d.tokenOn = document.getElementById('ev_tokenOn').checked;
   d.tokenAmount = document.getElementById('ev_tokenAmt').value;
   const tokenAmt = Math.floor(Number(d.tokenAmount));
-  if(d.tokenOn && !(tokenAmt >= 1 && tokenAmt <= 1000000)){ alert('Informe quantos Tokens o vencedor vai ganhar (mínimo 1).'); return; }
+  if(d.tokenOn && !(tokenAmt >= 1 && tokenAmt <= 1000000)){ alert('Informe quanto o vencedor vai ganhar (mínimo R$ 1).'); return; }
   if(!d.name){ alert('Informe o nome do campeonato.'); return; }
   const teams = parseTeamsList(d.teamsRaw);
   if(teams.length < 2){ alert('Informe pelo menos 2 times.'); return; }
@@ -4519,21 +4523,21 @@ function tokenPrizePanelHTML(ev){
   if(tp.released){
     const names = (tp.winners||[]).map(uid => escapeUntrustedText(evUserName(uid))).join(', ') || '—';
     const mine = authUser && (tp.winners||[]).includes(authUser.uid);
-    return `<div class="panel"><h2>🪙 Tokens do campeonato</h2>
-      <p style="margin:0 0 6px;"><b>${amt}</b> Token(s) por jogador entregues a: <b>${names}</b>.</p>
-      ${mine ? '<p style="margin:0;color:var(--orange-2);">Você ganhou ' + amt + ' Token(s)! Confira no Mercado.</p>' : ''}</div>`;
+    return `<div class="panel"><h2>🪙 Prêmio do campeonato</h2>
+      <p style="margin:0 0 6px;"><b>${amt}</b> por jogador entregues a: <b>${names}</b>.</p>
+      ${mine ? '<p style="margin:0;color:var(--orange-2);">Você ganhou ' + amt + '! Confira no Mercado.</p>' : ''}</div>`;
   }
-  if(!isMod) return `<div class="panel"><h2>🪙 Tokens do campeonato</h2><p style="margin:0;">O campeão ganha <b>${amt}</b> Token(s). A staff vai entregar em breve.</p></div>`;
+  if(!isMod) return `<div class="panel"><h2>🪙 Prêmio do campeonato</h2><p style="margin:0;">O campeão ganha <b>${amt}</b>. A staff vai entregar em breve.</p></div>`;
   const sug = evSuggestedWinners(ev);
   const rows = (users||[]).slice().sort((a,b) => String(a.playerName).localeCompare(String(b.playerName))).map(u => `
     <label class="ev-tk-row" data-name="${escapeUntrustedText(evNorm(u.playerName))}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer;">
       <input type="checkbox" class="ev-tk-cb" value="${escapeUntrustedText(u.uid)}" ${sug.includes(u.uid)?'checked':''}> ${escapeUntrustedText(u.playerName)}
     </label>`).join('');
-  return `<div class="panel"><h2>🪙 Entregar Tokens ao campeão</h2>
-    <p style="margin:0 0 10px;">Campeão: <b>${escapeUntrustedText(teamName(ev, ev.winner))}</b> · cada jogador marcado recebe <b>${amt}</b> Token(s).</p>
+  return `<div class="panel"><h2>🪙 Entregar Prêmio ao campeão</h2>
+    <p style="margin:0 0 10px;">Campeão: <b>${escapeUntrustedText(teamName(ev, ev.winner))}</b> · cada jogador marcado recebe <b>${amt}</b>.</p>
     <input id="evTkSearch" placeholder="Buscar jogador..." style="margin-bottom:8px;">
     <div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;">${rows || '<p class="empty-note">Nenhum jogador cadastrado.</p>'}</div>
-    <div style="margin-top:12px;"><button class="primary" id="btnReleaseTokens" type="button">Entregar Tokens</button></div></div>`;
+    <div style="margin-top:12px;"><button class="primary" id="btnReleaseTokens" type="button">Entregar prêmio</button></div></div>`;
 }
 // cada jogador credita o próprio prêmio na própria carteira (idempotente por campeonato)
 async function claimEventTokens(list){
@@ -4550,7 +4554,7 @@ async function claimEventTokens(list){
     wallet.claimed.push(ev.id);
     total += amt;
   });
-  if(total > 0){ await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(total) + ' Token(s) de campeonato!'); }
+  if(total > 0){ await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(total) + ' de campeonato!'); }
   return total;
 }
 let mkPrizeSyncAt = 0;
@@ -4612,8 +4616,8 @@ function attachEventosEvents(){
     let autoMsg = '';
     if(evTokenPrizeOn(ev) && ev.status === 'finished' && ev.winner){
       const exact = evExactWinners(ev);
-      if(exact.length){ releaseEventTokens(ev, exact); autoMsg = ' 🪙 ' + mkFmt(ev.tokenPrize.amount) + ' Token(s) entregues ao campeão.'; }
-      else autoMsg = ' 🪙 Escolha quem recebe os Tokens no painel abaixo.';
+      if(exact.length){ releaseEventTokens(ev, exact); autoMsg = ' 🪙 ' + mkFmt(ev.tokenPrize.amount) + ' entregues ao campeão.'; }
+      else autoMsg = ' 🪙 Escolha quem recebe o prêmio no painel abaixo.';
     }
     await saveShared('brcsgo:events', events);
     showToast('Campeonato encerrado!' + autoMsg);
@@ -4631,10 +4635,10 @@ function attachEventosEvents(){
     const ev = events.find(e => e.id === selectedEventId); if(!evTokenPrizeOn(ev) || ev.tokenPrize.released) return;
     const uids = Array.from(document.querySelectorAll('.ev-tk-cb:checked')).map(c => c.value);
     if(!uids.length){ alert('Marque pelo menos um jogador.'); return; }
-    if(!confirm('Entregar ' + mkFmt(ev.tokenPrize.amount) + ' Token(s) para cada um dos ' + uids.length + ' jogador(es) marcado(s)? Não dá pra desfazer.')) return;
+    if(!confirm('Entregar ' + mkFmt(ev.tokenPrize.amount) + ' para cada um dos ' + uids.length + ' jogador(es) marcado(s)? Não dá pra desfazer.')) return;
     releaseEventTokens(ev, uids);
     await saveShared('brcsgo:events', events);
-    showToast('Tokens entregues!');
+    showToast('Prêmio entregue!');
     await claimEventTokens(events);
     renderTab();
   });
@@ -4952,7 +4956,7 @@ function attachModAndActionEvents(){
 //  MERCADO DE SKINS · INVENTÁRIO · UPGRADER (moeda: Tokens)
 // ====================================================================
 // pontos por partida aprovada: jogar +10 · vitória +100 · vitória com MVP +150 (no lugar dos +100) · derrota -50 · cada kill +1
-const MK = { TOKEN_POINTS:100, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SELL:0.8, EDGE:0.05,
+const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SELL:0.8, EDGE:0.05,
   URL:'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/skins.json' };
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
@@ -4961,7 +4965,8 @@ let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[] };
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
-const mkFmt = n => (Math.round(n*100)/100).toLocaleString('pt-BR');
+const mkNum = n => (Math.round(n*100)/100).toLocaleString('pt-BR');
+const mkFmt = n => (window.BRCMoney ? window.BRCMoney.fmt(n) : 'R$ ' + mkNum(n));
 const MK_IMG_HOSTS = ['https://raw.githubusercontent.com/','https://steamcdn-a.akamaihd.net/','https://community.cloudflare.steamstatic.com/','https://community.akamai.steamstatic.com/'];
 const mkImg = u => (typeof u === 'string' && MK_IMG_HOSTS.some(h => u.indexOf(h) === 0)) ? u : '';
 function mkRand(){ const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]/4294967296; }
@@ -5236,8 +5241,8 @@ function mkNewItem(s, f, sd, st){ return { u:'i_' + Date.now() + '_' + Math.floo
 
 // ---- telas ----
 function mkBar(){
-  return `<div class="mk-bar"><div><span>Tokens</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkFmt(mkAvail())}</b></div>
-  <div class="mk-buy"><input type="number" id="mkQty" min="1" value="1" aria-label="Quantidade de Tokens"><button class="primary small" id="mkBuyTok" type="button">Comprar Tokens</button><small>1 Token = ${MK.TOKEN_POINTS} pontos</small></div></div>`;
+  return `<div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkNum(mkAvail())}</b></div>
+  <div class="mk-buy"><input type="number" id="mkQty" min="1" value="1" aria-label="Valor em R$"><button class="primary small" id="mkBuyTok" type="button">Depositar</button><small>${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos</small></div></div>`;
 }
 function mkSkinGrid(){
   if(skinErr) return `<div class="panel"><p>Não foi possível carregar o catálogo de skins.</p><button class="secondary small" id="mkRetry" type="button">Tentar de novo</button></div>`;
@@ -5267,14 +5272,14 @@ function mercadoHTML(){
 function mkItemCard(it, extra, cls){
   const p = mkPat(it.n, it.sd);
   return `<div class="mk-item ${cls||''}" style="--rc:${mkE(it.col)}" ${extra||''}>${mkImgTag(it.img, it.n, it.cat, it.col)}<span class="mk-n">${mkE(it.n)}${it.st ? ' <em>ST™</em>' : ''}</span>
-    <span class="mk-meta">${mkWearName(it.f)} · ${it.f.toFixed(4)}</span><span class="mk-meta">Pattern #${it.sd} · ${p.n}</span>${it.sv ? `<span class="mk-meta">Souvenir · ${mkE(it.sv)}</span>` : ''}<span class="mk-p"><b>${mkFmt(mkItemVal(it))}</b> T</span></div>`;
+    <span class="mk-meta">${mkWearName(it.f)} · ${it.f.toFixed(4)}</span><span class="mk-meta">Pattern #${it.sd} · ${p.n}</span>${it.sv ? `<span class="mk-meta">Souvenir · ${mkE(it.sv)}</span>` : ''}<span class="mk-p"><b>${mkFmt(mkItemVal(it))}</b></span></div>`;
 }
 function inventarioHTML(){
   const inv = wallet.inv.slice().sort((a,b) => mkItemVal(b) - mkItemVal(a));
   const total = inv.reduce((s,i) => s + mkItemVal(i), 0), groups = {};
   inv.forEach(i => { (groups[i.cat] = groups[i.cat] || []).push(i); });
-  return `<div class="panel mk-wrap">${mkBar()}<div class="mk-count">${inv.length} skins · valor total ${mkFmt(total)} Tokens</div>
-    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', '') .replace('</div>', `<button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)} T</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Compre Tokens e escolha skins na aba Mercado.</p>'}</div>`;
+  return `<div class="panel mk-wrap">${mkBar()}<div class="mk-count">${inv.length} skins · valor total ${mkFmt(total)}</div>
+    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', '') .replace('</div>', `<button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)}</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Deposite saldo e escolha skins na aba Mercado.</p>'}</div>`;
 }
 const MK_MAXT = 6;
 function mkBestWear(s){ const i = MK_WEARS.findIndex(w => s.max >= w[1] && s.min <= w[2]); return i < 0 ? 0 : i; }
@@ -5316,14 +5321,14 @@ function upgraderHTML(){
   return `<div class="up2">
     <section class="up2-col">
       <header class="up2-h"><div><h3>1 · Suas skins</h3><span>Escolha o que vai apostar</span></div><div class="up2-tools"><button class="secondary small" data-upall type="button">Tudo</button><button class="secondary small" data-upclr type="button">Limpar</button></div></header>
-      <div class="up2-total"><b>${u.stake.length}</b> selecionada(s) · <b>${mkFmt(u.sv)}</b> T</div>
+      <div class="up2-total"><b>${u.stake.length}</b> selecionada(s) · <b>${mkFmt(u.sv)}</b></div>
       <div class="up2-list">${inv.length ? inv.map(i => mkItemCard(i, `data-upitem="${mkE(i.u)}"`, mk.up.indexOf(i.u) >= 0 ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário. Abra caixas ou compre no Mercado.</p>'}</div>
     </section>
     <section class="up2-arena">
       <div class="up2-pair">
-        <div class="up2-slot"><label>Aposta</label><div class="up2-ths">${stakeThumbs || '<span class="up2-empty">—</span>'}</div><b>${mkFmt(u.sv)} T</b></div>
+        <div class="up2-slot"><label>Aposta</label><div class="up2-ths">${stakeThumbs || '<span class="up2-empty">—</span>'}</div><b>${mkFmt(u.sv)}</b></div>
         <div class="up2-x ${mult ? 'on' : ''}">${mult ? 'x' + mult.toFixed(2) : '→'}</div>
-        <div class="up2-slot"><label>Alvo${u.tgs.length > 1 ? 's' : ''}</label><div class="up2-ths">${tgThumbs || '<span class="up2-empty">—</span>'}</div><b>${mkFmt(u.tv)} T</b></div>
+        <div class="up2-slot"><label>Alvo${u.tgs.length > 1 ? 's' : ''}</label><div class="up2-ths">${tgThumbs || '<span class="up2-empty">—</span>'}</div><b>${mkFmt(u.tv)}</b></div>
       </div>
       <div class="up2-wheel ${spinCls}">
         <svg viewBox="0 0 200 200" class="up-ring up2-ring ${cls}"><defs><linearGradient id="upg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a7e"/><stop offset="1" stop-color="#ff2a30"/></linearGradient></defs>
@@ -5333,22 +5338,22 @@ function upgraderHTML(){
           <g id="upPtr" style="transform-origin:100px 100px;transform:rotate(${mk.ang||0}deg)"><polygon points="100,0 92,17 108,17" fill="#fff"/><line x1="100" y1="17" x2="100" y2="94" stroke="rgba(255,255,255,.3)" stroke-width="1.4"/></g></svg>
         <div class="up2-center"><div class="up2-pct">${(u.chance*100).toFixed(2)}<small>%</small></div><div class="up2-lbl">chance de ganhar</div></div>
       </div>
-      <div class="up2-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' T → ' + u.tgs.length + (u.tgs.length > 1 ? ' alvos ' : ' alvo ') + mkFmt(u.tv) + ' T' : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}</div>
+      <div class="up2-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' T → ' + u.tgs.length + (u.tgs.length > 1 ? ' alvos ' : ' alvo ') + mkFmt(u.tv) : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}</div>
       ${streak ? `<div class="up2-hint up2-pity">Sequência de ${streak} derrota(s) · bônus +${(u.pity*100).toFixed(1)}%</div>` : ''}
       <button class="up2-go" id="upGo" type="button" ${u.chance && !mk.spin ? '' : 'disabled'}>${mk.spin ? 'Girando…' : 'UPGRADE'}</button>
-      ${tot ? `<div class="up2-hist"><div class="up2-hh">${wins}/${tot} vitórias recentes</div>${wallet.hist.slice(0,5).map(h => `<div><b class="${h.win ? 'w' : 'l'}">${h.win ? '✓' : '✗'}</b> ${mkFmt(h.sv)} → ${mkFmt(h.tv)} T <span>${(h.ch*100).toFixed(1)}%</span></div>`).join('')}</div>` : ''}
+      ${tot ? `<div class="up2-hist"><div class="up2-hh">${wins}/${tot} vitórias recentes</div>${wallet.hist.slice(0,5).map(h => `<div><b class="${h.win ? 'w' : 'l'}">${h.win ? '✓' : '✗'}</b> ${mkFmt(h.sv)} → ${mkFmt(h.tv)} <span>${(h.ch*100).toFixed(1)}%</span></div>`).join('')}</div>` : ''}
       ${over}
     </section>
     <section class="up2-col">
       <header class="up2-h"><div><h3>2 · Alvos</h3><span>Até ${MK_MAXT} — ganhando, você leva todos</span></div></header>
-      ${u.tgs.length ? `<div class="up-tgs">${u.tgs.map((t, i) => `<div class="up-tg" style="--rc:${mkE(t.s.col)}">${mkImgTag(t.s.img, t.s.name, t.s.cat, t.s.col)}<div class="grow"><div class="mk-n">${mkE(t.s.name)}</div>${mkTagHTML(t.s)}<div class="mk-meta"><select data-tgw="${i}">${MK_WEARS.map((w, j) => (t.s.max >= w[1] && t.s.min <= w[2]) ? `<option value="${j}" ${t.w === j ? 'selected' : ''}>${w[0]}</option>` : '').join('')}</select> · <b>${mkFmt(t.v)}</b> T</div></div><button class="secondary small" data-tgx="${i}" type="button" aria-label="Remover">×</button></div>`).join('')}</div>` : ''}
+      ${u.tgs.length ? `<div class="up-tgs">${u.tgs.map((t, i) => `<div class="up-tg" style="--rc:${mkE(t.s.col)}">${mkImgTag(t.s.img, t.s.name, t.s.cat, t.s.col)}<div class="grow"><div class="mk-n">${mkE(t.s.name)}</div>${mkTagHTML(t.s)}<div class="mk-meta"><select data-tgw="${i}">${MK_WEARS.map((w, j) => (t.s.max >= w[1] && t.s.min <= w[2]) ? `<option value="${j}" ${t.w === j ? 'selected' : ''}>${w[0]}</option>` : '').join('')}</select> · <b>${mkFmt(t.v)}</b></div></div><button class="secondary small" data-tgx="${i}" type="button" aria-label="Remover">×</button></div>`).join('')}</div>` : ''}
       <div class="mk-chips">${[[0,'Todos'],[2,'x2'],[3,'x3'],[5,'x5'],[10,'x10'],[25,'x25'],[100,'x100']].map(m => chip('data-upm', m[0], mk.tm, m[1])).join('')}</div>
       <div class="mk-chips">${[['','Tudo'],['rare','Raros'],['sv','Souvenir'],['st','StatTrak™'],['elite','💎 Ultra raros']].map(k => chip('data-upk', k[0], mk.tk, k[1])).join('')}</div>
       <div class="mk-filters"><input id="upQ" placeholder="Buscar alvo (ex: Blue Gem, Karambit)" value="${mkE(mk.tq)}">
         <select id="upC"><option value="">Todas</option>${cats.map(c => `<option value="${mkE(c)}" ${mk.tcat === c ? 'selected' : ''}>${mkE(mkCatLabel(c))}</option>`).join('')}</select>
         <select id="upS"><option value="asc" ${mk.ts==='asc'?'selected':''}>Menor valor</option><option value="desc" ${mk.ts==='desc'?'selected':''}>Maior valor</option></select></div>
       <div class="mk-count">${found} alvo(s)${found > 40 ? ' · mostrando 40' : ''}</div>
-      <div class="up2-list">${tl.map(x => { const pc = u.sv > 0 ? Math.min(75, u.sv / x.v * (1 - MK.EDGE) * 100) : 0; return `<button class="mk-card up2-card" data-target="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${u.sv > 0 ? `<span class="up2-badge">x${(x.v/u.sv).toFixed(1)} · ${pc.toFixed(1)}%</span>` : ''}${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}</span>${mkTagHTML(x.s)}<span class="mk-p"><b>${mkFmt(x.v)}</b> T</span></button>`; }).join('') || '<p class="mk-empty">Nenhum alvo encontrado.</p>'}</div>
+      <div class="up2-list">${tl.map(x => { const pc = u.sv > 0 ? Math.min(75, u.sv / x.v * (1 - MK.EDGE) * 100) : 0; return `<button class="mk-card up2-card" data-target="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${u.sv > 0 ? `<span class="up2-badge">x${(x.v/u.sv).toFixed(1)} · ${pc.toFixed(1)}%</span>` : ''}${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}</span>${mkTagHTML(x.s)}<span class="mk-p"><b>${mkFmt(x.v)}</b></span></button>`; }).join('') || '<p class="mk-empty">Nenhum alvo encontrado.</p>'}</div>
     </section>
   </div>`;
 }
@@ -5377,14 +5382,14 @@ function changerHTML(){
   return `<div class="up-grid">
     <div><h4 class="mk-h">1 · Sua skin</h4><div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-chitem="${mkE(i.u)}"`, c.u === i.u ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div></div>
     <div class="up-mid"><div class="mk-meta" style="margin-bottom:12px">Troque por outra skin de mesmo valor.<br>Sem taxa e sem risco.</div>
-      ${it ? `<div class="mk-meta">Sua skin</div><div class="mk-n">${mkE(it.n)}</div><div class="mk-p"><b>${mkFmt(V)}</b> T</div>` : '<div class="mk-empty">Escolha uma skin do inventário</div>'}
-      ${tg && tr ? `<div class="up-arrow">↓</div><div class="mk-meta">Nova skin</div><div class="mk-n">${mkE(tg.name)}</div>${mkTagHTML(tg)}<div class="mk-meta">${mkWearName(tr.f)} · ${tr.f.toFixed(4)}</div><div class="mk-p"><b>${mkFmt(tr.v)}</b> T${tr.v !== V ? ' (' + (tr.v > V ? '+' : '') + (tr.v - V) + ')' : ''}</div>` : ''}
+      ${it ? `<div class="mk-meta">Sua skin</div><div class="mk-n">${mkE(it.n)}</div><div class="mk-p"><b>${mkFmt(V)}</b></div>` : '<div class="mk-empty">Escolha uma skin do inventário</div>'}
+      ${tg && tr ? `<div class="up-arrow">↓</div><div class="mk-meta">Nova skin</div><div class="mk-n">${mkE(tg.name)}</div>${mkTagHTML(tg)}<div class="mk-meta">${mkWearName(tr.f)} · ${tr.f.toFixed(4)}</div><div class="mk-p"><b>${mkFmt(tr.v)}</b>${tr.v !== V ? ' (' + (tr.v > V ? '+' : '') + (tr.v - V) + ')' : ''}</div>` : ''}
       <button class="primary" id="chGo" type="button" style="margin-top:14px" ${tg && tr ? '' : 'disabled'}>Trocar skin</button>
       ${c.res ? `<div class="mk-meta" style="margin-top:14px">Você recebeu</div><div class="up-got" style="grid-template-columns:1fr">${mkItemCard(c.res, '', '')}</div>` : ''}</div>
     <div><h4 class="mk-h">2 · Escolha a skin nova</h4>
       <div class="mk-filters"><input id="chQ" placeholder="Buscar skin" value="${mkE(c.q)}"><select id="chC"><option value="">Todas</option>${cats.map(x => `<option value="${mkE(x)}" ${c.cat === x ? 'selected' : ''}>${mkE(mkCatLabel(x))}</option>`).join('')}</select></div>
       ${it ? `<div class="mk-count">${found} skin(s) com o mesmo valor${it.st ? ' (StatTrak™)' : ''}</div>` : ''}
-      <div class="up-list">${cands.map(x => `<button class="mk-card ${c.tid === x.s.id ? 'sel' : ''}" data-chtarget="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}</span>${mkTagHTML(x.s)}<span class="mk-meta">${mkWearName(x.r.f)} · ${x.r.f.toFixed(4)}</span><span class="mk-p"><b>${mkFmt(x.r.v)}</b> T</span></button>`).join('') || `<p class="mk-empty">${it ? 'Nenhuma skin com esse valor.' : 'Escolha uma skin primeiro.'}</p>`}</div>
+      <div class="up-list">${cands.map(x => `<button class="mk-card ${c.tid === x.s.id ? 'sel' : ''}" data-chtarget="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}</span>${mkTagHTML(x.s)}<span class="mk-meta">${mkWearName(x.r.f)} · ${x.r.f.toFixed(4)}</span><span class="mk-p"><b>${mkFmt(x.r.v)}</b></span></button>`).join('') || `<p class="mk-empty">${it ? 'Nenhuma skin com esse valor.' : 'Escolha uma skin primeiro.'}</p>`}</div>
       ${found > c.n ? '<div style="text-align:center;margin-top:12px"><button class="secondary small" id="chMore" type="button">Carregar mais</button></div>' : ''}</div></div>`;
 }
 async function mkChange(){
@@ -5403,14 +5408,14 @@ function mkOpenSkin(id){
   const old = document.getElementById('mkModal'); if(old) old.remove();
   const m = document.createElement('div'); m.id = 'mkModal'; m.className = 'mk-modal';
   m.innerHTML = `<div class="mk-dlg" style="--rc:${mkE(s.col)}"><button class="mk-x" type="button" aria-label="Fechar">×</button>${mkImgTag(s.img, s.name, s.cat, s.col)}<h3>${mkE(s.name)}</h3><div class="mk-meta">${mkE(s.rar)} · ${mkE(s.cat)}${s.svEv ? ' · Souvenir ' + mkE(s.svEv) : ''}${s.sp ? ' · ' + mkE(s.sp.tag) : ''}</div>
-    <table class="mk-tbl"><tr><th>Desgaste</th><th>Float</th><th>Pattern</th><th>Tokens</th><th></th></tr>${mkListings(s).map((l,i) => { const p = mkPat(s.name, l.sd); return `<tr><td>${mkWearName(l.f)}${l.st ? ' <em>ST™</em>' : ''}</td><td>${l.f.toFixed(4)}</td><td>#${l.sd} · ${p.n}</td><td><b>${mkFmt(l.price)}</b></td><td><button class="primary small" data-buy="${i}" type="button">Comprar</button></td></tr>`; }).join('')}</table></div>`;
+    <table class="mk-tbl"><tr><th>Desgaste</th><th>Float</th><th>Pattern</th><th>Preço</th><th></th></tr>${mkListings(s).map((l,i) => { const p = mkPat(s.name, l.sd); return `<tr><td>${mkWearName(l.f)}${l.st ? ' <em>ST™</em>' : ''}</td><td>${l.f.toFixed(4)}</td><td>#${l.sd} · ${p.n}</td><td><b>${mkFmt(l.price)}</b></td><td><button class="primary small" data-buy="${i}" type="button">Comprar</button></td></tr>`; }).join('')}</table></div>`;
   document.body.appendChild(m);
   const close = () => m.remove();
   m.addEventListener('click', e => { if(e.target === m || e.target.closest('.mk-x')) close(); });
   const ls = mkListings(s);
   m.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', async () => {
     const l = ls[+b.dataset.buy];
-    if(wallet.tokens < l.price){ showToast('Tokens insuficientes: faltam ' + mkFmt(l.price - wallet.tokens) + ' Tokens.'); return; }
+    if(wallet.tokens < l.price){ showToast('Saldo insuficiente: faltam ' + mkFmt(l.price - wallet.tokens) + '.'); return; }
     wallet.tokens = Math.round((wallet.tokens - l.price)*100)/100;
     wallet.inv.push(mkNewItem(s, l.f, l.sd, l.st));
     await mkSave(); showToast(s.name + ' foi para o seu Inventário!'); close(); renderTab();
@@ -5467,9 +5472,9 @@ function attachMarketEvents(){
     const q = Math.floor(+document.getElementById('mkQty').value);
     if(!(q >= 1)) return;
     const cost = q * MK.TOKEN_POINTS;
-    if(mkAvail() < cost){ showToast('Pontos insuficientes: você tem ' + mkFmt(mkAvail()) + ' e precisa de ' + mkFmt(cost) + '.'); return; }
+    if(mkAvail() < cost){ showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(cost) + '.'); return; }
     wallet.tokens += q; wallet.spent = Math.round((wallet.spent + cost)*100)/100;
-    await mkSave(); showToast(q + ' Token(s) comprado(s)!'); renderTab();
+    await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
   });
   on('[data-mktab]', 'click', e => { mk.tab = e.currentTarget.dataset.mktab; mk.res = null; renderTab(); });
   on('#mkRetry', 'click', () => { skinErr = false; mkEnsureDB(); renderTab(); });
@@ -5734,7 +5739,7 @@ function crWearRange(s){ const a = mkWearName(s.min), b = mkWearName(s.max); ret
 function crShortName(it){ const p = it.name.split(' | '); return [p[0], p[1] || 'Vanilla']; }
 function crSc(d, x){ const s = x.it.s, p = crShortName(x.it); return `<div class="cr-sc" style="--rc:${crTC(d, x.t)}">${mkImgTag(s.img, x.it.name, s.cat, crTC(d, x.t))}<small>${mkE(p[0])}</small><b>${mkE(p[1])}</b></div>`; }
 function crCard(d){
-  return `<button type="button" class="cr-card" data-crate="${mkE(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag">${mkE(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${mkE(d.n)}</span><span class="cr-kind">${CR_KIND[d.kind]}</span><span class="cr-pr"><b>${mkFmt(d.price)}</b> T · ${d.count} skins</span></button>`;
+  return `<button type="button" class="cr-card" data-crate="${mkE(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag">${mkE(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${mkE(d.n)}</span><span class="cr-kind">${CR_KIND[d.kind]}</span><span class="cr-pr"><b>${mkFmt(d.price)}</b> · ${d.count} skins</span></button>`;
 }
 function crListHTML(){
   const all = crAll(), kinds = [['all', 'Todas'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
@@ -5744,13 +5749,13 @@ function crListHTML(){
 }
 function crItemCard(d, it, i){
   const s = it.s;
-  return `<div class="mk-item cr-it" style="--rc:${crTC(d, i)}">${mkImgTag(s.img, it.name, s.cat, crTC(d, i))}<span class="mk-n">${mkE(it.name)}</span><span class="mk-meta">${mkE(crWearRange(s))}</span><span class="mk-p">valor médio <b>${mkFmt(Math.round(crItemEV(it)))}</b> T</span></div>`;
+  return `<div class="mk-item cr-it" style="--rc:${crTC(d, i)}">${mkImgTag(s.img, it.name, s.cat, crTC(d, i))}<span class="mk-n">${mkE(it.name)}</span><span class="mk-meta">${mkE(crWearRange(s))}</span><span class="mk-p">valor médio <b>${mkFmt(Math.round(crItemEV(it)))}</b></span></div>`;
 }
 function crResHTML(r){
   const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), can = wallet.tokens >= d.price;
   return `<div class="cr-res" style="--rc:${mkE(crTC(d, r.t))}"><div class="cr-res-h">Você abriu: <b>${mkE(crTN(d, r.t))}</b></div>${mkItemCard(it, '', 'cr-res-item')}
     ${p.m > 1.5 ? `<div class="cr-flag">✦ ${mkE(p.n)} — pattern valorizado!</div>` : ''}${it.st ? '<div class="cr-flag st">StatTrak™</div>' : ''}
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(d.price * (cr.qty || 1))} T</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)} T</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(d.price * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 function crDetailHTML(d){
   const q = cr.qty || 1, tot = d.price * q, can = wallet.tokens >= tot, busy = cr.spin;
@@ -5758,12 +5763,12 @@ function crDetailHTML(d){
   const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(d.p[i] * 100).toFixed(2)}%</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
   const stage = busy && cr.strip ? `<div class="cr-stage" id="crView"><div class="cr-mark"></div><div class="cr-track" id="crTrack" style="${cr.fx != null ? 'transform:translateX(-' + cr.fx + 'px)' : ''}">${cr.strip.map(x => crSc(d, x)).join('')}</div></div>` : '';
   const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
-  const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))} T</span>`).join('')}</div>` : '';
+  const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))}</span>`).join('')}</div>` : '';
   return `<button class="secondary small" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
   <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND[d.kind]}</span><h3>${mkE(d.n)}</h3><p class="mk-meta">${mkE(d.d)}</p>
     <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th></tr>${odds}</table>
     <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
-    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) + ' T' : 'Faltam ' + mkFmt(tot - wallet.tokens) + ' T')}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
+    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
 function cratesHTML(){
@@ -5795,7 +5800,7 @@ function crFinish(){
 async function crOpen(){
   const d = cr.sel ? crGet(cr.sel) : null; if(!d || cr.spin) return;
   const q = cr.qty || 1, tot = d.price * q;
-  if(wallet.tokens < tot){ showToast('Tokens insuficientes: faltam ' + mkFmt(tot - wallet.tokens) + ' Tokens.'); return; }
+  if(wallet.tokens < tot){ showToast('Saldo insuficiente: faltam ' + mkFmt(tot - wallet.tokens) + '.'); return; }
   const rs = [];
   for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv); }
   wallet.tokens = Math.round((wallet.tokens - tot) * 100) / 100;
@@ -5809,8 +5814,8 @@ async function crOpen(){
 function crMultiHTML(m){
   const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= m.d.price * (cr.qty || 1);
   const rows = live.slice().sort((a, b) => mkItemVal(b.inv) - mkItemVal(a.inv)).map(r => mkItemCard(r.inv, '', '')).join('');
-  return `<div class="cr-res" style="--rc:#e4ae39"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)} T</b> · <b class="${diff >= 0 ? 'cr-w' : 'cr-l'}">${diff >= 0 ? '+' : ''}${mkFmt(diff)} T</b> (custo ${mkFmt(m.cost)} T)</div><div class="mk-grid">${rows}</div>
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(m.d.price * (cr.qty || 1))} T</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)} T</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+  return `<div class="cr-res" style="--rc:#e4ae39"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)}</b> · <b class="${diff >= 0 ? 'cr-w' : 'cr-l'}">${diff >= 0 ? '+' : ''}${mkFmt(diff)}</b> (custo ${mkFmt(m.cost)})</div><div class="mk-grid">${rows}</div>
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(m.d.price * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 async function crSellAll(){
   const m = cr.multi; if(!m || cr.spin) return; const ids = new Set(m.list.map(r => r.inv.u)); let g = 0;
@@ -5870,15 +5875,15 @@ const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Change
 const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
 const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k); };
 function gmRoute(){ const t = mk.tab; return t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
-function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (Tokens) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
+function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (R$) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
 function gmBetVal(){ const el = document.getElementById('gmBet'), v = Math.floor(+(el ? el.value : gm.bet)); gm.bet = v >= 1 ? v : 1; return gm.bet; }
-function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Tokens insuficientes.'); return false; }
+function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Saldo insuficiente.'); return false; }
 
 // Coin Flip: 48,5% de chance, paga 2x
 function coinHTML(){ const c = gm.coin, r = c.res;
   return `${gmBetBox(c.spin)}<div class="gm-coin ${c.spin ? 'fl' : ''}"><span>${r && !c.spin ? (r.o === 'h' ? 'CARA' : 'COROA') : '?'}</span></div>
   <div class="mk-chips"><button type="button" data-gmside="h" class="${c.side === 'h' ? 'on' : ''}">Cara</button><button type="button" data-gmside="t" class="${c.side === 't' ? 'on' : ''}">Coroa</button></div>
-  <button class="primary" id="gmCoinGo" type="button" ${c.spin ? 'disabled' : ''}>Girar moeda · paga 2x</button>${r && !c.spin ? `<div class="gm-res ${r.win ? 'w' : 'l'}">${r.win ? '+' + mkFmt(r.b) : '-' + mkFmt(r.b)} T</div>` : ''}`; }
+  <button class="primary" id="gmCoinGo" type="button" ${c.spin ? 'disabled' : ''}>Girar moeda · paga 2x</button>${r && !c.spin ? `<div class="gm-res ${r.win ? 'w' : 'l'}">${r.win ? '+' + mkFmt(r.b) : '-' + mkFmt(r.b)}</div>` : ''}`; }
 async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVal(); if(!gmCan(b)) return;
   const win = mkRand() < 0.485, o = win ? c.side : (c.side === 'h' ? 't' : 'h');
   wallet.tokens = gmR2(wallet.tokens - b + (win ? b * 2 : 0)); c.spin = true; c.res = { o, win, b }; await mkSave(); renderTab();
@@ -5886,7 +5891,7 @@ async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVa
 
 // Crash: o multiplicador sobe; retire antes de explodir
 function crashHTML(){ const s = gm.cs, live = s && s.on;
-  return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? '💥 Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) + ' T' : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b) + ' T') : 'Aposte e retire antes que exploda'}</small></div>
+  return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? '💥 Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b)) : 'Aposte e retire antes que exploda'}</small></div>
   ${live ? '<button class="primary" id="gmCashout" type="button">Retirar agora</button>' : '<button class="primary" id="gmCrashGo" type="button">Apostar</button>'}`; }
 async function gmCrashGo(){ if(gm.cs && gm.cs.on) return; const b = gmBetVal(); if(!gmCan(b)) return;
   wallet.tokens = gmR2(wallet.tokens - b); await mkSave();
@@ -5902,7 +5907,7 @@ const GM_RC = n => n === 0 ? 'g' : n <= 7 ? 'r' : 'b';
 function roletaHTML(){ const s = gm.ro, anim = s && s.anim, cell = n => `<i class="rc-${GM_RC(n)}">${n}</i>`;
   return `${gmBetBox(anim)}<div class="gm-rou"><div class="gm-rmark"></div><div class="gm-rtrack" id="gmRt">${(anim ? s.cells : [...Array(15).keys()]).map(cell).join('')}</div></div>
   <div class="mk-chips">${[['r','Vermelho x2'],['b','Preto x2'],['g','Verde x14']].map(x => `<button type="button" data-gmc="${x[0]}" class="rcb-${x[0]} ${gm.color === x[0] ? 'on' : ''}">${x[1]}</button>`).join('')}</div>
-  <button class="primary" id="gmRouGo" type="button" ${anim ? 'disabled' : ''}>Girar roleta</button>${s && !anim ? `<div class="gm-res ${s.win ? 'w' : 'l'}">Caiu ${s.n} · ${s.win ? '+' + mkFmt(s.pay - s.b) : '-' + mkFmt(s.b)} T</div>` : ''}`; }
+  <button class="primary" id="gmRouGo" type="button" ${anim ? 'disabled' : ''}>Girar roleta</button>${s && !anim ? `<div class="gm-res ${s.win ? 'w' : 'l'}">Caiu ${s.n} · ${s.win ? '+' + mkFmt(s.pay - s.b) : '-' + mkFmt(s.b)}</div>` : ''}`; }
 async function gmRou(){ const s0 = gm.ro; if(s0 && s0.anim) return; const b = gmBetVal(); if(!gmCan(b)) return;
   const n = Math.floor(mkRand() * 15), col = GM_RC(n), win = col === gm.color, pay = win ? b * (col === 'g' ? 14 : 2) : 0;
   wallet.tokens = gmR2(wallet.tokens - b + pay); await mkSave();
@@ -5915,12 +5920,12 @@ function mnMult(m, k){ let x = .97; for(let i = 0; i < k; i++) x *= (25 - i) / (
 function minesHTML(){ const s = gm.mn, live = s && s.on, k = s ? s.open.length : 0;
   const cells = [...Array(25).keys()].map(i => { const o = s && s.open.includes(i), bm = s && !s.on && s.mines.includes(i); return `<button type="button" class="mn ${o ? 'ok' : ''} ${bm ? 'bm' : ''}" data-mn="${i}" ${live && !o ? '' : 'disabled'}>${o ? '💎' : bm ? '💣' : ''}</button>`; }).join('');
   return `${gmBetBox(live)}${live ? '' : `<div class="mk-chips"><span class="mk-meta">Minas:</span>${[1,3,5,10,20].map(v => `<button type="button" data-gmm="${v}" class="${gm.mc === v ? 'on' : ''}">${v}</button>`).join('')}</div>`}<div class="mn-grid">${cells}</div>
-  ${live ? `<div class="mk-meta" style="text-align:center">${k} 💎 · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)} T</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
+  ${live ? `<div class="mk-meta" style="text-align:center">${k} 💎 · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)}</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
 async function gmMnGo(){ if(gm.mn && gm.mn.on) return; const b = gmBetVal(); if(!gmCan(b)) return; const m = gm.mc || 3, idx = [...Array(25).keys()];
   for(let i = 24; i > 0; i--){ const j = Math.floor(mkRand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   wallet.tokens = gmR2(wallet.tokens - b); await mkSave(); gm.mn = { on:true, b, m, mines:idx.slice(0, m), open:[], msg:'', won:false }; renderTab(); }
 function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) return;
-  if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b) + ' T'; gmSfx('upLose'); renderTab(); return; }
+  if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b); gmSfx('upLose'); renderTab(); return; }
   s.open.push(i); if(s.open.length >= 25 - s.m){ gmMnCash(); return; } gmSfx('confirm'); renderTab(); }
 async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) return; const win = Math.floor(s.b * mnMult(s.m, s.open.length) * 100) / 100;
   s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' T (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
@@ -5929,8 +5934,8 @@ async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) re
 function gmJpK(n, sv){ return Math.min(1, n / 10) * Math.min(1, sv / 1000); }
 function contratoHTML(){ const c = gm.ct, inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(sel.length, sv);
   return `<div class="mk-meta">Escolha de 3 a 10 skins. Elas somem e você recebe 1 skin sorteada de ~0,2x a ~1,6x do valor total. Jackpot raríssimo: <b>0,025%</b> de Blue Gem TOP (AK-47 Case Hardened #661, ~1 milhão de T) e <b>0,05%</b> de skin ultra rara (Gungnir, Dragon Lore, Medusa, Howl…). A chance cheia vale para 10 skins somando 1000 T ou mais; abaixo disso ela diminui.</div>
-  <div class="up-tools"><button class="secondary small" id="ctClr" type="button">Limpar</button><span class="mk-meta">${sel.length}/10 · ${mkFmt(sv)} T · jackpot: ${(0.025 * k).toFixed(4)}% Blue Gem · ${(0.05 * k).toFixed(4)}% ultra raro</span><button class="primary small" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div>
-  ${c.res ? `<div class="up-resbox"><b class="win">${c.res.jp ? '💎 JACKPOT! ' : ''}Contrato fechado! ${mkFmt(c.res.sv)} T → ${mkFmt(mkItemVal(c.res.it))} T</b><div class="up-got">${mkItemCard(c.res.it, '', '')}</div></div>` : ''}
+  <div class="up-tools"><button class="secondary small" id="ctClr" type="button">Limpar</button><span class="mk-meta">${sel.length}/10 · ${mkFmt(sv)} · jackpot: ${(0.025 * k).toFixed(4)}% Blue Gem · ${(0.05 * k).toFixed(4)}% ultra raro</span><button class="primary small" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div>
+  ${c.res ? `<div class="up-resbox"><b class="win">${c.res.jp ? '💎 JACKPOT! ' : ''}Contrato fechado! ${mkFmt(c.res.sv)} → ${mkFmt(mkItemVal(c.res.it))}</b><div class="up-got">${mkItemCard(c.res.it, '', '')}</div></div>` : ''}
   <div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-ctitem="${mkE(i.u)}"`, c.sel.indexOf(i.u) >= 0 ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div>`; }
 async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.sel.indexOf(i.u) >= 0); if(items.length < 3 || items.length > 10) return;
   const sv = items.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(items.length, sv), jr = mkRand(); let best = null, jp = false;
@@ -7098,6 +7103,121 @@ init();
   mark();
 })();
 </script>
+<!-- ===================== BRCS2 · MOEDA + PREÇOS REAIS DE MERCADO =====================
+  Moeda base interna = R$ (BRL). O jogador escolhe BRL / USD / EUR em Configurações (só muda a exibição).
+  Preços das skins: Skinport (preço mais baixo à venda, em BRL), cache de 6h. Sem preço no Skinport => usa a tabela antiga do site.
+  Câmbio: open.er-api.com (cache de 12h), com valores de reserva se falhar.
+================================================================================== -->
+<script>
+(function(){
+  var K_CUR = 'brcs:cur', K_RATE = 'brcs:rates:v1', K_MKT = 'brcs:mkt:v1';
+  var MKT_TTL = 6 * 3600e3, RATE_TTL = 12 * 3600e3;
+  var CURS = { BRL: { sym: 'R$', name: 'Real (R$)' }, USD: { sym: 'US$', name: 'Dólar (US$)' }, EUR: { sym: '€', name: 'Euro (€)' } };
+  var FALLBACK = { BRL: 1, USD: 0.18, EUR: 0.155 };   // só se o câmbio online falhar
+  var cur = 'BRL', rates = Object.assign({}, FALLBACK), ratesAt = 0, MKT = null, mktAt = 0, mktErr = '', loading = false;
+  try{ var c = localStorage.getItem(K_CUR); if(CURS[c]) cur = c; }catch(e){}
+  function lsGet(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  // ---------- formatação ----------
+  var nf = {};
+  function fmt(n){
+    n = +n || 0; var v = n * (rates[cur] || 1), big = Math.abs(v) >= 1000;
+    var key = cur + big;
+    if(!nf[key]) nf[key] = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: cur, currencyDisplay: 'symbol', minimumFractionDigits: big ? 0 : 2, maximumFractionDigits: big ? 0 : 2 });
+    return nf[key].format(v).replace(/\u00a0/g, ' ');
+  }
+  window.BRCMoney = { fmt: fmt, get cur(){ return cur; }, set: function(c){ if(!CURS[c]) return; cur = c; lsSet(K_CUR, c); try{ localStorage.setItem(K_CUR, c); }catch(e){} }, CURS: CURS };
+  try{ localStorage.setItem(K_CUR, cur); }catch(e){}
+
+  // ---------- câmbio ----------
+  function loadRates(){
+    var c = lsGet(K_RATE);
+    if(c && c.r && Date.now() - c.t < RATE_TTL){ rates = Object.assign({}, FALLBACK, c.r); ratesAt = c.t; return Promise.resolve(); }
+    return fetch('https://open.er-api.com/v6/latest/BRL').then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){
+      if(!j || !j.rates || !j.rates.USD || !j.rates.EUR) throw new Error('resposta inesperada');
+      rates = { BRL: 1, USD: j.rates.USD, EUR: j.rates.EUR }; ratesAt = Date.now(); lsSet(K_RATE, { t: ratesAt, r: rates });
+    }).catch(function(e){ console.warn('[BRCS2] câmbio indisponível, usando valores de reserva:', e && e.message || e); });
+  }
+
+  // ---------- preços reais (Skinport) ----------
+  var WEAR_EN = ['Factory New', 'Minimal Wear', 'Field-Tested', 'Well-Worn', 'Battle-Scarred'];
+  function wearIdx(f){ for(var i = 0; i < MK_WEARS.length; i++) if(f <= MK_WEARS[i][2]) return i; return 4; }
+  function marketPrice(name, f, st){
+    if(!MKT) return null;
+    var n = String(name);
+    if(st && n.indexOf('StatTrak') < 0) n = n.indexOf('★ ') === 0 ? '★ StatTrak™ ' + n.slice(2) : 'StatTrak™ ' + n;
+    var v = MKT[n + ' (' + WEAR_EN[wearIdx(f)] + ')'];
+    if(v == null) v = MKT[n];            // facas sem desgaste
+    return v == null ? null : v;
+  }
+  var legacyPrice = mkPrice;
+  mkPrice = function(base, name, f, seed, st, sv){
+    var m = marketPrice(name, f, st);
+    if(m == null) return legacyPrice(base, name, f, seed, st, sv);
+    var nm = String(name).replace(/^(Souvenir |StatTrak™ )/, '');
+    var pat = mkPat(name, seed).m, sp = (MK_ELS[nm] && MK_ELS[nm][seed]) || 1;
+    var svm = sv ? (MK_SV_EV[sv] || 2) / 2 : 1;
+    return Math.max(1, Math.round(m * pat * sp * svm * 100) / 100);
+  };
+  // valor esperado das caixas passa a usar o mesmo preço de mercado
+  crItemEV = function(it){
+    var s = it.s, a = 0, k = [0, .25, .5, .75, 1], seed = mkNeutralSeed(s.name);
+    k.forEach(function(x){ a += mkPrice(s.base, s.name, s.min + (s.max - s.min) * x, seed, false, s.svEv); });
+    return (a / k.length) * crPatAvg(it.name) * (s.st ? 1 + CR_ST * 0.6 : 1);
+  };
+  function applyMarket(){
+    try{
+      if(skinDB) skinDB.forEach(function(s){ s.low = mkPrice(s.base, s.name, s.max, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); });
+      crCache = null;
+      if(typeof activeTab !== 'undefined' && ['mercado', 'inventario', 'crates', 'config'].indexOf(activeTab) >= 0) renderTab();
+    }catch(e){ console.error(e); }
+  }
+  function loadMarket(force){
+    if(loading) return Promise.resolve();
+    var c = lsGet(K_MKT);
+    if(!force && c && c.d && Date.now() - c.t < MKT_TTL){ MKT = c.d; mktAt = c.t; mktErr = ''; applyMarket(); return Promise.resolve(); }
+    loading = true; mktErr = '';
+    return fetch('https://api.skinport.com/v1/items?app_id=730&currency=BRL').then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(arr){
+      var d = {};
+      arr.forEach(function(i){ var p = i.min_price != null ? i.min_price : (i.median_price != null ? i.median_price : i.mean_price); if(p != null && i.market_hash_name) d[i.market_hash_name] = Math.round(p * 100) / 100; });
+      if(!Object.keys(d).length) throw new Error('lista vazia');
+      MKT = d; mktAt = Date.now(); lsSet(K_MKT, { t: mktAt, d: d });
+    }).catch(function(e){
+      mktErr = String(e && e.message || e);
+      console.warn('[BRCS2] preços do Skinport indisponíveis (' + mktErr + '). Usando a tabela antiga.');
+      if(c && c.d){ MKT = c.d; mktAt = c.t; }   // cache vencido é melhor que nada
+    }).then(function(){ loading = false; applyMarket(); });
+  }
+
+  // ---------- aba Configurações ----------
+  window.configHTML = function(){
+    var n = MKT ? Object.keys(MKT).length : 0;
+    var when = function(t){ return t ? new Date(t).toLocaleString('pt-BR') : '—'; };
+    var opts = Object.keys(CURS).map(function(k){ return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + CURS[k].name + '</option>'; }).join('');
+    return '<div class="panel"><h2>⚙ Configurações</h2>' +
+      '<div class="field"><label>Moeda de exibição</label><select id="cfgCur" style="max-width:280px">' + opts + '</select>' +
+      '<small style="color:var(--muted);display:block;margin-top:8px">Só muda como os valores aparecem. Os saldos continuam guardados em R$ e são convertidos pelo câmbio do dia. ' +
+      'Campos que você digita (depósito, aposta, prêmio de campeonato) são sempre em R$.</small></div>' +
+      '<div class="field" style="margin-top:16px"><label>Câmbio</label><div>1 R$ = ' + (rates.USD || 0).toFixed(4) + ' US$ · ' + (rates.EUR || 0).toFixed(4) + ' €' +
+      '<small style="color:var(--muted);display:block">' + (ratesAt ? 'Atualizado em ' + when(ratesAt) : 'Valores de reserva (câmbio online indisponível)') + '</small></div></div>' +
+      '<div class="field" style="margin-top:16px"><label>Preços do mercado de CS2</label><div>' +
+      (MKT ? n.toLocaleString('pt-BR') + ' itens com preço real (Skinport) · atualizado em ' + when(mktAt) : (loading ? 'Carregando preços…' : 'Preços reais indisponíveis — usando a tabela antiga do site.')) +
+      (mktErr ? '<small style="color:var(--red);display:block">Erro: ' + escapeUntrustedText(mktErr) + '</small>' : '') + '</div>' +
+      '<button class="secondary small" id="cfgRefresh" type="button" style="margin-top:10px"' + (loading ? ' disabled' : '') + '>Atualizar preços agora</button></div></div>';
+  };
+  window.attachConfigEvents = function(){
+    var sel = document.getElementById('cfgCur'), btn = document.getElementById('cfgRefresh');
+    if(sel) sel.addEventListener('change', function(){ BRCMoney.set(sel.value); renderTab(); showToast('Moeda: ' + CURS[sel.value].name); });
+    if(btn) btn.addEventListener('click', function(){ loadRates(); loadMarket(true).then(function(){ showToast(MKT && !mktErr ? 'Preços atualizados.' : 'Não consegui atualizar agora.'); }); renderTab(); });
+  };
+
+  loadRates().then(function(){ if(typeof renderTab === 'function') try{ renderTab(); }catch(e){} });
+  loadMarket(false);
+  setInterval(function(){ if(Date.now() - mktAt > MKT_TTL) loadMarket(true); }, 30 * 60e3);
+})();
+</script>
+
 <!-- ===================== BRCS2 · CONSOLE ADMIN (oculto) =====================
   Só funciona para os UIDs listados em ADMIN_UIDS (abaixo). Sem botão visível.
   Abrir:  F9 ou Alt+Shift+K   |   URL: #cmd   |   URL: #cmd=skins   |   URL: #cmd=tokens%20add%205000
@@ -7202,7 +7322,7 @@ init();
       var seed = s.sp ? '<span class="m">Pattern fixo #' + s.sp.seed + '</span>' : '<input type="number" class="a-sd" min="1" max="1000" placeholder="seed">';
       return '<div class="adm-c" style="--rc:' + mkE(s.col) + '" data-id="' + mkE(s.id) + '">' +
         (s.img ? '<img loading="lazy" src="' + mkE(s.img) + '" alt="">' : '<div style="height:110px"></div>') +
-        '<div class="n">' + mkE(s.name) + '</div><div class="m">' + mkE(s.rar || s.cat) + ' · ~' + mkFmt(s.low) + ' Tokens</div>' +
+        '<div class="n">' + mkE(s.name) + '</div><div class="m">' + mkE(s.rar || s.cat) + ' · ~' + mkFmt(s.low) + '</div>' +
         '<div class="r"><select class="a-w">' + wearOpts(s) + '</select>' + seed + '</div>' +
         '<div class="r">' + st + '<input type="number" class="a-q" min="1" max="50" value="1" title="Quantidade"></div>' +
         '<button type="button" class="add">+ Adicionar</button></div>';
@@ -7241,8 +7361,8 @@ init();
   var HELP = [
     'help                      lista os comandos',
     'tokens                    mostra seu saldo',
-    'tokens add <n>            soma Tokens',
-    'tokens remove <n>         tira Tokens',
+    'tokens add <n>            soma saldo em R$ (moeda base)',
+    'tokens remove <n>         tira saldo em R$ (moeda base)',
     'tokens set <n>            define o saldo',
     'skins                     abre a aba com TODAS as skins',
     'give <busca> [qtd]        adiciona a 1ª skin que bater com a busca',
@@ -7258,16 +7378,16 @@ init();
       if(cmd === 'clear') { log.innerHTML = ''; return; }
       if(cmd === 'exit' || cmd === 'close') return closeCon();
       if(cmd === 'skins') { openSkins(); return say('Abrindo painel de skins…', 'ok'); }
-      if(cmd === 'inv'){ await fresh(); var tot = wallet.inv.reduce(function(a, i){ return a + mkItemVal(i); }, 0); return say(wallet.inv.length + ' itens · valor ~' + mkFmt(tot) + ' Tokens · saldo ' + mkFmt(wallet.tokens), 'ok'); }
+      if(cmd === 'inv'){ await fresh(); var tot = wallet.inv.reduce(function(a, i){ return a + mkItemVal(i); }, 0); return say(wallet.inv.length + ' itens · valor ~' + mkFmt(tot) + ' · saldo ' + mkFmt(wallet.tokens), 'ok'); }
       if(cmd === 'tokens'){
         await fresh();
-        if(!p[1]) return say('Saldo: ' + mkFmt(wallet.tokens) + ' Tokens', 'ok');
+        if(!p[1]) return say('Saldo: ' + mkFmt(wallet.tokens), 'ok');
         var sub = p[1].toLowerCase(), n = Number(String(p[2] || '').replace(',', '.'));
         if(['add','remove','set'].indexOf(sub) < 0 || !isFinite(n) || n < 0 || n > MAX_TOKENS) return say('Uso: tokens add|remove|set <0 a 1.000.000.000>', 'er');
         var v = sub === 'add' ? wallet.tokens + n : sub === 'remove' ? wallet.tokens - n : n;
         wallet.tokens = Math.max(0, Math.round(v * 100) / 100);
         await mkSave(); refreshUI();
-        return say('Saldo agora: ' + mkFmt(wallet.tokens) + ' Tokens', 'ok');
+        return say('Saldo agora: ' + mkFmt(wallet.tokens), 'ok');
       }
       if(cmd === 'give'){
         if(!skinDB){ mkEnsureDB(); return say('Catálogo carregando, tente de novo em alguns segundos.', 'er'); }
