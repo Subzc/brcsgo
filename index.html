@@ -2433,7 +2433,8 @@ function tierBadgeHTML(tier){
   return `<div class="badge lvl-ring" title="${tier.name}">${tierIconSVG(tier, 56)}</div>`;
 }
 
-function render(){
+function render(){ if(rtLast === activeTab) keepScroll(renderNow); else renderNow(); }
+function renderNow(){
   if(!authUser || !userProfile){ renderAuthGate(); return; }
   const app = document.getElementById('app');
   const isMod = userProfile.role === 'moderator';
@@ -2545,15 +2546,23 @@ function render(){
 }
 
 let rtLast = null;
+function keepScroll(fn){
+  const y = window.scrollY, x = window.scrollX, b = document.body;
+  b.style.minHeight = document.documentElement.scrollHeight + 'px';
+  try{ fn(); }
+  finally{
+    window.scrollTo({ top:y, left:x, behavior:'instant' });
+    requestAnimationFrame(() => { window.scrollTo({ top:y, left:x, behavior:'instant' }); b.style.minHeight = ''; });
+  }
+}
 function renderTab(){
   const el = document.getElementById('tabContent'), same = el && rtLast === activeTab;
   if(!same){ renderTabRaw(); rtLast = activeTab; return; }
-  const y = window.scrollY, sel = '.up-list,.up-tgs,.mk-grid,.cr-hist,.up-got', inner = Array.from(el.querySelectorAll(sel)).map(n => n.scrollTop);
-  el.style.minHeight = el.offsetHeight + 'px';
-  renderTabRaw();
-  el.querySelectorAll(sel).forEach((n, i) => { if(inner[i]) n.scrollTop = inner[i]; });
-  window.scrollTo({ top:y, left:0, behavior:'instant' });
-  el.style.minHeight = '';
+  const sel = '.up-list,.up-tgs,.mk-grid,.cr-hist,.up-got', inner = Array.from(el.querySelectorAll(sel)).map(n => n.scrollTop);
+  keepScroll(() => {
+    renderTabRaw();
+    el.querySelectorAll(sel).forEach((n, i) => { if(inner[i]) n.scrollTop = inner[i]; });
+  });
 }
 function renderTabRaw(){
   if(activeTab === 'moderacao' && (!userProfile || userProfile.role !== 'moderator')) activeTab = 'ranking';
@@ -5832,7 +5841,7 @@ function attachCratesEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
   on('[data-crf]', 'click', e => { cr.f = e.currentTarget.dataset.crf; renderTab(); });
-  on('[data-crate]', 'click', e => { cr.sel = e.currentTarget.dataset.crate; cr.res = null; cr.multi = null; renderTab(); window.scrollTo(0, 0); });
+  on('[data-crate]', 'click', e => { cr.sel = e.currentTarget.dataset.crate; cr.res = null; cr.multi = null; renderTab(); });
   on('#crBack', 'click', () => { if(cr.spin) return; cr.sel = null; cr.res = null; cr.multi = null; renderTab(); });
   on('[data-cropen]', 'click', crOpen);
   on('#crSell', 'click', crSellRes); on('#crSellAll', 'click', crSellAll);
