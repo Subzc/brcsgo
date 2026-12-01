@@ -7175,10 +7175,19 @@ init();
   }
   // tenta primeiro a rota /prices do seu Worker (sem bloqueio de CORS); se não existir, tenta direto no Skinport
   var PRICE_URLS = ['https://brcsgoia.ttyfit518.workers.dev/prices', 'https://api.skinport.com/v1/items?app_id=730&currency=BRL'];
-  function pull(i){
-    return fetch(PRICE_URLS[i]).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+  function pull(i, errs){
+    errs = errs || [];
+    var label = i === 0 ? 'Worker /prices' : 'direto no Skinport';
+    return fetch(PRICE_URLS[i]).then(function(r){
+      if(!r.ok) return r.text().then(function(t){ throw new Error('http ' + r.status + (t ? ' — ' + t.slice(0, 160) : '')); });
+      return r.json();
+    })
       .then(function(a){ if(!Array.isArray(a)) throw new Error('resposta inesperada'); return a; })
-      .catch(function(e){ if(i + 1 < PRICE_URLS.length) return pull(i + 1); throw e; });
+      .catch(function(e){
+        errs.push(label + ': ' + (e && e.message || e));
+        if(i + 1 < PRICE_URLS.length) return pull(i + 1, errs);
+        throw new Error(errs.join('  |  '));
+      });
   }
   function loadMarket(force){
     if(loading) return Promise.resolve();
