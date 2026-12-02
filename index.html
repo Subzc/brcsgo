@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev https://api.skinport.com https://open.er-api.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.google.com https://www.recaptcha.net https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev https://api.skinport.com https://open.er-api.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
 <title>BRCS2 — Counter-Strike 2 · Partidas &amp; Ranking</title>
@@ -5597,75 +5597,118 @@ function attachEconomiaEvents(){
 }
 
 // ====================================================================
-//  RETIRAR SKIN · Steam ID → telefone → código → "Proposta enviada"
-//  SIMULAÇÃO: nenhuma troca real é feita na Steam e nenhum SMS é enviado.
-//  O código aparece na própria tela. O telefone não é salvo em lugar nenhum.
+//  RETIRAR SKIN · Steam ID → SMS real (Firebase Auth) → solicitação registrada
+//  O SMS é enviado de verdade pelo Firebase Authentication (Phone). O número fica
+//  vinculado à conta no Firebase Auth; não é copiado para o Firestore.
 // ====================================================================
+const WD_STATUS = 'Solicitação registrada'; // só mude para "Proposta enviada" quando existir um processo real de envio da troca
 function wdListHTML(){
   const l = Array.isArray(wallet.wd) ? wallet.wd : [];
   if(!l.length) return '';
   return `<div class="wd-list"><h4 class="mk-h">Retiradas</h4>${l.map(w => `<div><span>${mkE(w.n)} · Steam ${mkE(w.sid)}<br><small>${new Date(w.t).toLocaleString('pt-BR')}</small></span><span class="status-badge status-aprovada">${mkE(w.s)}</span></div>`).join('')}</div>`;
 }
+function wdE164(raw){
+  let d = String(raw || '').replace(/\D/g, '');
+  if(d.startsWith('55') && (d.length === 12 || d.length === 13)) return '+' + d;
+  if(d.length === 10 || d.length === 11) return '+55' + d;
+  return '';
+}
+function wdAuthErr(e){
+  const c = (e && e.code) || '';
+  const map = {
+    'auth/invalid-phone-number': 'Número de telefone inválido.',
+    'auth/missing-phone-number': 'Informe o número de telefone.',
+    'auth/too-many-requests': 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
+    'auth/quota-exceeded': 'Limite de SMS atingido. Tente mais tarde.',
+    'auth/invalid-verification-code': 'Código incorreto.',
+    'auth/code-expired': 'Código expirado. Solicite um novo.',
+    'auth/captcha-check-failed': 'Falha na verificação anti-robô. Tente de novo.',
+    'auth/credential-already-in-use': 'Este número já está vinculado a outra conta.',
+    'auth/account-exists-with-different-credential': 'Este número já está vinculado a outra conta.',
+    'auth/requires-recent-login': 'Faça login novamente e tente de novo.',
+    'auth/operation-not-allowed': 'A verificação por telefone não está ativada no Firebase (Authentication › Sign-in method › Telefone).',
+    'auth/billing-not-enabled': 'O envio de SMS exige o plano Blaze no Firebase.',
+    'auth/unauthorized-domain': 'Este domínio não está autorizado no Firebase Auth (Authentication › Settings › Domínios autorizados).'
+  };
+  return map[c] || ('Não foi possível concluir (' + (c || (e && e.message) || 'erro') + ').');
+}
 function wdOpen(uid){
   const it = wallet.inv.find(i => i.u === uid); if(!it) return;
+  const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
+  if(!user){ showToast('Entre na sua conta para retirar skins.'); return; }
   const old = document.getElementById('wdModal'); if(old) old.remove();
-  const st = { step: 1, sid: (steamLinks && steamLinks.ids && steamLinks.ids[0]) || '', code: '', tries: 0, err: '' };
+  const st = { step: 1, sid: (steamLinks && steamLinks.ids && steamLinks.ids[0]) || '', phone: '', conf: null, tries: 0, err: '', busy: false };
   const m = document.createElement('div'); m.id = 'wdModal'; m.className = 'mk-modal';
   document.body.appendChild(m);
-  const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+  let verifier = null, rcHost = null;
+  const cleanRc = () => { try{ if(verifier) verifier.clear(); }catch(e){} verifier = null; if(rcHost){ rcHost.remove(); rcHost = null; } };
+  const close = () => { cleanRc(); m.remove(); document.removeEventListener('keydown', onKey); };
   const onKey = e => { if(e.key === 'Escape') close(); };
   document.addEventListener('keydown', onKey);
   m.addEventListener('click', e => { if(e.target === m || e.target.closest('.mk-x')) close(); });
   const bar = n => `<div class="wd-steps">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
   const head = `<button class="mk-x" type="button" aria-label="Fechar">×</button>`;
-  const note = `<p style="font-size:11px;margin:12px 0 0">Simulação: nenhuma skin real é enviada para a Steam.</p>`;
   const draw = () => {
     let h = '';
     if(st.step === 1){
       h = `${head}${bar(1)}<h3>Retirar skin</h3><p><b>${mkE(it.n)}</b> · ${mkWearName(it.f)}<br>Informe o Steam ID (SteamID64) da conta que vai receber a skin.</p>
         <input type="text" id="wdSid" inputmode="numeric" maxlength="17" placeholder="76561198000000000" value="${mkE(st.sid)}" aria-label="Steam ID">
-        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdCancel">Cancelar</button><button class="primary small" type="button" id="wdNext1">Confirmar</button></div>${note}`;
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdCancel">Cancelar</button><button class="primary small" type="button" id="wdNext1">Confirmar</button></div>`;
     } else if(st.step === 2){
-      h = `${head}${bar(2)}<h3>Verificação por telefone</h3><p>Para sua segurança, confirme seu número de celular. Enviaremos um código de 6 dígitos.</p>
-        <input type="tel" id="wdPhone" inputmode="tel" maxlength="20" placeholder="(11) 91234-5678" aria-label="Telefone">
-        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdBack">Voltar</button><button class="primary small" type="button" id="wdSend">Enviar código</button></div>${note}`;
+      h = `${head}${bar(2)}<h3>Verificação por telefone</h3><p>Para sua segurança, confirme seu número de celular. Enviaremos um SMS com um código de 6 dígitos.${user.phoneNumber ? '<br>Use o número já vinculado à sua conta (' + mkE(user.phoneNumber.replace(/.(?=.{4})/g, '•')) + ').' : ''}</p>
+        <input type="tel" id="wdPhone" inputmode="tel" maxlength="20" placeholder="(11) 91234-5678" value="${mkE(st.phone)}" aria-label="Telefone">
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdBack">Voltar</button><button class="primary small" type="button" id="wdSend" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Enviando…' : 'Enviar código'}</button></div>`;
     } else if(st.step === 3){
-      h = `${head}${bar(3)}<h3>Digite o código</h3><p>Informe o código de 6 dígitos enviado para o seu telefone.</p>
-        <div class="wd-demo">Modo simulação, nenhum SMS é enviado. Seu código: <b>${mkE(st.code)}</b></div>
+      h = `${head}${bar(3)}<h3>Digite o código</h3><p>Enviamos um SMS para <b>${mkE(st.phone)}</b>. Informe o código de 6 dígitos.</p>
         <input type="text" id="wdCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="Código de verificação">
-        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdResend">Reenviar código</button><button class="primary small" type="button" id="wdOk">Confirmar retirada</button></div>${note}`;
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdResend">Alterar número</button><button class="primary small" type="button" id="wdOk" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Verificando…' : 'Confirmar retirada'}</button></div>`;
     } else {
-      h = `${head}<h3>✅ Proposta enviada</h3><p>A proposta de troca de <b>${mkE(it.n)}</b> foi enviada para a conta Steam <b>${mkE(st.sid)}</b>. O status está na lista "Retiradas" do seu inventário.</p>
-        <div class="wd-act"><button class="primary small" type="button" id="wdDone">Fechar</button></div>${note}`;
+      h = `${head}<h3>✅ ${mkE(WD_STATUS)}</h3><p>Sua retirada de <b>${mkE(it.n)}</b> para a conta Steam <b>${mkE(st.sid)}</b> foi registrada. Acompanhe o status na lista "Retiradas" do seu inventário.</p>
+        <div class="wd-act"><button class="primary small" type="button" id="wdDone">Fechar</button></div>`;
     }
     m.innerHTML = `<div class="mk-dlg wd-dlg">${h}</div>`;
     const $ = id => m.querySelector('#' + id);
-    const fail = msg => { st.err = msg; draw(); };
+    const fail = msg => { st.err = msg; st.busy = false; draw(); };
     if($('wdCancel')) $('wdCancel').onclick = close;
     if($('wdDone')) $('wdDone').onclick = () => { close(); renderTab(); };
     if($('wdBack')) $('wdBack').onclick = () => { st.step = 1; st.err = ''; draw(); };
+    if($('wdResend')) $('wdResend').onclick = () => { st.step = 2; st.err = ''; st.conf = null; draw(); };
     if($('wdNext1')) $('wdNext1').onclick = () => {
       const v = String($('wdSid').value || '').trim(); st.sid = v;
       if(!/^7656119\d{10}$/.test(v)) return fail('Steam ID inválido. Use o SteamID64 (17 dígitos, começa com 7656119).');
       st.step = 2; st.err = ''; draw();
     };
-    const sendCode = () => { st.code = String(Math.floor(100000 + Math.random() * 900000)); st.tries = 0; st.err = ''; st.step = 3; draw(); };
-    if($('wdSend')) $('wdSend').onclick = () => {
-      const digits = String($('wdPhone').value || '').replace(/\D/g, '');
-      if(digits.length < 10 || digits.length > 13) return fail('Telefone inválido. Informe DDD e número.');
-      sendCode();
+    if($('wdSend')) $('wdSend').onclick = async () => {
+      st.phone = String($('wdPhone').value || '').trim();
+      const num = wdE164(st.phone);
+      if(!num) return fail('Telefone inválido. Informe DDD e número.');
+      if(user.phoneNumber && user.phoneNumber !== num) return fail('Use o número já vinculado à sua conta.');
+      st.busy = true; st.err = ''; draw();
+      try{
+        cleanRc();
+        rcHost = document.createElement('div'); rcHost.id = 'wdRecaptcha'; document.body.appendChild(rcHost);
+        verifier = new firebase.auth.RecaptchaVerifier(rcHost, { size: 'invisible' });
+        st.conf = user.phoneNumber
+          ? await user.reauthenticateWithPhoneNumber(num, verifier)
+          : await user.linkWithPhoneNumber(num, verifier);
+        st.tries = 0; st.busy = false; st.err = ''; st.step = 3; draw();
+      }catch(e){ cleanRc(); console.warn('phone auth', e); fail(wdAuthErr(e)); }
     };
-    if($('wdResend')) $('wdResend').onclick = () => { sendCode(); showToast('Novo código gerado.'); };
     if($('wdOk')) $('wdOk').onclick = async () => {
-      const v = String($('wdCode').value || '').trim();
-      if(v !== st.code){
-        st.tries++; if(st.tries >= 3){ st.step = 2; return fail('Muitas tentativas incorretas. Solicite um novo código.'); }
-        return fail('Código incorreto. Tentativas restantes: ' + (3 - st.tries) + '.');
+      const v = String($('wdCode').value || '').replace(/\D/g, '');
+      if(v.length !== 6) return fail('Digite o código de 6 dígitos.');
+      st.busy = true; st.err = ''; draw();
+      try{ await st.conf.confirm(v); }
+      catch(e){
+        const c = e && e.code;
+        st.tries++;
+        if(c === 'auth/code-expired' || st.tries >= 3){ st.step = 2; st.conf = null; return fail(c === 'auth/code-expired' ? wdAuthErr(e) : 'Muitas tentativas incorretas. Solicite um novo código.'); }
+        return fail(wdAuthErr(e) + ' Tentativas restantes: ' + (3 - st.tries) + '.');
       }
       const cur = wallet.inv.find(i => i.u === uid); if(!cur){ close(); return renderTab(); }
       wallet.inv = wallet.inv.filter(i => i.u !== uid);
-      wallet.wd = [{ n: cur.n, sid: st.sid, t: Date.now(), s: 'Proposta enviada' }].concat(Array.isArray(wallet.wd) ? wallet.wd : []).slice(0, 50);
-      await mkSave(); st.step = 4; draw();
+      wallet.wd = [{ n: cur.n, sid: st.sid, t: Date.now(), s: WD_STATUS }].concat(Array.isArray(wallet.wd) ? wallet.wd : []).slice(0, 50);
+      await mkSave(); st.step = 4; st.busy = false; draw();
     };
     const first = m.querySelector('input'); if(first) first.focus();
   };
