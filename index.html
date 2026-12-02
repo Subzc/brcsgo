@@ -1085,6 +1085,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .eco-card p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.5}
 .eco-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.eco-row input{flex:1;min-width:110px}
 .eco-promo{margin-top:16px;border-color:rgba(var(--accent-rgb),.35)}
+.eco-chips{display:flex;gap:8px;flex-wrap:wrap}.eco-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:13px}.eco-chip small{color:var(--muted);font-size:11px}.eco-chip.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.1)}
 .eco-hist{margin-top:16px}.eco-hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .eco-hist .in{color:#4ade80}.eco-hist .out{color:var(--red)}.eco-hist small{color:var(--muted)}
 @media(max-width:760px){.eco-grid{grid-template-columns:1fr}}
@@ -3766,7 +3767,7 @@ function eventModalHTML(){
           <div id="ev_tokenBox" style="display:${d.tokenOn?'block':'none'};margin-top:10px;">
             <label>Valor em R$ por jogador vencedor</label>
             <input type="number" id="ev_tokenAmt" min="1" step="1" value="${escapeUntrustedText(d.tokenAmount)}" placeholder="Ex: 50">
-            <small style="color:var(--muted);display:block;margin-top:6px;">Entregues ao fim do campeonato e usados no Mercado (${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos).</small>
+            <small style="color:var(--muted);display:block;margin-top:6px;">Entregues ao fim do campeonato.</small>
           </div>
         </div>
         <div class="field" style="margin-top:14px;">
@@ -5160,7 +5161,7 @@ function mkPoints(){
   matches.filter(m => m.playerId === authUser.uid && m.status === 'aprovada').forEach(m => { p += mkMatchPts(m); });
   return Math.round(p*100)/100;
 }
-function mkAvail(){ return Math.max(0, Math.round((mkPoints() - wallet.spent)*100)/100); }
+function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
   wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : '') } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'' };
@@ -5266,8 +5267,8 @@ function mkNewItem(s, f, sd, st){ return { u:'i_' + Date.now() + '_' + Math.floo
 
 // ---- telas ----
 function mkBar(){
-  return `<div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkNum(mkAvail())}</b></div>
-  <div class="mk-buy"><input type="number" id="mkQty" min="1" value="1" aria-label="Valor em R$"><button class="primary small" id="mkBuyTok" type="button">Depositar</button><small>${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos</small></div></div>`;
+  return `<div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div>
+  <div class="mk-buy"><button class="primary small" type="button" id="mkGoEco">Depositar</button></div></div>`;
 }
 function mkSkinGrid(){
   if(skinErr) return `<div class="panel"><p>Não foi possível carregar o catálogo de skins.</p><button class="secondary small" id="mkRetry" type="button">Tentar de novo</button></div>`;
@@ -5499,82 +5500,100 @@ const ECO_PROMO = { 'STAFF10': { type: 'credit' } };
 const ECO_MAX = 1000000;
 function ecoIsStaff(){ return !!(userProfile && userProfile.role === 'moderator'); }
 function ecoPromoOn(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(ECO_PROMO, String(wallet.promo || '')); }
-function ecoLog(kind, v){ wallet.eco = [{ k: kind, v: v, t: Date.now() }].concat(Array.isArray(wallet.eco) ? wallet.eco : []).slice(0, 30); }
-function ecoWithdrawable(){ return Math.max(0, Math.min(wallet.tokens, wallet.spent)); }
+function ecoLog(kind, v, m){ wallet.eco = [{ k: kind, v: v, m: m || '', t: Date.now() }].concat(Array.isArray(wallet.eco) ? wallet.eco : []).slice(0, 30); }
+// Pagamentos reais: troque para true SOMENTE depois de integrar um gateway (Mercado Pago, Stripe, etc.) em ecoProcessPayment().
+const ECO_PAYMENTS_LIVE = false;
+const ECO_METHODS = {
+  pix:    { name: 'Pix',                icon: '⚡', desc: 'Aprovação imediata' },
+  cartao: { name: 'Cartão de crédito',  icon: '💳', desc: 'Até 12x' },
+  boleto: { name: 'Boleto bancário',    icon: '🧾', desc: 'Compensa em até 3 dias úteis' }
+};
+const ECO_WD_METHODS = { pix: 'Pix', ted: 'Transferência bancária' };
+let ecoMethod = 'pix', ecoWdMethod = 'pix';
+async function ecoProcessPayment(method, amount){
+  // Ponto de integração do gateway de pagamento. Deve retornar true somente se o pagamento foi confirmado.
+  return false;
+}
+function ecoHasPromo(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(ECO_PROMO, String(wallet.promo || '')); }
 function economiaHTML(){
-  const hist = (wallet.eco || []);
+  const hist = wallet.eco || [];
   const histHTML = hist.length
-    ? hist.map(h => `<div><span class="${h.k === 'saque' ? 'out' : 'in'}">${h.k === 'saque' ? '− Saque' : '+ Depósito'} · ${mkFmt(h.v)}</span><small>${new Date(h.t).toLocaleString('pt-BR')}</small></div>`).join('')
+    ? hist.map(h => `<div><span class="${h.k === 'saque' ? 'out' : 'in'}">${h.k === 'saque' ? '− Saque' : '+ Depósito'} · ${mkFmt(h.v)}${h.m ? ' · ' + mkE(h.m) : ''}</span><small>${new Date(h.t).toLocaleString('pt-BR')}</small></div>`).join('')
     : '<p style="color:var(--muted);font-size:13px;margin:0">Nenhuma movimentação ainda.</p>';
-  const staffBox = ecoIsStaff() ? `
-    <div class="eco-card eco-promo">
-      <h3>🎟️ Códigos Promocionais <span class="status-badge status-aprovada">STAFF</span></h3>
-      ${ecoPromoOn()
-        ? `<p>Código <b>${mkE(wallet.promo)}</b> ativo. Use o campo "Faça seu depósito" acima: o valor é depositado direto na sua conta.</p><div class="eco-row"><button class="secondary small" id="ecoPromoOff" type="button">Remover código</button></div>`
-        : `<p>Digite um código promocional para ativar.</p><div class="eco-row"><input type="text" id="ecoPromoCode" placeholder="Código (ex: Staff10)" autocomplete="off" maxlength="40" aria-label="Código promocional"><button class="primary small" id="ecoPromoBtn" type="button">Aplicar</button></div>`}
-    </div>` : '';
+  const chips = (obj, cur, attr) => Object.keys(obj).map(k => {
+    const m = obj[k]; const name = typeof m === 'string' ? m : m.name;
+    return `<button type="button" class="eco-chip ${cur === k ? 'on' : ''}" ${attr}="${k}">${typeof m === 'string' ? '' : m.icon + ' '}${name}${typeof m === 'string' ? '' : '<small>' + m.desc + '</small>'}</button>`;
+  }).join('');
+  const promoNote = ecoHasPromo() ? `<p style="margin:10px 0 0">Código aplicado: <b>${mkE(wallet.promo)}</b> · <a href="#" id="ecoPromoOff">remover</a></p>` : '';
+  const notice = ECO_PAYMENTS_LIVE || ecoHasPromo() ? '' : '<p style="margin:10px 0 0;color:var(--muted);font-size:12px">Os pagamentos ainda não estão disponíveis neste site.</p>';
   return `<div class="panel">
     <h2>💰 Economia</h2>
-    <div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkNum(mkAvail())}</b></div><div><span>Disponível p/ saque</span><b>${mkFmt(ecoWithdrawable())}</b></div></div>
+    <div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div></div>
     <div class="eco-grid">
       <div class="eco-card">
-        <h3>${ecoPromoOn() ? 'Faça seu depósito' : 'Depositar'}</h3>
-        <p>${ecoPromoOn() ? 'Informe o valor que deseja depositar na sua conta.' : 'Converte seus pontos em saldo (' + mkFmt(1) + ' = ' + MK.TOKEN_POINTS + ' ponto).'}</p>
-        <div class="eco-row"><input type="number" id="ecoDepAmt" min="1" step="1" value="1" aria-label="Valor do depósito em R$"><button class="primary small" id="ecoDepBtn" type="button">Depositar</button></div>
+        <h3>Faça seu depósito</h3>
+        <p>Escolha a forma de pagamento e informe o valor.</p>
+        <div class="eco-chips">${chips(ECO_METHODS, ecoMethod, 'data-ecom')}</div>
+        <div class="eco-row" style="margin-top:12px"><input type="number" id="ecoDepAmt" min="1" step="1" value="50" aria-label="Valor do depósito em R$"><button class="primary small" id="ecoDepBtn" type="button">Depositar</button></div>
+        ${notice}
       </div>
       <div class="eco-card">
         <h3>Sacar</h3>
-        <p>Converte saldo de volta em pontos (até ${mkFmt(ecoWithdrawable())}).</p>
-        <div class="eco-row"><input type="number" id="ecoWdAmt" min="1" step="1" value="1" aria-label="Valor do saque em R$"><button class="secondary small" id="ecoWdBtn" type="button">Sacar</button></div>
+        <p>Saldo disponível: ${mkFmt(wallet.tokens)}.</p>
+        <div class="eco-chips">${chips(ECO_WD_METHODS, ecoWdMethod, 'data-ecowd')}</div>
+        <div class="eco-row" style="margin-top:12px"><input type="number" id="ecoWdAmt" min="1" step="1" value="50" aria-label="Valor do saque em R$"><button class="secondary small" id="ecoWdBtn" type="button">Sacar</button></div>
       </div>
     </div>
-    ${staffBox}
+    <div class="eco-card eco-promo">
+      <h3>Código promocional</h3>
+      <div class="eco-row"><input type="text" id="ecoPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40" aria-label="Código promocional"><button class="secondary small" id="ecoPromoBtn" type="button">Aplicar</button></div>
+      ${promoNote}
+    </div>
     <div class="eco-hist"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Movimentações</h3>${histHTML}</div>
   </div>`;
 }
 function attachEconomiaEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   const $ = id => root.querySelector('#' + id);
-  const dep = $('ecoDepBtn'), wd = $('ecoWdBtn'), pr = $('ecoPromoBtn');
+  root.querySelectorAll('[data-ecom]').forEach(b => b.addEventListener('click', () => { ecoMethod = b.dataset.ecom; renderTab(); }));
+  root.querySelectorAll('[data-ecowd]').forEach(b => b.addEventListener('click', () => { ecoWdMethod = b.dataset.ecowd; renderTab(); }));
+  const dep = $('ecoDepBtn');
   if(dep) dep.addEventListener('click', async () => {
     const q = Math.floor(+$('ecoDepAmt').value);
     if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
-    const free = ecoPromoOn();
-    if(!free && mkAvail() < q) return showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(q) + '.');
-    if(free && q > ECO_MAX) return showToast('Valor máximo: ' + mkNum(ECO_MAX) + '.');
+    if(q > ECO_MAX) return showToast('Valor máximo por depósito: ' + mkNum(ECO_MAX) + '.');
+    let ok = ecoHasPromo();
+    if(!ok){
+      if(!ECO_PAYMENTS_LIVE) return showToast('Pagamentos indisponíveis no momento.');
+      dep.disabled = true; try { ok = await ecoProcessPayment(ecoMethod, q); } finally { dep.disabled = false; }
+      if(!ok) return showToast('Pagamento não confirmado.');
+    }
     wallet.tokens = Math.round((wallet.tokens + q) * 100) / 100;
-    if(!free) wallet.spent = Math.round((wallet.spent + q * MK.TOKEN_POINTS) * 100) / 100;
-    ecoLog('deposito', q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
+    ecoLog('deposito', q, ECO_METHODS[ecoMethod].name); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
   });
+  const wd = $('ecoWdBtn');
   if(wd) wd.addEventListener('click', async () => {
     const q = Math.floor(+$('ecoWdAmt').value);
     if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
-    if(q > ecoWithdrawable()) return showToast('Saldo insuficiente para saque. Disponível: ' + mkFmt(ecoWithdrawable()) + '.');
+    if(q > wallet.tokens) return showToast('Saldo insuficiente. Disponível: ' + mkFmt(wallet.tokens) + '.');
     wallet.tokens = Math.round((wallet.tokens - q) * 100) / 100;
-    wallet.spent = Math.max(0, Math.round((wallet.spent - q * MK.TOKEN_POINTS) * 100) / 100);
-    ecoLog('saque', q); await mkSave(); showToast(mkFmt(q) + ' sacado(s).'); renderTab();
+    ecoLog('saque', q, ECO_WD_METHODS[ecoWdMethod]); await mkSave(); showToast('Saque de ' + mkFmt(q) + ' solicitado.'); renderTab();
   });
+  const pr = $('ecoPromoBtn');
   if(pr) pr.addEventListener('click', async () => {
-    if(!ecoIsStaff()) return showToast('Apenas a equipe pode usar códigos promocionais.');
     const code = String($('ecoPromoCode').value || '').trim().toUpperCase();
-    if(!Object.prototype.hasOwnProperty.call(ECO_PROMO, code)) return showToast('Código promocional inválido.');
-    wallet.promo = code; await mkSave(); showToast('Código aplicado!'); renderTab();
+    if(!code) return showToast('Digite um código.');
+    if(ecoIsStaff() && Object.prototype.hasOwnProperty.call(ECO_PROMO, code)){ wallet.promo = code; await mkSave(); showToast('Código aplicado com sucesso!'); renderTab(); }
+    else showToast('Código inválido ou expirado.');
   });
   const off = $('ecoPromoOff');
-  if(off) off.addEventListener('click', async () => { wallet.promo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
+  if(off) off.addEventListener('click', async e => { e.preventDefault(); wallet.promo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
 }
 function attachMarketEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates') mkEnsureDB();
   const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
-  on('#mkBuyTok', 'click', async () => {
-    const q = Math.floor(+document.getElementById('mkQty').value);
-    if(!(q >= 1)) return;
-    const cost = q * MK.TOKEN_POINTS;
-    if(mkAvail() < cost){ showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(cost) + '.'); return; }
-    wallet.tokens += q; wallet.spent = Math.round((wallet.spent + cost)*100)/100;
-    await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
-  });
+  on('#mkGoEco', 'click', () => { activeTab = 'economia'; render(); });
   on('[data-mktab]', 'click', e => { mk.tab = e.currentTarget.dataset.mktab; mk.res = null; renderTab(); });
   on('#mkRetry', 'click', () => { skinErr = false; mkEnsureDB(); renderTab(); });
   on('[data-skin]', 'click', e => mkOpenSkin(e.currentTarget.dataset.skin));
