@@ -3164,7 +3164,92 @@ function historicoHTML(){
   `;
 }
 
+// ====================================================================
+//  LISTA DE JOGADORES: contas reais (brcsgo:users) + jogadores criados sem conta (players sem ownerUid)
+//  Aparece na aba Ranking ("Todos os jogadores") e alimenta o seletor de jogadores dos eventos.
+// ====================================================================
+let rankView = 'rank';
+const DIR = { q: '', f: 'all', n: 60 };
+function brcsDirectory(){
+  const map = new Map(), us = Array.isArray(users) ? users : [], ps = Array.isArray(players) ? players : [];
+  const isAcct = id => us.some(u => u && u.uid === id);
+  us.forEach(u => { if(u && u.uid) map.set('u:' + u.uid, { key:'u:' + u.uid, uid:u.uid, name:u.playerName || '(sem nick)', region:u.region || '', role:u.role || 'member', real:true, pids:[] }); });
+  ps.forEach(p => {
+    if(!p) return;
+    const owner = p.ownerUid || (isAcct(p.id) ? p.id : null);
+    if(owner){
+      let e = map.get('u:' + owner);
+      if(!e){ e = { key:'u:' + owner, uid:owner, name:p.name, region:p.region || '', role:'member', real:true, pids:[] }; map.set(e.key, e); }
+      e.pids.push(p.id);
+    } else map.set('p:' + p.id, { key:'p:' + p.id, uid:null, name:p.name, region:p.region || '', role:'', real:false, pids:[p.id] });
+  });
+  return Array.from(map.values());
+}
+function pkSearch(q, exclude){
+  const n = String(q || '').trim().toLowerCase(), ex = new Set((exclude || []).map(x => String(x).toLowerCase()));
+  return brcsDirectory().filter(e => e.name && !ex.has(String(e.name).toLowerCase()) && (!n || String(e.name).toLowerCase().indexOf(n) >= 0))
+    .sort((a, b) => { const as = String(a.name).toLowerCase().indexOf(n) === 0 ? 0 : 1, bs = String(b.name).toLowerCase().indexOf(n) === 0 ? 0 : 1; return as - bs || String(a.name).localeCompare(String(b.name)); });
+}
+function rankToggleHTML(){
+  const n = brcsDirectory().length;
+  return `<div class="mode-chips" style="margin-bottom:16px"><div class="mode-chip ${rankView === 'rank' ? 'active' : ''}" data-rankview="rank">Ranking</div><div class="mode-chip ${rankView === 'dir' ? 'active' : ''}" data-rankview="dir">Todos os jogadores (${n})</div></div>`;
+}
+function brcsDirHTML(){
+  const all = brcsDirectory(), q = DIR.q.trim().toLowerCase(), esc = escapeUntrustedText;
+  const cnt = { all: all.length, real: all.filter(e => e.real).length, created: all.filter(e => !e.real).length };
+  const total = {}; (matches || []).forEach(m => { if(m.status === 'aprovada') total[m.playerId] = (total[m.playerId] || 0) + 1; });
+  let list = all.filter(e => (DIR.f === 'all' || (DIR.f === 'real' ? e.real : !e.real)) && (!q || String(e.name).toLowerCase().indexOf(q) >= 0))
+    .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const found = list.length; list = list.slice(0, DIR.n);
+  const chip = (f, l) => `<button type="button" data-dirf="${f}" class="${DIR.f === f ? 'on' : ''}">${l} (${cnt[f]})</button>`;
+  const rows = list.map(e => {
+    const games = e.pids.reduce((s, id) => s + (total[id] || 0), 0), badge = e.real ? '<span class="dir-b real">Conta real</span>' : '<span class="dir-b made">Criado (sem conta)</span>';
+    return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div></div>`;
+  }).join('');
+  return `<div class="panel"><h2>Todos os jogadores <span class="sub">contas reais e jogadores criados</span></h2>
+    <p class="empty-note">Aqui aparecem todos, tenham partidas ou não. Use esta lista para encontrar quem adicionar nos eventos.</p>
+    <div class="mk-filters"><input id="dirQ" placeholder="Buscar jogador..." value="${esc(DIR.q)}"></div>
+    <div class="mk-chips">${chip('all', 'Todos')}${chip('real', 'Contas reais')}${chip('created', 'Criados (sem conta)')}</div>
+    <div class="mk-count">${found} jogador(es)${found > DIR.n ? ' · mostrando ' + DIR.n : ''}</div>
+    <div class="dir-grid">${rows || '<p class="empty-note">Nenhum jogador encontrado.</p>'}</div>
+    ${found > DIR.n ? '<div style="text-align:center;margin-top:16px"><button class="secondary" id="dirMore" type="button">Mostrar mais</button></div>' : ''}</div>`;
+}
+/* seletor de jogadores (eventos): escolhe contas reais e criados; aceita também nome livre (Enter) */
+const PK = { sel: [], res: [] };
+function pkInit(){ PK.sel = []; pkRender(); }
+function pkRender(){
+  const chips = document.getElementById('pkChips'), list = document.getElementById('pkList'), hid = document.getElementById('tr_mem'), qEl = document.getElementById('pkQ');
+  if(!chips || !list) return;
+  const esc = escapeUntrustedText;
+  chips.innerHTML = PK.sel.map((n, i) => `<span class="pk-chip">${esc(n)}<button type="button" data-pkdel="${i}" aria-label="Remover">×</button></span>`).join('');
+  if(hid) hid.value = PK.sel.join(',');
+  PK.res = pkSearch(qEl ? qEl.value : '', PK.sel).slice(0, 8);
+  list.innerHTML = PK.res.map((e, i) => `<button type="button" class="pk-opt" data-pkadd="${i}"><span>${esc(e.name)}</span><small class="${e.real ? 'real' : 'made'}">${e.real ? 'Conta real' : 'Criado'}</small></button>`).join('') || '<div class="pk-none">Ninguém encontrado. Aperte Enter para adicionar o nome digitado.</div>';
+}
+function pkAdd(name){
+  name = String(name || '').replace(/[,<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+  if(name.length < 2 || PK.sel.length >= 8 || PK.sel.some(x => x.toLowerCase() === name.toLowerCase())) return;
+  PK.sel.push(name); const q = document.getElementById('pkQ'); if(q){ q.value = ''; q.focus(); } pkRender();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest && e.target.closest('[data-rankview],[data-dirf],#dirMore,[data-pkadd],[data-pkdel]'); if(!t) return;
+  if(t.dataset.rankview){ rankView = t.dataset.rankview; renderTab(); }
+  else if(t.dataset.dirf){ DIR.f = t.dataset.dirf; DIR.n = 60; renderTab(); }
+  else if(t.id === 'dirMore'){ DIR.n += 60; renderTab(); }
+  else if(t.dataset.pkadd !== undefined){ const r = PK.res[+t.dataset.pkadd]; if(r) pkAdd(r.name); }
+  else if(t.dataset.pkdel !== undefined){ PK.sel.splice(+t.dataset.pkdel, 1); pkRender(); }
+});
+document.addEventListener('input', e => {
+  if(e.target.id === 'dirQ'){ DIR.q = e.target.value; DIR.n = 60; renderTab(); mkRefocus('dirQ'); }
+  else if(e.target.id === 'pkQ') pkRender();
+});
+document.addEventListener('keydown', e => { if(e.target.id === 'pkQ' && e.key === 'Enter'){ e.preventDefault(); pkAdd(e.target.value); } });
+const pkField = () => `<div class="field"><label>Jogadores (contas reais ou criados)</label><div class="pk"><div class="pk-chips" id="pkChips"></div><input id="pkQ" placeholder="Buscar jogador pelo nick..." autocomplete="off"><div class="pk-list" id="pkList"></div></div><input type="hidden" id="tr_mem" value=""></div>`;
+
 function rankingHTML(){
+  return rankToggleHTML() + (rankView === 'dir' ? brcsDirHTML() : rankingHTMLBase());
+}
+function rankingHTMLBase(){
   const cfg = MODES[viewMode];
   const approvedCount = matches.filter(m => m.status === 'aprovada' && (m.mode||'competitivo') === viewMode).length;
   const pendingCount = matches.filter(m => m.status === 'pendente' && (m.mode||'competitivo') === viewMode).length;
@@ -4422,13 +4507,15 @@ function tnMatchModal(t, mid) {
 function tnRegModal() {
   tnModal(`<h2>Inscrever equipe</h2><div class="modal-sub">Você será o capitão. Informe os nicks dos jogadores (separados por vírgula).</div>
     <div class="grid-2"><div class="field"><label>Nome da equipe</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
-    <div class="field"><label>Logo (link raw.githubusercontent.com, opcional)</label><input id="tr_logo"></div><div class="field"><label>Jogadores</label><input id="tr_mem" placeholder="nick1, nick2, nick3"></div>
+    <div class="field"><label>Logo (link raw.githubusercontent.com, opcional)</label><input id="tr_logo"></div>${pkField()}
     <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doreg">Inscrever</button></div>`);
+  pkInit();
 }
 function tnAddTeamModal() {
   tnModal(`<h2>Adicionar equipe (convidada)</h2><div class="grid-2"><div class="field"><label>Nome</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
-    <div class="field"><label>Logo (opcional)</label><input id="tr_logo"></div><div class="field"><label>Jogadores</label><input id="tr_mem"></div>
+    <div class="field"><label>Logo (opcional)</label><input id="tr_logo"></div>${pkField()}
     <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doadd">Adicionar</button></div>`);
+  pkInit();
 }
 
 /* ---------- ações ---------- */
@@ -7552,6 +7639,21 @@ init();
 .adm-c .add{background:var(--accent);border:0;color:#fff;border-radius:6px;padding:7px;cursor:pointer;font-weight:700;font-size:12px}
 .adm-c .add:disabled{opacity:.5;cursor:wait}
 #adm-more{margin:4px auto 20px;grid-column:1/-1}
+
+/* ===== Lista de jogadores + seletor ===== */
+.dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.dir-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.dir-av{width:44px;height:44px;border-radius:10px;background:var(--panel3);display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--muted)}
+.dir-n{flex:1;min-width:0}.dir-n b{font-size:15px;word-break:break-word}.dir-n small{color:var(--orange-2);margin-left:4px}.dir-n>div{margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dir-b{font-size:10.5px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid currentColor}.dir-b.real{color:#3ddc84}.dir-b.made{color:#ffb86b}.dir-r{font-size:11px;color:var(--muted)}
+.dir-g{text-align:right}.dir-g b{display:block;font-size:18px}.dir-g span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.pk{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px}
+.pk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pk-chips:empty{display:none}
+.pk-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--panel3);border:1px solid var(--line-strong);font-size:13px}
+.pk-chip button{width:20px;height:20px;padding:0;border-radius:50%;line-height:1;font-size:14px}
+.pk-list{margin-top:8px;max-height:230px;overflow:auto;display:flex;flex-direction:column;gap:4px}
+.pk-opt{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:8px;background:transparent;border:1px solid transparent}.pk-opt:hover{background:var(--panel3);border-color:var(--line-strong)}
+.pk-opt small{font-size:10.5px}.pk-opt small.real{color:#3ddc84}.pk-opt small.made{color:#ffb86b}.pk-none{padding:10px;color:var(--muted);font-size:12.5px}
 </style>
 
 <div id="adm-con" role="dialog" aria-label="Console">
