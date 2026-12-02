@@ -4986,7 +4986,7 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SE
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[] };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'' };
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
@@ -5163,7 +5163,7 @@ function mkPoints(){
 function mkAvail(){ return Math.max(0, Math.round((mkPoints() - wallet.spent)*100)/100); }
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[] };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : '') } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'' };
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }
 
@@ -5494,10 +5494,11 @@ async function mkUpgrade(){
 //  ECONOMIA · DEPÓSITO / SAQUE · CÓDIGOS PROMOCIONAIS (somente staff)
 // ====================================================================
 // Códigos promocionais válidos. A chave é o código em MAIÚSCULAS (a digitação não diferencia maiúsculas/minúsculas).
-// 'credit' = qualquer valor digitado é creditado no saldo do site e aparece como um depósito normal.
+// Ao aplicar o código, o staff passa a depositar qualquer valor direto no saldo pelo botão normal de depósito.
 const ECO_PROMO = { 'STAFF10': { type: 'credit' } };
 const ECO_MAX = 1000000;
 function ecoIsStaff(){ return !!(userProfile && userProfile.role === 'moderator'); }
+function ecoPromoOn(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(ECO_PROMO, String(wallet.promo || '')); }
 function ecoLog(kind, v){ wallet.eco = [{ k: kind, v: v, t: Date.now() }].concat(Array.isArray(wallet.eco) ? wallet.eco : []).slice(0, 30); }
 function ecoWithdrawable(){ return Math.max(0, Math.min(wallet.tokens, wallet.spent)); }
 function economiaHTML(){
@@ -5508,20 +5509,17 @@ function economiaHTML(){
   const staffBox = ecoIsStaff() ? `
     <div class="eco-card eco-promo">
       <h3>🎟️ Códigos Promocionais <span class="status-badge status-aprovada">STAFF</span></h3>
-      <p>Digite um código promocional e o valor. O valor é creditado no saldo do site como um depósito.</p>
-      <div class="eco-row">
-        <input type="text" id="ecoPromoCode" placeholder="Código (ex: Staff10)" autocomplete="off" maxlength="40" aria-label="Código promocional">
-        <input type="number" id="ecoPromoAmt" min="0.01" step="0.01" placeholder="Valor em R$" aria-label="Valor em R$">
-        <button class="primary small" id="ecoPromoBtn" type="button">Aplicar</button>
-      </div>
+      ${ecoPromoOn()
+        ? `<p>Código <b>${mkE(wallet.promo)}</b> ativo. Use o campo "Faça seu depósito" acima: o valor é depositado direto na sua conta.</p><div class="eco-row"><button class="secondary small" id="ecoPromoOff" type="button">Remover código</button></div>`
+        : `<p>Digite um código promocional para ativar.</p><div class="eco-row"><input type="text" id="ecoPromoCode" placeholder="Código (ex: Staff10)" autocomplete="off" maxlength="40" aria-label="Código promocional"><button class="primary small" id="ecoPromoBtn" type="button">Aplicar</button></div>`}
     </div>` : '';
   return `<div class="panel">
     <h2>💰 Economia</h2>
     <div class="mk-bar"><div><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div><div><span>Pontos disponíveis</span><b>${mkNum(mkAvail())}</b></div><div><span>Disponível p/ saque</span><b>${mkFmt(ecoWithdrawable())}</b></div></div>
     <div class="eco-grid">
       <div class="eco-card">
-        <h3>Depositar</h3>
-        <p>Converte seus pontos em saldo (${mkFmt(1)} = ${MK.TOKEN_POINTS} ponto).</p>
+        <h3>${ecoPromoOn() ? 'Faça seu depósito' : 'Depositar'}</h3>
+        <p>${ecoPromoOn() ? 'Informe o valor que deseja depositar na sua conta.' : 'Converte seus pontos em saldo (' + mkFmt(1) + ' = ' + MK.TOKEN_POINTS + ' ponto).'}</p>
         <div class="eco-row"><input type="number" id="ecoDepAmt" min="1" step="1" value="1" aria-label="Valor do depósito em R$"><button class="primary small" id="ecoDepBtn" type="button">Depositar</button></div>
       </div>
       <div class="eco-card">
@@ -5541,9 +5539,11 @@ function attachEconomiaEvents(){
   if(dep) dep.addEventListener('click', async () => {
     const q = Math.floor(+$('ecoDepAmt').value);
     if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
-    if(mkAvail() < q) return showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(q) + '.');
+    const free = ecoPromoOn();
+    if(!free && mkAvail() < q) return showToast('Pontos insuficientes: você tem ' + mkNum(mkAvail()) + ' e precisa de ' + mkNum(q) + '.');
+    if(free && q > ECO_MAX) return showToast('Valor máximo: ' + mkNum(ECO_MAX) + '.');
     wallet.tokens = Math.round((wallet.tokens + q) * 100) / 100;
-    wallet.spent = Math.round((wallet.spent + q * MK.TOKEN_POINTS) * 100) / 100;
+    if(!free) wallet.spent = Math.round((wallet.spent + q * MK.TOKEN_POINTS) * 100) / 100;
     ecoLog('deposito', q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
   });
   if(wd) wd.addEventListener('click', async () => {
@@ -5557,13 +5557,11 @@ function attachEconomiaEvents(){
   if(pr) pr.addEventListener('click', async () => {
     if(!ecoIsStaff()) return showToast('Apenas a equipe pode usar códigos promocionais.');
     const code = String($('ecoPromoCode').value || '').trim().toUpperCase();
-    const amt = Math.round((+$('ecoPromoAmt').value) * 100) / 100;
-    const promo = Object.prototype.hasOwnProperty.call(ECO_PROMO, code) ? ECO_PROMO[code] : null;
-    if(!promo) return showToast('Código promocional inválido.');
-    if(!(amt >= 0.01 && amt <= ECO_MAX)) return showToast('Informe um valor entre 0,01 e ' + mkNum(ECO_MAX) + '.');
-    wallet.tokens = Math.round((wallet.tokens + amt) * 100) / 100;
-    ecoLog('deposito', amt); await mkSave(); showToast(mkFmt(amt) + ' depositado(s)!'); renderTab();
+    if(!Object.prototype.hasOwnProperty.call(ECO_PROMO, code)) return showToast('Código promocional inválido.');
+    wallet.promo = code; await mkSave(); showToast('Código aplicado!'); renderTab();
   });
+  const off = $('ecoPromoOff');
+  if(off) off.addEventListener('click', async () => { wallet.promo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
 }
 function attachMarketEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
