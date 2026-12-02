@@ -6104,18 +6104,17 @@ Object.assign(CR_EMB, {
  sword:f=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><path d="M0-32L6-20V10H-6V-20Z"/><rect x="-16" y="10" width="32" height="6" rx="2"/><rect x="-3.5" y="16" width="7" height="14"/></g>`
 });
 function crArt(d){
-  // Caixa simples e plana (sem raios, brilhos ou partículas)
-  const c0 = d.c[0], c1 = d.c[1], c2 = d.c[2], nm = mkE(d.s), tl = Math.min(110, Math.max(30, d.s.length * 9));
-  return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}">
-<ellipse cx="120" cy="196" rx="84" ry="8" fill="#000" opacity=".35"/>
-<rect x="44" y="84" width="152" height="104" rx="6" fill="${c0}"/>
-<rect x="44" y="84" width="152" height="104" rx="6" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
-<rect x="36" y="58" width="168" height="32" rx="6" fill="${c1}" stroke="#000" stroke-opacity=".45" stroke-width="2"/>
-<rect x="64" y="84" width="12" height="104" fill="#000" opacity=".22"/><rect x="164" y="84" width="12" height="104" fill="#000" opacity=".22"/>
-<rect x="64" y="58" width="12" height="32" fill="#000" opacity=".22"/><rect x="164" y="58" width="12" height="32" fill="#000" opacity=".22"/>
-<rect x="104" y="96" width="32" height="12" rx="3" fill="${c2}"/>
-<rect x="70" y="122" width="100" height="40" rx="4" fill="#000" fill-opacity=".55" stroke="${c2}" stroke-width="1.5"/>
-<text x="120" y="147" text-anchor="middle" font-family="Rajdhani,Inter,Arial,sans-serif" font-weight="700" font-size="14" letter-spacing="1" fill="#fff" textLength="${tl}" lengthAdjust="spacingAndGlyphs">${nm}</text>
+  // Papel brilhante liso com uma estrela minimalista no centro
+  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
+  let star = ''; for(let i = 0; i < 10; i++){ const r = i % 2 ? 17 : 42, a = -Math.PI / 2 + i * Math.PI / 5; star += (120 + Math.cos(a) * r).toFixed(1) + ',' + (110 + Math.sin(a) * r).toFixed(1) + ' '; }
+  return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}"><defs>
+<linearGradient id="${u}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient>
+<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="${u}c"><rect x="62" y="16" width="116" height="188" rx="8"/></clipPath></defs>
+<rect x="62" y="16" width="116" height="188" rx="8" fill="url(#${u}p)"/>
+<g clip-path="url(#${u}c)"><g transform="skewX(-20)"><rect x="40" y="0" width="46" height="220" fill="url(#${u}s)"/><rect x="104" y="0" width="12" height="220" fill="#fff" opacity=".12"/></g></g>
+<rect x="62" y="16" width="116" height="188" rx="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+<polygon points="${star.trim()}" fill="${c2}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/>
 </svg>`;
 }
 
