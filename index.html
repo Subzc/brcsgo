@@ -1742,6 +1742,12 @@ let authView = 'login';
 let authError = '';
 let isModerator = false;
 
+// UIDs que SEMPRE têm o cargo de moderador (STAFF). Se o cargo sumir do banco, ele é restaurado no login.
+// Rode brcsUid() no console do navegador (F12) logado no site para ver o seu UID.
+const STAFF_UIDS = ['rLheNn6v4JN7416YdJQHhID8prh2'];
+// Código de moderador no cadastro. Vazio = desativado (antes a constante não existia e dava ReferenceError).
+const MOD_SIGNUP_CODE = '';
+
 
 const SECURITY = Object.freeze({
   maxSharedPayloadBytes: 850000,
@@ -1822,7 +1828,7 @@ async function socialSignIn(providerName){
 // ====================================================================
 //  BRCS2 Desktop — download obrigatório (anticheat + leitor de partidas)
 // ====================================================================
-const DESKTOP_APP_URL = 'https://github.com/Subzc/brcsgo/releases/latest/download/BRCS2Setup.exe';
+const DESKTOP_APP_URL = 'https://github.com/Subzc/brcsgo/releases/latest/download/BRCS2Desktop.zip';
 const DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 20h16"/></svg>';
 let desktopDlClicked = false;
 
@@ -1986,7 +1992,7 @@ function renderProfileSetupGate(){
     const region = document.getElementById('setup_region').value;
     if(!REGIONS.includes(region)){ authError = 'Escolha a região em que você joga.'; renderProfileSetupGate(); return; }
     const modCode = document.getElementById('setup_modcode').value.trim();
-    const role = (modCode && modCode === MOD_SIGNUP_CODE) ? 'moderator' : 'member';
+    const role = (STAFF_UIDS.indexOf(authUser.uid) >= 0 || (modCode && MOD_SIGNUP_CODE && modCode === MOD_SIGNUP_CODE)) ? 'moderator' : 'member';
     userProfile = {uid: authUser.uid, playerName: nick, role, region};
     users.push(userProfile);
     await saveShared('brcsgo:users', users);
@@ -2230,10 +2236,23 @@ function computeModeStats(playerId, mode){
   };
 }
 
+// Ranking só com jogadores REAIS: quem tem ao menos 1 partida lida do jogo (id 'cs2_', gravada pelo Receiver/Desktop).
+// Contas criadas só no site (extras, testes, partidas digitadas à mão) não aparecem. Para voltar ao antigo: false.
+const RANKING_ONLY_REAL = true;
+let _realCache = { n: -1, set: null };
+function realPlayerIds(){
+  if(_realCache.n !== matches.length || !_realCache.set){
+    const set = new Set();
+    matches.forEach(m => { if(String(m.id || '').indexOf('cs2_') === 0) set.add(m.playerId); });
+    _realCache = { n: matches.length, set };
+  }
+  return _realCache.set;
+}
 function getModeRanking(mode){
   const cfg = MODES[mode];
   if(!cfg.rankBy) return [];
-  return players.map(p => ({p, s: computeModeStats(p.id, mode)}))
+  const real = RANKING_ONLY_REAL ? realPlayerIds() : null;
+  return players.filter(p => !real || real.has(p.id)).map(p => ({p, s: computeModeStats(p.id, mode)}))
     .filter(r => r.s.total > 0)
     .sort((a,b) => {
       if(cfg.rankBy === 'elo') return b.s.elo - a.s.elo;
@@ -6243,6 +6262,10 @@ async function init(){
       if(m.pontos === undefined) m.pontos = (m.kills||0) * 2;
     });
     userProfile = users.find(u => u.uid === user.uid) || null;
+    if(userProfile && STAFF_UIDS.indexOf(user.uid) >= 0 && userProfile.role !== 'moderator'){
+      userProfile.role = 'moderator';
+      try{ await saveShared('brcsgo:users', users); }catch(e){ console.warn('Não foi possível restaurar o cargo.', e); }
+    }
     if(!userProfile){
       // conta existe na autenticação (ex: primeiro login via Google/GitHub) mas ainda não escolheu um nick
       currentPlayerId = null;
