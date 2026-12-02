@@ -1791,6 +1791,35 @@ td .date-main{ display:block; font-weight:700; } td .date-sub{ display:block; fo
 @media (prefers-reduced-motion:reduce){ *{ animation:none !important; transition:none !important; } }
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Play:wght@400;700&display=swap" rel="stylesheet">
+<style id="faceit-wide">
+/* ===== Tela inteira + mais respiro ===== */
+:root{ --pad:clamp(20px,3.2vw,64px); }
+html{ font-size:16px; }
+body{ font-size:15px; line-height:1.55; }
+.app{ max-width:none !important; width:100%; padding:0 var(--pad) 120px !important; }
+.header{ margin:0 calc(var(--pad) * -1) 0 !important; padding:22px var(--pad) !important; }
+.tabs{ margin:0 0 32px !important; gap:6px; }
+.tab-btn{ min-height:64px; padding:0 22px !important; font-size:15px; }
+.mode-chips{ gap:10px; margin-bottom:28px !important; }
+.mode-chip{ padding:12px 20px; }
+.panel{ padding:32px clamp(22px,2.4vw,44px) !important; margin-bottom:28px !important; }
+.panel h2{ font-size:19px; margin-bottom:22px; }
+.stat-cards{ gap:18px !important; margin-bottom:28px !important; }
+.stat-card{ padding:24px 22px !important; }
+th{ padding:18px 18px; font-size:14px; }
+td{ padding:20px 18px; font-size:15px; }
+table{ border-spacing:0 8px; }
+select,input{ padding:13px 16px; font-size:14.5px; }
+button{ padding:13px 24px; font-size:14.5px; }
+button.small{ padding:9px 16px; }
+.region-row{ gap:14px; margin-bottom:22px; }
+@media (max-width:720px){
+  :root{ --pad:14px; }
+  .panel{ padding:20px 16px !important; }
+  td{ padding:14px 10px; font-size:14px; } th{ padding:12px 10px; }
+  .tab-btn{ min-height:54px; padding:0 14px !important; }
+}
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
