@@ -1086,6 +1086,12 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .eco-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.eco-row input{flex:1;min-width:110px}
 .eco-promo{margin-top:16px;border-color:rgba(var(--accent-rgb),.35)}
 .eco-chips{display:flex;gap:8px;flex-wrap:wrap}.eco-chip{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font:inherit;font-size:13px}.eco-chip small{color:var(--muted);font-size:11px}.eco-chip.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.1)}
+.wd-dlg{text-align:left;max-width:440px}.wd-dlg h3{margin:0 0 6px}.wd-dlg p{color:var(--muted);font-size:13px;line-height:1.5;margin:0 0 12px}
+.wd-dlg input{width:100%;box-sizing:border-box;margin-bottom:10px}.wd-dlg .wd-act{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.wd-steps{display:flex;gap:6px;margin-bottom:14px}.wd-steps i{flex:1;height:3px;border-radius:2px;background:var(--line)}.wd-steps i.on{background:var(--accent)}
+.wd-demo{padding:10px 12px;border:1px dashed var(--line-strong);border-radius:8px;font-size:13px;margin-bottom:10px}.wd-demo b{letter-spacing:.2em;font-size:16px}
+.wd-err{color:var(--red);font-size:12px;min-height:16px;margin:0 0 8px}
+.wd-list{margin-top:22px}.wd-list div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}.wd-list small{color:var(--muted)}
 .eco-hist{margin-top:16px}.eco-hist div{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
 .eco-hist .in{color:#4ade80}.eco-hist .out{color:var(--red)}.eco-hist small{color:var(--muted)}
 @media(max-width:760px){.eco-grid{grid-template-columns:1fr}}
@@ -4987,7 +4993,7 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SE
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'' };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', wd:[] };
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
@@ -5164,7 +5170,7 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : '') } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'' };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', wd:[] };
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }
 
@@ -5305,7 +5311,7 @@ function inventarioHTML(){
   const total = inv.reduce((s,i) => s + mkItemVal(i), 0), groups = {};
   inv.forEach(i => { (groups[i.cat] = groups[i.cat] || []).push(i); });
   return `<div class="panel mk-wrap">${mkBar()}<div class="mk-count">${inv.length} skins · valor total ${mkFmt(total)}</div>
-    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', '') .replace('</div>', `<button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)}</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Deposite saldo e escolha skins na aba Mercado.</p>'}</div>`;
+    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', '') .replace('</div>', `<button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)}</button><button class="primary small" data-wdskin="${mkE(i.u)}" type="button">Retirar skin</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Deposite saldo e escolha skins na aba Mercado.</p>'}${wdListHTML()}</div>`;
 }
 const MK_MAXT = 6;
 function mkBestWear(s){ const i = MK_WEARS.findIndex(w => s.max >= w[1] && s.min <= w[2]); return i < 0 ? 0 : i; }
@@ -5589,6 +5595,82 @@ function attachEconomiaEvents(){
   const off = $('ecoPromoOff');
   if(off) off.addEventListener('click', async e => { e.preventDefault(); wallet.promo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
 }
+
+// ====================================================================
+//  RETIRAR SKIN · Steam ID → telefone → código → "Proposta enviada"
+//  SIMULAÇÃO: nenhuma troca real é feita na Steam e nenhum SMS é enviado.
+//  O código aparece na própria tela. O telefone não é salvo em lugar nenhum.
+// ====================================================================
+function wdListHTML(){
+  const l = Array.isArray(wallet.wd) ? wallet.wd : [];
+  if(!l.length) return '';
+  return `<div class="wd-list"><h4 class="mk-h">Retiradas</h4>${l.map(w => `<div><span>${mkE(w.n)} · Steam ${mkE(w.sid)}<br><small>${new Date(w.t).toLocaleString('pt-BR')}</small></span><span class="status-badge status-aprovada">${mkE(w.s)}</span></div>`).join('')}</div>`;
+}
+function wdOpen(uid){
+  const it = wallet.inv.find(i => i.u === uid); if(!it) return;
+  const old = document.getElementById('wdModal'); if(old) old.remove();
+  const st = { step: 1, sid: (steamLinks && steamLinks.ids && steamLinks.ids[0]) || '', code: '', tries: 0, err: '' };
+  const m = document.createElement('div'); m.id = 'wdModal'; m.className = 'mk-modal';
+  document.body.appendChild(m);
+  const close = () => { m.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  m.addEventListener('click', e => { if(e.target === m || e.target.closest('.mk-x')) close(); });
+  const bar = n => `<div class="wd-steps">${[1,2,3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+  const head = `<button class="mk-x" type="button" aria-label="Fechar">×</button>`;
+  const note = `<p style="font-size:11px;margin:12px 0 0">Simulação: nenhuma skin real é enviada para a Steam.</p>`;
+  const draw = () => {
+    let h = '';
+    if(st.step === 1){
+      h = `${head}${bar(1)}<h3>Retirar skin</h3><p><b>${mkE(it.n)}</b> · ${mkWearName(it.f)}<br>Informe o Steam ID (SteamID64) da conta que vai receber a skin.</p>
+        <input type="text" id="wdSid" inputmode="numeric" maxlength="17" placeholder="76561198000000000" value="${mkE(st.sid)}" aria-label="Steam ID">
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdCancel">Cancelar</button><button class="primary small" type="button" id="wdNext1">Confirmar</button></div>${note}`;
+    } else if(st.step === 2){
+      h = `${head}${bar(2)}<h3>Verificação por telefone</h3><p>Para sua segurança, confirme seu número de celular. Enviaremos um código de 6 dígitos.</p>
+        <input type="tel" id="wdPhone" inputmode="tel" maxlength="20" placeholder="(11) 91234-5678" aria-label="Telefone">
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdBack">Voltar</button><button class="primary small" type="button" id="wdSend">Enviar código</button></div>${note}`;
+    } else if(st.step === 3){
+      h = `${head}${bar(3)}<h3>Digite o código</h3><p>Informe o código de 6 dígitos enviado para o seu telefone.</p>
+        <div class="wd-demo">Modo simulação, nenhum SMS é enviado. Seu código: <b>${mkE(st.code)}</b></div>
+        <input type="text" id="wdCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="Código de verificação">
+        <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdResend">Reenviar código</button><button class="primary small" type="button" id="wdOk">Confirmar retirada</button></div>${note}`;
+    } else {
+      h = `${head}<h3>✅ Proposta enviada</h3><p>A proposta de troca de <b>${mkE(it.n)}</b> foi enviada para a conta Steam <b>${mkE(st.sid)}</b>. O status está na lista "Retiradas" do seu inventário.</p>
+        <div class="wd-act"><button class="primary small" type="button" id="wdDone">Fechar</button></div>${note}`;
+    }
+    m.innerHTML = `<div class="mk-dlg wd-dlg">${h}</div>`;
+    const $ = id => m.querySelector('#' + id);
+    const fail = msg => { st.err = msg; draw(); };
+    if($('wdCancel')) $('wdCancel').onclick = close;
+    if($('wdDone')) $('wdDone').onclick = () => { close(); renderTab(); };
+    if($('wdBack')) $('wdBack').onclick = () => { st.step = 1; st.err = ''; draw(); };
+    if($('wdNext1')) $('wdNext1').onclick = () => {
+      const v = String($('wdSid').value || '').trim(); st.sid = v;
+      if(!/^7656119\d{10}$/.test(v)) return fail('Steam ID inválido. Use o SteamID64 (17 dígitos, começa com 7656119).');
+      st.step = 2; st.err = ''; draw();
+    };
+    const sendCode = () => { st.code = String(Math.floor(100000 + Math.random() * 900000)); st.tries = 0; st.err = ''; st.step = 3; draw(); };
+    if($('wdSend')) $('wdSend').onclick = () => {
+      const digits = String($('wdPhone').value || '').replace(/\D/g, '');
+      if(digits.length < 10 || digits.length > 13) return fail('Telefone inválido. Informe DDD e número.');
+      sendCode();
+    };
+    if($('wdResend')) $('wdResend').onclick = () => { sendCode(); showToast('Novo código gerado.'); };
+    if($('wdOk')) $('wdOk').onclick = async () => {
+      const v = String($('wdCode').value || '').trim();
+      if(v !== st.code){
+        st.tries++; if(st.tries >= 3){ st.step = 2; return fail('Muitas tentativas incorretas. Solicite um novo código.'); }
+        return fail('Código incorreto. Tentativas restantes: ' + (3 - st.tries) + '.');
+      }
+      const cur = wallet.inv.find(i => i.u === uid); if(!cur){ close(); return renderTab(); }
+      wallet.inv = wallet.inv.filter(i => i.u !== uid);
+      wallet.wd = [{ n: cur.n, sid: st.sid, t: Date.now(), s: 'Proposta enviada' }].concat(Array.isArray(wallet.wd) ? wallet.wd : []).slice(0, 50);
+      await mkSave(); st.step = 4; draw();
+    };
+    const first = m.querySelector('input'); if(first) first.focus();
+  };
+  draw();
+}
 function attachMarketEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates') mkEnsureDB();
@@ -5603,6 +5685,7 @@ function attachMarketEvents(){
   on('#mkCat', 'change', e => { mk.cat = e.target.value; mk.n = 48; renderTab(); });
   on('#mkRar', 'change', e => { mk.rar = e.target.value; mk.n = 48; renderTab(); });
   on('#mkSort', 'change', e => { mk.sort = e.target.value; renderTab(); });
+  on('[data-wdskin]', 'click', e => wdOpen(e.currentTarget.dataset.wdskin));
   on('[data-sell]', 'click', async e => {
     const it = wallet.inv.find(i => i.u === e.currentTarget.dataset.sell); if(!it) return;
     wallet.tokens = Math.round((wallet.tokens + mkItemVal(it)*MK.SELL)*100)/100;
