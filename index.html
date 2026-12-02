@@ -2238,7 +2238,7 @@ function computeModeStats(playerId, mode){
 
 // Ranking só com jogadores REAIS: quem tem ao menos 1 partida lida do jogo (id 'cs2_', gravada pelo Receiver/Desktop).
 // Contas criadas só no site (extras, testes, partidas digitadas à mão) não aparecem. Para voltar ao antigo: false.
-const RANKING_ONLY_REAL = true;
+const RANKING_ONLY_REAL = false;   // DESLIGADO: o filtro escondia todo mundo. Ligue só depois de rodar brcsRealDiag() no console (F12).
 let _realCache = { n: -1, set: null };
 function realPlayerIds(){
   if(_realCache.n !== matches.length || !_realCache.set){
@@ -2830,6 +2830,13 @@ function matchesWatch(){
 function matchesUnwatch(){ if(matchesUnsub){ matchesUnsub(); matchesUnsub = null; } clearTimeout(matchesTimer); }
 
 // Diagnóstico: no console do navegador (F12) digite brcsDiag()
+window.brcsRealDiag = function(){
+  const ids = {}; matches.forEach(m => { const k = String(m.id||'').split('_')[0] || '(sem id)'; ids[k] = (ids[k]||0) + 1; });
+  const out = { jogadoresNoSite: players.length, partidasNoSite: matches.length, prefixosDeId: ids,
+    exemplosPartida: matches.slice(0,5).map(m => ({ id: m.id, playerId: m.playerId, mode: m.mode })),
+    exemplosJogador: players.slice(0,5).map(p => ({ id: p.id, name: p.name, ownerUid: p.ownerUid })) };
+  console.log(out); return out;
+};
 window.brcsDiag = async function(){
   const fresh = await loadShared('brcsgo:matches');
   const cs2 = fresh.filter(m => String(m.id || '').indexOf('cs2_') === 0), by = {};
