@@ -2983,6 +2983,20 @@ async function steamLoad(){
   }
   steamLinks.loaded = true; steamLinks.loading = false;
   steamRefreshPanel();
+  setTimeout(steamAutoSplit, 0);
+}
+// Toda Steam adicional vira sozinha um perfil independente (com o nome dela), sem precisar clicar em "Separar".
+const steamAutoTried = new Set();
+function steamAutoSplit(){
+  try{
+    if(!authUser || steamLinks.busy || steamLinks.loading) return;
+    const uid = authUser.uid, profs = steamLinks.profiles || [];
+    const first = profs.findIndex(x => x.playerId === uid);
+    const shared = profs.find((x, i) => x.playerId === uid && i !== first && !steamAutoTried.has(x.steamId));
+    if(!shared) return;
+    steamAutoTried.add(shared.steamId); // uma tentativa por Steam, evita loop se der erro
+    steamSplit(shared.steamId, true);
+  }catch(e){}
 }
 async function steamStart(){
   if(steamLinks.busy) return;
@@ -3040,15 +3054,15 @@ async function steamRenameProfile(pid, raw){
   }catch(e){ p.name = oldName; showToast('Não foi possível salvar o nome.'); }
   render();
 }
-async function steamSplit(sid){
+async function steamSplit(sid, auto){
   if(steamLinks.busy || !/^\d{17}$/.test(String(sid))) return;
-  if(!confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD10, ELO e histórico próprios).')) return;
+  if(!auto && !confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD10, ELO e histórico próprios).')) return;
   steamLinks.busy = true; steamLinks.error = ''; steamLinks.msg = ''; steamRefreshPanel();
   try{
     const r = await fetch(STEAM_WORKER + '/steam/split', { method: 'POST', headers: { ...(await steamAuthHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify({ steamId: String(sid) }) });
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || 'Não foi possível separar a Steam.');
-    steamLinks.msg = 'Steam separada! Agora use "Trocar usuário" para alternar entre os perfis.';
+    steamLinks.msg = auto ? 'Segunda Steam vinculada! Ela virou um perfil próprio no ranking e na lista de jogadores. Use "Trocar usuário" para alternar.' : 'Steam separada! Agora use "Trocar usuário" para alternar entre os perfis.';
   }catch(e){ steamLinks.error = e && e.message ? e.message : 'Não foi possível separar a Steam.'; }
   steamLinks.busy = false; steamLinks.loaded = false; steamLoad();
 }
@@ -3236,15 +3250,39 @@ document.addEventListener('click', (ev) => {
   if(ev.target.closest && ev.target.closest('[data-switch-profile]')) openProfileSwitcher();
 });
 // Garante no navegador os perfis Steam do usuário que o Worker já criou (ids validados: steam:<17 dígitos>).
+function steamUniqueName(raw, selfId){
+  const n = steamCleanName(raw); if(n.length < 2) return '';
+  const low = n.toLowerCase();
+  const taken = players.some(p => p.id !== selfId && String(p.name).toLowerCase() === low) || users.some(u => u.uid !== authUser.uid && String(u.playerName).toLowerCase() === low);
+  return taken ? '' : n;
+}
+const steamAutoNamed = new Set();
+async function steamAutoName(list){
+  try{
+    let changed = false; const undo = [];
+    list.forEach(x => {
+      if(steamAutoNamed.has(x.playerId)) return; steamAutoNamed.add(x.playerId);
+      const p = players.find(q => q.id === x.playerId);
+      // só troca nomes automáticos ("nick · 1234"); nome que o usuário escolheu não é mexido
+      if(!p || !/ · \d{4}$/.test(String(p.name))) return;
+      const nm = steamUniqueName(x.persona, p.id); if(!nm) return;
+      undo.push([p, p.name]); p.name = nm; changed = true;
+    });
+    if(!changed) return;
+    try{ await saveShared('brcsgo:players', players); }catch(e){ undo.forEach(([p, n]) => { p.name = n; }); }
+    render();
+  }catch(e){}
+}
 function steamReconcileProfiles(){
   if(!authUser || !userProfile) return;
   const before = myProfileIds().join('|');
   (steamLinks.profiles || []).forEach(x => {
     if(!/^steam:\d{17}$/.test(x.playerId) || players.some(p => p.id === x.playerId)) return;
     const main = players.find(p => p.id === authUser.uid);
-    players.push(Object.assign({ id: x.playerId, name: userProfile.playerName + ' · ' + x.steamId.slice(-4), ownerUid: authUser.uid, steamId: x.steamId, steamProfile: true }, main && main.region ? { region: main.region } : {}));
+    players.push(Object.assign({ id: x.playerId, name: steamUniqueName(x.persona, x.playerId) || (userProfile.playerName + ' · ' + x.steamId.slice(-4)), ownerUid: authUser.uid, steamId: x.steamId, steamProfile: true }, main && main.region ? { region: main.region } : {}));
   });
   if(!myProfileIds().includes(currentPlayerId)) restoreActiveProfile();
+  steamAutoName((steamLinks.profiles || []).filter(x => /^steam:\d{17}$/.test(x.playerId)));
   if(before !== myProfileIds().join('|')) render();
 }
 function steamBoot(){
@@ -3563,7 +3601,9 @@ function brcsDirectory(){
   ps.forEach(p => {
     if(!p) return;
     const owner = p.ownerUid || (isAcct(p.id) ? p.id : null);
-    if(owner){
+    if(/^steam:\d{17}$/.test(String(p.id))){
+      map.set('p:' + p.id, { key:'p:' + p.id, uid:null, name:p.name, region:p.region || '', role:'', real:true, steam:true, pids:[p.id] });
+    } else if(owner){
       let e = map.get('u:' + owner);
       if(!e){ e = { key:'u:' + owner, uid:owner, name:p.name, region:p.region || '', role:'member', real:true, pids:[] }; map.set(e.key, e); }
       e.pids.push(p.id);
@@ -3589,7 +3629,7 @@ function brcsDirHTML(){
   const found = list.length; list = list.slice(0, DIR.n);
   const chip = (f, l) => `<button type="button" data-dirf="${f}" class="${DIR.f === f ? 'on' : ''}">${l} (${cnt[f]})</button>`;
   const rows = list.map(e => {
-    const games = e.pids.reduce((s, id) => s + (total[id] || 0), 0), badge = e.real ? '<span class="dir-b real">Conta real</span>' : '<span class="dir-b made">Criado (sem conta)</span>';
+    const games = e.pids.reduce((s, id) => s + (total[id] || 0), 0), badge = e.steam ? '<span class="dir-b real">Steam vinculada</span>' : e.real ? '<span class="dir-b real">Conta real</span>' : '<span class="dir-b made">Criado (sem conta)</span>';
     return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}${banActive(e) ? ' <span class="ban-tag" title="' + esc(banSummary(e.ban)) + '">BANIDO</span>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div>${banRowActions(e)}</div>`;
   }).join('');
   return `<div class="panel"><h2>Todos os jogadores <span class="sub">contas reais e jogadores criados</span></h2>
