@@ -1820,6 +1820,131 @@ button.small{ padding:9px 16px; }
   .tab-btn{ min-height:54px; padding:0 14px !important; }
 }
 </style>
+<style id="faceit-v2">
+/* ===== FACEIT v2 — visual mais fiel ao print (mantém o layout largo, sem compactar) ===== */
+:root{ --fc-bg:#0B0B0B; --fc-card:#161616; --fc-row:#171717; --fc-head:#1D1D1D; --fc-line:#262626; --fc-win:#1FFF20; --fc-loss:#FF2B2B; }
+html{ scrollbar-color:#333 #0B0B0B; scrollbar-width:thin; }
+::-webkit-scrollbar{ width:10px; height:10px } ::-webkit-scrollbar-track{ background:#0B0B0B } ::-webkit-scrollbar-thumb{ background:#2C2C2C; border-radius:6px } ::-webkit-scrollbar-thumb:hover{ background:#3A3A3A }
+body{ background:var(--fc-bg)!important; font-family:'Play','Inter',sans-serif; -webkit-font-smoothing:antialiased }
+h1,h2,h3,h4,.rank-info .rank-name,.stat-card .val,.hero-card .val,.mission-copy h2{ font-family:'Play','Inter',sans-serif!important; }
+
+/* barra lateral estilo FACEIT: reta, sem brilho, item ativo com barra laranja */
+.side{ background:#0F0F0F!important; border-right:1px solid var(--fc-line)!important; padding:24px 0 24px!important; gap:22px!important }
+.side .brand{ padding:0 18px }
+.brand-mark{ width:26px!important; height:26px!important; border-radius:3px!important }
+.brand h1{ font-size:21px!important; font-weight:700!important; letter-spacing:.22em!important; text-transform:uppercase }
+.brand p{ font-size:9.5px!important; letter-spacing:.14em!important; text-transform:uppercase; color:#7A7A7A!important }
+.side .tabs{ gap:0!important; padding:0!important }
+.side .tab-btn{ min-height:46px!important; padding:0 18px!important; border-radius:0!important; border-left:3px solid transparent!important;
+  font-size:12.5px!important; letter-spacing:.09em!important; text-transform:uppercase; color:#9A9A9A!important; position:relative }
+.side .tab-btn:hover{ padding-left:22px!important; color:#fff!important; background:#151515!important }
+.side .tab-btn.active{ color:#fff!important; background:linear-gradient(90deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),0) 70%)!important; border-left-color:var(--accent)!important }
+.side .tab-btn::after{ display:none!important }
+.side .header-controls{ padding:0 18px }
+
+/* faixa do topo */
+.mission-hero{ padding:22px 26px!important; border-radius:4px!important; border:1px solid var(--fc-line)!important; border-left:4px solid var(--accent)!important; background:linear-gradient(90deg,#181818,#121212)!important }
+.mission-copy h2{ font-size:26px!important; letter-spacing:.01em!important; text-transform:none!important }
+.mission-kicker{ font-size:10px!important; letter-spacing:.2em!important }
+
+/* painéis e títulos */
+.panel,.group-box{ background:var(--fc-card)!important; border:1px solid var(--fc-line)!important; border-radius:4px!important }
+.panel h2{ display:flex; align-items:baseline; gap:10px; font-size:20px!important; padding-bottom:16px; margin-bottom:24px!important; border-bottom:1px solid var(--fc-line) }
+.panel h2 .sub{ font-family:'Play',sans-serif!important; font-size:13px!important; color:#8A8A8A!important }
+.stat-card{ background:var(--fc-head)!important; border:1px solid var(--fc-line)!important; border-radius:4px!important; text-align:left; padding:26px 24px!important }
+.stat-card .val{ font-size:34px!important; font-weight:700 }
+.stat-card .lbl{ color:#8A8A8A!important; font-size:11px!important; letter-spacing:.12em!important }
+.helper-note{ background:#1A1A1A!important; border-left:3px solid var(--accent)!important; border-radius:0 4px 4px 0!important }
+
+/* nível / elo */
+.rank-row{ display:flex; align-items:center; gap:24px; padding:24px; background:var(--fc-head); border:1px solid var(--fc-line); border-radius:4px; margin-bottom:22px }
+.rank-info .rank-name{ background:none!important; -webkit-text-fill-color:#fff; color:#fff; font-size:28px!important; font-weight:700 }
+.progress-bar{ border-radius:2px!important; height:8px!important; background:#262626!important; border:0!important; box-shadow:none!important }
+.progress-fill{ border-radius:2px!important; background:var(--accent)!important; box-shadow:none!important; animation:none!important }
+.progress-label{ color:#8A8A8A!important }
+
+/* HISTÓRICO — igual ao print: linha com borda colorida, selo V/D sólido, setinha de pontos */
+table{ border-spacing:0 6px!important }
+th{ background:var(--fc-head)!important; font-size:13px!important; padding:16px 20px!important; color:#fff!important }
+td{ background:var(--fc-row)!important; padding:20px!important; font-size:15px!important; border-top:1px solid #1E1E1E!important; border-bottom:1px solid #1E1E1E!important }
+td:first-child{ border-left:4px solid #555!important; border-radius:4px 0 0 4px!important; box-shadow:none!important }
+td:last-child{ border-right:1px solid #1E1E1E!important }
+tr.row-win td:first-child{ border-left-color:var(--fc-win)!important; box-shadow:none!important }
+tr.row-loss td:first-child{ border-left-color:var(--fc-loss)!important; box-shadow:none!important }
+tr.row-draw td:first-child{ border-left-color:#777!important; box-shadow:none!important }
+tbody tr{ transition:transform .15s } tbody tr:hover td{ background:#1E1E1E!important }
+.res-chip{ width:26px!important; height:26px!important; border-radius:3px!important; font-size:13px!important; font-weight:700 }
+.res-chip.w{ background:var(--fc-win)!important; color:#001a00!important }
+.res-chip.l{ background:var(--fc-loss)!important; color:#fff!important }
+.res-chip.d{ background:#555!important; color:#fff!important }
+.pts-arrow{ font-weight:700; white-space:nowrap } .pts-arrow.win{ color:var(--fc-win) } .pts-arrow.loss{ color:var(--fc-loss) }
+.pts-arrow small{ font-size:11px; opacity:.7; margin-left:3px; font-weight:400 }
+
+/* botões / campos */
+button{ border-radius:3px!important; text-transform:uppercase; letter-spacing:.06em!important; font-size:13px!important }
+button.secondary{ background:#202020!important; border:1px solid #333!important }
+input,select{ border-radius:3px!important; background:#101010!important; border-color:#2C2C2C!important }
+
+/* ===================================================================
+   CUTSCENE NÍVEL 10 — versão reforçada
+   =================================================================== */
+.cs10{ --fx:#FF5500 }
+.cs10::before{ z-index:2; background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.92) 100%); transition:opacity .4s }
+.cs10-bar{ height:14vh!important; z-index:6 }
+.cs10-bar.top{ border-bottom:2px solid var(--c) } .cs10-bar.bot{ border-top:2px solid var(--c) }
+.cs10-skip,.cs10-snd{ top:calc(14vh + 14px)!important; z-index:7 }
+
+/* raios de luz girando atrás do ícone */
+.cs10-rays{ position:absolute; left:50%; top:46%; width:190vmax; height:190vmax; margin:-95vmax 0 0 -95vmax; z-index:1; pointer-events:none; opacity:0; transition:opacity .8s;
+  background:repeating-conic-gradient(from 0deg, color-mix(in srgb,var(--c) 34%,transparent) 0 3deg, transparent 3deg 15deg);
+  -webkit-mask:radial-gradient(circle,#000 0,transparent 38%); mask:radial-gradient(circle,#000 0,transparent 38%); animation:cs10spin 26s linear infinite }
+.cs10.on .cs10-rays{ opacity:.45 } .cs10.tense .cs10-rays{ opacity:.75; animation-duration:12s } .cs10.slam .cs10-rays{ opacity:1; animation-duration:5s }
+@keyframes cs10spin{ to{ transform:rotate(360deg) } }
+/* grade de linhas de scan sutil */
+.cs10-scan{ position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.25; background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 4px) }
+/* "10" gigante de fundo */
+.cs10-big{ position:absolute; left:50%; top:46%; z-index:1; transform:translate(-50%,-50%) scale(1.7); font:700 min(62vw,78vh)/1 'Play','Rajdhani',sans-serif; letter-spacing:-.04em; color:transparent; -webkit-text-stroke:2px var(--c); opacity:0; pointer-events:none; user-select:none }
+.cs10.slam .cs10-big{ animation:cs10big 2.2s cubic-bezier(.1,.9,.2,1) forwards }
+@keyframes cs10big{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(2.2) } 12%{ opacity:.55 } 100%{ opacity:.09; transform:translate(-50%,-50%) scale(1) } }
+
+/* tensão: vinheta pulsando e ícone tremendo antes do impacto */
+.cs10.tense::before{ animation:cs10beat .9s ease-in-out infinite }
+.cs10.peak::before{ animation:cs10beat .45s ease-in-out infinite }
+@keyframes cs10beat{ 0%,100%{ opacity:.8 } 50%{ opacity:1; box-shadow:inset 0 0 160px 30px color-mix(in srgb,var(--c) 45%,transparent) } }
+.cs10.peak .cs10-icon{ animation:cs10tremor .09s linear infinite!important }
+@keyframes cs10tremor{ 0%{ transform:translate(0,0) } 25%{ transform:translate(-2px,1px) } 50%{ transform:translate(2px,-1px) } 75%{ transform:translate(-1px,-2px) } 100%{ transform:translate(1px,2px) } }
+.cs10.peak .cs10-stage{ transform:scale(1.04); transition:transform 1s ease-in }
+.cs10-title{ font-size:clamp(30px,5vw,58px)!important; letter-spacing:.34em!important; text-shadow:0 0 30px var(--c) }
+.cs10-kicker{ letter-spacing:.5em!important }
+.cs10-iconwrap{ width:min(240px,30vh)!important; height:min(240px,30vh)!important }
+.cs10-iconwrap svg{ width:100%!important; height:100%!important }
+
+/* impacto: tremor de tela inteira + flash duplo branco/laranja */
+.cs10.slam{ animation:cs10quake .95s linear }
+@keyframes cs10quake{ 0%,100%{ transform:translate(0) scale(1) } 6%{ transform:translate(-22px,12px) scale(1.05) } 14%{ transform:translate(20px,-14px) scale(1.05) } 22%{ transform:translate(-16px,-10px) scale(1.04) }
+  32%{ transform:translate(14px,10px) scale(1.03) } 44%{ transform:translate(-9px,6px) scale(1.02) } 58%{ transform:translate(6px,-4px) scale(1.01) } 76%{ transform:translate(-3px,2px) } }
+.cs10-flash{ z-index:8!important }
+.cs10.slam .cs10-flash{ animation:cs10flash2 1.3s ease-out!important }
+@keyframes cs10flash2{ 0%{ opacity:1; background:#fff } 5%{ opacity:0 } 9%{ opacity:1; background:#fff } 24%{ opacity:.85; background:#FF5500 } 55%{ opacity:.25; background:#FF5500 } 100%{ opacity:0 } }
+.cs10.slam .cs10-stage{ animation:none!important }
+
+/* brasas flutuando na tela final */
+.cs10-ember{ position:absolute; bottom:-12px; left:var(--x); z-index:3; width:var(--s); height:var(--s); border-radius:50%; background:var(--c); box-shadow:0 0 10px 2px var(--c); opacity:0; pointer-events:none; animation:cs10ember var(--d) linear var(--dl) infinite }
+@keyframes cs10ember{ 0%{ opacity:0; transform:translate(0,0) } 12%{ opacity:.95 } 100%{ opacity:0; transform:translate(var(--dx),-105vh) } }
+
+/* tela final */
+.cs10-name{ background:linear-gradient(100deg,#fff 0 40%,var(--c) 50%,#fff 60% 100%); background-size:250% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; font-size:clamp(40px,9vw,110px)!important; letter-spacing:.12em!important }
+.cs10.done .cs10-name{ animation:cs10name .9s cubic-bezier(.2,1.4,.4,1) both, cs10shine 2.6s linear .9s infinite!important }
+@keyframes cs10shine{ from{ background-position:120% 0 } to{ background-position:-120% 0 } }
+.cs10-final h3{ font-size:clamp(18px,3vw,30px)!important; letter-spacing:.34em!important; text-shadow:0 0 24px var(--c) }
+.cs10-final::before{ content:""; display:block; width:0; height:3px; margin:0 auto 14px; background:var(--c); box-shadow:0 0 18px var(--c); transition:width 1.2s cubic-bezier(.2,.8,.2,1) .2s }
+.cs10.done .cs10-final::before{ width:min(520px,70vw) }
+.cs10-go{ background:var(--accent)!important; border-color:var(--accent)!important; padding:14px 40px!important; font-size:16px!important; border-radius:3px!important; letter-spacing:.2em!important; color:#fff!important; position:relative; overflow:hidden }
+.cs10-go:hover{ filter:brightness(1.15) }
+@media (prefers-reduced-motion:reduce){ .cs10.slam,.cs10-rays,.cs10-ember,.cs10.tense::before,.cs10.peak .cs10-icon,.cs10.done .cs10-name{ animation:none!important } }
+@media (max-height:780px){ .cs10-iconwrap{ width:130px!important; height:130px!important } .cs10-title{ font-size:28px!important } }
+</style>
+
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -3248,14 +3373,14 @@ function historicoHTML(){
     const approved = s.historyMap[m.id];
     const pts = m.status === 'aprovada' ? mkMatchPts(m) : null;
     const deltaCell = pts !== null
-      ? `<span class="${pts>=0?'win':'loss'}" title="Pontos desta partida (10 jogada + resultado + kills)">${pts>=0?'+':''}${pts} pts</span>`
+      ? `<span class="pts-arrow ${pts>=0?'win':'loss'}" title="Pontos desta partida (10 jogada + resultado + kills)">${pts>=0?'▲':'▼'} ${Math.abs(pts)}<small>pts</small></span>`
       : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     const rcls = m.result==='vitoria'?'win':m.result==='derrota'?'loss':'draw';
     const kdv = (m.kills||0) / Math.max(1, m.deaths||0);
     return `
       <tr class="row-${rcls}">
         <td><span class="date-main">${m.date}</span></td>
-        ${cfg.hasResultado ? `<td><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}" title="${m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate'}">${rcls==='win'?'W':rcls==='loss'?'L':'D'}</span></td>` : ''}
+        ${cfg.hasResultado ? `<td><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}" title="${m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span></td>` : ''}
         <td>${m.map}</td>
         <td>${m.kills} / ${m.deaths}${cfg.fields.includes('assists') ? ' / '+(m.assists||0) : ''}</td>
         <td class="${kdv>=1?'kd-good':'kd-bad'}">${kdv.toFixed(2)}</td>
@@ -7409,7 +7534,7 @@ init();
     var cv = document.createElement('canvas'); cv.className = 'cs10-fx'; host.appendChild(cv);
     var dpr = Math.min(2, window.devicePixelRatio||1), W = cv.width = host.clientWidth*dpr, H = cv.height = host.clientHeight*dpr, x = cv.getContext('2d');
     var r = host.querySelector('.cs10-iconwrap').getBoundingClientRect(), cx = (r.left+r.width/2)*dpr, cy = (r.top+r.height/2)*dpr, ps = [];
-    for(var i=0;i<220;i++){ var a = Math.random()*Math.PI*2, v = (6+Math.random()*26)*dpr; ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.8-4*dpr,life:1,d:0.012+Math.random()*0.02,w:(1+Math.random()*2.4)*dpr,h:Math.random()*40}); }
+    for(var i=0;i<420;i++){ var a = Math.random()*Math.PI*2, v = (6+Math.random()*26)*dpr; ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.8-4*dpr,life:1,d:0.012+Math.random()*0.02,w:(1+Math.random()*2.4)*dpr,h:Math.random()*40}); }
     var t0 = performance.now();
     (function tick(){
       x.globalCompositeOperation = 'source-over'; x.clearRect(0,0,W,H); x.globalCompositeOperation = 'lighter'; var alive = false;
@@ -7419,6 +7544,13 @@ init();
     })();
   }
 
+  // brasas que sobem lentamente durante a tela final
+  function embers(host){
+    if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for(var i=0;i<34;i++){ var e = document.createElement('i'); e.className = 'cs10-ember';
+      e.style.cssText = '--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(2+Math.random()*5).toFixed(1)+'px;--d:'+(4+Math.random()*5).toFixed(1)+'s;--dl:'+(Math.random()*4).toFixed(1)+'s;--dx:'+((Math.random()-.5)*160).toFixed(0)+'px';
+      host.appendChild(e); }
+  }
   function play(info){
     if(active) return; active = true;
     info = info || {};
@@ -7427,7 +7559,7 @@ init();
     var el = document.createElement('div'); el.className = 'cs10'; el.setAttribute('role','dialog'); el.setAttribute('aria-live','polite');
     var nodes = LEVELS.map(function(lv,i){ return '<div class="cs10-node" data-i="'+i+'">'+tierIconSVG(lv,44)+'</div>'; }).join('');
     el.innerHTML =
-      '<div class="cs10-bar top"></div><div class="cs10-bar bot"></div>'+
+      '<div class="cs10-rays"></div><div class="cs10-big">10</div><div class="cs10-scan"></div><div class="cs10-bar top"></div><div class="cs10-bar bot"></div>'+
       '<button class="cs10-snd" type="button" aria-label="Som">'+(window.SFX.enabled()?'🔊':'🔇')+'</button>'+
       '<button class="cs10-skip" type="button">'+T.skip+'</button>'+
       '<div class="cs10-stage">'+
@@ -7453,7 +7585,7 @@ init();
       fill.style.transitionDuration = (delays[i]||300)+'ms,400ms';
       fill.style.width = (i/(LEVELS.length-1)*100)+'%';
       nodeEls.forEach(function(n,k){ n.classList.toggle('lit',k<=i); n.classList.toggle('cur',k===i); });
-      sfxStep(i); if(i === 9) sfxRiser();
+      sfxStep(i); if(i >= 6) el.classList.add('tense'); if(i === 9){ el.classList.add('peak'); sfxRiser(); }
     }
     function close(){
       if(closed) return; closed = true; timers.forEach(clearTimeout); stopDrone(0.4); sfxOut();
@@ -7481,7 +7613,7 @@ init();
     });
     // clímax: explosão grave no Nível 10 (mais pesada ainda no Challenger)
     later(function(){
-      if(closed) return; el.classList.add('slam'); sfxSlam(info.challenger); sparks(el);
+      if(closed) return; el.classList.remove('peak'); el.classList.add('slam'); sfxSlam(info.challenger); sparks(el); later(function(){ if(!closed) sparks(el); }, 260); later(function(){ if(!closed) embers(el); }, 600);
       if(info.challenger){ el.style.setProperty('--c', CHALLENGER_TIER.color); icon.innerHTML = tierIconSVG(CHALLENGER_TIER,170); title.textContent = 'CHALLENGER'; }
     }, t + (reduce?200:750));
     later(function(){ if(!closed){ el.classList.add('done'); sfxReveal(); } }, t + (reduce?500:1900));
