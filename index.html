@@ -1945,6 +1945,12 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 @media (max-height:780px){ .cs10-iconwrap{ width:130px!important; height:130px!important } .cs10-title{ font-size:28px!important } }
 </style>
 
+<style id="up2-promo-css">
+.up2-promo{ width:100%; margin:6px 0 2px; text-align:left }
+.up2-promo label{ display:block; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.12em; margin-bottom:6px }
+.up2-promo .eco-row{ display:flex; gap:8px } .up2-promo input{ flex:1; min-width:0 }
+.up2-promo small{ display:block; margin-top:6px; color:var(--muted); font-size:12px }
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -2100,8 +2106,8 @@ function desktopGateHTML(){
         <h2 id="dlGateTitle">Baixe o BRCS2 Desktop</h2>
         <p>Para usar a BRCS2 você precisa do aplicativo. Ele lê as suas partidas do Counter-Strike 2 automaticamente e atua como anticheat para manter o ranking justo.</p>
         <ol class="dl-steps">
-          <li>Baixe o arquivo <b>BRCS2Desktop.zip</b></li>
-          <li>Extraia a pasta e abra o <b>BRCS2Desktop.exe</b></li>
+          <li>Baixe o instalador <b>BRCS2-Desktop-Setup.exe</b></li>
+          <li>Execute o instalador e abra o <b>BRCS2 Desktop</b></li>
           <li>Entre com a mesma conta que você usa aqui no site</li>
         </ol>
         <div class="dl-gate-actions">
@@ -5353,7 +5359,7 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, KILL:1, SE
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', wd:[] };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[] };
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
@@ -5530,7 +5536,7 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', wd:[] };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[] };
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }
 
@@ -5680,12 +5686,15 @@ function mkTargetVal(s, w){
   return mkPrice(s.base, s.name, f, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv);
 }
 function mkPity(){ return Math.min(0.05, (wallet.lossStreak || 0) * 0.005); }
+// Códigos bônus do upgrader — SOMENTE staff (usados para testar a configuração de chance).
+const UP_PROMO = { 'STAFF20': { sure: true } };
+function upPromoOn(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(UP_PROMO, String(wallet.upPromo || '')); }
 function mkUpState(){
   const stake = wallet.inv.filter(i => mk.up.indexOf(i.u) >= 0), sv = stake.reduce((a,i) => a + mkItemVal(i), 0);
   const tgs = mk.tgs.map(x => { const s = skinMap[x.id]; return s ? { s, w:x.w, v:mkTargetVal(s, x.w) } : null; }).filter(Boolean);
   const tv = tgs.reduce((a,t) => a + t.v, 0), pity = mkPity();
   const base = (tgs.length && tv > sv && sv > 0) ? sv / tv * (1 - MK.EDGE) : 0;
-  const chance = base ? Math.min(0.75, Math.max(0.0001, base + Math.min(pity, base))) : 0;
+  const chance = base ? (upPromoOn() ? 1 : Math.min(0.75, Math.max(0.0001, base + Math.min(pity, base)))) : 0;
   return { stake, sv, tgs, tv, base, pity, chance };
 }
 function upgraderHTML(){
@@ -5732,6 +5741,7 @@ function upgraderHTML(){
       </div>
       <div class="up2-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' → ' + u.tgs.length + (u.tgs.length > 1 ? ' alvos ' : ' alvo ') + mkFmt(u.tv) : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}</div>
       ${streak ? `<div class="up2-hint up2-pity">Sequência de ${streak} derrota(s) · bônus +${(u.pity*100).toFixed(1)}%</div>` : ''}
+      ${ecoIsStaff() ? `<div class="up2-promo"><label for="upPromoCode">Códigos bônus</label><div class="eco-row"><input type="text" id="upPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40" aria-label="Códigos bônus"><button class="secondary small" id="upPromoBtn" type="button">Aplicar</button></div>${upPromoOn() ? `<small>Código aplicado: <b>${mkE(wallet.upPromo)}</b> · <a href="#" id="upPromoOff">remover</a></small>` : ''}</div>` : ''}
       <button class="up2-go" id="upGo" type="button" ${u.chance && !mk.spin ? '' : 'disabled'}>${mk.spin ? 'Girando…' : 'UPGRADE'}</button>
       ${tot ? `<div class="up2-hist"><div class="up2-hh">${wins}/${tot} vitórias recentes</div>${wallet.hist.slice(0,5).map(h => `<div><b class="${h.win ? 'w' : 'l'}">${h.win ? '✓' : '✗'}</b> ${mkFmt(h.sv)} → ${mkFmt(h.tv)} <span>${(h.ch*100).toFixed(1)}%</span></div>`).join('')}</div>` : ''}
       ${over}
@@ -6113,6 +6123,13 @@ function attachMarketEvents(){
   on('#upC', 'change', e => { mk.tcat = e.target.value; renderTab(); });
   on('#upS', 'change', e => { mk.ts = e.target.value; renderTab(); });
   on('#upGo', 'click', mkUpgrade);
+  on('#upPromoBtn', 'click', async () => {
+    const code = String((document.getElementById('upPromoCode') || {}).value || '').trim().toUpperCase();
+    if(!code) return showToast('Digite um código.');
+    if(ecoIsStaff() && Object.prototype.hasOwnProperty.call(UP_PROMO, code)){ wallet.upPromo = code; await mkSave(); showToast('Código aplicado com sucesso!'); renderTab(); }
+    else showToast('Código inválido ou expirado.');
+  });
+  on('#upPromoOff', 'click', async e => { e.preventDefault(); wallet.upPromo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
   on('[data-upclose]', 'click', () => { mk.res = null; mk.ang = 0; renderTab(); });
   on('[data-chitem]', 'click', e => { mk.ch.u = e.currentTarget.dataset.chitem; mk.ch.tid = null; mk.ch.res = null; mk.ch.n = 36; renderTab(); });
   on('[data-chtarget]', 'click', e => { mk.ch.tid = e.currentTarget.dataset.chtarget; renderTab(); });
