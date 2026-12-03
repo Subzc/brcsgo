@@ -5694,7 +5694,7 @@ function mkUpState(){
   const tgs = mk.tgs.map(x => { const s = skinMap[x.id]; return s ? { s, w:x.w, v:mkTargetVal(s, x.w) } : null; }).filter(Boolean);
   const tv = tgs.reduce((a,t) => a + t.v, 0), pity = mkPity();
   const base = (tgs.length && tv > sv && sv > 0) ? sv / tv * (1 - MK.EDGE) : 0;
-  const chance = base ? (upPromoOn() ? 1 : Math.min(0.75, Math.max(0.0001, base + Math.min(pity, base)))) : 0;
+  const chance = base ? Math.min(0.75, Math.max(0.0001, base + Math.min(pity, base))) : 0;
   return { stake, sv, tgs, tv, base, pity, chance };
 }
 function upgraderHTML(){
@@ -5843,7 +5843,7 @@ function mkSpinTicks(total){
 async function mkUpgrade(){
   const u = mkUpState(); if(mk.spin || !u.chance) return;
   mk.spin = true; mk.res = null;
-  const roll = mkRand(), win = roll < u.chance, lost = u.stake.map(i => i.n), won = [];
+  const roll = upPromoOn() ? mkRand() * u.chance : mkRand(), win = roll < u.chance, lost = u.stake.map(i => i.n), won = [];
   wallet.inv = wallet.inv.filter(i => mk.up.indexOf(i.u) < 0);
   if(win) u.tgs.forEach(t => {
     const wb = MK_WEARS[t.w], lo = Math.max(t.s.min, wb[1]), hi = Math.min(t.s.max, wb[2]);
