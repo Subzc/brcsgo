@@ -8053,11 +8053,11 @@ init();
 
 /* ===== Lista de jogadores + seletor ===== */
 .dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
-.dir-row{display:flex;align-items:center;gap:14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
-.dir-av{width:44px;height:44px;border-radius:10px;background:var(--panel3);display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--muted)}
-.dir-n{flex:1;min-width:0}.dir-n b{font-size:15px;word-break:break-word}.dir-n small{color:var(--orange-2);margin-left:4px}.dir-n>div{margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dir-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.dir-av{flex:0 0 44px;width:44px;height:44px;border-radius:10px;background:var(--panel3);display:grid;place-items:center;font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--muted)}
+.dir-n{flex:1 1 140px;min-width:140px}.dir-n b{font-size:15px;word-break:normal;overflow-wrap:break-word;writing-mode:horizontal-tb;white-space:normal}.dir-n small{color:var(--orange-2);margin-left:4px}.dir-n>div{margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .dir-b{font-size:10.5px;letter-spacing:.04em;padding:2px 8px;border-radius:999px;border:1px solid currentColor}.dir-b.real{color:#3ddc84}.dir-b.made{color:#ffb86b}.dir-r{font-size:11px;color:var(--muted)}
-.dir-g{text-align:right}.dir-g b{display:block;font-size:18px}.dir-g span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.dir-g{text-align:right;flex:0 0 auto}.dir-g b{display:block;font-size:18px}.dir-g span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .pk{border:1px solid var(--line);border-radius:10px;background:var(--panel2);padding:10px}
 .pk-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.pk-chips:empty{display:none}
 .pk-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--panel3);border:1px solid var(--line-strong);font-size:13px}
