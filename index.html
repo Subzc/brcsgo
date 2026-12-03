@@ -1951,6 +1951,11 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .up2-promo .eco-row{ display:flex; gap:8px } .up2-promo input{ flex:1; min-width:0 }
 .up2-promo small{ display:block; margin-top:6px; color:var(--muted); font-size:12px }
 </style>
+<style id="ban-css">
+.ban-tag{ display:inline-block; margin-left:6px; padding:1px 7px; border-radius:3px; background:#3a1010; color:#ff5b5b; border:1px solid #5a1a1a; font:700 10px 'Inter',sans-serif; letter-spacing:.08em; vertical-align:middle }
+.dir-row .ban-btn{ margin-left:auto; flex:0 0 auto }
+#banOverlay textarea{ width:100%; resize:vertical; background:#101010; color:#fff; border:1px solid #2c2c2c; border-radius:3px; padding:10px; font:inherit }
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -3423,10 +3428,138 @@ function historicoHTML(){
 // ====================================================================
 let rankView = 'rank';
 const DIR = { q: '', f: 'all', n: 60 };
+
+// ====================================================================
+//  BANIMENTO DE CONTA (site + BRCS2 Desktop)
+//  Gravado em brcsgo:users → cada usuário pode ter  ban: { reason, at, until, by, byName }
+//  until = null → permanente · until = timestamp (ms) → temporário
+// ====================================================================
+function banActive(u){
+  if(!u || !u.ban || typeof u.ban !== 'object') return false;
+  if(u.uid && STAFF_UIDS.indexOf(u.uid) >= 0) return false;      // equipe fixa nunca é bloqueada
+  return u.ban.until == null || Number(u.ban.until) > Date.now();
+}
+function banDurationLabel(ban){
+  if(!ban) return '';
+  if(ban.until == null) return 'Permanente';
+  const left = Number(ban.until) - Date.now();
+  if(left <= 0) return 'Expirado';
+  const m = Math.ceil(left / 60000);
+  if(m < 60) return m + ' min restantes';
+  const h = Math.ceil(m / 60);
+  if(h < 48) return h + ' h restantes';
+  return Math.ceil(h / 24) + ' dias restantes';
+}
+function banSummary(ban){
+  if(!ban) return '';
+  return (ban.until == null ? 'Permanente' : 'Até ' + new Date(Number(ban.until)).toLocaleString('pt-BR')) + ' · Motivo: ' + (ban.reason || '—');
+}
+function banRowActions(e){
+  const me = userProfile && userProfile.role === 'moderator';
+  if(!me || !e.real || !e.uid || e.uid === (authUser && authUser.uid) || e.role === 'moderator' || STAFF_UIDS.indexOf(e.uid) >= 0) return '';
+  const uid = escapeUntrustedText(e.uid);
+  return banActive(e)
+    ? `<button type="button" class="secondary small ban-btn" data-unban="${uid}">Desbanir</button>`
+    : `<button type="button" class="danger small ban-btn" data-ban="${uid}">Banir</button>`;
+}
+async function banApply(uid, ban){
+  // recarrega a lista antes de alterar, para não sobrescrever mudanças feitas por outras pessoas
+  const fresh = await loadShared('brcsgo:users');
+  const list = Array.isArray(fresh) && fresh.length ? fresh : users;
+  const target = list.find(u => u && u.uid === uid);
+  if(!target) throw new Error('Conta não encontrada.');
+  if(target.role === 'moderator' || STAFF_UIDS.indexOf(uid) >= 0) throw new Error('Não é possível banir a staff.');
+  if(ban) target.ban = ban; else delete target.ban;
+  await saveShared('brcsgo:users', list);
+  users = list;
+}
+function openBanModal(uid){
+  const u = (users || []).find(x => x && x.uid === uid); if(!u) return;
+  const esc = escapeUntrustedText;
+  const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'banOverlay';
+  ov.innerHTML = `<div class="modal" role="dialog" aria-label="Banir conta">
+    <h2 style="margin-top:0">Banir <span style="color:var(--red,#ff4b4b)">${esc(u.playerName || 'conta')}</span></h2>
+    <p class="empty-note">A conta inteira fica bloqueada: no site e no BRCS2 Desktop. O jogador verá o motivo e o tempo de banimento.</p>
+    <div class="field"><label for="banDur">Duração</label>
+      <select id="banDur">
+        <option value="perm">Permanente</option>
+        <option value="1h">1 hora</option>
+        <option value="1d">1 dia</option>
+        <option value="3d">3 dias</option>
+        <option value="7d">7 dias</option>
+        <option value="30d">30 dias</option>
+        <option value="custom">Personalizado (dias)</option>
+      </select></div>
+    <div class="field" id="banCustomWrap" style="display:none"><label for="banDays">Quantidade de dias</label><input id="banDays" type="number" min="1" max="3650" value="14"></div>
+    <div class="field"><label for="banReason">Motivo do banimento</label><textarea id="banReason" rows="3" maxlength="300" placeholder="Ex.: uso de cheat, partidas falsas, ofensas no chat..."></textarea></div>
+    <p class="empty-note" id="banErr" style="color:#ff6b6b;display:none"></p>
+    <div class="modal-actions" style="display:flex;gap:10px;justify-content:flex-end;margin-top:14px">
+      <button class="secondary" id="banCancel" type="button">Cancelar</button>
+      <button class="danger" id="banConfirm" type="button">Confirmar banimento</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  const q = sel => ov.querySelector(sel);
+  const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
+  const onKey = ev => { if(ev.key === 'Escape') close(); };
+  document.addEventListener('keydown', onKey);
+  ov.addEventListener('click', ev => { if(ev.target === ov) close(); });
+  q('#banCancel').onclick = close;
+  q('#banDur').onchange = () => { q('#banCustomWrap').style.display = q('#banDur').value === 'custom' ? '' : 'none'; };
+  q('#banConfirm').onclick = async () => {
+    const err = m => { const e = q('#banErr'); e.textContent = m; e.style.display = m ? '' : 'none'; };
+    const reason = q('#banReason').value.trim().replace(/\s+/g, ' ');
+    if(reason.length < 3) return err('Informe o motivo do banimento.');
+    const d = q('#banDur').value; let until = null;
+    if(d === '1h') until = Date.now() + 3600e3;
+    else if(d === 'custom'){ const n = Math.floor(Number(q('#banDays').value)); if(!(n >= 1 && n <= 3650)) return err('Informe de 1 a 3650 dias.'); until = Date.now() + n * 86400e3; }
+    else if(d !== 'perm'){ until = Date.now() + parseInt(d, 10) * 86400e3; }
+    const btn = q('#banConfirm'); btn.disabled = true; btn.textContent = 'Salvando...';
+    try{
+      await banApply(uid, { reason: reason.slice(0, 300), at: Date.now(), until, by: authUser.uid, byName: userProfile.playerName || '' });
+      close(); showToast('Conta banida.'); renderTab();
+    }catch(ex){ btn.disabled = false; btn.textContent = 'Confirmar banimento'; err(ex.message || 'Não foi possível banir.'); }
+  };
+  q('#banReason').focus();
+}
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest && ev.target.closest('[data-ban],[data-unban]'); if(!b) return;
+  if(!userProfile || userProfile.role !== 'moderator') return;
+  if(b.dataset.ban) return openBanModal(b.dataset.ban);
+  if(!confirm('Desbanir esta conta?')) return;
+  try{ await banApply(b.dataset.unban, null); showToast('Conta desbanida.'); renderTab(); }
+  catch(ex){ showToast(ex.message || 'Não foi possível desbanir.'); }
+});
+
+// tela exibida para quem está banido (a conta inteira é bloqueada)
+function renderBanGate(profile){
+  const esc = escapeUntrustedText, ban = profile.ban || {};
+  const until = ban.until == null ? 'Permanente' : 'Até ' + new Date(Number(ban.until)).toLocaleString('pt-BR');
+  document.getElementById('app').innerHTML = `
+    <div class="header" style="justify-content:center"><div class="brand"><div class="brand-mark"></div><div><h1>BRCS2</h1><p>Counter-Strike 2 · Partidas &amp; Ranking</p></div></div></div>
+    <div class="panel" style="max-width:560px;margin:48px auto;text-align:center">
+      <h2 style="justify-content:center;color:#ff4b4b">Conta banida</h2>
+      <p class="empty-note">Sua conta <b>${esc(profile.playerName || '')}</b> foi banida do BRCS2. O bloqueio vale para o site e para o aplicativo BRCS2 Desktop.</p>
+      <div class="helper-note" style="text-align:left;margin:18px 0">
+        <div><b>Motivo:</b> ${esc(ban.reason || 'Não informado')}</div>
+        <div style="margin-top:6px"><b>Duração:</b> ${esc(until)}${ban.until == null ? '' : ' · ' + esc(banDurationLabel(ban))}</div>
+      </div>
+      <button class="secondary" id="banLogout" type="button">Sair</button>
+    </div>`;
+  document.getElementById('banLogout').onclick = () => firebase.auth().signOut();
+}
+// checa a cada minuto se a conta foi banida enquanto o usuário usa o site
+setInterval(async () => {
+  try{
+    if(!authUser || !userProfile || document.hidden) return;
+    const fresh = await loadShared('brcsgo:users');
+    const me = Array.isArray(fresh) && fresh.find(u => u && u.uid === authUser.uid);
+    if(me && banActive(me)){ userProfile = me; users = fresh; stopChat(); if(typeof matchesUnwatch === 'function') matchesUnwatch(); renderBanGate(me); }
+  }catch(e){}
+}, 60000);
 function brcsDirectory(){
   const map = new Map(), us = Array.isArray(users) ? users : [], ps = Array.isArray(players) ? players : [];
   const isAcct = id => us.some(u => u && u.uid === id);
-  us.forEach(u => { if(u && u.uid) map.set('u:' + u.uid, { key:'u:' + u.uid, uid:u.uid, name:u.playerName || '(sem nick)', region:u.region || '', role:u.role || 'member', real:true, pids:[] }); });
+  us.forEach(u => { if(u && u.uid) map.set('u:' + u.uid, { key:'u:' + u.uid, uid:u.uid, name:u.playerName || '(sem nick)', region:u.region || '', role:u.role || 'member', real:true, pids:[], ban:u.ban || null }); });
   ps.forEach(p => {
     if(!p) return;
     const owner = p.ownerUid || (isAcct(p.id) ? p.id : null);
@@ -3457,7 +3590,7 @@ function brcsDirHTML(){
   const chip = (f, l) => `<button type="button" data-dirf="${f}" class="${DIR.f === f ? 'on' : ''}">${l} (${cnt[f]})</button>`;
   const rows = list.map(e => {
     const games = e.pids.reduce((s, id) => s + (total[id] || 0), 0), badge = e.real ? '<span class="dir-b real">Conta real</span>' : '<span class="dir-b made">Criado (sem conta)</span>';
-    return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div></div>`;
+    return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}${banActive(e) ? ' <span class="ban-tag" title="' + esc(banSummary(e.ban)) + '">BANIDO</span>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div>${banRowActions(e)}</div>`;
   }).join('');
   return `<div class="panel"><h2>Todos os jogadores <span class="sub">contas reais e jogadores criados</span></h2>
     <p class="empty-note">Aqui aparecem todos, tenham partidas ou não. Use esta lista para encontrar quem adicionar nos eventos.</p>
@@ -6623,6 +6756,13 @@ async function init(){
     if(userProfile && STAFF_UIDS.indexOf(user.uid) >= 0 && userProfile.role !== 'moderator'){
       userProfile.role = 'moderator';
       try{ await saveShared('brcsgo:users', users); }catch(e){ console.warn('Não foi possível restaurar o cargo.', e); }
+    }
+    if(userProfile && banActive(userProfile)){
+      currentPlayerId = null;
+      stopChat();
+      if(typeof matchesUnwatch === 'function') matchesUnwatch();
+      renderBanGate(userProfile);
+      return;
     }
     if(!userProfile){
       // conta existe na autenticação (ex: primeiro login via Google/GitHub) mas ainda não escolheu um nick
