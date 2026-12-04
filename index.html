@@ -1139,7 +1139,6 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .cr-card:hover{border-color:var(--c1,#888);transform:translateY(-2px);box-shadow:0 10px 26px -14px var(--c1,#000)}
 .cr-card .cr-art{width:100%;max-width:190px;height:auto;transition:transform .25s}
 .cr-card:hover .cr-art{transform:translateY(-4px) rotate(-1.5deg) scale(1.03)}
-.cr-card .cr-art{filter:drop-shadow(0 8px 12px rgba(0,0,0,.55))}.cr-card:hover{background:radial-gradient(120% 80% at 50% 0%,color-mix(in srgb,var(--c1) 22%,transparent),transparent 70%),linear-gradient(180deg,var(--panel2),var(--panel))}
 .cr-nm{font-size:13px;font-weight:600;letter-spacing:.02em}
 .cr-kind{align-self:center;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
 .cr-pr{font-size:11px;color:var(--muted)}.cr-pr b{color:var(--white);font-size:15px}
@@ -1574,6 +1573,14 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .mn.ok{background:rgba(60,220,140,.16);border-color:#3cdc8c}.mn.bm{background:rgba(255,60,80,.2);border-color:#ff3c50}
 .gm-res{text-align:center;font:700 20px 'Rajdhani',sans-serif}.gm-res.w{color:#7CFF9B}.gm-res.l{color:#ff6b78}
 .cr-qty{align-items:center}.cr-skip{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:var(--muted);cursor:pointer}.cr-w{color:#7CFF9B}.cr-l{color:#ff6b78}
+.cr-modes{display:flex;gap:10px;flex-wrap:wrap;width:100%}
+.cr-mode{flex:1;min-width:170px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 14px;border-radius:10px;border:2px solid var(--mc);background:var(--mb);color:var(--mt);font-family:inherit;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .2s,background .2s}
+.cr-mode b{font-size:14px;font-weight:800;letter-spacing:.08em}.cr-mode small{font-size:11px;font-weight:500;opacity:.9;color:inherit}
+.cr-mode:hover:not(:disabled){transform:translateY(-2px)}.cr-mode:disabled{opacity:.5;cursor:not-allowed}
+.cr-mode.slick{--mc:#ff2d3f;--mb:rgba(255,45,63,.12);--mt:#ff7b86}
+.cr-mode.jackpot{--mc:#22c55e;--mb:rgba(34,197,94,.12);--mt:#6ee79a}
+.cr-mode.slick.on{background:#e11d2e;color:#fff;box-shadow:0 0 18px rgba(255,45,63,.55)}
+.cr-mode.jackpot.on{background:#16a34a;color:#fff;box-shadow:0 0 18px rgba(34,197,94,.55)}
 
 /* ===================================================================
    LAYOUT ESPAÇOSO (v2) — telas maiores, mais respiro, menos compacto
@@ -6422,43 +6429,7 @@ const CR_DEFS = [
    list:`Nova|Koi:m;Five-SeveN|Kami:m;Galil AR|Kami:m;MP7|Akoben:m;Glock-18|Dragon Tattoo:l;Desert Eagle|Kumicho Dragon:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v` },
  { id:'racer', kind:'theme', tag:'HOT', n:'Street Racer Case', s:'STREET RACER', sil:'canister', pat:'stripes', em:'bolt', c:['#0b0b12','#e8180f','#ffe14d'],
    d:'Só skins de corrida de rua: neon, hot rod, nitro e muita velocidade.',
-   list:`SG 553|Pulse:m;AUG|Random Access:m;MP5-SD|Gauss:m;AK-47|Redline:r;MAC-10|Heat:r;P2000|Pulse:r;Galil AR|Eco:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;AUG|Hot Rod:l;MP9|Hot Rod:l;Desert Eagle|Ocean Drive:l;Glock-18|Neo-Noir:l;P90|Asiimov:l;M4A4|Neo-Noir:l;USP-S|Cortex:l;AK-47|Neon Rider:v;AK-47|Fuel Injector:v;AK-47|Neon Revolution:v` },
- { id:'storm', kind:'theme', tag:'NOVO', n:'Storm Surge Case', s:'STORM SURGE', sil:'canister', pat:'rays', em:'storm', c:['#050a1c','#2a56d6','#ffe66b'],
-   d:'Só skins elétricas: raios, neon, circuitos e tempestade.',
-   list:`MP9|Storm:m;SCAR-20|Storm:m;SG 553|Pulse:m;AUG|Random Access:m;P2000|Pulse:r;Desert Eagle|Light Rail:r;P250|Supernova:r;AWP|Fever Dream:r;AWP|Lightning Strike:l;MAC-10|Neon Rider:l;USP-S|Cortex:l;M4A4|Cyber Security:l;M4A1-S|Control Panel:l;P90|Asiimov:l;AK-47|Neon Revolution:v;AK-47|Fuel Injector:v` },
- { id:'desert', kind:'theme', tag:'NOVO', n:'Desert Ops Case', s:'DESERT OPS', sil:'crate', pat:'dots', em:'sun', c:['#241405','#c9812a','#ffe3a6'],
-   d:'Só skins de deserto: areia, camuflagem, escorpiões e sol a pino.',
-   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;MP9|Sand Dashed:c;AK-47|Safari Mesh:c;AWP|Safari Mesh:c;Desert Eagle|Oxide Blaze:m;XM1014|Blaze Orange:m;Galil AR|Stone Cold:m;AK-47|Elite Build:m;P2000|Scorpion:r;AK-47|Redline:r;Nova|Gila:l;Sawed-Off|Highwayman:l;Desert Eagle|Blaze:l;AWP|Wildfire:l;AK-47|Jaguar:v;AK-47|Fire Serpent:v` },
- { id:'jackpot', kind:'classic', tag:'HOT', n:'Jackpot Case', s:'JACKPOT', sil:'briefcase', pat:'diamonds', em:'dice', c:['#04150b','#16874a','#ffd86b'],
-   d:'Caixa clássica de cassino: muita skin comum, mas o prêmio grande está lá — Dragon Lore, Gungnir e Golden Coil.',
-   list:`Glock-18|Sand Dune:c;MP9|Sand Dashed:c;Nova|Polar Mesh:m;AK-47|Slate:m;Five-SeveN|Kami:m;AK-47|Redline:r;AWP|Redline:r;M4A1-S|Guardian:r;USP-S|Guardian:r;AK-47|Head Shot:l;Desert Eagle|Blaze:l;M4A1-S|Cyrex:l;P250|Asiimov:l;AK-47|Vulcan:v;AWP|Asiimov:v;AWP|Dragon Lore:v;AWP|Gungnir:v;M4A4|The Emperor:v;AK-47|Gold Arabesque:v;M4A1-S|Golden Coil:v;Desert Eagle|Code Red:v` },
- { id:'clover', kind:'theme', tag:'NOVO', n:'Lucky Clover Case', s:'LUCKY CLOVER', sil:'chest', pat:'leaves', em:'clover', c:['#03170a','#18a34a','#fdf0a0'],
-   d:'Só skins verdes e de sorte: trevos, selva, serpentes e dragões esmeralda.',
-   list:`P250|Nevermore:r;AUG|Chameleon:r;Nova|Bloomstick:r;XM1014|Red Python:r;SG 553|Tiger Moth:r;MAC-10|Malachite:m;AWP|Atheris:m;M249|Emerald Poison Dart:m;AUG|Bengal Tiger:l;USP-S|Overgrowth:l;Dual Berettas|Royal Consorts:l;P90|Emerald Dragon:v;AK-47|Hydroponic:v;AK-47|Jaguar:v;AWP|Gungnir:v` },
- { id:'wings', kind:'theme', tag:'NOVO', n:'Wings of Fate Case', s:'WINGS OF FATE', sil:'hex', pat:'rays', em:'wings', c:['#17060b','#c4182c','#ffe4e4'],
-   d:'Anjos e demônios: cavaleiros, dragões, fênix de fogo e Medusa.',
-   list:`Glock-18|Royal Legion:r;AUG|Aristocrat:r;Sawed-Off|Yorick:r;Glock-18|Dragon Tattoo:l;SSG 08|Dragonfire:l;P2000|Fire Elemental:l;M4A4|Griffin:l;M4A4|Royal Paladin:l;MAG-7|Praetorian:l;Dual Berettas|Royal Consorts:l;M4A1-S|Knight:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v;AK-47|The Empress:v;USP-S|Kill Confirmed:v;AWP|Medusa:v` },
- { id:'heavy', kind:'weapon', tag:'NOVO', n:'Heavy Metal Case', s:'HEAVY METAL', sil:'canister', pat:'hazard', em:'gear', c:['#17140a','#8f6b1a','#ffe08a'],
-   d:'Só armas pesadas: M249, Negev, escopetas e shotguns de assalto.',
-   list:`Nova|Polar Mesh:m;M249|Emerald Poison Dart:m;Nova|Koi:m;M249|Magma:r;Negev|Man-o'-war:r;MAG-7|Bulldozer:r;MAG-7|Heat:r;XM1014|Heaven Guard:r;Sawed-Off|Origami:r;PP-Bizon|Fuel Rod:r;M249|Nebula Crusader:l;Negev|Power Loader:l;MAG-7|Praetorian:l;XM1014|Tranquility:l;Nova|Hyper Beast:l;Sawed-Off|The Kraken:l;P90|Emerald Dragon:v` },
- { id:'emerald', kind:'knife', tag:'NOVO', n:'Emerald Knife Case', s:'EMERALD', sil:'hex', pat:'scales', em:'gem', c:['#031610','#0f9d6e','#b8ffe0'],
-   d:'Lâminas verdes: Gamma Doppler, Forest DDPAT, Safari Mesh, Tiger Tooth e Lore.',
-   t:['Gut Knife|Gamma Doppler;Bayonet|Forest DDPAT;Flip Knife|Safari Mesh;Navaja Knife|Forest DDPAT','Huntsman Knife|Gamma Doppler;Falchion Knife|Forest DDPAT;Bowie Knife|Safari Mesh;Ursus Knife|Safari Mesh','M9 Bayonet|Gamma Doppler;Talon Knife|Forest DDPAT;Stiletto Knife|Marble Fade;Skeleton Knife|Forest DDPAT','Karambit|Gamma Doppler;Butterfly Knife|Gamma Doppler;Karambit|Tiger Tooth;M9 Bayonet|Lore'] },
- { id:'explorer', kind:'classic', tag:'NOVO', n:'Explorer Case', s:'EXPLORER', sil:'chest', pat:'grid', em:'compass', c:['#1b1208','#8b5e2a','#f4dba5'],
-   d:'Caixa clássica de aventura: skins de todos os tipos, de camuflagens simples a Vulcan e Jaguar.',
-   list:`Glock-18|Sand Dune:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;MP7|Forest DDPAT:c;AK-47|Safari Mesh:c;AWP|Safari Mesh:c;Nova|Polar Mesh:m;MAC-10|Malachite:m;AWP|Atheris:m;M4A4|Magnesium:m;SSG 08|Tropical Storm:m;AK-47|Blue Laminate:r;AWP|Man-o'-war:r;USP-S|Guardian:r;AK-47|Redline:r;AUG|Torque:r;M4A1-S|Atomic Alloy:r;AWP|Neo-Noir:l;AUG|Bengal Tiger:l;AK-47|Vulcan:v;AK-47|Jaguar:v` },
- { id:'timewarp', kind:'theme', tag:'NOVO', n:'Time Warp Case', s:'TIME WARP', sil:'briefcase', pat:'stars', em:'hourglass', c:['#0a061f','#6d3fe0','#ffd2fb'],
-   d:'Só skins futuristas e cósmicas: neon, supernovas, tecnologia e cyberpunk.',
-   list:`AUG|Random Access:m;MP5-SD|Co-Processor:m;P2000|Pulse:r;MAC-10|Ultraviolet:r;P250|Supernova:r;Galil AR|Chatterbox:l;M4A4|Neo-Noir:l;AWP|Neo-Noir:l;USP-S|Cortex:l;AK-47|Orbit Mk01:l;MP9|Starlight Protector:l;SSG 08|Blood in the Water:v;AK-47|Neon Revolution:v;M4A1-S|Hyper Beast:v;AUG|Akihabara Accept:v;AWP|Hyper Beast:v` },
- { id:'vault', kind:'classic', tag:'HOT', n:'Vault Case', s:'VAULT', sil:'crate', pat:'pin', em:'key', c:['#0f1013','#4b5563','#ffd86b'],
-   d:'O cofre premium: só Restricted, Classified e Covert, com Dragon Lore, Gungnir, Medusa e Fire Serpent.',
-   list:`AK-47|Redline:r;AWP|Redline:r;M4A4|Desolate Space:l;Glock-18|Fade:l;AWP|Lightning Strike:l;AK-47|Head Shot:l;AK-47|Cartel:l;M4A1-S|Cyrex:l;Desert Eagle|Blaze:l;AK-47|Vulcan:v;AK-47|Bloodsport:v;AWP|Asiimov:v;M4A4|The Emperor:v;AWP|Dragon Lore:v;AWP|Gungnir:v;AWP|Medusa:v;USP-S|Kill Confirmed:v;AK-47|Fire Serpent:v;M4A1-S|Printstream:v;Desert Eagle|Printstream:v` },
- { id:'champion', kind:'glove', tag:'NOVO', n:'Champion Gloves Case', s:'CHAMPION', sil:'chest', pat:'stripes', em:'trophy', c:['#1a1204','#d19a1c','#fff1b0'],
-   d:'Luvas de campeão: Fade, Vice, Polygon, Crimson Weave, Pandora\'s Box e Hydra Case Hardened.',
-   t:['Hand Wraps|Duct Tape;Driver Gloves|Lunar Weave;Moto Gloves|Eclipse;Bloodhound Gloves|Charred','Sport Gloves|Arid;Specialist Gloves|Forest DDPAT;Driver Gloves|Overtake;Hand Wraps|Badlands','Moto Gloves|Polygon;Specialist Gloves|Fade;Sport Gloves|Hedge Maze;Driver Gloves|Crimson Weave','Sport Gloves|Vice;Sport Gloves|Pandora\'s Box;Specialist Gloves|Emerald Web;Hydra Gloves|Case Hardened'] },
- { id:'phantom', kind:'theme', tag:'NOVO', n:'Phantom Case', s:'PHANTOM', sil:'canister', pat:'dots', em:'ghost', c:['#080c17','#5b6b8f','#e6ecff'],
-   d:'Só skins fantasmagóricas: caveiras, veneno, sangue e assombrações.',
-   list:`P90|Scorched:c;MP9|Deadly Poison:r;MP7|Skulls:r;Glock-18|Death Rattle:r;Dual Berettas|Hemoglobin:r;P250|Nevermore:r;AWP|Atheris:m;P90|Death by Kitty:l;Sawed-Off|The Kraken:l;Desert Eagle|Conspiracy:l;AK-47|Head Shot:l;AK-47|Nightwish:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;AWP|Medusa:v` }
+   list:`SG 553|Pulse:m;AUG|Random Access:m;MP5-SD|Gauss:m;AK-47|Redline:r;MAC-10|Heat:r;P2000|Pulse:r;Galil AR|Eco:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;AUG|Hot Rod:l;MP9|Hot Rod:l;Desert Eagle|Ocean Drive:l;Glock-18|Neo-Noir:l;P90|Asiimov:l;M4A4|Neo-Noir:l;USP-S|Cortex:l;AK-47|Neon Rider:v;AK-47|Fuel Injector:v;AK-47|Neon Revolution:v` }
 ];
 
 // ---- resolução das skins (usa o catálogo do Mercado; sem foto/preço da API cai num item local) ----
@@ -6501,8 +6472,22 @@ function crGet(id){ return crAll().find(d => d.id === id) || null; }
 const crTC = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TC_K : CR_TC_W)[i];
 const crTN = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TN_K : CR_TN_W)[i];
 
+// ---- modos de abertura: SLICK (5x chance de itens bons, caixa 5x mais cara) · JACKPOT (todos os itens com a mesma chance, caixa 2x mais cara) ----
+const CR_MODES = { slick:{ mul:5, n:'SLICK' }, jackpot:{ mul:2, n:'JACKPOT' } };
+function crMul(){ return cr.mode && CR_MODES[cr.mode] ? CR_MODES[cr.mode].mul : 1; }
+function crPrice(d){ return d.price * crMul(); }
+function crOdds(d){
+  if(cr.mode === 'jackpot') return d.tiers.map(a => a.length / d.count);
+  if(cr.mode === 'slick'){
+    const good = d.p[2] + d.p[3];
+    if(good > 0 && good < 1){ const nb = Math.min(good * 5, .95); return d.p.map((x, i) => i >= 2 ? x * nb / good : x * (1 - nb) / (1 - good)); }
+  }
+  return d.p;
+}
+function crModeEV(d){ const p = crOdds(d); let ev = 0; d.tiers.forEach((a, i) => { if(a.length) ev += p[i] * a.reduce((t, it) => t + crItemEV(it), 0) / a.length; }); return ev; }
+
 // ---- sorteio ----
-function crPickTier(d){ const r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += d.p[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
+function crPickTier(d){ const P = crOdds(d), r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += P[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
 function crDraw(d){ const t = crPickTier(d), arr = d.tiers[t]; return { it:arr[Math.floor(mkRand() * arr.length)], t }; }
 function crRoll(d){ const x = crDraw(d), s = x.it.s; return { it:x.it, t:x.t, f:s.min + (s.max - s.min) * mkRand(), sd:1 + Math.floor(mkRand() * 1000), st:!!s.st && mkRand() < CR_ST }; }
 function crStrip(d, r){ const a = []; for(let i = 0; i < CR_LEN; i++) a.push(i === CR_WIN ? { it:r.it, t:r.t } : crDraw(d)); return a; }
@@ -6564,7 +6549,7 @@ const CR_EMB = {
  crown:(f) => `<path d="M-26 20-30-14-14 2 0-22 14 2 30-14 26 20Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><rect x="-26" y="23" width="52" height="7" rx="2" fill="${f}" stroke="#000" stroke-opacity=".5"/><circle cx="-30" cy="-16" r="3.4" fill="${f}"/><circle cx="0" cy="-24" r="3.4" fill="${f}"/><circle cx="30" cy="-16" r="3.4" fill="${f}"/>`
 };
 // ---- estado e telas ----
-let cr = { qty:1, skip:false, multi:null, f:'all', sel:null, spin:false, strip:null, fx:null, cur:null, res:null, hist:[], tm:null };
+let cr = { mode:null, qty:1, skip:false, multi:null, f:'all', sel:null, spin:false, strip:null, fx:null, cur:null, res:null, hist:[], tm:null };
 try{ cr.skip = localStorage.getItem('crSkip') === '1'; }catch(e){}
 function crWearRange(s){ const a = mkWearName(s.min), b = mkWearName(s.max); return a === b ? a : a + ' → ' + b; }
 function crShortName(it){ const p = it.name.split(' | '); return [p[0], p[1] || 'Vanilla']; }
@@ -6583,15 +6568,15 @@ function crItemCard(d, it, i){
   return `<div class="mk-item cr-it" style="--rc:${crTC(d, i)}">${mkImgTag(s.img, it.name, s.cat, crTC(d, i))}<span class="mk-n">${mkE(it.name)}</span><span class="mk-meta">${mkE(crWearRange(s))}</span><span class="mk-p">valor médio <b>${mkFmt(Math.round(crItemEV(it)))}</b></span></div>`;
 }
 function crResHTML(r){
-  const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), can = wallet.tokens >= d.price;
+  const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), can = wallet.tokens >= crPrice(d) * (cr.qty || 1);
   return `<div class="cr-res" style="--rc:${mkE(crTC(d, r.t))}"><div class="cr-res-h">Você abriu: <b>${mkE(crTN(d, r.t))}</b></div>${mkItemCard(it, '', 'cr-res-item')}
     ${p.m > 1.5 ? `<div class="cr-flag">✦ ${mkE(p.n)} — pattern valorizado!</div>` : ''}${it.st ? '<div class="cr-flag st">StatTrak™</div>' : ''}
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(d.price * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(crPrice(d) * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 function crDetailHTML(d){
-  const q = cr.qty || 1, tot = d.price * q, can = wallet.tokens >= tot, busy = cr.spin;
-  const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(d.p[i] * 100).toFixed(2)}%</td><td>${a.length}</td></tr>` : '').join('');
-  const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(d.p[i] * 100).toFixed(2)}%</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
+  const q = cr.qty || 1, tot = crPrice(d) * q, can = wallet.tokens >= tot, busy = cr.spin, P = crOdds(d), mm = crMul();
+  const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(P[i] * 100).toFixed(2)}%</td><td>${a.length}</td></tr>` : '').join('');
+  const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(P[i] * 100).toFixed(2)}%</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
   const stage = busy && cr.strip ? `<div class="cr-stage" id="crView"><div class="cr-mark"></div><div class="cr-track" id="crTrack" style="${cr.fx != null ? 'transform:translateX(-' + cr.fx + 'px)' : ''}">${cr.strip.map(x => crSc(d, x)).join('')}</div></div>` : '';
   const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
   const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))}</span>`).join('')}</div>` : '';
@@ -6599,7 +6584,8 @@ function crDetailHTML(d){
   <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND[d.kind]}</span><h3>${mkE(d.n)}</h3><p class="mk-meta">${mkE(d.d)}</p>
     <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th></tr>${odds}</table>
     <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
-    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
+    <div class="cr-modes"><button type="button" data-crmode="slick" class="cr-mode slick ${cr.mode === 'slick' ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>SLICK ${cr.mode === 'slick' ? '· ATIVO' : ''}</b><small>5x chance de itens bons · caixa 5x mais cara</small></button><button type="button" data-crmode="jackpot" class="cr-mode jackpot ${cr.mode === 'jackpot' ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>JACKPOT ${cr.mode === 'jackpot' ? '· ATIVO' : ''}</b><small>todos os itens com a mesma chance · caixa 2x mais cara</small></button></div>
+    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>${mm > 1 ? 'Modo ' + CR_MODES[cr.mode].n + ' · caixa ' + mm + 'x mais cara (' + mkFmt(crPrice(d)) + ' cada) · ' : ''}Retorno médio ~${Math.round(crModeEV(d) / crPrice(d) * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
 function cratesHTML(){
@@ -6630,7 +6616,7 @@ function crFinish(){
 }
 async function crOpen(){
   const d = cr.sel ? crGet(cr.sel) : null; if(!d || cr.spin) return;
-  const q = cr.qty || 1, tot = d.price * q;
+  const q = cr.qty || 1, tot = crPrice(d) * q;
   if(wallet.tokens < tot){ showToast('Saldo insuficiente: faltam ' + mkFmt(tot - wallet.tokens) + '.'); return; }
   const rs = [];
   for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv); }
@@ -6643,10 +6629,10 @@ async function crOpen(){
   cr.spin = true; cr.cur = best; cr.strip = crStrip(d, best); renderTab();
 }
 function crMultiHTML(m){
-  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= m.d.price * (cr.qty || 1);
+  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= crPrice(m.d) * (cr.qty || 1);
   const rows = live.slice().sort((a, b) => mkItemVal(b.inv) - mkItemVal(a.inv)).map(r => mkItemCard(r.inv, '', '')).join('');
   return `<div class="cr-res" style="--rc:#e4ae39"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)}</b> · <b class="${diff >= 0 ? 'cr-w' : 'cr-l'}">${diff >= 0 ? '+' : ''}${mkFmt(diff)}</b> (custo ${mkFmt(m.cost)})</div><div class="mk-grid">${rows}</div>
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(m.d.price * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${mkFmt(crPrice(m.d) * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 async function crSellAll(){
   const m = cr.multi; if(!m || cr.spin) return; const ids = new Set(m.list.map(r => r.inv.u)); let g = 0;
@@ -6667,6 +6653,7 @@ function attachCratesEvents(){
   on('#crBack', 'click', () => { if(cr.spin) return; cr.sel = null; cr.res = null; cr.multi = null; renderTab(); });
   on('[data-cropen]', 'click', crOpen);
   on('#crSell', 'click', crSellRes); on('#crSellAll', 'click', crSellAll);
+  on('[data-crmode]', 'click', e => { if(cr.spin) return; const m = e.currentTarget.dataset.crmode; cr.mode = cr.mode === m ? null : m; renderTab(); });
   on('[data-crq]', 'click', e => { if(cr.spin) return; cr.qty = +e.currentTarget.dataset.crq; renderTab(); });
   on('#crSkip', 'change', e => { cr.skip = e.target.checked; try{ localStorage.setItem('crSkip', cr.skip ? '1' : '0'); }catch(x){} });
   on('#crInv', 'click', () => { activeTab = 'inventario'; render(); });
@@ -6690,48 +6677,19 @@ Object.assign(CR_EMB, {
  coin:(f,d)=>`<circle r="26" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><circle r="19" fill="none" stroke="${d}" stroke-opacity=".6" stroke-width="2.5"/><text y="9" text-anchor="middle" font-family="Rajdhani,Arial" font-weight="700" font-size="26" fill="${d}">$</text>`,
  sword:f=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><path d="M0-32L6-20V10H-6V-20Z"/><rect x="-16" y="10" width="32" height="6" rx="2"/><rect x="-3.5" y="16" width="7" height="14"/></g>`
 });
-Object.assign(CR_EMB, {
- storm:(f)=>`<path d="M-24 4C-32 4-32-10-22-10-20-22 0-24 5-14 18-16 28-4 22 4Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><polygon points="3,2 -9,22 -1,22 -6,34 12,14 4,14 10,2" fill="#ffe14d" stroke="#000" stroke-opacity=".6" stroke-width="1.6" stroke-linejoin="round"/>`,
- sun:(f,d)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.5" stroke-linejoin="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map(r=>`<path transform="rotate(${r})" d="M0-20L5-31H-5Z"/>`).join('')}<circle r="15"/></g><circle r="9" fill="${d}" opacity=".35"/>`,
- dice:(f,d)=>`<rect x="-22" y="-22" width="44" height="44" rx="9" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"/><g fill="${d}"><circle cx="-10" cy="-10" r="4.2"/><circle cx="10" cy="-10" r="4.2"/><circle r="4.2"/><circle cx="-10" cy="10" r="4.2"/><circle cx="10" cy="10" r="4.2"/></g>`,
- clover:(f)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2"><circle cy="-11" r="11"/><circle cx="11" r="11"/><circle cy="11" r="11"/><circle cx="-11" r="11"/></g><path d="M2 12C6 22 8 28 16 32" stroke="${f}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0-22V22M-22 0H22" stroke="#000" stroke-opacity=".3" stroke-width="2"/>`,
- wings:(f,d)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round">${[1,-1].map(s=>`<path transform="scale(${s} 1)" d="M5 10C-4-4-18-6-34-22-22-22-16-18-11-14-20-12-25-6-30 2-22-1-16-2-10 2-14 6-12 12-6 16-4 12 0 11 5 10Z"/>`).join('')}</g><polygon points="0,-12 7,2 0,16 -7,2" fill="${d}" stroke="${f}" stroke-width="2"/>`,
- gear:(f,d)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.6" stroke-linejoin="round">${[0,45,90,135].map(r=>`<rect transform="rotate(${r})" x="-6" y="-29" width="12" height="58" rx="2"/>`).join('')}<circle r="21"/></g><circle r="9" fill="${d}"/><circle r="9" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="2"/>`,
- compass:(f,d)=>`<circle r="26" fill="none" stroke="${f}" stroke-width="4"/><path d="M0-26V-20M0 20V26M-26 0H-20M20 0H26" stroke="${f}" stroke-width="3"/><g transform="rotate(35)"><path d="M0-22L7 0H-7Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.6" stroke-linejoin="round"/><path d="M0 22L7 0H-7Z" fill="#fff" opacity=".8"/></g><circle r="3" fill="${d}"/>`,
- hourglass:(f,d)=>`<path d="M-17-28H17M-17 28H17" stroke="${f}" stroke-width="5" stroke-linecap="round"/><path d="M-13-25C-13-5-3-2 0 0-3 2-13 5-13 25H13C13 5 3 2 0 0 3-2 13-5 13-25Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><path d="M-8 23H8L0 9Z" fill="${d}" opacity=".55"/>`,
- key:(f,d)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"><circle cx="-14" r="13"/><rect x="-3" y="-4.5" width="34" height="9"/><rect x="21" y="4" width="6" height="11"/><rect x="11" y="4" width="6" height="8"/></g><circle cx="-14" r="5.5" fill="${d}"/>`,
- trophy:(f)=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="1.8" stroke-linejoin="round"><path d="M-16-26H16V-6C16 6 8 13 0 13-8 13-16 6-16-6Z"/><rect x="-4" y="13" width="8" height="10"/><rect x="-15" y="23" width="30" height="7" rx="2"/></g><path d="M-16-19H-26C-26-3-20 3-13 3M16-19H26C26-3 20 3 13 3" fill="none" stroke="${f}" stroke-width="4"/>`,
- ghost:(f,d)=>`<path d="M-21 28V-4C-21-24 21-24 21-4V28L12 19 4 28-4 19-12 28Z" fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"/><circle cx="-8" cy="-4" r="4.5" fill="${d}"/><circle cx="8" cy="-4" r="4.5" fill="${d}"/><ellipse cy="9" rx="4" ry="5" fill="${d}"/>`
-});
 function crArt(d){
-  // Arte detalhada: aura, caixa 3D com brilho metálico, padrão, ferragens, medalhão com emblema e placa
-  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2], S = CR_SIL[d.sil] || CR_SIL.crate, E = CR_EMB[d.em] || CR_EMB.star;
-  let h = (mkHash(d.id) >>> 0) || 7; const rnd = () => (h = (h * 1664525 + 1013904223) >>> 0) / 4294967296;
-  let sp = '', tk = '', sc = '';
-  for(let i = 0; i < 30; i++) sp += `<circle cx="${(8 + rnd() * 224).toFixed(1)}" cy="${(8 + rnd() * 196).toFixed(1)}" r="${(.5 + rnd() * 1.5).toFixed(1)}" opacity="${(.2 + rnd() * .55).toFixed(2)}"/>`;
-  for(let i = 0; i < 24; i++){ const a = i * Math.PI / 12, co = Math.cos(a), si = Math.sin(a); tk += `M${(co * 31).toFixed(1)} ${(si * 31).toFixed(1)}L${(co * 35).toFixed(1)} ${(si * 35).toFixed(1)}`; }
-  for(let i = 0; i < 7; i++) sc += `M${(40 + rnd() * 170).toFixed(0)} ${(60 + rnd() * 110).toFixed(0)}l${(10 + rnd() * 26).toFixed(0)} ${(rnd() * 8 - 4).toFixed(0)}`;
-  const gl = (x, y, s) => `<path d="M${x} ${y - s}Q${x} ${y} ${x + s} ${y}Q${x} ${y} ${x} ${y + s}Q${x} ${y} ${x - s} ${y}Q${x} ${y} ${x} ${y - s}Z" fill="#fff" opacity=".9"/>`;
-  const tl = Math.min(S.pw - 18, d.s.length * S.ph * .5).toFixed(0), tx = S.px + S.pw / 2, ty = S.py + S.ph * .7;
+  // Papel brilhante liso com uma estrela minimalista no centro
+  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
+  let star = ''; for(let i = 0; i < 10; i++){ const r = i % 2 ? 17 : 42, a = -Math.PI / 2 + i * Math.PI / 5; star += (120 + Math.cos(a) * r).toFixed(1) + ',' + (110 + Math.sin(a) * r).toFixed(1) + ' '; }
   return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}"><defs>
-<radialGradient id="${u}a"><stop offset="0" stop-color="${c1}" stop-opacity=".6"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></radialGradient>
-<linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient>
-<linearGradient id="${u}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>
-<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<radialGradient id="${u}m"><stop offset="0" stop-color="${c1}" stop-opacity=".95"/><stop offset=".72" stop-color="${c0}"/><stop offset="1" stop-color="#000"/></radialGradient>
-<clipPath id="${u}c">${S.clip}</clipPath>
-<filter id="${u}f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
-<circle cx="120" cy="108" r="118" fill="url(#${u}a)"/><g fill="${c2}">${sp}</g>
-<ellipse cx="120" cy="197" rx="80" ry="9" fill="#000" opacity=".55"/><ellipse cx="120" cy="197" rx="56" ry="4" fill="${c1}" opacity=".5"/>
-${S.body(u)}
-<g clip-path="url(#${u}c)">${CR_PAT[d.pat] ? CR_PAT[d.pat](c1, c0, c2) : ''}<rect width="240" height="220" fill="url(#${u}l)"/><g transform="skewX(-20)"><rect x="40" y="0" width="30" height="220" fill="url(#${u}s)"/><rect x="92" y="0" width="8" height="220" fill="#fff" opacity=".1"/></g><path d="${sc}" stroke="#fff" stroke-opacity=".14" fill="none"/></g>
-${S.hw(c1, c0, c2, u)}
-<g fill="none" stroke="${c2}" stroke-opacity=".5" stroke-width="1.6" stroke-linejoin="round">${S.clip}</g>
-<g transform="translate(${S.ex} ${S.ey}) scale(${S.es})"><circle r="40" fill="#000" opacity=".4"/><circle r="38" fill="url(#${u}m)"/><circle r="38" fill="none" stroke="${c2}" stroke-width="2.5" stroke-opacity=".85"/><circle r="28" fill="none" stroke="${c2}" stroke-opacity=".3"/><path d="${tk}" stroke="${c2}" stroke-opacity=".6" stroke-width="1.2"/><g filter="url(#${u}f)" opacity=".6">${E(c2, c0)}</g>${E(c2, c0)}</g>
-<rect x="${S.px}" y="${S.py}" width="${S.pw}" height="${S.ph}" rx="3" fill="#05060C" fill-opacity=".85" stroke="${c2}" stroke-opacity=".85" stroke-width="1.4"/><rect x="${S.px + 2.5}" y="${S.py + 2.5}" width="${S.pw - 5}" height="${S.ph - 5}" rx="2" fill="none" stroke="${c2}" stroke-opacity=".25"/>
-<g fill="${c2}"><circle cx="${S.px + 5}" cy="${S.py + S.ph / 2}" r="1.6"/><circle cx="${S.px + S.pw - 5}" cy="${S.py + S.ph / 2}" r="1.6"/></g>
-<text x="${tx}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Rajdhani,Arial,sans-serif" font-weight="700" font-size="${(S.ph * .6).toFixed(1)}" fill="${c2}" textLength="${tl}" lengthAdjust="spacingAndGlyphs">${mkE(d.s)}</text>
-${gl(S.ex + 64, S.ey - 42, 9)}${gl(S.ex - 62, S.ey + 28, 6)}${gl(S.ex + 52, S.ey + 52, 4)}</svg>`;
+<linearGradient id="${u}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient>
+<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="${u}c"><rect x="62" y="16" width="116" height="188" rx="8"/></clipPath></defs>
+<rect x="62" y="16" width="116" height="188" rx="8" fill="url(#${u}p)"/>
+<g clip-path="url(#${u}c)"><g transform="skewX(-20)"><rect x="40" y="0" width="46" height="220" fill="url(#${u}s)"/><rect x="104" y="0" width="12" height="220" fill="#fff" opacity=".12"/></g></g>
+<rect x="62" y="16" width="116" height="188" rx="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+<polygon points="${star.trim()}" fill="${c2}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/>
+</svg>`;
 }
 
 // ---- modos de jogo ----
