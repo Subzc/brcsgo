@@ -1552,7 +1552,6 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 /* ===== caixas v2 + modos extras ===== */
 .cr-card{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 0%,color-mix(in srgb,var(--c1) 42%,#0b0b0e),#0b0b0e 72%)!important;border:1px solid color-mix(in srgb,var(--c2) 45%,transparent)!important;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 12px 34px -14px var(--c1);transition:transform .2s,box-shadow .2s}
 .cr-card:hover{transform:translateY(-6px) scale(1.025);box-shadow:0 0 0 1px var(--c2),0 24px 48px -12px var(--c1)}
-.cr-art{filter:none}
 .cr-rays{transform-origin:120px 112px;animation:crSpin 28s linear infinite}@keyframes crSpin{to{transform:rotate(360deg)}}
 .cr-shine{animation:crShine 3.8s ease-in-out infinite}@keyframes crShine{0%,50%{transform:translateX(0)}100%{transform:translateX(380px)}}
 .cr-sp{transform-box:fill-box;transform-origin:center;animation:crTw 2.4s ease-in-out infinite}@keyframes crTw{50%{opacity:.15;transform:scale(.45)}}
@@ -1573,14 +1572,18 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .mn.ok{background:rgba(60,220,140,.16);border-color:#3cdc8c}.mn.bm{background:rgba(255,60,80,.2);border-color:#ff3c50}
 .gm-res{text-align:center;font:700 20px 'Rajdhani',sans-serif}.gm-res.w{color:#7CFF9B}.gm-res.l{color:#ff6b78}
 .cr-qty{align-items:center}.cr-skip{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:12px;color:var(--muted);cursor:pointer}.cr-w{color:#7CFF9B}.cr-l{color:#ff6b78}
-.cr-modes{display:flex;gap:10px;flex-wrap:wrap;width:100%}
-.cr-mode{flex:1;min-width:170px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 14px;border-radius:10px;border:2px solid var(--mc);background:var(--mb);color:var(--mt);font-family:inherit;cursor:pointer;text-align:left;transition:transform .15s,box-shadow .2s,background .2s}
-.cr-mode b{font-size:14px;font-weight:800;letter-spacing:.08em}.cr-mode small{font-size:11px;font-weight:500;opacity:.9;color:inherit}
-.cr-mode:hover:not(:disabled){transform:translateY(-2px)}.cr-mode:disabled{opacity:.5;cursor:not-allowed}
+.cr-modes{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cr-mode-grp{display:inline-flex;align-items:center;gap:6px}
+.cr-mode{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:7px;border:1.5px solid var(--mc);background:var(--mb);color:var(--mt);font:800 11.5px 'Rajdhani',Arial,sans-serif;letter-spacing:.09em;line-height:1.4;cursor:pointer;transition:transform .15s,box-shadow .2s,background .2s}
+.cr-mode small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:0;color:inherit;max-width:none}
+.cr-mode:hover:not(:disabled){transform:translateY(-1px)}.cr-mode:disabled{opacity:.5;cursor:not-allowed}
 .cr-mode.slick{--mc:#ff2d3f;--mb:rgba(255,45,63,.12);--mt:#ff7b86}
 .cr-mode.jackpot{--mc:#22c55e;--mb:rgba(34,197,94,.12);--mt:#6ee79a}
-.cr-mode.slick.on{background:#e11d2e;color:#fff;box-shadow:0 0 18px rgba(255,45,63,.55)}
-.cr-mode.jackpot.on{background:#16a34a;color:#fff;box-shadow:0 0 18px rgba(34,197,94,.55)}
+.cr-mode.slick.on{background:#e11d2e;color:#fff;box-shadow:0 0 14px rgba(255,45,63,.55)}
+.cr-mode.jackpot.on{background:#16a34a;color:#fff;box-shadow:0 0 14px rgba(34,197,94,.55)}
+.cr-joker{font-size:22px;line-height:1;filter:grayscale(.55) opacity(.75);transition:filter .2s,transform .2s}
+.cr-joker.on{filter:none;animation:crJk 1.1s ease-in-out infinite}@keyframes crJk{50%{transform:rotate(-12deg) scale(1.15)}}
+.cr-mode-hint{font-size:11px;color:var(--muted);max-width:none}
 
 /* ===================================================================
    LAYOUT ESPAÇOSO (v2) — telas maiores, mais respiro, menos compacto
@@ -6584,8 +6587,9 @@ function crDetailHTML(d){
   <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND[d.kind]}</span><h3>${mkE(d.n)}</h3><p class="mk-meta">${mkE(d.d)}</p>
     <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th></tr>${odds}</table>
     <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
-    <div class="cr-modes"><button type="button" data-crmode="slick" class="cr-mode slick ${cr.mode === 'slick' ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>SLICK ${cr.mode === 'slick' ? '· ATIVO' : ''}</b><small>5x chance de itens bons · caixa 5x mais cara</small></button><button type="button" data-crmode="jackpot" class="cr-mode jackpot ${cr.mode === 'jackpot' ? 'on' : ''}" ${busy ? 'disabled' : ''}><b>JACKPOT ${cr.mode === 'jackpot' ? '· ATIVO' : ''}</b><small>todos os itens com a mesma chance · caixa 2x mais cara</small></button></div>
-    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>${mm > 1 ? 'Modo ' + CR_MODES[cr.mode].n + ' · caixa ' + mm + 'x mais cara (' + mkFmt(crPrice(d)) + ' cada) · ' : ''}Retorno médio ~${Math.round(crModeEV(d) / crPrice(d) * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
+    <div class="cr-modes"><button type="button" data-crmode="slick" class="cr-mode slick ${cr.mode === 'slick' ? 'on' : ''}" title="5x chance de itens bons · caixa 5x mais cara" ${busy ? 'disabled' : ''}>SLICK <small>x5</small></button><span class="cr-mode-grp"><button type="button" data-crmode="jackpot" class="cr-mode jackpot ${cr.mode === 'jackpot' ? 'on' : ''}" title="Todos os itens com a mesma chance · caixa 2x mais cara" ${busy ? 'disabled' : ''}>JACKPOT <small>x2</small></button><span class="cr-joker ${cr.mode === 'jackpot' ? 'on' : ''}" aria-hidden="true">🃏</span></span></div>
+    <small class="cr-mode-hint">${cr.mode === 'slick' ? 'SLICK: 5x mais chance de itens bons · caixa 5x mais cara' : cr.mode === 'jackpot' ? 'JACKPOT: todos os itens com a mesma chance · caixa 2x mais cara' : 'SLICK: 5x chance de itens bons (caixa 5x) · JACKPOT: chances iguais para todos os itens (caixa 2x)'}</small>
+    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>${mm > 1 ? 'Modo ' + CR_MODES[cr.mode].n + ' · ' + mkFmt(crPrice(d)) + ' por caixa · ' : ''}Retorno médio ~${Math.round(crModeEV(d) / crPrice(d) * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
 function cratesHTML(){
@@ -6678,17 +6682,21 @@ Object.assign(CR_EMB, {
  sword:f=>`<g fill="${f}" stroke="#000" stroke-opacity=".5" stroke-width="2" stroke-linejoin="round"><path d="M0-32L6-20V10H-6V-20Z"/><rect x="-16" y="10" width="32" height="6" rx="2"/><rect x="-3.5" y="16" width="7" height="14"/></g>`
 });
 function crArt(d){
-  // Papel brilhante liso com uma estrela minimalista no centro
-  const u = 'cr' + (++crUid), c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
-  let star = ''; for(let i = 0; i < 10; i++){ const r = i % 2 ? 17 : 42, a = -Math.PI / 2 + i * Math.PI / 5; star += (120 + Math.cos(a) * r).toFixed(1) + ',' + (110 + Math.sin(a) * r).toFixed(1) + ' '; }
+  // arte original das caixas: silhueta (caixote/maleta/baú/lata/hex) + padrão + emblema + placa com o nome
+  const u = 'cr' + (++crUid), sl = CR_SIL[d.sil] || CR_SIL.crate, c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
+  const pat = (CR_PAT[d.pat] || CR_PAT.stripes)(c0, c1, c2), emb = CR_EMB[d.em] ? CR_EMB[d.em](c2, c0) : '';
+  const fs = Math.max(7, Math.min(12, (sl.pw - 12) / Math.max(4, d.s.length) * 1.55));
   return `<svg class="cr-art" viewBox="0 0 240 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${mkE(d.n)}"><defs>
-<linearGradient id="${u}p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient>
-<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".38"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<clipPath id="${u}c"><rect x="62" y="16" width="116" height="188" rx="8"/></clipPath></defs>
-<rect x="62" y="16" width="116" height="188" rx="8" fill="url(#${u}p)"/>
-<g clip-path="url(#${u}c)"><g transform="skewX(-20)"><rect x="40" y="0" width="46" height="220" fill="url(#${u}s)"/><rect x="104" y="0" width="12" height="220" fill="#fff" opacity=".12"/></g></g>
-<rect x="62" y="16" width="116" height="188" rx="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
-<polygon points="${star.trim()}" fill="${c2}" stroke="#fff" stroke-opacity=".6" stroke-width="1.5" stroke-linejoin="round"/>
+<linearGradient id="${u}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c0}"/></linearGradient>
+<linearGradient id="${u}s" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="${u}c">${sl.clip}</clipPath></defs>
+<ellipse cx="120" cy="196" rx="76" ry="9" fill="#000" opacity=".4"/>
+${sl.body(u)}
+<g clip-path="url(#${u}c)">${pat}<g transform="skewX(-20)"><rect class="cr-shine" x="-120" y="0" width="46" height="220" fill="url(#${u}s)"/></g></g>
+${sl.hw(c0, c1, c2, u)}
+<g transform="translate(${sl.ex} ${sl.ey}) scale(${sl.es})">${emb}</g>
+<rect x="${sl.px}" y="${sl.py}" width="${sl.pw}" height="${sl.ph}" rx="4" fill="#000" fill-opacity=".62" stroke="${c2}" stroke-opacity=".7" stroke-width="1.5"/>
+<text x="${sl.px + sl.pw / 2}" y="${sl.py + sl.ph / 2 + fs * .36}" text-anchor="middle" font-family="Rajdhani,Arial,sans-serif" font-weight="700" font-size="${fs.toFixed(1)}" letter-spacing=".08em" fill="${c2}">${mkE(d.s)}</text>
 </svg>`;
 }
 
