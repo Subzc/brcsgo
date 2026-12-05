@@ -1994,6 +1994,8 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 /* classificação e chaves: nome de equipe nunca quebra letra por letra */
 .group-table td, .group-table th{ vertical-align:middle }
 .group-table td:nth-child(2){ min-width:140px; white-space:nowrap }
+.tn-tlogoprev{ width:88px; height:88px; border-radius:10px }
+.tn-tlogoprev img{ width:100%; height:100%; object-fit:cover }
 </style>
 </head>
 <body>
@@ -4969,16 +4971,61 @@ function tnMatchModal(t, mid) {
   tnModal(`<h2>${tnEsc(BRCSEngine.stageName(m, st))}</h2><div class="modal-sub">${m.id} · MD${m.bo} · ${TN_ST[m.status]}${m.startsAt ? ' · ' + new Date(m.startsAt).toLocaleString('pt-BR') : ''}</div>
     <div class="tn-vs">${side(0)}<span>VS</span>${side(1)}</div>${maps ? `<table class="group-table"><thead><tr><th>#</th><th>Mapa</th><th>Placar</th></tr></thead><tbody>${maps}</tbody></table>` : ''}${form}${adm}`);
 }
+let TN_TLOGO = '';
+function tnLogoField(){
+  return `<div class="field"><label>Foto / logo da equipe (opcional)</label>
+    <div class="tn-imgup"><div class="tn-imgprev tn-tlogoprev" id="tr_logoprev"><span>Sem foto</span></div>
+    <div class="tn-imgbtns"><input type="file" id="tr_logofile" accept="image/png,image/jpeg,image/webp"><button class="secondary small" type="button" data-tn="tlogoclear">Remover foto</button>
+    <small style="color:var(--muted)">PNG, JPEG ou WebP até 5 MB. É recortada em quadrado e reduzida automaticamente.</small></div></div></div>`;
+}
+function tnTLogoPrev(){
+  const el = document.getElementById('tr_logoprev'); if(!el) return;
+  el.innerHTML = TN_TLOGO && tnImgOk(TN_TLOGO) ? `<img src="${tnEsc(TN_TLOGO)}" alt="">` : '<span>Sem foto</span>';
+}
+// recorta em quadrado e reduz até caber no limite do servidor (~25 mil caracteres; usamos ≤ 12 mil)
+function tnTeamLogo(file){
+  return new Promise((res, rej) => {
+    const fr = new FileReader();
+    fr.onerror = () => rej(new Error('Não foi possível ler o arquivo.'));
+    fr.onload = () => {
+      const im = new Image();
+      im.onerror = () => rej(new Error('Arquivo de imagem inválido.'));
+      im.onload = () => {
+        const side = Math.min(im.width, im.height), sx = (im.width - side) / 2, sy = (im.height - side) / 2;
+        for(const [size, q] of [[160, .82], [128, .78], [112, .7], [96, .65], [80, .6]]){
+          const c = document.createElement('canvas'); c.width = c.height = size;
+          c.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, size, size);
+          let out = c.toDataURL('image/webp', q);
+          if(!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);
+          if(out.length <= 12000) return res(out);
+        }
+        rej(new Error('Imagem complexa demais. Use uma foto mais simples ou menor.'));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+document.addEventListener('change', async e => {
+  if(!e.target || e.target.id !== 'tr_logofile') return;
+  const f = e.target.files && e.target.files[0]; if(!f) return;
+  if(!['image/png', 'image/jpeg', 'image/webp'].includes(f.type)){ e.target.value = ''; return showToast('Envie a foto em PNG, JPEG ou WebP.'); }
+  if(f.size > 5 * 1024 * 1024){ e.target.value = ''; return showToast('A foto deve ter no máximo 5 MB.'); }
+  try{ TN_TLOGO = await tnTeamLogo(f); tnTLogoPrev(); }
+  catch(err){ e.target.value = ''; showToast(err.message || 'Falha ao processar a foto.'); }
+});
 function tnRegModal() {
+  TN_TLOGO = '';
   tnModal(`<h2>Inscrever equipe</h2><div class="modal-sub">Você será o capitão. Informe os nicks dos jogadores (separados por vírgula).</div>
     <div class="grid-2"><div class="field"><label>Nome da equipe</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
-    <div class="field"><label>Logo (link raw.githubusercontent.com, opcional)</label><input id="tr_logo"></div>${pkField()}
+    ${tnLogoField()}${pkField()}
     <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doreg">Inscrever</button></div>`);
   pkInit();
 }
 function tnAddTeamModal() {
+  TN_TLOGO = '';
   tnModal(`<h2>Adicionar equipe (convidada)</h2><div class="grid-2"><div class="field"><label>Nome</label><input id="tr_name" maxlength="32"></div><div class="field"><label>Tag</label><input id="tr_tag" maxlength="6"></div></div>
-    <div class="field"><label>Logo (opcional)</label><input id="tr_logo"></div>${pkField()}
+    ${tnLogoField()}${pkField()}
     <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="doadd">Adicionar</button></div>`);
   pkInit();
 }
@@ -5021,10 +5068,11 @@ document.addEventListener('click', async ev => {
   }
   else if (act === 'tkrelease' && t) await tnTokenRelease(t);
   else if (act === 'tkdefine' && t) await tnTokenDefine(t);
+  else if (act === 'tlogoclear') { TN_TLOGO = ''; tnTLogoPrev(); const i = document.getElementById('tr_logofile'); if (i) i.value = ''; }
   else if (act === 'register') tnRegModal();
   else if (act === 'addteam') tnAddTeamModal();
   else if (act === 'doreg' || act === 'doadd') {
-    const team = { name: tnV('tr_name'), tag: tnV('tr_tag'), logo: tnV('tr_logo'), members: tnV('tr_mem').split(',').map(s => s.trim()).filter(Boolean) };
+    const team = { name: tnV('tr_name'), tag: tnV('tr_tag'), logo: TN_TLOGO, members: tnV('tr_mem').split(',').map(s => s.trim()).filter(Boolean) };
     const r = act === 'doreg' ? await tnCall('register', { id, ...team }) : await tnCall('team', { id, op: 'add', team });
     if (done(r)) showToast(act === 'doreg' ? (r.status === 'approved' ? 'Equipe inscrita!' : 'Inscrição enviada — aguarde aprovação.') : 'Equipe adicionada.');
   }
