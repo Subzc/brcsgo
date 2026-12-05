@@ -2528,9 +2528,9 @@ function computePlacementElo(first10, mode){
   return Math.max(ELO_MIN, Math.round(skill));
 }
 
-function computeModeStats(playerId, mode){
+function computeModeStats(playerId, mode, preList){
   const cfg = MODES[mode];
-  const pm = matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode)
+  const pm = (preList || matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode))
     .sort((a,b) => a.createdAt - b.createdAt);
   const total = pm.length;
   const kills = pm.reduce((s,m) => s + m.kills, 0);
@@ -2579,11 +2579,27 @@ function realPlayerIds(){
   }
   return _realCache.set;
 }
+// Cache só dentro do mesmo "tick": várias chamadas na mesma renderização reaproveitam o cálculo (sem risco de ficar desatualizado)
+let _rkMemo = {};
 function getModeRanking(mode){
+  if(_rkMemo[mode]) return _rkMemo[mode];
+  const r = getModeRankingRaw(mode);
+  _rkMemo[mode] = r;
+  setTimeout(() => { _rkMemo = {}; }, 0);
+  return r;
+}
+function getModeRankingRaw(mode){
   const cfg = MODES[mode];
   if(!cfg.rankBy) return [];
   const real = RANKING_ONLY_REAL ? realPlayerIds() : null;
-  return players.filter(p => !real || real.has(p.id)).map(p => ({p, s: computeModeStats(p.id, mode)}))
+  // agrupa as partidas por jogador numa passada só (antes: cada jogador filtrava a lista inteira)
+  const byP = new Map();
+  for(const m of matches){
+    if(m.status !== 'aprovada' || (m.mode || 'competitivo') !== mode) continue;
+    let a = byP.get(m.playerId); if(!a){ a = []; byP.set(m.playerId, a); }
+    a.push(m);
+  }
+  return players.filter(p => !real || real.has(p.id)).map(p => ({p, s: computeModeStats(p.id, mode, byP.get(p.id) || [])}))
     .filter(r => r.s.total > 0)
     .sort((a,b) => {
       if(cfg.rankBy === 'elo') return b.s.elo - a.s.elo;
