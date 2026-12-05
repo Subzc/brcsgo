@@ -1694,6 +1694,26 @@ button.small{padding:9px 15px;font-size:12px}
 .up2-over i{position:absolute;top:-10px;left:var(--x);width:8px;height:14px;background:var(--c);opacity:0;animation:up2Conf 2.4s var(--d) ease-out forwards;transform:rotate(var(--r))}
 @keyframes up2Conf{0%{opacity:1;transform:translateY(0) rotate(var(--r))}100%{opacity:0;transform:translateY(520px) rotate(calc(var(--r) + 540deg))}}
 @media(max-width:1180px){.up2{grid-template-columns:1fr}.up2-arena{order:-1;position:relative;top:0;max-width:640px;width:100%;margin:0 auto}.up2-list{max-height:520px}}
+
+  /* ---- Animação de XP ao entrar em Meu Perfil (1x por partida) ---- */
+  .xpi{ position:fixed; top:18px; left:50%; z-index:9000; width:min(460px, calc(100vw - 24px)); transform:translate(-50%,-24px); opacity:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(var(--accent-rgb),0.10), rgba(255,255,255,0)), var(--panel2); border:1px solid rgba(var(--accent-rgb),0.35); border-radius:14px; padding:12px 16px 14px;
+    box-shadow:0 14px 40px -14px rgba(0,0,0,0.7), 0 0 30px -18px rgba(var(--accent-rgb),0.6); transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s ease; cursor:pointer; }
+  .xpi.show{ transform:translate(-50%,0); opacity:1; pointer-events:auto; }
+  .xpi-top{ display:flex; align-items:center; gap:12px; }
+  .xpi-lvl{ display:flex; align-items:center; gap:10px; flex:1; min-width:0; }
+  .xpi-lvl .xpi-ico{ width:40px; height:40px; flex:0 0 auto; display:flex; align-items:center; justify-content:center; }
+  .xpi-lvl .xpi-nm{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); line-height:1.2; }
+  .xpi-xp{ font-family:ui-monospace,Menlo,monospace; font-weight:800; font-size:20px; color:var(--white); font-variant-numeric:tabular-nums; }
+  .xpi-xp.neg{ color:var(--red); }
+  .xpi-xp.pos{ color:#4ade80; }
+  .xpi-rk{ text-align:right; flex:0 0 auto; }
+  .xpi-rk b{ display:block; font-size:20px; font-weight:800; color:var(--white); font-variant-numeric:tabular-nums; }
+  .xpi-rk span{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .xpi-bar{ margin-top:10px; height:6px; border-radius:999px; background:rgba(255,255,255,0.08); overflow:hidden; }
+  .xpi-fill{ height:100%; width:0; border-radius:999px; background:linear-gradient(90deg,#9A9AA3,var(--accent-lo),var(--accent)); box-shadow:0 0 10px rgba(var(--accent-rgb),0.5); }
+  .xpi-fill.neg{ background:linear-gradient(90deg,var(--accent-deep),var(--accent-lo)); }
+  @media (prefers-reduced-motion: reduce){ .xpi{ transition:opacity .2s; transform:translate(-50%,0); } }
 </style>
 <script>
 (function(){
@@ -2935,6 +2955,7 @@ function renderTabRaw(){
   else if(activeTab === 'config') el.innerHTML = configHTML();
   attachTabEvents();
   attachShareEvents();
+  if(activeTab === 'perfil') xpIntroMaybe();
   if(activeTab === 'chat') attachChatEvents();
   if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
@@ -5876,6 +5897,53 @@ function mkMatchPts(m){
   if(m.result === 'vitoria') return potential;
   if(m.result === 'derrota') return -potential * MK.LOSS_MULT;
   return 0;
+}
+
+// ---- Animação de XP ao entrar em Meu Perfil (aparece 1x por partida nova) ----
+function xpSeenKey(){ return 'brcs_xp_seen_' + (authUser ? authUser.uid : ''); }
+function xpLoadSeen(){ try{ const v = localStorage.getItem(xpSeenKey()); return v === null ? null : JSON.parse(v); }catch(e){ return []; } }
+function xpSaveSeen(arr){ try{ localStorage.setItem(xpSeenKey(), JSON.stringify(arr)); }catch(e){} }
+let xpIntroBusy = false;
+function xpIntroMaybe(){
+  if(xpIntroBusy || !authUser || !matches.length) return;
+  const mine = matches.filter(m => m.playerId === authUser.uid && m.status === 'aprovada' && m.result);
+  let seen = xpLoadSeen();
+  if(seen === null){ // primeira vez neste navegador: o histórico antigo não anima, só partidas novas daqui pra frente
+    xpSaveSeen(mine.map(m => m.id)); return;
+  }
+  const fresh = mine.filter(m => seen.indexOf(m.id) < 0);
+  if(!fresh.length) return;
+  xpSaveSeen(seen.concat(fresh.map(m => m.id)));   // marca como vista: nunca repete
+  const gain = fresh.reduce((a,m) => a + mkMatchPts(m), 0);
+  if(!gain) return;
+  xpIntroBusy = true;
+  const s = computeModeStats(authUser.uid, 'competitivo');
+  let iconHTML, nameTxt;
+  if(s.calibrating){ iconHTML = '<span class="mono" style="font-weight:800">MD10</span>'; nameTxt = 'Calibração'; }
+  else { const t = playerTier({id:authUser.uid}, s, 'competitivo'); iconHTML = tierIconSVG(t, 40); nameTxt = t.challenger ? 'Challenger' : 'Nível ' + t.level; }
+  const rk = s.calibrating ? -1 : getModeRanking('competitivo').findIndex(r => r.p.id === authUser.uid);
+  const neg = gain < 0, abs = Math.abs(gain), pct = Math.min(100, abs / MK.MAX_GAIN * 100);
+  const n = fresh.length;
+  const el = document.createElement('div');
+  el.className = 'xpi';
+  el.innerHTML = `<div class="xpi-top">
+      <div class="xpi-lvl"><div class="xpi-ico">${iconHTML}</div>
+        <div><div class="xpi-nm">${nameTxt}${n > 1 ? ' · ' + n + ' partidas' : ''}</div><div class="xpi-xp ${neg ? 'neg' : 'pos'}">${neg ? '−' : '+'}<span class="xpi-n">0</span> XP</div></div></div>
+      <div class="xpi-rk"><b>${rk >= 0 ? '#' + (rk+1) : '—'}</b><span>Ranking</span></div>
+    </div><div class="xpi-bar"><div class="xpi-fill ${neg ? 'neg' : ''}"></div></div>`;
+  document.body.appendChild(el);
+  const close = () => { el.classList.remove('show'); setTimeout(() => { el.remove(); xpIntroBusy = false; }, 500); };
+  el.onclick = close;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('show');
+    const dur = 1600, t0 = performance.now(), num = el.querySelector('.xpi-n'), fill = el.querySelector('.xpi-fill');
+    (function tick(now){
+      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      num.textContent = Math.round(abs * e); fill.style.width = (pct * e) + '%';
+      if(k < 1) requestAnimationFrame(tick);
+    })(t0);
+    setTimeout(close, 4200);
+  }));
 }
 function mkPoints(){
   let p = 0;
