@@ -4839,13 +4839,26 @@ function tnTabClass(t, i) {
   const pl = BRCSEngine.placements(st);
   return tnStageNav(t, i) + (pl ? `<table class="group-table"><thead><tr><th>#</th><th>Equipe</th></tr></thead><tbody>${pl.map((id, k) => `<tr class="${k === 0 ? 'qualified' : ''}"><td>${k + 1}</td><td>${tnEsc((tnTeam(t, id) || {}).name)}</td></tr>`).join('')}</tbody></table>` : '<p class="empty-note">A classificação final sai quando a fase terminar.</p>');
 }
+function tnLogoBtn(t, x, mod){
+  const mine = typeof authUser !== 'undefined' && authUser && x.captainUid && x.captainUid === authUser.uid;
+  if(!mod && !mine) return '';
+  return `<button class="secondary small" type="button" data-tn="teamlogo" data-b="${tnEsc(x.id)}">📷 ${tnImgOk(x.logo) ? 'Trocar foto' : 'Foto'}</button>`;
+}
+function tnTeamLogoModal(t, teamId){
+  const team = (t.teams || []).find(x => x.id === teamId); if(!team) return;
+  TN_TLOGO = tnImgOk(team.logo) ? team.logo : '';
+  tnModal(`<h2>Foto da equipe</h2><div class="modal-sub">${tnEsc(team.name)}${team.tag ? ' [' + tnEsc(team.tag) + ']' : ''}</div>
+    ${tnLogoField()}
+    <div class="modal-actions"><button class="secondary" data-tn="close">Cancelar</button><button class="primary" data-tn="dologo" data-b="${tnEsc(team.id)}">Salvar foto</button></div>`);
+  tnTLogoPrev();
+}
 function tnTabEquipes(t, mod) {
   const seedable = mod && !t.stages.length;
   const cards = t.teams.filter(x => mod || x.status === 'approved').sort((a, b) => (a.seed || 999) - (b.seed || 999)).map(x => `
     <div class="tn-team ${x.status}">${tnLogo(x.logo, x.name, x.tag)}<div class="tn-tb"><b>${tnEsc(x.name)}</b> ${x.tag ? `<small>[${tnEsc(x.tag)}]</small>` : ''}<div class="tn-mem">${(x.members || []).map(m => tnEsc(m.nick)).join(', ')}</div>
     ${x.seed ? `<small>Seed #${x.seed}</small>` : ''}${mod && x.status !== 'approved' ? ` <small>(${x.status === 'pending' ? 'pendente' : 'rejeitada'})</small>` : ''}</div>
-    ${seedable ? `<div class="tn-ta">${x.status === 'approved' ? `<input type="number" min="1" class="tn-seed" data-id="${x.id}" value="${x.seed || ''}" title="Seed">` : '<button class="ok small" data-tn="team" data-a="approve" data-b="' + x.id + '">Aprovar</button>'}
-      ${x.status !== 'rejected' ? `<button class="secondary small" data-tn="team" data-a="reject" data-b="${x.id}">Rejeitar</button>` : ''}<button class="danger small" data-tn="team" data-a="remove" data-b="${x.id}">✕</button></div>` : ''}</div>`).join('');
+    ${seedable ? `<div class="tn-ta">${tnLogoBtn(t, x, mod)}${x.status === 'approved' ? `<input type="number" min="1" class="tn-seed" data-id="${x.id}" value="${x.seed || ''}" title="Seed">` : '<button class="ok small" data-tn="team" data-a="approve" data-b="' + x.id + '">Aprovar</button>'}
+      ${x.status !== 'rejected' ? `<button class="secondary small" data-tn="team" data-a="reject" data-b="${x.id}">Rejeitar</button>` : ''}<button class="danger small" data-tn="team" data-a="remove" data-b="${x.id}">✕</button></div>` : (tnLogoBtn(t, x, mod) ? `<div class="tn-ta">${tnLogoBtn(t, x, mod)}</div>` : '')}</div>`).join('');
   return `${seedable ? `<div class="auto-bar"><span>Seeds: ${t.seeded ? 'definidos' : 'por ordem de inscrição (padrão)'}</span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="secondary small" data-tn="addteam">+ Adicionar equipe</button><button class="secondary small" data-tn="seed" data-a="registration">Ordem de inscrição</button><button class="secondary small" data-tn="seed" data-a="random">Sortear</button><button class="primary small" data-tn="seed" data-a="manual">Aplicar números</button></span></div>` : ''}
     <div class="tn-teams">${cards || '<p class="empty-note">Nenhuma equipe inscrita ainda.</p>'}</div>`;
 }
@@ -5068,6 +5081,11 @@ document.addEventListener('click', async ev => {
   }
   else if (act === 'tkrelease' && t) await tnTokenRelease(t);
   else if (act === 'tkdefine' && t) await tnTokenDefine(t);
+  else if (act === 'teamlogo' && t) tnTeamLogoModal(t, x);
+  else if (act === 'dologo' && t) {
+    const r = await tnCall('teamlogo', { id, teamId: x, logo: TN_TLOGO });
+    if (done(r)) showToast(TN_TLOGO ? 'Foto da equipe atualizada.' : 'Foto da equipe removida.');
+  }
   else if (act === 'tlogoclear') { TN_TLOGO = ''; tnTLogoPrev(); const i = document.getElementById('tr_logofile'); if (i) i.value = ''; }
   else if (act === 'register') tnRegModal();
   else if (act === 'addteam') tnAddTeamModal();
