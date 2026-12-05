@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.google.com https://www.recaptcha.net https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev https://api.skinport.com https://open.er-api.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://cdn.pandascore.co https://raw.githubusercontent.com https://steamcdn-a.akamaihd.net https://community.cloudflare.steamstatic.com https://community.akamai.steamstatic.com https://avatars.steamstatic.com https://avatars.akamai.steamstatic.com https://avatars.cloudflare.steamstatic.com https://avatars.fastly.steamstatic.com; connect-src 'self' https://www.google.com https://www.recaptcha.net https://www.gstatic.com https://raw.githubusercontent.com https://*.googleapis.com https://*.firebaseio.com https://securetoken.googleapis.com https://identitytoolkit.googleapis.com https://brcsgoia.ttyfit518.workers.dev https://api.skinport.com https://open.er-api.com; frame-src https://*.firebaseapp.com https://accounts.google.com https://www.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Permissions-Policy" content="camera=(), microphone=(), geolocation=()">
 <title>BRCS2 — Counter-Strike 2 · Partidas &amp; Ranking</title>
@@ -1994,6 +1994,13 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 /* classificação e chaves: nome de equipe nunca quebra letra por letra */
 .group-table td, .group-table th{ vertical-align:middle }
 .group-table td:nth-child(2){ min-width:140px; white-space:nowrap }
+.tn-logosearch{ display:flex; gap:8px; margin:6px 0 }
+.tn-logosearch input{ flex:1; min-width:0 }
+.tn-logores{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px }
+.tn-logores small{ flex:1 1 100%; color:var(--muted) }
+.tn-logocand{ display:flex; align-items:center; gap:8px; padding:6px 12px 6px 6px; border:1px solid var(--line); border-radius:6px; background:var(--panel2); color:var(--white); text-transform:none!important; letter-spacing:0!important; cursor:pointer }
+.tn-logocand:hover{ border-color:var(--orange) }
+.tn-logocand img{ width:30px; height:30px; object-fit:contain; border-radius:4px; background:#111 }
 .tn-tlogoprev{ width:88px; height:88px; border-radius:10px }
 .tn-tlogoprev img{ width:100%; height:100%; object-fit:cover }
 </style>
@@ -4987,6 +4994,8 @@ function tnMatchModal(t, mid) {
 let TN_TLOGO = '';
 function tnLogoField(){
   return `<div class="field"><label>Foto / logo da equipe (opcional)</label>
+    <div class="tn-logosearch"><input type="text" id="tr_logoq" placeholder="Buscar logo pelo nome do time (ex.: FURIA)" maxlength="40" autocomplete="off"><button class="secondary small" type="button" data-tn="logosearch">Buscar logo</button></div>
+    <div class="tn-logores" id="tr_logores"></div>
     <div class="tn-imgup"><div class="tn-imgprev tn-tlogoprev" id="tr_logoprev"><span>Sem foto</span></div>
     <div class="tn-imgbtns"><input type="file" id="tr_logofile" accept="image/png,image/jpeg,image/webp"><button class="secondary small" type="button" data-tn="tlogoclear">Remover foto</button>
     <small style="color:var(--muted)">PNG, JPEG ou WebP até 5 MB. É recortada em quadrado e reduzida automaticamente.</small></div></div></div>`;
@@ -5027,6 +5036,43 @@ document.addEventListener('change', async e => {
   try{ TN_TLOGO = await tnTeamLogo(f); tnTLogoPrev(); }
   catch(err){ e.target.value = ''; showToast(err.message || 'Falha ao processar a foto.'); }
 });
+let TN_LOGO_CAND = [];
+function tnLogoShrink(src){
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onerror = () => rej(new Error('Imagem inválida.'));
+    im.onload = () => {
+      const side = Math.min(im.width, im.height), sx = (im.width - side) / 2, sy = (im.height - side) / 2;
+      for(const [size, q] of [[160, .82], [128, .78], [112, .7], [96, .65], [80, .6]]){
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        c.getContext('2d').drawImage(im, sx, sy, side, side, 0, 0, size, size);
+        let out = c.toDataURL('image/webp', q);
+        if(!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', q);
+        if(out.length <= 12000) return res(out);
+      }
+      rej(new Error('Imagem complexa demais.'));
+    };
+    im.src = src;
+  });
+}
+async function tnLogoSearch(){
+  const box = document.getElementById('tr_logores'); if(!box) return;
+  const q = String(tnV('tr_logoq') || tnV('tr_name') || '').trim();
+  if(q.length < 2) return showToast('Digite o nome do time para buscar.');
+  box.innerHTML = '<small>Buscando...</small>';
+  const r = await tnCall('logosearch', { name: q });
+  if(!r){ box.innerHTML = ''; return; }
+  TN_LOGO_CAND = r.results || [];
+  box.innerHTML = TN_LOGO_CAND.length
+    ? TN_LOGO_CAND.map((c, i) => `<button type="button" class="tn-logocand" data-tn="logopick" data-b="${i}" title="${tnEsc(c.name)}"><img src="${tnEsc(c.image)}" alt=""><span>${tnEsc(c.name)}${c.acronym ? ' [' + tnEsc(c.acronym) + ']' : ''}</span></button>`).join('') + '<small>Clique no time certo para usar o logo.</small>'
+    : '<small>Nenhum time profissional encontrado com esse nome. Envie uma foto manualmente.</small>';
+}
+async function tnLogoPick(i){
+  const c = TN_LOGO_CAND[i]; if(!c) return;
+  const r = await tnCall('logofetch', { url: c.image }); if(!r || !r.dataUrl) return;
+  try{ TN_TLOGO = await tnLogoShrink(r.dataUrl); tnTLogoPrev(); showToast('Logo selecionado.'); }
+  catch(e){ showToast(e.message || 'Falha ao processar o logo.'); }
+}
 function tnRegModal() {
   TN_TLOGO = '';
   tnModal(`<h2>Inscrever equipe</h2><div class="modal-sub">Você será o capitão. Informe os nicks dos jogadores (separados por vírgula).</div>
@@ -5081,6 +5127,8 @@ document.addEventListener('click', async ev => {
   }
   else if (act === 'tkrelease' && t) await tnTokenRelease(t);
   else if (act === 'tkdefine' && t) await tnTokenDefine(t);
+  else if (act === 'logosearch') await tnLogoSearch();
+  else if (act === 'logopick') await tnLogoPick(+x);
   else if (act === 'teamlogo' && t) tnTeamLogoModal(t, x);
   else if (act === 'dologo' && t) {
     const r = await tnCall('teamlogo', { id, teamId: x, logo: TN_TLOGO });
