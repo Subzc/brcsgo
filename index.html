@@ -8709,18 +8709,11 @@ init();
 
 <!-- ===================== BRCS2 · SEASON + AMIGOS + NOTIFICAÇÕES + STAFF ===================== -->
 <style>
-.season-banner{position:relative;overflow:hidden;margin:0 0 18px;padding:26px 20px 24px;text-align:center;border-radius:14px;border:2px solid rgba(var(--accent-rgb),.75);background:radial-gradient(ellipse at 50% 0%,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.12) 55%,rgba(10,10,16,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 46px rgba(var(--accent-rgb),.55),0 10px 40px rgba(0,0,0,.5)}
-.season-banner::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px);pointer-events:none}
-.season-banner::after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:sbShine 4.2s ease-in-out infinite;pointer-events:none}
-@keyframes sbShine{0%{left:-45%}60%,100%{left:120%}}
-.sb-kicker{position:relative;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.5em;text-transform:uppercase;color:#fff;opacity:.85}
-.sb-title{position:relative;margin:4px 0 0;font:700 clamp(44px,10vw,110px)/1 'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(var(--accent-rgb),.95),0 0 46px rgba(var(--accent-rgb),.8),0 4px 0 rgba(0,0,0,.45);animation:sbPulse 2.6s ease-in-out infinite}
-.sb-title b{color:#fff;background:linear-gradient(180deg,#fff,#ffb3b5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.9))}
-@keyframes sbPulse{0%,100%{text-shadow:0 0 18px rgba(var(--accent-rgb),.9),0 0 46px rgba(var(--accent-rgb),.7),0 4px 0 rgba(0,0,0,.45)}50%{text-shadow:0 0 30px rgba(var(--accent-rgb),1),0 0 80px rgba(var(--accent-rgb),.95),0 4px 0 rgba(0,0,0,.45)}}
-.sb-name{position:relative;margin-top:6px;font:700 clamp(18px,3.6vw,34px)/1.1 'Rajdhani',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff}
-.sb-name::before,.sb-name::after{content:"";display:inline-block;vertical-align:middle;width:clamp(24px,8vw,90px);height:2px;margin:0 14px;background:linear-gradient(90deg,transparent,#fff)}
-.sb-name::after{transform:scaleX(-1)}
-@media (prefers-reduced-motion:reduce){.season-banner::after,.sb-title{animation:none}}
+.season-banner{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;padding:6px 14px;border-radius:8px;border:1px solid rgba(var(--accent-rgb),.55);background:linear-gradient(90deg,rgba(var(--accent-rgb),.05),rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.05));font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.18em;line-height:1}
+.sb-title{font-weight:700;font-size:15px;color:#fff}
+.sb-title b{color:var(--accent-2)}
+.sb-name{font-weight:600;font-size:13px;color:var(--muted)}
+.sb-name::before{content:"·";margin-right:10px;color:var(--accent-2)}
 .soc-act{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .soc-act button{font-size:12px}
 .soc-tag{font-size:11px;color:#3ddc84;border:1px solid currentColor;border-radius:999px;padding:3px 10px}
@@ -8755,9 +8748,8 @@ function brcsSeasonFilter(playerId, list){
 }
 function seasonBannerHTML(){
   var esc = escapeUntrustedText;
-  return '<div class="season-banner" id="seasonBanner" role="banner" aria-label="Season atual"><div class="sb-kicker">Temporada atual</div>' +
-    '<div class="sb-title">Season <b>' + esc(SEASON.num) + '</b></div>' +
-    (SEASON.name ? '<div class="sb-name">' + esc(SEASON.name) + '</div>' : '') + '</div>';
+  return '<div class="season-banner" id="seasonBanner" role="banner" aria-label="Season atual"><span class="sb-title">Season <b>' + esc(SEASON.num) + '</b></span>' +
+    (SEASON.name ? '<span class="sb-name">' + esc(SEASON.name) + '</span>' : '') + '</div>';
 }
 function seasonWatch(){
   if(!db || seasonUnsub) return;
