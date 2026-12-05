@@ -1979,6 +1979,22 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .dir-row .ban-btn{ margin-left:auto; flex:0 0 auto }
 #banOverlay textarea{ width:100%; resize:vertical; background:#101010; color:#fff; border:1px solid #2c2c2c; border-radius:3px; padding:10px; font:inherit }
 </style>
+<style id="tn-teams-fix">
+/* Aba Equipes dos eventos: nome em linha normal (não mais vertical) e cartões com respiro */
+.tn-teams{ grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))!important; gap:14px!important }
+.tn-team{ flex-wrap:wrap!important; align-items:flex-start!important; gap:12px 14px!important; padding:16px!important; min-width:0 }
+.tn-team .tn-logo{ width:46px!important; height:46px!important; font-size:15px!important; border-radius:6px!important }
+.tn-tb{ flex:1 1 170px!important; min-width:170px!important }
+.tn-tb > b{ font-size:15px; line-height:1.35; overflow-wrap:break-word; word-break:normal; hyphens:none }
+.tn-tb small{ color:var(--muted) }
+.tn-mem{ margin-top:5px; line-height:1.45; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere }
+.tn-ta{ flex:1 1 100%!important; justify-content:flex-start; gap:8px!important; padding-top:12px; border-top:1px solid var(--line) }
+.tn-ta button{ padding:8px 14px!important; white-space:nowrap }
+.tn-seed{ width:68px!important }
+/* classificação e chaves: nome de equipe nunca quebra letra por letra */
+.group-table td, .group-table th{ vertical-align:middle }
+.group-table td:nth-child(2){ min-width:140px; white-space:nowrap }
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
