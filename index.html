@@ -2004,6 +2004,17 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .tn-tlogoprev{ width:88px; height:88px; border-radius:10px }
 .tn-tlogoprev img{ width:100%; height:100%; object-fit:cover }
 </style>
+<style id="perf-boost">
+/* ===== Desempenho: tira efeitos que repintam a tela o tempo todo ===== */
+*,*::before,*::after{ -webkit-backdrop-filter:none!important; backdrop-filter:none!important }
+.header::before,.panel::before,.event-card::before,.event-detail-hero::before,.modal::before,.progress-fill,.brand-mark,.tab-btn .pill,.hero-border-beam::before,.hero-border-beam::after,.auth-gradient-frame::after{ animation:none!important }
+.progress-fill::after{ animation:none!important }
+.header::after,.panel::after{ mix-blend-mode:normal!important }
+.brand-mark{ filter:none!important }
+.dir-row,.tn-team,.tn-row,.event-card{ content-visibility:auto; contain-intrinsic-size:auto 84px }
+.modal-overlay{ will-change:auto }
+@media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -3134,15 +3145,21 @@ function matchesWatch(){
     if(first){ first = false; return; }              // a carga inicial já foi feita no login
     if(snap.metadata && snap.metadata.hasPendingWrites) return;   // gravação local ainda não confirmada
     clearTimeout(matchesTimer);
-    matchesTimer = setTimeout(async () => {
+    matchesTimer = setTimeout(matchesReloadNow, 2500);
+  }, e => console.error('Erro ao acompanhar partidas', e));
+}
+let matchesDirty = false;
+async function matchesReloadNow(){
+      if(document.hidden){ matchesDirty = true; return; }               // aba em segundo plano: adia
       const fresh = await loadShared('brcsgo:matches');
       if(!Array.isArray(fresh) || (!fresh.length && matches.length)) return;   // leitura falhou: não apaga o que já tem
+      const sigOf = a => a.length + ':' + (a.length ? a[a.length - 1].id : '') + ':' + a.reduce((n, m) => n + (m && m.status === 'aprovada' ? 1 : 0), 0);
+      if(sigOf(fresh) === sigOf(matches)) return;                       // nada mudou de verdade: não redesenha
       matches = matchesNormalize(fresh);
       const el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
       if(!typing){ try{ render(); }catch(e){ console.error(e); } }
-    }, 500);
-  }, e => console.error('Erro ao acompanhar partidas', e));
 }
+document.addEventListener('visibilitychange', () => { if(!document.hidden && matchesDirty){ matchesDirty = false; matchesReloadNow(); } });
 function matchesUnwatch(){ if(matchesUnsub){ matchesUnsub(); matchesUnsub = null; } clearTimeout(matchesTimer); }
 
 // Diagnóstico: no console do navegador (F12) digite brcsDiag()
@@ -3637,11 +3654,12 @@ function renderBanGate(profile){
 setInterval(async () => {
   try{
     if(!authUser || !userProfile || document.hidden) return;
+    await new Promise(r => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 4000 }) : setTimeout(r, 300)));
     const fresh = await loadShared('brcsgo:users');
     const me = Array.isArray(fresh) && fresh.find(u => u && u.uid === authUser.uid);
     if(me && banActive(me)){ userProfile = me; users = fresh; stopChat(); if(typeof matchesUnwatch === 'function') matchesUnwatch(); renderBanGate(me); }
   }catch(e){}
-}, 60000);
+}, 300000);
 function brcsDirectory(){
   const map = new Map(), us = Array.isArray(users) ? users : [], ps = Array.isArray(players) ? players : [];
   const isAcct = id => us.some(u => u && u.uid === id);
@@ -8082,16 +8100,19 @@ init();
   window.playLevel10Cutscene = play;
 
   // ---- gatilho: detecta a subida para o Nível 10 do jogador logado ----
-  var readyAt = 0;
+  var readyAt = 0, lastSig = '';
   // memória da sessão + localStorage: mesmo que o navegador não consiga gravar, a cutscene não repete
   var memSeen = {};
   function getSeen(k){ if(memSeen[k] !== undefined) return memSeen[k]; var v = null; try{ v = localStorage.getItem(k); }catch(e){} return v; }
   function setSeen(k,v){ memSeen[k] = String(v); try{ localStorage.setItem(k, String(v)); }catch(e){} }
   function check(){
     try{
-      if(active || typeof authUser === 'undefined' || !authUser || !currentPlayerId || !players.length || !matches.length) { readyAt = 0; return; }
+      if(active || typeof authUser === 'undefined' || !authUser || !currentPlayerId || !players.length || !matches.length) { readyAt = 0; lastSig = ''; return; }
       if(!readyAt){ readyAt = Date.now(); return; }
       if(Date.now() - readyAt < 2500) return;            // espera os dados terminarem de carregar
+      // desempenho: só recalcula níveis/ELO quando partidas, jogadores ou o jogador atual mudaram
+      var sig = matches.length + ':' + players.length + ':' + currentPlayerId + ':' + matches.reduce(function(n, m){ return n + (m && m.status === 'aprovada' ? 1 : 0); }, 0);
+      if(sig === lastSig) return; lastSig = sig;
       var p = players.find(function(x){ return x.id === currentPlayerId; }); if(!p) return;
       Object.keys(MODES).forEach(function(mode){
         if(active || !MODES[mode].hasPatente) return;
@@ -8124,7 +8145,7 @@ init();
       });
     }catch(e){}
   }
-  setInterval(check, 1200);
+  setInterval(function(){ if(!document.hidden) check(); }, 3000);
   // pré-visualização: abra o site com #cutscene10 no final do endereço (ou use playLevel10Cutscene() no console)
   function preview(){ if(location.hash === '#levelup'){ window.playLevelUpPopup(4); history.replaceState(null,'',location.pathname+location.search); } if(location.hash === '#cutscene10'){ var n=document.querySelector('.name-cell'); play({mode:'Competitivo', name:(typeof userProfile!=='undefined'&&userProfile&&userProfile.playerName)||'Player', elo:2034, region:'', challenger:false}); history.replaceState(null,'',location.pathname+location.search); } }
   function previewCh(){ if(location.hash === '#challenger'){ play({mode:'Competitivo', name:(typeof userProfile!=='undefined'&&userProfile&&userProfile.playerName)||'Player', elo:7012, region:'', challenger:true, from10:true}); history.replaceState(null,'',location.pathname+location.search); } }
