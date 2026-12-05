@@ -2506,6 +2506,7 @@ function flagsFor(m){
   return flags;
 }
 
+const CALIB_N = 5;   // MD5: nº de partidas para definir o nível
 function computePlacementElo(first10, mode){
   const n = first10.length;
   if(n === 0) return 0;
@@ -2530,8 +2531,9 @@ function computePlacementElo(first10, mode){
 
 function computeModeStats(playerId, mode, preList){
   const cfg = MODES[mode];
-  const pm = (preList || matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode))
+  const pm0 = (preList || matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode))
     .sort((a,b) => a.createdAt - b.createdAt);
+  const pm = (typeof brcsSeasonFilter === 'function') ? brcsSeasonFilter(playerId, pm0) : pm0;   // Season: reset só de jogadores reais
   const total = pm.length;
   const kills = pm.reduce((s,m) => s + m.kills, 0);
   const deaths = pm.reduce((s,m) => s + m.deaths, 0);
@@ -2544,16 +2546,16 @@ function computeModeStats(playerId, mode, preList){
   const kd = deaths > 0 ? (kills/deaths) : kills;
 
   let elo = 0, historyMap = {};
-  if(cfg.hasPatente && total >= 10){
-    const first10 = pm.slice(0, 10);
+  if(cfg.hasPatente && total >= CALIB_N){
+    const first10 = pm.slice(0, CALIB_N);
     const placementElo = computePlacementElo(first10, mode);
     const hist = [];
     first10.forEach((m, i) => {
-      // as 10 partidas de calibragem, juntas, definem a colocação — não sobem uma a uma
-      hist.push({...m, eloBefore: i === 0 ? 0 : placementElo, eloAfter: placementElo, eloDelta: i === 9 ? placementElo : 0, isPlacement: true});
+      // as partidas de calibragem (MD5), juntas, definem a colocação — não sobem uma a uma
+      hist.push({...m, eloBefore: i === 0 ? 0 : placementElo, eloAfter: placementElo, eloDelta: i === CALIB_N - 1 ? placementElo : 0, isPlacement: true});
     });
     let e = placementElo;
-    pm.slice(10).forEach(m => {
+    pm.slice(CALIB_N).forEach(m => {
       const delta = computeEloDelta(m);
       const before = e; e = Math.max(ELO_MIN, e + delta);
       hist.push({...m, eloBefore: before, eloAfter: e, eloDelta: delta, isPlacement: false});
@@ -2563,7 +2565,7 @@ function computeModeStats(playerId, mode, preList){
   }
   return {
     playerId, mode, total, kills, deaths, assists, pontos, mvps, wins, losses, winRate, kd,
-    elo, calibrating: cfg.hasPatente && total < 10, historyMap
+    elo, calibrating: cfg.hasPatente && total < CALIB_N, historyMap
   };
 }
 
@@ -2826,6 +2828,7 @@ function renderNow(){
   const pendingCount = matches.filter(m => m.status === 'pendente').length;
   app.innerHTML = `
     ${!storageAvailable ? `<div class="storage-warning">⚠ O banco de dados (Firebase) ainda não está configurado ou não conseguiu conectar. Procure "FIREBASE_CONFIG" no código-fonte e cole a configuração do seu projeto Firebase — sem isso, os dados não vão persistir entre recarregamentos.</div>` : ''}
+    ${typeof seasonBannerHTML === 'function' ? seasonBannerHTML() : ''}
     <div class="shell"><aside class="side">
       <div class="brand">
         <div class="brand-mark"></div>
@@ -2845,6 +2848,8 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
       <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
+      <button class="tab-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Amigos</button>
+      <button class="tab-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> Notificações ${typeof socPillHTML === 'function' ? socPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
     </div>
@@ -2907,6 +2912,8 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
       <button class="dock-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}<span>Economia</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
+      <button class="dock-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Amigos</span></button>
+      <button class="dock-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Avisos</span></button>
       <button class="dock-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Config</span></button>
     </nav>
   `;
@@ -3150,7 +3157,7 @@ async function steamRenameProfile(pid, raw){
 }
 async function steamSplit(sid, auto){
   if(steamLinks.busy || !/^\d{17}$/.test(String(sid))) return;
-  if(!auto && !confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD10, ELO e histórico próprios).')) return;
+  if(!auto && !confirm('Separar esta Steam em um perfil independente? As partidas já recebidas dela passam para o novo perfil (MD5, ELO e histórico próprios).')) return;
   steamLinks.busy = true; steamLinks.error = ''; steamLinks.msg = ''; steamRefreshPanel();
   try{
     const r = await fetch(STEAM_WORKER + '/steam/split', { method: 'POST', headers: { ...(await steamAuthHeader()), 'Content-Type': 'application/json' }, body: JSON.stringify({ steamId: String(sid) }) });
@@ -3245,7 +3252,7 @@ function steamPanelHTML(){
   return `
     <div class="panel accent-blue" id="steamPanel">
       <h2>Contas Steam <span class="sub">${steamLinks.ids.length} vinculada(s)</span></h2>
-      <p class="empty-note">Você pode ter duas (ou mais) contas Steam no BRCS2. A primeira usa o seu perfil atual; cada Steam adicional vira um perfil independente, com MD10, ELO e histórico próprios.</p>
+      <p class="empty-note">Você pode ter duas (ou mais) contas Steam no BRCS2. A primeira usa o seu perfil atual; cada Steam adicional vira um perfil independente, com MD5, ELO e histórico próprios.</p>
       ${steamLinks.loading && !profs.length ? '<p class="empty-note">Carregando contas…</p>' : ''}
       <div class="steam-slots">${cards}</div>
       <p class="empty-note" style="margin-top:12px"><b>Para vincular a segunda conta:</b> abra steamcommunity.com, saia da conta atual e entre na outra Steam. Depois volte aqui e clique em “Vincular Steam”. A Steam confirma qual conta está logada no navegador. Cada conta Steam só pode pertencer a um usuário do BRCS2.</p>
@@ -3277,7 +3284,7 @@ document.addEventListener('click', (ev) => {
 window.addEventListener('pageshow', (e) => { if(e.persisted && steamLinks.busy){ steamLinks.busy = false; steamRefreshPanel(); } });
 
 // ====================================================================
-//  MULTI-STEAM: cada Steam extra = perfil independente (MD10, ELO, histórico próprios).
+//  MULTI-STEAM: cada Steam extra = perfil independente (MD5, ELO, histórico próprios).
 //  Quem decide a que perfil uma partida pertence é o Worker (pelo Steam ID real).
 //  Aqui só escolhemos qual perfil fica ATIVO na tela. O ranking NUNCA filtra por isso.
 // ====================================================================
@@ -3331,7 +3338,7 @@ function openProfileSwitcher(){
   const ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.id = 'profileOverlay';
   ov.innerHTML = `<div class="modal" role="dialog" aria-label="Trocar usuário">
       <h2 style="margin-top:0">Trocar usuário</h2>
-      <p class="empty-note">Cada conta Steam é um jogador independente, com MD10, ELO, patente e histórico próprios. O ranking global mostra todos os perfis.</p>
+      <p class="empty-note">Cada conta Steam é um jogador independente, com MD5, ELO, patente e histórico próprios. O ranking global mostra todos os perfis.</p>
       <div class="prof-list">${items}</div>
       <div class="steam-actions">
         <button class="secondary" id="profGoSteam" type="button">Vincular outra Steam</button>
@@ -3402,23 +3409,23 @@ function perfilHTML(){
   let rankBlock = '';
   if(cfg.hasPatente){
     if(s.calibrating){
-      const calibMs = matches.filter(m => m.playerId === p.id && (m.mode||'competitivo') === viewMode && m.status === 'aprovada').sort((a,b) => (a.createdAt||0) - (b.createdAt||0)).slice(0,10);
-      const left = Math.max(0, 10 - s.total);
-      const R = 44, C = 2*Math.PI*R, off = (C * (1 - Math.min(10, s.total)/10)).toFixed(1);
+      const calibMs = matches.filter(m => m.playerId === p.id && (m.mode||'competitivo') === viewMode && m.status === 'aprovada').sort((a,b) => (a.createdAt||0) - (b.createdAt||0)).filter(m => brcsSeasonFilter(p.id, [m]).length).slice(0,CALIB_N);
+      const left = Math.max(0, CALIB_N - s.total);
+      const R = 44, C = 2*Math.PI*R, off = (C * (1 - Math.min(CALIB_N, s.total)/CALIB_N)).toFixed(1);
       let slots = '';
-      for(let i=0;i<10;i++){
+      for(let i=0;i<CALIB_N;i++){
         const m = calibMs[i];
         const kind = m ? (m.result === 'vitoria' ? 'win' : (m.result === 'empate' ? 'draw' : 'loss')) : (i === calibMs.length ? 'next' : 'empty');
         slots += `<i class="md10-slot ${kind}" style="--i:${i}" title="${m ? (m.map || '') : ''}"></i>`;
       }
       rankBlock = `
         <div class="md10">
-          <div class="md10-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="${R}"/><circle class="arc" cx="50" cy="50" r="${R}" style="--c:${C.toFixed(1)};--off:${off}"/></svg><div class="md10-count"><b>${Math.min(10, s.total)}</b><span>/10</span></div></div>
+          <div class="md10-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="${R}"/><circle class="arc" cx="50" cy="50" r="${R}" style="--c:${C.toFixed(1)};--off:${off}"/></svg><div class="md10-count"><b>${Math.min(CALIB_N, s.total)}</b><span>/${CALIB_N}</span></div></div>
           <div class="md10-info">
-            <div class="md10-tag">MD10 · Calibração</div>
+            <div class="md10-tag">MD5 · Calibração</div>
             <div class="md10-title">${left} ${left === 1 ? 'partida' : 'partidas'} para revelar seu nível</div>
             <div class="md10-slots">${slots}</div>
-            <div class="md10-note">As 10 partidas juntas definem seu ELO inicial.</div>
+            <div class="md10-note">As ${CALIB_N} partidas juntas definem seu ELO inicial.</div>
           </div>
         </div>`;
     } else {
@@ -3732,7 +3739,7 @@ function brcsDirHTML(){
   const chip = (f, l) => `<button type="button" data-dirf="${f}" class="${DIR.f === f ? 'on' : ''}">${l} (${cnt[f]})</button>`;
   const rows = list.map(e => {
     const games = e.pids.reduce((s, id) => s + (total[id] || 0), 0), badge = e.steam ? '<span class="dir-b real">Steam vinculada</span>' : e.real ? '<span class="dir-b real">Conta real</span>' : '<span class="dir-b made">Criado (sem conta)</span>';
-    return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}${banActive(e) ? ' <span class="ban-tag" title="' + esc(banSummary(e.ban)) + '">BANIDO</span>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div>${banRowActions(e)}</div>`;
+    return `<div class="dir-row"><span class="dir-av">${esc(String(e.name).slice(0, 2).toUpperCase())}</span><div class="dir-n"><b>${esc(e.name)}</b>${e.role === 'moderator' ? ' <small>mod</small>' : ''}${banActive(e) ? ' <span class="ban-tag" title="' + esc(banSummary(e.ban)) + '">BANIDO</span>' : ''}<div>${badge}${e.region ? ' <span class="dir-r">' + esc(e.region) + '</span>' : ''}</div></div><div class="dir-g"><b>${games}</b><span>partida(s)</span></div>${banRowActions(e)}${typeof brcsSocialRowActions === 'function' ? brcsSocialRowActions(e) : ''}</div>`;
   }).join('');
   return `<div class="panel"><h2>Todos os jogadores <span class="sub">contas reais e jogadores criados</span></h2>
     <p class="empty-note">Aqui aparecem todos, tenham partidas ou não. Use esta lista para encontrar quem adicionar nos eventos.</p>
@@ -3870,7 +3877,7 @@ const paginationHTML = `
       const badge = r.s.calibrating
         ? `<span class="mini-badge" style="background:var(--panel2); color:var(--muted); border:1px dashed var(--line);">?</span>`
         : `<span class="mini-badge" style="background:none">${tierIconSVG(t, 28)}</span>`;
-      const tierName = r.s.calibrating ? `Calibrando (${r.s.total}/10)` : (t.challenger ? `Challenger${topPillHTML(t.top)}` : t.name);
+      const tierName = r.s.calibrating ? `Calibrando (${r.s.total}/${CALIB_N})` : (t.challenger ? `Challenger${topPillHTML(t.top)}` : t.name);
       if(posCh){ posCell = '#' + posCh; rowCls = 'is-challenger'; } else if(locked){ posCell = '—'; }
       metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td class="mono">${posCh ? Math.round(r.s.elo).toLocaleString('pt-BR') + ' pts' : '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
     } else if(cfg.rankBy === 'winRate'){
@@ -7805,7 +7812,7 @@ init();
 <script>
 // ====== Idiomas (PT / EN / ES) — traduz a interface em tempo real, sem mexer na lógica ======
 (function(){
-  var DICT = {"en": {"Trocar usuário":"Switch user","Perfil ativo":"Active profile","Vincular outra Steam":"Link another Steam","Chat":"Chat","Compartilhar":"Share","Baixar imagem":"Download image","Copiar texto":"Copy text","Fechar":"Close","Enviar":"Send","Escreva uma mensagem…":"Write a message…","Comunidade BRCS2 · ao vivo":"BRCS2 community · live","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"No messages yet — be the first to talk to the community!","ELO oculto · Nível 10":"Hidden ELO · Level 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"On the road to Challenger — your progress is secret. Keep winning.","Challenger alcançado":"Challenger reached","Você agora disputa o TOP do BRCS2":"You now compete for the BRCS2 TOP","Subiu no ranking!":"Ranking up!","Você é o TOP 1 do BRCS2 👑":"You are the BRCS2 TOP 1 👑","Compartilhar meu rank":"Share my rank","Calma! Espere um instante antes de enviar outra mensagem.":"Easy! Wait a moment before sending another message.","Não foi possível enviar a mensagem.":"Could not send the message.","Texto copiado!":"Text copied!","MD10 · Calibração":"MD10 · Calibration","As 10 partidas juntas definem seu ELO inicial.":"The 10 matches together set your starting ELO.","Remover":"Remove","Ação":"Action","Ver histórico de":"View history of","Registrar": "Log match", "Meu Perfil": "My Profile", "Histórico": "History", "Ranking": "Ranking", "Eventos": "Events", "Moderação": "Moderation", "Sair": "Log out", "Perfil": "Profile", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Matches & Ranking", "Rede BRCS2 online": "BRCS2 network online", "Partidas, ranks e": "Matches, ranks and", "níveis.": "levels.", "Operadores": "Players", "Partidas": "Matches", "Eventos ativos": "Active events", "Em revisão": "Under review", "Modo": "Mode", "Staff autorizado": "Authorized staff", "Operador ativo": "Active player", "Todas as regiões": "All regions", "Região": "Region", "Região em que você joga": "Region you play in", "Selecionar região…": "Select region…", "Selecionar…": "Select…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Set your region to join the regional ranking and compete for Challenger.", "Escolha a região em que você joga.": "Choose the region you play in.", "Challenger": "Challenger", "Nível": "Level", "Elo": "Elo", "Jogador": "Player", "Vitória %%": "Win %%", "Jogadores Ranqueados": "Ranked Players", "Partidas Aprovadas": "Approved Matches", "Em Análise": "Under Review", "Líder Atual": "Current Leader", "Nenhum jogador com partidas aprovadas neste modo ainda.": "No players with approved matches in this mode yet.", "Os melhores de cada região · Nível 10 + Top 1000": "The best of each region · Level 10 + Top 1000", "Em calibragem — MD10": "Calibrating — MD10", "Taxa Vitória": "Win Rate", "Vitórias": "Wins", "Derrotas": "Losses", "Kills Totais": "Total Kills", "Pontos Totais": "Total Points", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Points", "Estrelas MVP": "MVP Stars", "Mapa": "Map", "Resultado": "Result", "Vitória": "Win", "Derrota": "Loss", "Empate": "Draw", "Modo de Jogo": "Game Mode", "Competitivo": "Competitive", "Casual": "Casual", "Mata-Mata": "Deathmatch", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Log Match", "Print do placar final": "Final scoreboard screenshot", "Enviar para Análise": "Submit for Review", "Partida enviada! Verificando em segundo plano...": "Match submitted! Verifying in the background...", "Anexe um print do placar final da partida.": "Attach a screenshot of the final scoreboard.", "Envie o print em PNG, JPEG ou WebP.": "Upload the screenshot as PNG, JPEG or WebP.", "O print deve ter no máximo 5 MB.": "The screenshot must be at most 5 MB.", "Selecione um jogador para ver o histórico.": "Select a player to see their history.", "Nenhuma partida registrada neste modo ainda.": "No matches logged in this mode yet.", "Data": "Date", "Status / Δ Elo": "Status / Δ Elo", "🤖 ajustado": "🤖 adjusted", "Aprovar": "Approve", "Rejeitar": "Reject", "Rejeitar esta partida?": "Reject this match?", "Baixar imagem": "Download image", "Nenhuma partida aguardando análise.": "No matches awaiting review.", "Acesso restrito à equipe do BRCS2.": "Access restricted to the BRCS2 staff.", "Eventos & Campeonatos": "Events & Championships", "Copas, torneios e disputas oficiais do BRCS2": "Official BRCS2 cups, tournaments and contests", "+ Novo campeonato": "+ New championship", "Novo Campeonato": "New Championship", "Criar campeonato": "Create championship", "Cancelar": "Cancel", "Nome do campeonato": "Championship name", "Sigla / abreviação": "Acronym / abbreviation", "Descrição": "Description", "Premiação": "Prize", "Data de início": "Start date", "Fases do campeonato": "Championship stages", "Times convocados (um por linha ou separados por vírgula)": "Invited teams (one per line or comma-separated)", "Qualificatórias": "Qualifiers", "16 avos": "Round of 32", "8 avos": "Round of 16", "Quartas de Final": "Quarterfinals", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podium 🏆", "Campeão:": "Champion:", "👑 Campeão:": "👑 Champion:", "Encerrar campeonato 🏆": "End championship 🏆", "Excluir": "Delete", "Campeonato encerrado!": "Championship finished!", "Campeonato excluído.": "Championship deleted.", "Fase avançada!": "Stage advanced!", "Excluir este campeonato? Não dá pra desfazer.": "Delete this championship? This can't be undone.", "Informe o nome do campeonato.": "Enter the championship name.", "Informe pelo menos 2 times.": "Enter at least 2 teams.", "Selecione ao menos uma fase.": "Select at least one stage.", "Sem descrição.": "No description.", "Sem fases configuradas.": "No stages configured.", "← Voltar": "← Back", "Time": "Team", "Times:": "Teams:", "Fases:": "Stages:", "Início:": "Start:", "Acesso autorizado": "Authorized access", "Seu squad.": "Your squad.", "Seu legado.": "Your legacy.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Log every match, track your progress and earn your place in the BRCS2 ranking.", "Complete seu perfil": "Complete your profile", "Falta só escolher seu nick pra entrar.": "Just pick your nickname to get in.", "Seu nick": "Your nickname", "Seu nick (nome de jogador)": "Your nickname (player name)", "Código de moderador": "Moderator code", "Código de moderador (opcional)": "Moderator code (optional)", "(opcional)": "(optional)", "Somente equipe": "Staff only", "Concluir": "Finish", "Email": "Email", "Senha": "Password", "ou continue com": "or continue with", "Acesse seu perfil para registrar a próxima missão.": "Access your profile to log your next match.", "Crie seu perfil e comece sua trajetória no ranking.": "Create your profile and start your ranking journey.", "Entrar no comando": "Sign in", "Criar conta": "Create account", "Já tenho acesso": "I already have an account", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "You can play, log, compete, evolve and lead on BRCS2", "JOGAR.": "PLAY.", "REGISTRAR.": "LOG.", "COMPETIR.": "COMPETE.", "EVOLUIR.": "EVOLVE.", "LIDERAR.": "LEAD.", "VOCÊ PODE": "YOU CAN", "Carregando painel...": "Loading dashboard...", "Reivindicar Jogador Antigo": "Claim Old Player", "Jogador antigo": "Old player", "Transferir histórico pra minha conta": "Transfer history to my account", "Histórico antigo transferido com sucesso!": "Old history transferred successfully!", "Digite um nick.": "Enter a nickname.", "E-mail inválido.": "Invalid email.", "E-mail ou senha incorretos.": "Wrong email or password.", "Senha incorreta.": "Wrong password.", "Não existe conta com esse e-mail.": "No account with this email.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "This email already has an account. Try signing in instead.", "Use um nick entre 3 e 24 caracteres.": "Use a nickname between 3 and 24 characters.", "Use uma senha com pelo menos 12 caracteres.": "Use a password with at least 12 characters.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Include uppercase, lowercase letters and numbers in the password.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Too many attempts — wait a bit and try again.", "Não foi possível concluir. Tente novamente.": "Could not complete. Please try again.", "IA confirmou todas as estatísticas do print.": "AI confirmed all stats in the screenshot.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "The AI couldn't confirm the screenshot data — manual review needed.", "Sincronizado": "Synced", "Sistema": "System", "Objetivo": "Goal", "Registrar resultado": "Log a result", "Subir no ranking": "Climb the ranking", "Ver →": "View →", "Operação selecionada": "Selected mode", "Salvando…": "Saving…", "NA · América do Norte": "NA · North America", "CAM · América Central e Caribe": "CAM · Central America & Caribbean", "SA · América do Sul": "SA · South America", "EU · Europa": "EU · Europe", "CIS · Rússia e CEI": "CIS · Russia & CIS", "ME · Oriente Médio": "ME · Middle East", "AF · África": "AF · Africa", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceania"}, "es": {"Trocar usuário":"Cambiar usuario","Perfil ativo":"Perfil activo","Vincular outra Steam":"Vincular otra Steam","Chat":"Chat","Compartilhar meu rank":"Compartir mi rango","Compartilhar":"Compartir","Baixar imagem":"Descargar imagen","Copiar texto":"Copiar texto","Fechar":"Cerrar","Enviar":"Enviar","Escreva uma mensagem…":"Escribe un mensaje…","Comunidade BRCS2 · ao vivo":"Comunidad BRCS2 · en vivo","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"Aún no hay mensajes — ¡sé el primero en hablar con la comunidad!","ELO oculto · Nível 10":"ELO oculto · Nivel 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"Rumbo a Challenger — tu progreso es secreto. Sigue ganando.","Challenger alcançado":"Challenger alcanzado","Você agora disputa o TOP do BRCS2":"Ahora compites por el TOP de BRCS2","Subiu no ranking!":"¡Subiste en el ranking!","Você é o TOP 1 do BRCS2 👑":"Eres el TOP 1 de BRCS2 👑","Calma! Espere um instante antes de enviar outra mensagem.":"¡Calma! Espera un momento antes de enviar otro mensaje.","Não foi possível enviar a mensagem.":"No se pudo enviar el mensaje.","Texto copiado!":"¡Texto copiado!","MD10 · Calibração":"MD10 · Calibración","As 10 partidas juntas definem seu ELO inicial.":"Las 10 partidas juntas definen tu ELO inicial.","Remover":"Eliminar","Ação":"Acción","Ver histórico de":"Ver historial de","Registrar": "Registrar", "Meu Perfil": "Mi perfil", "Histórico": "Historial", "Ranking": "Ranking", "Eventos": "Eventos", "Moderação": "Moderación", "Sair": "Salir", "Perfil": "Perfil", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Partidas y Ranking", "Rede BRCS2 online": "Red BRCS2 en línea", "Partidas, ranks e": "Partidas, rangos y", "níveis.": "niveles.", "Operadores": "Jugadores", "Partidas": "Partidas", "Eventos ativos": "Eventos activos", "Em revisão": "En revisión", "Modo": "Modo", "Staff autorizado": "Staff autorizado", "Operador ativo": "Jugador activo", "Todas as regiões": "Todas las regiones", "Região": "Región", "Região em que você joga": "Región en la que juegas", "Selecionar região…": "Seleccionar región…", "Selecionar…": "Seleccionar…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Define tu región para entrar al ranking regional y competir por Challenger.", "Escolha a região em que você joga.": "Elige la región en la que juegas.", "Challenger": "Challenger", "Nível": "Nivel", "Elo": "Elo", "Jogador": "Jugador", "Vitória %%": "Victoria %%", "Jogadores Ranqueados": "Jugadores clasificados", "Partidas Aprovadas": "Partidas aprobadas", "Em Análise": "En análisis", "Líder Atual": "Líder actual", "Nenhum jogador com partidas aprovadas neste modo ainda.": "Aún no hay jugadores con partidas aprobadas en este modo.", "Os melhores de cada região · Nível 10 + Top 1000": "Los mejores de cada región · Nivel 10 + Top 1000", "Em calibragem — MD10": "En calibración — MD10", "Taxa Vitória": "Tasa de victorias", "Vitórias": "Victorias", "Derrotas": "Derrotas", "Kills Totais": "Kills totales", "Pontos Totais": "Puntos totales", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Puntos", "Estrelas MVP": "Estrellas MVP", "Mapa": "Mapa", "Resultado": "Resultado", "Vitória": "Victoria", "Derrota": "Derrota", "Empate": "Empate", "Modo de Jogo": "Modo de juego", "Competitivo": "Competitivo", "Casual": "Casual", "Mata-Mata": "Duelo a muerte", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Registrar partida", "Print do placar final": "Captura del marcador final", "Enviar para Análise": "Enviar a revisión", "Partida enviada! Verificando em segundo plano...": "¡Partida enviada! Verificando en segundo plano...", "Anexe um print do placar final da partida.": "Adjunta una captura del marcador final.", "Envie o print em PNG, JPEG ou WebP.": "Sube la captura en PNG, JPEG o WebP.", "O print deve ter no máximo 5 MB.": "La captura debe pesar como máximo 5 MB.", "Selecione um jogador para ver o histórico.": "Selecciona un jugador para ver su historial.", "Nenhuma partida registrada neste modo ainda.": "Aún no hay partidas registradas en este modo.", "Data": "Fecha", "Status / Δ Elo": "Estado / Δ Elo", "🤖 ajustado": "🤖 ajustado", "Aprovar": "Aprobar", "Rejeitar": "Rechazar", "Rejeitar esta partida?": "¿Rechazar esta partida?", "Baixar imagem": "Descargar imagen", "Nenhuma partida aguardando análise.": "Ninguna partida en espera de revisión.", "Acesso restrito à equipe do BRCS2.": "Acceso restringido al equipo de BRCS2.", "Eventos & Campeonatos": "Eventos y campeonatos", "Copas, torneios e disputas oficiais do BRCS2": "Copas, torneos y competiciones oficiales de BRCS2", "+ Novo campeonato": "+ Nuevo campeonato", "Novo Campeonato": "Nuevo campeonato", "Criar campeonato": "Crear campeonato", "Cancelar": "Cancelar", "Nome do campeonato": "Nombre del campeonato", "Sigla / abreviação": "Sigla / abreviatura", "Descrição": "Descripción", "Premiação": "Premio", "Data de início": "Fecha de inicio", "Fases do campeonato": "Fases del campeonato", "Times convocados (um por linha ou separados por vírgula)": "Equipos convocados (uno por línea o separados por coma)", "Qualificatórias": "Clasificatorias", "16 avos": "Dieciseisavos", "8 avos": "Octavos", "Quartas de Final": "Cuartos de final", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podio 🏆", "Campeão:": "Campeón:", "👑 Campeão:": "👑 Campeón:", "Encerrar campeonato 🏆": "Finalizar campeonato 🏆", "Excluir": "Eliminar", "Campeonato encerrado!": "¡Campeonato finalizado!", "Campeonato excluído.": "Campeonato eliminado.", "Fase avançada!": "¡Fase avanzada!", "Excluir este campeonato? Não dá pra desfazer.": "¿Eliminar este campeonato? No se puede deshacer.", "Informe o nome do campeonato.": "Indica el nombre del campeonato.", "Informe pelo menos 2 times.": "Indica al menos 2 equipos.", "Selecione ao menos uma fase.": "Selecciona al menos una fase.", "Sem descrição.": "Sin descripción.", "Sem fases configuradas.": "Sin fases configuradas.", "← Voltar": "← Volver", "Time": "Equipo", "Times:": "Equipos:", "Fases:": "Fases:", "Início:": "Inicio:", "Acesso autorizado": "Acceso autorizado", "Seu squad.": "Tu equipo.", "Seu legado.": "Tu legado.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Registra cada partida, sigue tu evolución y conquista tu lugar en el ranking BRCS2.", "Complete seu perfil": "Completa tu perfil", "Falta só escolher seu nick pra entrar.": "Solo falta elegir tu nick para entrar.", "Seu nick": "Tu nick", "Seu nick (nome de jogador)": "Tu nick (nombre de jugador)", "Código de moderador": "Código de moderador", "Código de moderador (opcional)": "Código de moderador (opcional)", "(opcional)": "(opcional)", "Somente equipe": "Solo equipo", "Concluir": "Finalizar", "Email": "Correo", "Senha": "Contraseña", "ou continue com": "o continúa con", "Acesse seu perfil para registrar a próxima missão.": "Accede a tu perfil para registrar tu próxima partida.", "Crie seu perfil e comece sua trajetória no ranking.": "Crea tu perfil y empieza tu trayectoria en el ranking.", "Entrar no comando": "Iniciar sesión", "Criar conta": "Crear cuenta", "Já tenho acesso": "Ya tengo cuenta", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "Puedes jugar, registrar, competir, evolucionar y liderar en BRCS2", "JOGAR.": "JUGAR.", "REGISTRAR.": "REGISTRAR.", "COMPETIR.": "COMPETIR.", "EVOLUIR.": "EVOLUCIONAR.", "LIDERAR.": "LIDERAR.", "VOCÊ PODE": "PUEDES", "Carregando painel...": "Cargando panel...", "Reivindicar Jogador Antigo": "Reclamar jugador antiguo", "Jogador antigo": "Jugador antiguo", "Transferir histórico pra minha conta": "Transferir historial a mi cuenta", "Histórico antigo transferido com sucesso!": "¡Historial antiguo transferido con éxito!", "Digite um nick.": "Escribe un nick.", "E-mail inválido.": "Correo inválido.", "E-mail ou senha incorretos.": "Correo o contraseña incorrectos.", "Senha incorreta.": "Contraseña incorrecta.", "Não existe conta com esse e-mail.": "No existe una cuenta con este correo.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "Este correo ya tiene una cuenta. Intenta iniciar sesión.", "Use um nick entre 3 e 24 caracteres.": "Usa un nick de entre 3 y 24 caracteres.", "Use uma senha com pelo menos 12 caracteres.": "Usa una contraseña de al menos 12 caracteres.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Incluye mayúsculas, minúsculas y números en la contraseña.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Demasiados intentos seguidos — espera un poco e inténtalo de nuevo.", "Não foi possível concluir. Tente novamente.": "No se pudo completar. Inténtalo de nuevo.", "IA confirmou todas as estatísticas do print.": "La IA confirmó todas las estadísticas de la captura.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "La IA no pudo confirmar los datos de la captura — se requiere revisión manual.", "Sincronizado": "Sincronizado", "Sistema": "Sistema", "Objetivo": "Objetivo", "Registrar resultado": "Registrar resultado", "Subir no ranking": "Subir en el ranking", "Ver →": "Ver →", "Operação selecionada": "Modo seleccionado", "Salvando…": "Guardando…", "NA · América do Norte": "NA · Norteamérica", "CAM · América Central e Caribe": "CAM · Centroamérica y Caribe", "SA · América do Sul": "SA · Sudamérica", "EU · Europa": "EU · Europa", "CIS · Rússia e CEI": "CIS · Rusia y CEI", "ME · Oriente Médio": "ME · Oriente Medio", "AF · África": "AF · África", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceanía"}};
+  var DICT = {"en": {"Trocar usuário":"Switch user","Perfil ativo":"Active profile","Vincular outra Steam":"Link another Steam","Chat":"Chat","Compartilhar":"Share","Baixar imagem":"Download image","Copiar texto":"Copy text","Fechar":"Close","Enviar":"Send","Escreva uma mensagem…":"Write a message…","Comunidade BRCS2 · ao vivo":"BRCS2 community · live","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"No messages yet — be the first to talk to the community!","ELO oculto · Nível 10":"Hidden ELO · Level 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"On the road to Challenger — your progress is secret. Keep winning.","Challenger alcançado":"Challenger reached","Você agora disputa o TOP do BRCS2":"You now compete for the BRCS2 TOP","Subiu no ranking!":"Ranking up!","Você é o TOP 1 do BRCS2 👑":"You are the BRCS2 TOP 1 👑","Compartilhar meu rank":"Share my rank","Calma! Espere um instante antes de enviar outra mensagem.":"Easy! Wait a moment before sending another message.","Não foi possível enviar a mensagem.":"Could not send the message.","Texto copiado!":"Text copied!","MD5 · Calibração":"MD5 · Calibration","As 5 partidas juntas definem seu ELO inicial.":"The 5 matches together set your starting ELO.","Remover":"Remove","Ação":"Action","Ver histórico de":"View history of","Registrar": "Log match", "Meu Perfil": "My Profile", "Histórico": "History", "Ranking": "Ranking", "Eventos": "Events", "Moderação": "Moderation", "Sair": "Log out", "Perfil": "Profile", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Matches & Ranking", "Rede BRCS2 online": "BRCS2 network online", "Partidas, ranks e": "Matches, ranks and", "níveis.": "levels.", "Operadores": "Players", "Partidas": "Matches", "Eventos ativos": "Active events", "Em revisão": "Under review", "Modo": "Mode", "Staff autorizado": "Authorized staff", "Operador ativo": "Active player", "Todas as regiões": "All regions", "Região": "Region", "Região em que você joga": "Region you play in", "Selecionar região…": "Select region…", "Selecionar…": "Select…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Set your region to join the regional ranking and compete for Challenger.", "Escolha a região em que você joga.": "Choose the region you play in.", "Challenger": "Challenger", "Nível": "Level", "Elo": "Elo", "Jogador": "Player", "Vitória %%": "Win %%", "Jogadores Ranqueados": "Ranked Players", "Partidas Aprovadas": "Approved Matches", "Em Análise": "Under Review", "Líder Atual": "Current Leader", "Nenhum jogador com partidas aprovadas neste modo ainda.": "No players with approved matches in this mode yet.", "Os melhores de cada região · Nível 10 + Top 1000": "The best of each region · Level 10 + Top 1000", "Em calibragem — MD5": "Calibrating — MD5", "Taxa Vitória": "Win Rate", "Vitórias": "Wins", "Derrotas": "Losses", "Kills Totais": "Total Kills", "Pontos Totais": "Total Points", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Points", "Estrelas MVP": "MVP Stars", "Mapa": "Map", "Resultado": "Result", "Vitória": "Win", "Derrota": "Loss", "Empate": "Draw", "Modo de Jogo": "Game Mode", "Competitivo": "Competitive", "Casual": "Casual", "Mata-Mata": "Deathmatch", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Log Match", "Print do placar final": "Final scoreboard screenshot", "Enviar para Análise": "Submit for Review", "Partida enviada! Verificando em segundo plano...": "Match submitted! Verifying in the background...", "Anexe um print do placar final da partida.": "Attach a screenshot of the final scoreboard.", "Envie o print em PNG, JPEG ou WebP.": "Upload the screenshot as PNG, JPEG or WebP.", "O print deve ter no máximo 5 MB.": "The screenshot must be at most 5 MB.", "Selecione um jogador para ver o histórico.": "Select a player to see their history.", "Nenhuma partida registrada neste modo ainda.": "No matches logged in this mode yet.", "Data": "Date", "Status / Δ Elo": "Status / Δ Elo", "🤖 ajustado": "🤖 adjusted", "Aprovar": "Approve", "Rejeitar": "Reject", "Rejeitar esta partida?": "Reject this match?", "Baixar imagem": "Download image", "Nenhuma partida aguardando análise.": "No matches awaiting review.", "Acesso restrito à equipe do BRCS2.": "Access restricted to the BRCS2 staff.", "Eventos & Campeonatos": "Events & Championships", "Copas, torneios e disputas oficiais do BRCS2": "Official BRCS2 cups, tournaments and contests", "+ Novo campeonato": "+ New championship", "Novo Campeonato": "New Championship", "Criar campeonato": "Create championship", "Cancelar": "Cancel", "Nome do campeonato": "Championship name", "Sigla / abreviação": "Acronym / abbreviation", "Descrição": "Description", "Premiação": "Prize", "Data de início": "Start date", "Fases do campeonato": "Championship stages", "Times convocados (um por linha ou separados por vírgula)": "Invited teams (one per line or comma-separated)", "Qualificatórias": "Qualifiers", "16 avos": "Round of 32", "8 avos": "Round of 16", "Quartas de Final": "Quarterfinals", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podium 🏆", "Campeão:": "Champion:", "👑 Campeão:": "👑 Champion:", "Encerrar campeonato 🏆": "End championship 🏆", "Excluir": "Delete", "Campeonato encerrado!": "Championship finished!", "Campeonato excluído.": "Championship deleted.", "Fase avançada!": "Stage advanced!", "Excluir este campeonato? Não dá pra desfazer.": "Delete this championship? This can't be undone.", "Informe o nome do campeonato.": "Enter the championship name.", "Informe pelo menos 2 times.": "Enter at least 2 teams.", "Selecione ao menos uma fase.": "Select at least one stage.", "Sem descrição.": "No description.", "Sem fases configuradas.": "No stages configured.", "← Voltar": "← Back", "Time": "Team", "Times:": "Teams:", "Fases:": "Stages:", "Início:": "Start:", "Acesso autorizado": "Authorized access", "Seu squad.": "Your squad.", "Seu legado.": "Your legacy.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Log every match, track your progress and earn your place in the BRCS2 ranking.", "Complete seu perfil": "Complete your profile", "Falta só escolher seu nick pra entrar.": "Just pick your nickname to get in.", "Seu nick": "Your nickname", "Seu nick (nome de jogador)": "Your nickname (player name)", "Código de moderador": "Moderator code", "Código de moderador (opcional)": "Moderator code (optional)", "(opcional)": "(optional)", "Somente equipe": "Staff only", "Concluir": "Finish", "Email": "Email", "Senha": "Password", "ou continue com": "or continue with", "Acesse seu perfil para registrar a próxima missão.": "Access your profile to log your next match.", "Crie seu perfil e comece sua trajetória no ranking.": "Create your profile and start your ranking journey.", "Entrar no comando": "Sign in", "Criar conta": "Create account", "Já tenho acesso": "I already have an account", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "You can play, log, compete, evolve and lead on BRCS2", "JOGAR.": "PLAY.", "REGISTRAR.": "LOG.", "COMPETIR.": "COMPETE.", "EVOLUIR.": "EVOLVE.", "LIDERAR.": "LEAD.", "VOCÊ PODE": "YOU CAN", "Carregando painel...": "Loading dashboard...", "Reivindicar Jogador Antigo": "Claim Old Player", "Jogador antigo": "Old player", "Transferir histórico pra minha conta": "Transfer history to my account", "Histórico antigo transferido com sucesso!": "Old history transferred successfully!", "Digite um nick.": "Enter a nickname.", "E-mail inválido.": "Invalid email.", "E-mail ou senha incorretos.": "Wrong email or password.", "Senha incorreta.": "Wrong password.", "Não existe conta com esse e-mail.": "No account with this email.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "This email already has an account. Try signing in instead.", "Use um nick entre 3 e 24 caracteres.": "Use a nickname between 3 and 24 characters.", "Use uma senha com pelo menos 12 caracteres.": "Use a password with at least 12 characters.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Include uppercase, lowercase letters and numbers in the password.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Too many attempts — wait a bit and try again.", "Não foi possível concluir. Tente novamente.": "Could not complete. Please try again.", "IA confirmou todas as estatísticas do print.": "AI confirmed all stats in the screenshot.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "The AI couldn't confirm the screenshot data — manual review needed.", "Sincronizado": "Synced", "Sistema": "System", "Objetivo": "Goal", "Registrar resultado": "Log a result", "Subir no ranking": "Climb the ranking", "Ver →": "View →", "Operação selecionada": "Selected mode", "Salvando…": "Saving…", "NA · América do Norte": "NA · North America", "CAM · América Central e Caribe": "CAM · Central America & Caribbean", "SA · América do Sul": "SA · South America", "EU · Europa": "EU · Europe", "CIS · Rússia e CEI": "CIS · Russia & CIS", "ME · Oriente Médio": "ME · Middle East", "AF · África": "AF · Africa", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceania"}, "es": {"Trocar usuário":"Cambiar usuario","Perfil ativo":"Perfil activo","Vincular outra Steam":"Vincular otra Steam","Chat":"Chat","Compartilhar meu rank":"Compartir mi rango","Compartilhar":"Compartir","Baixar imagem":"Descargar imagen","Copiar texto":"Copiar texto","Fechar":"Cerrar","Enviar":"Enviar","Escreva uma mensagem…":"Escribe un mensaje…","Comunidade BRCS2 · ao vivo":"Comunidad BRCS2 · en vivo","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"Aún no hay mensajes — ¡sé el primero en hablar con la comunidad!","ELO oculto · Nível 10":"ELO oculto · Nivel 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"Rumbo a Challenger — tu progreso es secreto. Sigue ganando.","Challenger alcançado":"Challenger alcanzado","Você agora disputa o TOP do BRCS2":"Ahora compites por el TOP de BRCS2","Subiu no ranking!":"¡Subiste en el ranking!","Você é o TOP 1 do BRCS2 👑":"Eres el TOP 1 de BRCS2 👑","Calma! Espere um instante antes de enviar outra mensagem.":"¡Calma! Espera un momento antes de enviar otro mensaje.","Não foi possível enviar a mensagem.":"No se pudo enviar el mensaje.","Texto copiado!":"¡Texto copiado!","MD5 · Calibração":"MD5 · Calibración","As 5 partidas juntas definem seu ELO inicial.":"Las 5 partidas juntas definen tu ELO inicial.","Remover":"Eliminar","Ação":"Acción","Ver histórico de":"Ver historial de","Registrar": "Registrar", "Meu Perfil": "Mi perfil", "Histórico": "Historial", "Ranking": "Ranking", "Eventos": "Eventos", "Moderação": "Moderación", "Sair": "Salir", "Perfil": "Perfil", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Partidas y Ranking", "Rede BRCS2 online": "Red BRCS2 en línea", "Partidas, ranks e": "Partidas, rangos y", "níveis.": "niveles.", "Operadores": "Jugadores", "Partidas": "Partidas", "Eventos ativos": "Eventos activos", "Em revisão": "En revisión", "Modo": "Modo", "Staff autorizado": "Staff autorizado", "Operador ativo": "Jugador activo", "Todas as regiões": "Todas las regiones", "Região": "Región", "Região em que você joga": "Región en la que juegas", "Selecionar região…": "Seleccionar región…", "Selecionar…": "Seleccionar…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Define tu región para entrar al ranking regional y competir por Challenger.", "Escolha a região em que você joga.": "Elige la región en la que juegas.", "Challenger": "Challenger", "Nível": "Nivel", "Elo": "Elo", "Jogador": "Jugador", "Vitória %%": "Victoria %%", "Jogadores Ranqueados": "Jugadores clasificados", "Partidas Aprovadas": "Partidas aprobadas", "Em Análise": "En análisis", "Líder Atual": "Líder actual", "Nenhum jogador com partidas aprovadas neste modo ainda.": "Aún no hay jugadores con partidas aprobadas en este modo.", "Os melhores de cada região · Nível 10 + Top 1000": "Los mejores de cada región · Nivel 10 + Top 1000", "Em calibragem — MD5": "En calibración — MD5", "Taxa Vitória": "Tasa de victorias", "Vitórias": "Victorias", "Derrotas": "Derrotas", "Kills Totais": "Kills totales", "Pontos Totais": "Puntos totales", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Puntos", "Estrelas MVP": "Estrellas MVP", "Mapa": "Mapa", "Resultado": "Resultado", "Vitória": "Victoria", "Derrota": "Derrota", "Empate": "Empate", "Modo de Jogo": "Modo de juego", "Competitivo": "Competitivo", "Casual": "Casual", "Mata-Mata": "Duelo a muerte", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Registrar partida", "Print do placar final": "Captura del marcador final", "Enviar para Análise": "Enviar a revisión", "Partida enviada! Verificando em segundo plano...": "¡Partida enviada! Verificando en segundo plano...", "Anexe um print do placar final da partida.": "Adjunta una captura del marcador final.", "Envie o print em PNG, JPEG ou WebP.": "Sube la captura en PNG, JPEG o WebP.", "O print deve ter no máximo 5 MB.": "La captura debe pesar como máximo 5 MB.", "Selecione um jogador para ver o histórico.": "Selecciona un jugador para ver su historial.", "Nenhuma partida registrada neste modo ainda.": "Aún no hay partidas registradas en este modo.", "Data": "Fecha", "Status / Δ Elo": "Estado / Δ Elo", "🤖 ajustado": "🤖 ajustado", "Aprovar": "Aprobar", "Rejeitar": "Rechazar", "Rejeitar esta partida?": "¿Rechazar esta partida?", "Baixar imagem": "Descargar imagen", "Nenhuma partida aguardando análise.": "Ninguna partida en espera de revisión.", "Acesso restrito à equipe do BRCS2.": "Acceso restringido al equipo de BRCS2.", "Eventos & Campeonatos": "Eventos y campeonatos", "Copas, torneios e disputas oficiais do BRCS2": "Copas, torneos y competiciones oficiales de BRCS2", "+ Novo campeonato": "+ Nuevo campeonato", "Novo Campeonato": "Nuevo campeonato", "Criar campeonato": "Crear campeonato", "Cancelar": "Cancelar", "Nome do campeonato": "Nombre del campeonato", "Sigla / abreviação": "Sigla / abreviatura", "Descrição": "Descripción", "Premiação": "Premio", "Data de início": "Fecha de inicio", "Fases do campeonato": "Fases del campeonato", "Times convocados (um por linha ou separados por vírgula)": "Equipos convocados (uno por línea o separados por coma)", "Qualificatórias": "Clasificatorias", "16 avos": "Dieciseisavos", "8 avos": "Octavos", "Quartas de Final": "Cuartos de final", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podio 🏆", "Campeão:": "Campeón:", "👑 Campeão:": "👑 Campeón:", "Encerrar campeonato 🏆": "Finalizar campeonato 🏆", "Excluir": "Eliminar", "Campeonato encerrado!": "¡Campeonato finalizado!", "Campeonato excluído.": "Campeonato eliminado.", "Fase avançada!": "¡Fase avanzada!", "Excluir este campeonato? Não dá pra desfazer.": "¿Eliminar este campeonato? No se puede deshacer.", "Informe o nome do campeonato.": "Indica el nombre del campeonato.", "Informe pelo menos 2 times.": "Indica al menos 2 equipos.", "Selecione ao menos uma fase.": "Selecciona al menos una fase.", "Sem descrição.": "Sin descripción.", "Sem fases configuradas.": "Sin fases configuradas.", "← Voltar": "← Volver", "Time": "Equipo", "Times:": "Equipos:", "Fases:": "Fases:", "Início:": "Inicio:", "Acesso autorizado": "Acceso autorizado", "Seu squad.": "Tu equipo.", "Seu legado.": "Tu legado.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Registra cada partida, sigue tu evolución y conquista tu lugar en el ranking BRCS2.", "Complete seu perfil": "Completa tu perfil", "Falta só escolher seu nick pra entrar.": "Solo falta elegir tu nick para entrar.", "Seu nick": "Tu nick", "Seu nick (nome de jogador)": "Tu nick (nombre de jugador)", "Código de moderador": "Código de moderador", "Código de moderador (opcional)": "Código de moderador (opcional)", "(opcional)": "(opcional)", "Somente equipe": "Solo equipo", "Concluir": "Finalizar", "Email": "Correo", "Senha": "Contraseña", "ou continue com": "o continúa con", "Acesse seu perfil para registrar a próxima missão.": "Accede a tu perfil para registrar tu próxima partida.", "Crie seu perfil e comece sua trajetória no ranking.": "Crea tu perfil y empieza tu trayectoria en el ranking.", "Entrar no comando": "Iniciar sesión", "Criar conta": "Crear cuenta", "Já tenho acesso": "Ya tengo cuenta", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "Puedes jugar, registrar, competir, evolucionar y liderar en BRCS2", "JOGAR.": "JUGAR.", "REGISTRAR.": "REGISTRAR.", "COMPETIR.": "COMPETIR.", "EVOLUIR.": "EVOLUCIONAR.", "LIDERAR.": "LIDERAR.", "VOCÊ PODE": "PUEDES", "Carregando painel...": "Cargando panel...", "Reivindicar Jogador Antigo": "Reclamar jugador antiguo", "Jogador antigo": "Jugador antiguo", "Transferir histórico pra minha conta": "Transferir historial a mi cuenta", "Histórico antigo transferido com sucesso!": "¡Historial antiguo transferido con éxito!", "Digite um nick.": "Escribe un nick.", "E-mail inválido.": "Correo inválido.", "E-mail ou senha incorretos.": "Correo o contraseña incorrectos.", "Senha incorreta.": "Contraseña incorrecta.", "Não existe conta com esse e-mail.": "No existe una cuenta con este correo.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "Este correo ya tiene una cuenta. Intenta iniciar sesión.", "Use um nick entre 3 e 24 caracteres.": "Usa un nick de entre 3 y 24 caracteres.", "Use uma senha com pelo menos 12 caracteres.": "Usa una contraseña de al menos 12 caracteres.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Incluye mayúsculas, minúsculas y números en la contraseña.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Demasiados intentos seguidos — espera un poco e inténtalo de nuevo.", "Não foi possível concluir. Tente novamente.": "No se pudo completar. Inténtalo de nuevo.", "IA confirmou todas as estatísticas do print.": "La IA confirmó todas las estadísticas de la captura.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "La IA no pudo confirmar los datos de la captura — se requiere revisión manual.", "Sincronizado": "Sincronizado", "Sistema": "Sistema", "Objetivo": "Objetivo", "Registrar resultado": "Registrar resultado", "Subir no ranking": "Subir en el ranking", "Ver →": "Ver →", "Operação selecionada": "Modo seleccionado", "Salvando…": "Guardando…", "NA · América do Norte": "NA · Norteamérica", "CAM · América Central e Caribe": "CAM · Centroamérica y Caribe", "SA · América do Sul": "SA · Sudamérica", "EU · Europa": "EU · Europa", "CIS · Rússia e CEI": "CIS · Rusia y CEI", "ME · Oriente Médio": "ME · Oriente Medio", "AF · África": "AF · África", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceanía"}};
   var PATTERNS = {
     en: [[/^(\d+) partidas? para revelar seu nível$/,function(m,n){return n+(n==='1'?' match':' matches')+' to reveal your level';}],[/^Nível (\d+)$/,'Level $1'],[/^(\d+) ELO · Nível (\d+)$/,'$1 ELO · Level $2'],[/^(\d+) de 10 partidas aprovadas$/,'$1 of 10 approved matches'],[/^Calibrando \((\d+)\/10\)$/,'Calibrating ($1/10)'],[/^(\d+)% até (.+)$/,function(m,a,b,t){return a+'% to '+t(b);}],[/^Região atualizada: (.+)$/,'Region updated: $1'],[/^Challenger · Top (\d+) (.*)$/,'Challenger · Top $1 $2'],[/^(\d+) ativo\(s\)$/,'$1 active']],
     es: [[/^(\d+) partidas? para revelar seu nível$/,function(m,n){return n+(n==='1'?' partida':' partidas')+' para revelar tu nivel';}],[/^Nível (\d+)$/,'Nivel $1'],[/^(\d+) ELO · Nível (\d+)$/,'$1 ELO · Nivel $2'],[/^(\d+) de 10 partidas aprovadas$/,'$1 de 10 partidas aprobadas'],[/^Calibrando \((\d+)\/10\)$/,'Calibrando ($1/10)'],[/^(\d+)% até (.+)$/,function(m,a,b,t){return a+'% hasta '+t(b);}],[/^Região atualizada: (.+)$/,'Región actualizada: $1'],[/^Challenger · Top (\d+) (.*)$/,'Challenger · Top $1 $2'],[/^(\d+) ativo\(s\)$/,'$1 activos']]
@@ -8697,6 +8704,254 @@ init();
   }
   wrap('renderTab');
   wrap('render');
+})();
+</script>
+
+<!-- ===================== BRCS2 · SEASON + AMIGOS + NOTIFICAÇÕES + STAFF ===================== -->
+<style>
+.season-banner{position:relative;overflow:hidden;margin:0 0 18px;padding:26px 20px 24px;text-align:center;border-radius:14px;border:2px solid rgba(var(--accent-rgb),.75);background:radial-gradient(ellipse at 50% 0%,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.12) 55%,rgba(10,10,16,.95) 100%);box-shadow:0 0 0 1px rgba(255,255,255,.06) inset,0 0 46px rgba(var(--accent-rgb),.55),0 10px 40px rgba(0,0,0,.5)}
+.season-banner::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(255,255,255,.035) 22px 24px);pointer-events:none}
+.season-banner::after{content:"";position:absolute;top:0;left:-40%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);animation:sbShine 4.2s ease-in-out infinite;pointer-events:none}
+@keyframes sbShine{0%{left:-45%}60%,100%{left:120%}}
+.sb-kicker{position:relative;font:700 12px 'IBM Plex Mono',monospace;letter-spacing:.5em;text-transform:uppercase;color:#fff;opacity:.85}
+.sb-title{position:relative;margin:4px 0 0;font:700 clamp(44px,10vw,110px)/1 'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(var(--accent-rgb),.95),0 0 46px rgba(var(--accent-rgb),.8),0 4px 0 rgba(0,0,0,.45);animation:sbPulse 2.6s ease-in-out infinite}
+.sb-title b{color:#fff;background:linear-gradient(180deg,#fff,#ffb3b5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 12px rgba(var(--accent-rgb),.9))}
+@keyframes sbPulse{0%,100%{text-shadow:0 0 18px rgba(var(--accent-rgb),.9),0 0 46px rgba(var(--accent-rgb),.7),0 4px 0 rgba(0,0,0,.45)}50%{text-shadow:0 0 30px rgba(var(--accent-rgb),1),0 0 80px rgba(var(--accent-rgb),.95),0 4px 0 rgba(0,0,0,.45)}}
+.sb-name{position:relative;margin-top:6px;font:700 clamp(18px,3.6vw,34px)/1.1 'Rajdhani',sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#fff}
+.sb-name::before,.sb-name::after{content:"";display:inline-block;vertical-align:middle;width:clamp(24px,8vw,90px);height:2px;margin:0 14px;background:linear-gradient(90deg,transparent,#fff)}
+.sb-name::after{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.season-banner::after,.sb-title{animation:none}}
+.soc-act{flex:1 1 100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.soc-act button{font-size:12px}
+.soc-tag{font-size:11px;color:#3ddc84;border:1px solid currentColor;border-radius:999px;padding:3px 10px}
+.soc-tag.wait{color:var(--muted)}
+.soc-list{display:grid;gap:10px}
+.soc-item{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.soc-item.unread{border-color:rgba(var(--accent-rgb),.7);box-shadow:0 0 0 1px rgba(var(--accent-rgb),.25) inset}
+.soc-item .soc-t{flex:1 1 180px;min-width:150px}.soc-item .soc-t small{display:block;color:var(--muted);margin-top:3px}
+.soc-item .soc-b{display:flex;gap:8px}
+.sa-grid{display:grid;grid-template-columns:110px 1fr;gap:12px;max-width:560px}
+.sa-hist{margin-top:14px;font-size:12.5px;color:var(--muted)}
+</style>
+<script>
+/* ===== SEASON ===== */
+var SEASON = { num: 1, name: 'Inaugural', startedAt: 0, history: [] };
+var seasonUnsub = null, seasonLoaded = false;
+function brcsIsStaff(){ return !!(userProfile && userProfile.role === 'moderator'); }
+var _realSet = { pn: -1, un: -1, set: null };
+function brcsRealIds(){
+  var ps = Array.isArray(players) ? players : [], us = Array.isArray(users) ? users : [];
+  if(_realSet.pn !== ps.length || _realSet.un !== us.length || !_realSet.set){
+    var uids = new Set(us.filter(function(u){ return u && u.uid; }).map(function(u){ return u.uid; })), s = new Set();
+    ps.forEach(function(p){ if(p && (p.ownerUid || uids.has(p.id) || /^steam:\d{17}$/.test(String(p.id)))) s.add(p.id); });
+    _realSet = { pn: ps.length, un: us.length, set: s };
+  }
+  return _realSet.set;
+}
+// Season: só jogadores REAIS começam do zero (MD5 de novo). Fictícios (criados sem conta) nunca são resetados.
+function brcsSeasonFilter(playerId, list){
+  if(!SEASON.startedAt || !brcsRealIds().has(playerId)) return list;
+  return list.filter(function(m){ return (m.createdAt || 0) >= SEASON.startedAt; });
+}
+function seasonBannerHTML(){
+  var esc = escapeUntrustedText;
+  return '<div class="season-banner" id="seasonBanner" role="banner" aria-label="Season atual"><div class="sb-kicker">Temporada atual</div>' +
+    '<div class="sb-title">Season <b>' + esc(SEASON.num) + '</b></div>' +
+    (SEASON.name ? '<div class="sb-name">' + esc(SEASON.name) + '</div>' : '') + '</div>';
+}
+function seasonWatch(){
+  if(!db || seasonUnsub) return;
+  seasonUnsub = db.collection('brcsgo').doc('season:current').onSnapshot(function(snap){
+    var d = snap.exists ? snap.data() : {}, prev = JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt]);
+    SEASON = { num: Number(d.num) || 1, name: String(d.name == null ? (snap.exists ? '' : 'Inaugural') : d.name), startedAt: Number(d.startedAt) || 0, history: Array.isArray(d.history) ? d.history : [] };
+    var changed = prev !== JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt]);
+    if(seasonLoaded && changed && userProfile){ try{ render(); }catch(e){ console.error(e); } }
+    else if(!seasonLoaded && userProfile){ try{ render(); }catch(e){} }
+    seasonLoaded = true;
+  }, function(e){ seasonUnsub = null; console.warn('Season: sem acesso agora', e && e.code); });
+}
+async function seasonApply(num, name, reset){
+  if(!brcsIsStaff()) throw new Error('Somente staff.');
+  num = Math.max(1, Math.floor(Number(num) || 1)); name = String(name || '').trim().slice(0, 40);
+  var data = { num: num, name: name, startedAt: reset ? Date.now() : (SEASON.startedAt || 0), updatedAt: Date.now(), updatedBy: authUser.uid };
+  if(reset) data.history = firebase.firestore.FieldValue.arrayUnion({ num: SEASON.num, name: SEASON.name || '', endedAt: Date.now(), by: userProfile.playerName || '' });
+  await db.collection('brcsgo').doc('season:current').set(data, { merge: true });
+}
+function seasonAdminHTML(){
+  if(!brcsIsStaff()) return '';
+  var esc = escapeUntrustedText;
+  var hist = (SEASON.history || []).slice(-6).reverse().map(function(h){ return 'Season ' + esc(h.num) + (h.name ? ' — ' + esc(h.name) : '') + ' · encerrada em ' + new Date(h.endedAt).toLocaleDateString('pt-BR'); }).join('<br>');
+  return '<div class="panel" id="seasonAdmin"><h2>👑 Season <span class="sub">somente staff</span></h2>' +
+    '<p class="empty-note">Agora: <b>Season ' + esc(SEASON.num) + '</b>' + (SEASON.name ? ' — ' + esc(SEASON.name) : '') + (SEASON.startedAt ? ' · iniciada em ' + new Date(SEASON.startedAt).toLocaleString('pt-BR') : '') + '</p>' +
+    '<div class="sa-grid"><div class="field"><label for="saNum">Número</label><input id="saNum" type="number" min="1" step="1" value="' + esc(SEASON.num) + '"></div>' +
+    '<div class="field"><label for="saName">Nome da season</label><input id="saName" maxlength="40" placeholder="Ex.: Origins" value="' + esc(SEASON.name) + '"></div></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="secondary" id="saSave" type="button">Salvar número/nome (sem resetar)</button>' +
+    '<button class="danger" id="saReset" type="button">Iniciar nova season e resetar níveis</button></div>' +
+    '<small style="display:block;margin-top:10px;color:var(--muted)">O reset zera nível/ELO e estatísticas dos jogadores <b>reais</b> — eles refazem a MD5. Jogadores fictícios não são afetados e nenhuma partida é apagada do histórico.</small>' +
+    (hist ? '<div class="sa-hist">' + hist + '</div>' : '') + '</div>';
+}
+(function(){
+  var oh = window.configHTML, oa = window.attachConfigEvents;
+  window.configHTML = function(){ return (oh ? oh() : '') + seasonAdminHTML(); };
+  window.attachConfigEvents = function(){
+    if(oa) oa();
+    var s = document.getElementById('saSave'), r = document.getElementById('saReset');
+    var val = function(){ return [document.getElementById('saNum').value, document.getElementById('saName').value]; };
+    if(s) s.addEventListener('click', async function(){
+      var v = val(); try{ await seasonApply(v[0], v[1], false); showToast('Season atualizada.'); }catch(e){ showToast('Não foi possível salvar: ' + (e && e.message || e)); }
+    });
+    if(r) r.addEventListener('click', async function(){
+      var v = val(), n = Math.max(1, Math.floor(Number(v[0]) || 1)); if(n === SEASON.num) n++;
+      if(!confirm('Iniciar a Season ' + n + (v[1] ? ' — ' + v[1] : '') + '?\n\nTODOS os jogadores reais voltam ao início (MD5 de novo). Fictícios não mudam. Isso afeta todos os usuários.')) return;
+      try{ await seasonApply(n, v[1], true); showToast('Nova season iniciada: níveis dos jogadores reais resetados.'); }catch(e){ showToast('Não foi possível resetar: ' + (e && e.message || e)); }
+    });
+  };
+})();
+
+/* ===== SOCIAL: amigos + notificações (doc brcsgo/social:{uid}) ===== */
+var SOC = { uid: null, unsub: null, d: { fr: {}, out: {}, nt: {} }, applied: {} };
+function socRef(uid){ return db.collection('brcsgo').doc('social:' + uid); }
+function socFV(){ return firebase.firestore.FieldValue; }
+function socMe(){ return { uid: authUser && authUser.uid, name: (userProfile && userProfile.playerName) || 'Jogador' }; }
+function socUnread(){ return Object.keys(SOC.d.nt || {}).filter(function(k){ return SOC.d.nt[k] && !SOC.d.nt[k].read; }).length; }
+function socPillHTML(){ var n = socUnread(); return '<span class="pill soc-pill" ' + (n > 0 ? '' : 'hidden') + '>' + (n > 0 ? n : '') + '</span>'; }
+function socWatch(){
+  if(!db || !authUser || SOC.unsub) return;
+  SOC.uid = authUser.uid;
+  SOC.unsub = socRef(authUser.uid).onSnapshot(function(snap){
+    var d = snap.exists ? snap.data() : {};
+    SOC.d = { fr: d.fr || {}, out: d.out || {}, nt: d.nt || {} };
+    document.querySelectorAll('.soc-pill').forEach(function(p){ var n = socUnread(); p.hidden = !(n > 0); p.textContent = n > 0 ? n : ''; });
+    var needRefresh = false;
+    Object.keys(SOC.d.nt).forEach(function(k){ var n = SOC.d.nt[k]; if(n && /^staff_/.test(n.type || '') && !SOC.applied[k]){ SOC.applied[k] = 1; if(!n.read) needRefresh = true; } });
+    if(needRefresh) socRefreshRole();
+    var el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+    if(!typing && (activeTab === 'amigos' || activeTab === 'notificacoes' || (activeTab === 'ranking' && typeof rankView !== 'undefined' && rankView === 'dir'))){ try{ renderTab(); }catch(e){} }
+  }, function(e){ SOC.unsub = null; console.warn('Social: sem acesso', e && e.code); });
+}
+function socStop(){ if(SOC.unsub){ SOC.unsub(); SOC.unsub = null; } SOC.d = { fr: {}, out: {}, nt: {} }; SOC.applied = {}; }
+async function socRefreshRole(){
+  try{
+    var fresh = await loadShared('brcsgo:users'); if(!Array.isArray(fresh)) return;
+    var me = fresh.find(function(u){ return u && u.uid === authUser.uid; });
+    if(me && userProfile && me.role !== userProfile.role){ users = fresh; userProfile.role = me.role; render(); showToast(me.role === 'moderator' ? 'Você agora é STAFF.' : 'Seu cargo de staff foi removido.'); }
+  }catch(e){}
+}
+async function socSend(uid, name){
+  var me = socMe(); if(!uid || uid === me.uid || SOC.d.fr[uid]) return;
+  if(SOC.d.nt['fr_' + uid] && SOC.d.nt['fr_' + uid].type === 'friend_req') return socAccept(uid, name);   // ele já tinha me adicionado
+  if(SOC.d.out[uid]) return;
+  var now = Date.now();
+  await socRef(uid).set({ nt: { ['fr_' + me.uid]: { type: 'friend_req', from: me.uid, name: me.name, at: now, read: false } } }, { merge: true });
+  await socRef(me.uid).set({ out: { [uid]: { name: name || '', at: now } } }, { merge: true });
+  showToast('Pedido de amizade enviado para ' + name + '.');
+}
+async function socAccept(uid, name){
+  var me = socMe(), now = Date.now(), FV = socFV();
+  await socRef(me.uid).set({ fr: { [uid]: { name: name || '', at: now } }, nt: { ['fr_' + uid]: FV.delete() }, out: { [uid]: FV.delete() } }, { merge: true });
+  await socRef(uid).set({ fr: { [me.uid]: { name: me.name, at: now } }, out: { [me.uid]: FV.delete() }, nt: { ['ok_' + me.uid]: { type: 'friend_ok', from: me.uid, name: me.name, at: now, read: false } } }, { merge: true });
+  showToast('Agora você e ' + name + ' são amigos.');
+}
+async function socDecline(uid){
+  var me = socMe(), FV = socFV();
+  await socRef(me.uid).set({ nt: { ['fr_' + uid]: FV.delete() } }, { merge: true });
+  await socRef(uid).set({ out: { [me.uid]: FV.delete() } }, { merge: true });
+}
+async function socRemove(uid){
+  var me = socMe(), FV = socFV();
+  await socRef(me.uid).set({ fr: { [uid]: FV.delete() } }, { merge: true });
+  await socRef(uid).set({ fr: { [me.uid]: FV.delete() } }, { merge: true });
+}
+async function socMarkRead(){
+  var upd = {}, any = false;
+  Object.keys(SOC.d.nt).forEach(function(k){ var n = SOC.d.nt[k]; if(n && !n.read){ upd[k] = { read: true }; any = true; } });
+  if(any) try{ await socRef(authUser.uid).set({ nt: upd }, { merge: true }); }catch(e){}
+}
+async function socClear(){
+  var FV = socFV(), upd = {};
+  Object.keys(SOC.d.nt).forEach(function(k){ if(SOC.d.nt[k] && SOC.d.nt[k].type !== 'friend_req') upd[k] = FV.delete(); });
+  try{ await socRef(authUser.uid).set({ nt: upd }, { merge: true }); }catch(e){}
+}
+function socAgo(t){ var s = Math.max(1, Math.round((Date.now() - t) / 1000)); if(s < 60) return 'agora'; if(s < 3600) return Math.round(s / 60) + ' min'; if(s < 86400) return Math.round(s / 3600) + ' h'; return Math.round(s / 86400) + ' d'; }
+function socAv(n){ return '<span class="dir-av">' + escapeUntrustedText(String(n || '?').slice(0, 2).toUpperCase()) + '</span>'; }
+function friendsHTML(){
+  var esc = escapeUntrustedText, fr = SOC.d.fr || {}, ids = Object.keys(fr).sort(function(a, b){ return String(fr[a].name).localeCompare(String(fr[b].name)); });
+  var rows = ids.map(function(u){
+    var f = fr[u], pl = (users || []).find(function(x){ return x && x.uid === u; }), name = (pl && pl.playerName) || f.name;
+    return '<div class="soc-item">' + socAv(name) + '<div class="soc-t"><b>' + esc(name) + '</b>' + (pl && pl.region ? '<small>' + esc(pl.region) + '</small>' : '') + '</div><div class="soc-b"><button class="secondary small" type="button" data-fr-remove="' + esc(u) + '">Remover</button></div></div>';
+  }).join('');
+  return '<div class="panel"><h2>Amigos <span class="sub">' + ids.length + ' amigo(s)</span></h2>' +
+    '<div class="soc-list">' + (rows || '<p class="empty-note">Você ainda não tem amigos. Vá em Ranking → “Todos os jogadores” e clique em “Adicionar amigo”.</p>') + '</div></div>';
+}
+function notificacoesHTML(){
+  var esc = escapeUntrustedText, nt = SOC.d.nt || {}, keys = Object.keys(nt).filter(function(k){ return nt[k]; }).sort(function(a, b){ return (nt[b].at || 0) - (nt[a].at || 0); });
+  var rows = keys.map(function(k){
+    var n = nt[k], cls = 'soc-item' + (n.read ? '' : ' unread'), t, b = '';
+    if(n.type === 'friend_req'){ t = '<b>' + esc(n.name) + '</b> quer ser seu amigo'; b = '<button class="primary small" type="button" data-fr-accept="' + esc(n.from) + '" data-name="' + esc(n.name) + '">Aceitar</button><button class="secondary small" type="button" data-fr-decline="' + esc(n.from) + '">Recusar</button>'; }
+    else if(n.type === 'friend_ok') t = '<b>' + esc(n.name) + '</b> aceitou seu pedido de amizade';
+    else if(n.type === 'staff_granted') t = '👑 <b>' + esc(n.name) + '</b> deu o cargo de <b>STAFF</b> para você';
+    else if(n.type === 'staff_revoked') t = 'Seu cargo de staff foi removido por <b>' + esc(n.name) + '</b>';
+    else t = esc(n.type || 'Notificação');
+    return '<div class="' + cls + '">' + socAv(n.name) + '<div class="soc-t">' + t + '<small>' + socAgo(n.at || Date.now()) + '</small></div><div class="soc-b">' + b + '</div></div>';
+  }).join('');
+  return '<div class="panel"><h2>Notificações <span class="sub">pedidos de amizade e avisos</span></h2>' +
+    (keys.some(function(k){ return nt[k].type !== 'friend_req'; }) ? '<div style="margin-bottom:12px"><button class="secondary small" type="button" id="socClear">Limpar avisos</button></div>' : '') +
+    '<div class="soc-list">' + (rows || '<p class="empty-note">Nenhuma notificação.</p>') + '</div></div>';
+}
+/* botões nas linhas de “Todos os jogadores” */
+function brcsSocialRowActions(e){
+  if(!authUser || !e || !e.uid || e.uid === authUser.uid) return '';
+  var uid = escapeUntrustedText(e.uid), nm = escapeUntrustedText(e.name || ''), out = '';
+  if(SOC.d.fr[e.uid]) out += '<span class="soc-tag">Amigos ✓</span>';
+  else if(SOC.d.out[e.uid]) out += '<span class="soc-tag wait">Pedido enviado</span>';
+  else if(SOC.d.nt['fr_' + e.uid]) out += '<button type="button" class="primary small" data-fr-accept="' + uid + '" data-name="' + nm + '">Aceitar pedido</button>';
+  else out += '<button type="button" class="secondary small" data-fr-add="' + uid + '" data-name="' + nm + '">+ Adicionar amigo</button>';
+  if(brcsIsStaff() && e.role !== 'moderator') out += '<button type="button" class="secondary small" data-staff-give="' + uid + '" data-name="' + nm + '">👑 Dar staff</button>';
+  else if(brcsIsStaff() && e.role === 'moderator' && STAFF_UIDS.indexOf(e.uid) < 0) out += '<button type="button" class="danger small" data-staff-take="' + uid + '" data-name="' + nm + '">Remover staff</button>';
+  return '<div class="soc-act">' + out + '</div>';
+}
+async function staffSetRole(uid, name, make){
+  if(!brcsIsStaff()) throw new Error('Somente staff.');
+  if(!make && STAFF_UIDS.indexOf(uid) >= 0) throw new Error('Esse staff é fixo e não pode ser removido.');
+  var fresh = await loadShared('brcsgo:users'), list = Array.isArray(fresh) && fresh.length ? fresh : users;
+  var t = list.find(function(u){ return u && u.uid === uid; }); if(!t) throw new Error('Conta não encontrada.');
+  t.role = make ? 'moderator' : 'member';
+  await saveShared('brcsgo:users', list); users = list;
+  var me = socMe();
+  await socRef(uid).set({ nt: { ['staff_' + Date.now()]: { type: make ? 'staff_granted' : 'staff_revoked', from: me.uid, name: me.name, at: Date.now(), read: false } } }, { merge: true });
+}
+document.addEventListener('click', async function(ev){
+  var t = ev.target && ev.target.closest && ev.target.closest('[data-fr-add],[data-fr-accept],[data-fr-decline],[data-fr-remove],[data-staff-give],[data-staff-take],#socClear');
+  if(!t) return;
+  try{
+    if(t.id === 'socClear') await socClear();
+    else if(t.dataset.frAdd) await socSend(t.dataset.frAdd, t.dataset.name);
+    else if(t.dataset.frAccept) await socAccept(t.dataset.frAccept, t.dataset.name);
+    else if(t.dataset.frDecline) await socDecline(t.dataset.frDecline);
+    else if(t.dataset.frRemove){ if(confirm('Remover este amigo?')) await socRemove(t.dataset.frRemove); }
+    else if(t.dataset.staffGive){ if(confirm('Dar cargo de STAFF para ' + t.dataset.name + '?\nEle poderá moderar partidas, banir jogadores e gerenciar seasons.')){ await staffSetRole(t.dataset.staffGive, t.dataset.name, true); showToast(t.dataset.name + ' agora é staff.'); renderTab(); } }
+    else if(t.dataset.staffTake){ if(confirm('Remover o cargo de staff de ' + t.dataset.name + '?')){ await staffSetRole(t.dataset.staffTake, t.dataset.name, false); showToast('Staff removido de ' + t.dataset.name + '.'); renderTab(); } }
+  }catch(e){ showToast('Não foi possível concluir: ' + (e && e.message || e)); console.error(e); }
+});
+/* marca notificações como lidas ao abrir a aba */
+(function(){
+  var orig = window.renderTabRaw || renderTabRaw;
+  renderTabRaw = function(){
+    if(activeTab === 'amigos'){ document.getElementById('tabContent').innerHTML = friendsHTML(); return; }
+    if(activeTab === 'notificacoes'){ document.getElementById('tabContent').innerHTML = notificacoesHTML(); setTimeout(socMarkRead, 600); return; }
+    return orig.apply(this, arguments);
+  };
+})();
+/* inicia/encerra listeners conforme o login */
+(function(){
+  function boot(){
+    if(typeof firebase === 'undefined' || !firebase.auth) return setTimeout(boot, 300);
+    firebase.auth().onAuthStateChanged(function(u){
+      if(u){ seasonWatch(); var tries = 0, iv = setInterval(function(){ if(authUser && authUser.uid === u.uid){ clearInterval(iv); socStop(); socWatch(); } else if(++tries > 60) clearInterval(iv); }, 500); }
+      else { socStop(); if(seasonUnsub){ seasonUnsub(); seasonUnsub = null; } }
+    });
+  }
+  boot();
 })();
 </script>
 
