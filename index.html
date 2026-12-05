@@ -5065,7 +5065,9 @@ async function tnLogoSearch(){
   TN_LOGO_CAND = r.results || [];
   box.innerHTML = TN_LOGO_CAND.length
     ? TN_LOGO_CAND.map((c, i) => `<button type="button" class="tn-logocand" data-tn="logopick" data-b="${i}" title="${tnEsc(c.name)}"><img src="${tnEsc(c.image)}" alt=""><span>${tnEsc(c.name)}${c.acronym ? ' [' + tnEsc(c.acronym) + ']' : ''}</span></button>`).join('') + '<small>Clique no time certo para usar o logo.</small>'
-    : '<small>Nenhum time profissional encontrado com esse nome. Envie uma foto manualmente.</small>';
+    : (r.found > 0
+        ? `<small>O PandaScore achou ${r.found} time(s), mas nenhum com logo utilizável. Envie uma foto manualmente.</small>`
+        : '<small>Nenhum time encontrado com esse nome. Tente o nome completo, a sigla ou outra grafia — ou envie uma foto manualmente.</small>');
 }
 async function tnLogoPick(i){
   const c = TN_LOGO_CAND[i]; if(!c) return;
