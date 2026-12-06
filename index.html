@@ -8967,9 +8967,8 @@ document.addEventListener('click', async function(ev){
 <!-- ===================== BRCS2 · PERFIL PÚBLICO + EMBLEMAS + INVENTÁRIO (STAFF) ===================== -->
 <style>
 .pf-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-bottom:16px}
-.pf-ban{width:100%;aspect-ratio:3/1;height:auto;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
+.pf-ban{width:100%;height:245px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
 .pf-ban img{width:100%;height:100%;object-fit:cover;display:block}
-#pfSelf .pf-card{width:100%;max-width:735px}
 #pfSelf .pf-card,.pf-modal-box{box-sizing:border-box}
 .pf-id{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-46px;flex-wrap:wrap}
 .pf-av{flex:0 0 100px;width:100px;height:100px;border-radius:16px;border:3px solid var(--panel2);background:var(--panel3,#1b1b22);overflow:hidden;display:grid;place-items:center;font:700 28px 'Rajdhani',sans-serif;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -8991,14 +8990,15 @@ document.addEventListener('click', async function(ev){
 .pf-edit small{color:var(--muted)}
 .pf-edit textarea{width:100%;min-height:62px;resize:vertical}
 .pf-top{position:absolute;right:12px;top:12px;z-index:2}
-.pfe-box{width:min(735px,100%);max-height:94vh;overflow:auto;border-radius:16px;position:relative;background:var(--panel2);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pfeIn .18s ease-out}
+.pfe-box{width:min(640px,100%);max-height:94vh;overflow:auto;border-radius:16px;position:relative;background:var(--panel2);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pfeIn .18s ease-out}
 @keyframes pfeIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
 .pfe-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
 .pfe-hd h3{margin:0;font:700 18px 'Rajdhani',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}
 .pfe-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;cursor:pointer;line-height:1}
 .pfe-x:hover{color:#fff;border-color:rgba(var(--accent-rgb),.7)}
 .pfe-prev{position:relative;border-bottom:1px solid var(--line)}
-.pfe-prev .pf-ban{min-height:0;max-height:none}
+.pfe-prev .pf-ban{height:auto;aspect-ratio:3/1}
+@media(max-width:760px){.pf-ban{height:auto;aspect-ratio:3/1}}
 .pfe-prev .pf-id{margin-top:-40px;padding:0 20px 12px}
 .pfe-prev .pf-av{flex-basis:84px;width:84px;height:84px}
 .pfe-bd{padding:16px 18px;display:grid;gap:14px}
@@ -9016,7 +9016,7 @@ document.addEventListener('click', async function(ev){
 .pfe-ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line)}
 .pf-inv{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .pf-inv h4{margin:0 0 8px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--orange-2)}
-.pf-modal-box{width:min(735px,100%);max-height:92vh;overflow:auto;border-radius:14px;position:relative}
+.pf-modal-box{width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:14px;position:relative}
 .pf-x{position:absolute;right:10px;top:10px;z-index:3}
 </style>
 <script>
