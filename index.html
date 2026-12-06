@@ -9121,20 +9121,23 @@ function pfReadFile(file, kind){
           var max = kind === 'avatar' ? 1024 * 1024 : 5 * 1024 * 1024;
           return file.size <= max ? res(url) : rej(new Error('Imagem animada muito grande (máx. ' + (kind === 'avatar' ? '1 MB' : '5 MB') + ').'));
         }
+        if(file.size <= (kind === 'avatar' ? 1024 * 1024 : 4 * 1024 * 1024)) return res(url);   // original, sem perda de qualidade
         var im = new Image();
         im.onerror = function(){ rej(new Error('Imagem inválida.')); };
         im.onload = function(){
           var c = document.createElement('canvas'), g, W, H;
           if(kind === 'avatar'){
-            W = H = 256; c.width = W; c.height = H;
+            W = H = 512; c.width = W; c.height = H;
             var k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g = c.getContext('2d');
             g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
           } else {
-            var f = Math.min(1, 1800 / im.width, 1200 / im.height);   // mantém a proporção original
+            var f = Math.min(1, 2400 / im.width, 1600 / im.height);   // mantém a proporção original
             W = Math.max(1, Math.round(im.width * f)); H = Math.max(1, Math.round(im.height * f)); c.width = W; c.height = H;
             g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
           }
-          res(c.toDataURL('image/jpeg', kind === 'avatar' ? 0.88 : 0.88));
+          var q = 0.95, out = c.toDataURL('image/jpeg', q);
+          while(out.length > 5500000 && q > 0.6){ q -= 0.07; out = c.toDataURL('image/jpeg', q); }
+          res(out);
         };
         im.src = url;
       };
