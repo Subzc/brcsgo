@@ -2849,6 +2849,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
       <button class="tab-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Amigos</button>
+      <button class="tab-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Trocas ${typeof trPillHTML === 'function' ? trPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> Notificações ${typeof socPillHTML === 'function' ? socPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
@@ -2913,6 +2914,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}<span>Economia</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
       <button class="dock-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Amigos</span></button>
+      <button class="dock-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Trocas</span></button>
       <button class="dock-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Avisos</span></button>
       <button class="dock-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Config</span></button>
     </nav>
@@ -5749,7 +5751,8 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, WIN_BONUS:
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[] };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[], trd:{} };
+var mkWalletUid = null;   // uid da carteira já carregada do banco (trocas só mexem na carteira depois disso)
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
 const mkE = v => escapeUntrustedText(v == null ? '' : v);
@@ -6000,7 +6003,9 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [] } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[] };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[], trd:{} };
+  mkWalletUid = authUser ? authUser.uid : null;
+  if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }
 
@@ -8819,7 +8824,8 @@ function socWatch(){
   SOC.uid = authUser.uid;
   SOC.unsub = socRef(authUser.uid).onSnapshot(function(snap){
     var d = snap.exists ? snap.data() : {};
-    SOC.d = { fr: d.fr || {}, out: d.out || {}, nt: d.nt || {} };
+    SOC.d = { fr: d.fr || {}, out: d.out || {}, nt: d.nt || {}, tr: d.tr || {} };
+    if(typeof trOnSoc === 'function') trOnSoc();
     document.querySelectorAll('.soc-pill').forEach(function(p){ var n = socUnread(); p.hidden = !(n > 0); p.textContent = n > 0 ? n : ''; });
     var needRefresh = false;
     Object.keys(SOC.d.nt).forEach(function(k){ var n = SOC.d.nt[k]; if(n && /^staff_/.test(n.type || '') && !SOC.applied[k]){ SOC.applied[k] = 1; if(!n.read) needRefresh = true; } });
@@ -8828,7 +8834,7 @@ function socWatch(){
     if(!typing && (activeTab === 'amigos' || activeTab === 'notificacoes' || (activeTab === 'ranking' && typeof rankView !== 'undefined' && rankView === 'dir'))){ try{ renderTab(); }catch(e){} }
   }, function(e){ SOC.unsub = null; console.warn('Social: sem acesso', e && e.code); });
 }
-function socStop(){ if(SOC.unsub){ SOC.unsub(); SOC.unsub = null; } SOC.d = { fr: {}, out: {}, nt: {} }; SOC.applied = {}; }
+function socStop(){ if(SOC.unsub){ SOC.unsub(); SOC.unsub = null; } SOC.d = { fr: {}, out: {}, nt: {}, tr: {} }; SOC.applied = {}; if(typeof trStop === 'function') trStop(); }
 async function socRefreshRole(){
   try{
     var fresh = await loadShared('brcsgo:users'); if(!Array.isArray(fresh)) return;
@@ -8868,7 +8874,7 @@ async function socMarkRead(){
 }
 async function socClear(){
   var FV = socFV(), upd = {};
-  Object.keys(SOC.d.nt).forEach(function(k){ if(SOC.d.nt[k] && SOC.d.nt[k].type !== 'friend_req') upd[k] = FV.delete(); });
+  Object.keys(SOC.d.nt).forEach(function(k){ if(SOC.d.nt[k] && SOC.d.nt[k].type !== 'friend_req' && SOC.d.nt[k].type !== 'trade_req') upd[k] = FV.delete(); });
   try{ await socRef(authUser.uid).set({ nt: upd }, { merge: true }); }catch(e){}
 }
 function socAgo(t){ var s = Math.max(1, Math.round((Date.now() - t) / 1000)); if(s < 60) return 'agora'; if(s < 3600) return Math.round(s / 60) + ' min'; if(s < 86400) return Math.round(s / 3600) + ' h'; return Math.round(s / 86400) + ' d'; }
@@ -8888,12 +8894,16 @@ function notificacoesHTML(){
     var n = nt[k], cls = 'soc-item' + (n.read ? '' : ' unread'), t, b = '';
     if(n.type === 'friend_req'){ t = '<b>' + esc(n.name) + '</b> quer ser seu amigo'; b = '<button class="primary small" type="button" data-fr-accept="' + esc(n.from) + '" data-name="' + esc(n.name) + '">Aceitar</button><button class="secondary small" type="button" data-fr-decline="' + esc(n.from) + '">Recusar</button>'; }
     else if(n.type === 'friend_ok') t = '<b>' + esc(n.name) + '</b> aceitou seu pedido de amizade';
+    else if(n.type === 'trade_req'){ t = '🔁 <b>' + esc(n.name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver troca</button>'; }
+    else if(n.type === 'trade_ok'){ t = '🔁 <b>' + esc(n.name) + '</b> aceitou sua troca'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Abrir troca</button>'; }
+    else if(n.type === 'trade_no') t = '🔁 A troca com <b>' + esc(n.name) + '</b> foi recusada ou cancelada';
+    else if(n.type === 'trade_done'){ t = '🔁 Troca com <b>' + esc(n.name) + '</b> concluída'; b = '<button class="secondary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver trocas</button>'; }
     else if(n.type === 'staff_granted') t = '👑 <b>' + esc(n.name) + '</b> deu o cargo de <b>STAFF</b> para você';
     else if(n.type === 'staff_revoked') t = 'Seu cargo de staff foi removido por <b>' + esc(n.name) + '</b>';
     else t = esc(n.type || 'Notificação');
     return '<div class="' + cls + '">' + socAv(n.name) + '<div class="soc-t">' + t + '<small>' + socAgo(n.at || Date.now()) + '</small></div><div class="soc-b">' + b + '</div></div>';
   }).join('');
-  return '<div class="panel"><h2>Notificações <span class="sub">pedidos de amizade e avisos</span></h2>' +
+  return '<div class="panel"><h2>Notificações <span class="sub">pedidos de amizade, trocas e avisos</span></h2>' +
     (keys.some(function(k){ return nt[k].type !== 'friend_req'; }) ? '<div style="margin-bottom:12px"><button class="secondary small" type="button" id="socClear">Limpar avisos</button></div>' : '') +
     '<div class="soc-list">' + (rows || '<p class="empty-note">Nenhuma notificação.</p>') + '</div></div>';
 }
@@ -9164,6 +9174,452 @@ function seasonComputeAwards(){
     return o(e).replace('<div class="soc-act">', '<div class="soc-act">' + view);
   };
 })();
+</script>
+
+<!-- ===================== BRCS2 · TROCAS (trades entre jogadores) ===================== -->
+<style>
+.tr-wrap h3{font-family:'Rajdhani',sans-serif;letter-spacing:.06em;text-transform:uppercase;font-size:15px;margin:0 0 4px}
+.tr-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tr-head h2{margin:0}
+.tr-sec{margin:18px 0 8px;font-family:'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+.tr-board{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tr-side{border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:14px;min-height:190px}
+.tr-side.locked{border-color:#3ddc84;box-shadow:0 0 0 1px rgba(61,220,132,.25) inset}
+.tr-sum{display:block;color:var(--muted);font-size:12px;margin-bottom:10px}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.tr-grid .mk-item{padding:8px;cursor:default}
+.tr-empty{color:var(--muted);font-size:13px;padding:18px 4px}
+.tr-chip{display:inline-block;font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid currentColor;margin-left:8px;vertical-align:middle;font-family:'Inter',sans-serif;text-transform:none;letter-spacing:0}
+.tr-chip.ok{color:#3ddc84}.tr-chip.wait{color:var(--muted)}.tr-chip.warn{color:#ffb86b}
+.tr-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0 10px}
+.tr-hint{color:var(--muted);font-size:12.5px;margin:0 0 8px}
+.tr-warn{color:#ffb86b;font-size:12.5px;margin:0 0 8px}
+.tr-pick{border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+.tr-pick .mk-item{cursor:pointer;transition:border-color .15s,transform .15s}
+.tr-pick .mk-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.tr-list{display:grid;gap:10px}
+.tr-pill{margin-left:4px}
+@media(max-width:780px){.tr-board{grid-template-columns:1fr}}
+</style>
+<script>
+/* Fluxo (estilo Steam):
+   1) A envia pedido para B (amigo ou membro).  2) B aceita -> abre a janela de troca.
+   3) Cada um monta a própria oferta (qualquer item do inventário: skins, facas, luvas...).
+   4) "Confirmar" retém (escrow) os itens da pessoa; a troca só fecha quando OS DOIS confirmaram a oferta atual um do outro.
+   5) Cada cliente grava somente a PRÓPRIA carteira: tira o que deu (no escrow) e recebe o que veio do outro.
+   Estado da troca: doc brcsgo/trade:{id}. Ponteiros: campo "tr" no doc social:{uid}. Diário local: wallet.trd. */
+var TR_MAX = 20, TR_TTL = 24 * 3600 * 1000;
+var TR = { view: 'home', q: '', cat: '', n: 60, mq: '', mtab: 'friends', cache: {}, unsubs: {}, gone: {}, init: false, initT: null, chain: Promise.resolve(), wait: 0 };
+
+function trEsc(v){ return escapeUntrustedText(v == null ? '' : v); }
+function trRef(id){ return db.collection('brcsgo').doc('trade:' + id); }
+function trMeUid(){ return authUser ? authUser.uid : ''; }
+function trOther(t){ return t.a.uid === trMeUid() ? t.b : t.a; }
+function trPlain(v){ return JSON.parse(JSON.stringify(v)); }
+function trHash(list){ var us = (list || []).map(function(i){ return String(i.u); }).sort(); return mkHash(us.join('|')).toString(36) + ':' + us.length; }
+function trSum(list){ var s = 0; (list || []).forEach(function(i){ try{ s += mkItemVal(i); }catch(e){} }); return s; }
+function trName(uid, fb){ var u = (users || []).find(function(x){ return x && x.uid === uid; }); return (u && u.playerName) || fb || 'Jogador'; }
+function trRun(fn){ var p = TR.chain.then(fn); TR.chain = p.catch(function(){}); return p; }
+function trWalletOk(){ return !!authUser && mkWalletUid === authUser.uid; }
+
+/* ---- sanitização: tudo que vem de outro jogador passa por aqui ---- */
+function trNormItem(x){
+  if(!x || typeof x !== 'object') return null;
+  var u = typeof x.u === 'string' ? x.u : ''; if(!/^[A-Za-z0-9_.\-]{1,64}$/.test(u)) return null;
+  var id = String(x.id == null ? '' : x.id).slice(0, 60), s = (typeof skinMap === 'object' && skinMap) ? skinMap[id] : null;
+  var f = +x.f; if(!isFinite(f)) f = 0.5; f = Math.min(1, Math.max(0, f));
+  if(s){ if(isFinite(s.min)) f = Math.max(s.min, f); if(isFinite(s.max)) f = Math.min(s.max, f); }
+  var sd = Math.floor(+x.sd); if(!isFinite(sd) || sd < 0) sd = 1; sd = Math.min(sd, 100000);
+  var b = +x.b; if(!isFinite(b) || b < 0) b = 0; if(s && isFinite(s.base) && b > s.base) b = s.base; b = Math.min(b, 1e7);
+  return { u: u, id: id, n: String(x.n == null ? '' : x.n).slice(0, 120), img: mkImg(x.img) || (s ? mkImg(s.img) : ''),
+    col: (typeof x.col === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(x.col)) ? x.col : '#888', cat: String(x.cat == null ? '' : x.cat).slice(0, 30),
+    b: b, f: f, sd: sd, st: !!x.st, sv: String(x.sv == null ? '' : x.sv).slice(0, 40) };
+}
+function trClean(d, me){
+  if(!d || typeof d !== 'object') return null;
+  var a = d.a && d.a.uid ? { uid: String(d.a.uid), name: String(d.a.name || 'Jogador').slice(0, 30) } : null;
+  var b = d.b && d.b.uid ? { uid: String(d.b.uid), name: String(d.b.name || 'Jogador').slice(0, 30) } : null;
+  if(!a || !b || a.uid === b.uid || (me && a.uid !== me && b.uid !== me)) return null;
+  function map(m, fn){ var o = {}; m = (m && typeof m === 'object') ? m : {}; [a.uid, b.uid].forEach(function(k){ o[k] = fn(m[k]); }); return o; }
+  var lst = function(v){ return Array.isArray(v) ? v.slice(0, TR_MAX).map(trNormItem).filter(Boolean) : []; };
+  return { id: String(d.id || ''), st: ['req', 'open', 'done', 'cancel', 'decl'].indexOf(d.st) >= 0 ? d.st : 'cancel', a: a, b: b, at: +d.at || 0, up: +d.up || 0, by: typeof d.by === 'string' ? d.by : '',
+    o: map(d.o, lst), esc: map(d.esc, lst), es: map(d.es, function(v){ return v === true; }), ok: map(d.ok, function(v){ return typeof v === 'string' ? v : ''; }), cl: map(d.cl, function(v){ return v === true; }) };
+}
+function trList(){ return Object.keys(TR.cache).map(function(k){ return TR.cache[k]; }).filter(Boolean).sort(function(a, b){ return (b.up || 0) - (a.up || 0); }); }
+function trActive(t){ return t.st === 'req' || t.st === 'open'; }
+function trWith(uid){ return trList().find(function(t){ return trActive(t) && trOther(t).uid === uid; }) || null; }
+
+/* ---- transação no doc da troca (evita corrida entre os dois lados) ---- */
+function trTxn(id, fn){
+  var ref = trRef(id);
+  return db.runTransaction(function(tx){
+    return tx.get(ref).then(function(s){
+      if(!s.exists) throw new Error('Troca não encontrada.');
+      var d = trClean(s.data(), trMeUid()); if(!d) throw new Error('Troca inválida.');
+      var patch = fn(d);
+      if(patch){ patch.up = Date.now(); tx.update(ref, patch); }
+      return d;
+    });
+  });
+}
+/* ---- carteira: muda + salva de forma segura (reverte em caso de falha) ---- */
+async function trWalletTx(mut){
+  if(!trWalletOk()) throw new Error('Seu inventário ainda está carregando. Tente de novo em instantes.');
+  var bak = JSON.stringify({ inv: wallet.inv, trd: wallet.trd });
+  if(!wallet.trd || typeof wallet.trd !== 'object' || Array.isArray(wallet.trd)) wallet.trd = {};
+  try{
+    mut();
+    storageAvailable = true; await mkSave();
+    if(!storageAvailable) throw new Error('Não foi possível salvar seu inventário agora. Tente de novo.');
+  }catch(e){ var o = JSON.parse(bak); wallet.inv = o.inv; wallet.trd = o.trd || {}; throw e; }
+}
+function trPrune(){
+  var ks = Object.keys(wallet.trd || {}); if(ks.length <= 60) return;
+  ks.filter(function(k){ return wallet.trd[k] && wallet.trd[k].s !== 'esc'; }).sort(function(a, b){ return (wallet.trd[a].at || 0) - (wallet.trd[b].at || 0); }).slice(0, ks.length - 60).forEach(function(k){ delete wallet.trd[k]; });
+}
+function trEnsureCatalog(){ return new Promise(function(res){ if(skinDB) return res(); try{ mkEnsureDB(); }catch(e){ return res(); } var n = 0, iv = setInterval(function(){ if(skinDB || skinErr || ++n > 40){ clearInterval(iv); res(); } }, 250); }); }
+
+/* devolve ao inventário o que ficou retido (idempotente: só age se o diário estiver em "esc") */
+async function trRefund(id){
+  var j = wallet.trd && wallet.trd[id]; if(!j || j.s !== 'esc') return false;
+  await trWalletTx(function(){
+    var have = {}; wallet.inv.forEach(function(i){ have[i.u] = 1; });
+    (j.it || []).forEach(function(it){ if(it && it.u && !have[it.u]){ have[it.u] = 1; wallet.inv.push(it); } });
+    wallet.trd[id] = { s: 'ref', at: Date.now() }; trPrune();
+  });
+  return true;
+}
+/* troca concluída: recebe os itens do outro e fecha o diário, tudo numa gravação só */
+async function trClaim(id, t){
+  var me = trMeUid(), pu = trOther(t).uid, j = wallet.trd && wallet.trd[id];
+  if(!j) return;                                              // não participei do depósito: nada a receber
+  if(!t.es[me] || !t.es[pu]) return;
+  if(trHash(t.esc[me]) !== trHash(t.o[me]) || trHash(t.esc[pu]) !== trHash(t.o[pu])) return;
+  if(j.s === 'esc'){
+    await trEnsureCatalog();
+    var items = (t.esc[pu] || []).map(trNormItem).filter(Boolean);
+    await trWalletTx(function(){
+      var have = {}; wallet.inv.forEach(function(i){ have[i.u] = 1; });
+      items.forEach(function(it){ var c = Object.assign({}, it); if(have[c.u]) c.u = c.u + '_t' + Math.floor(Math.random() * 1e4); have[c.u] = 1; wallet.inv.push(c); });
+      wallet.trd[id] = { s: 'done', at: Date.now(), n: items.length }; trPrune();
+    });
+    showToast('Troca concluída com ' + trName(pu, trOther(t).name) + '! ' + (items.length ? items.length + ' item(ns) no seu inventário.' : ''));
+  }
+  if(!t.cl[me]){ try{ await trTxn(id, function(){ var p = {}; p['cl.' + me] = true; return p; }); }catch(e){ console.warn('Troca: marca de entrega', e); } }
+}
+function trNotify(uid, id, type){
+  var me = socMe(), o = {}; o['tr_' + type + '_' + id] = { type: type, from: me.uid, name: me.name, at: Date.now(), read: false, tid: id };
+  return socRef(uid).set({ nt: o }, { merge: true }).catch(function(e){ console.warn('Troca: aviso', e && e.code); });
+}
+function trDropNotice(id){ var o = {}; o['tr_trade_req_' + id] = socFV().delete(); return socRef(trMeUid()).set({ nt: o }, { merge: true }).catch(function(){}); }
+
+/* ---- ações ---- */
+async function trSend(uid, name){
+  var me = socMe(); if(!uid || uid === me.uid) return;
+  var us = (users || []).find(function(u){ return u && u.uid === uid; }); if(!us) throw new Error('Esse jogador não tem conta real.');
+  if(banActive(us)) throw new Error('Esse jogador está banido.');
+  var ex = trWith(uid); if(ex){ TR.view = ex.st === 'open' ? ex.id : 'home'; activeTab = 'trocas'; render(); showToast('Já existe uma troca com ' + us.playerName + '.'); return; }
+  if(trList().filter(function(t){ return t.st === 'req' && t.a.uid === me.uid; }).length >= 8) throw new Error('Você já tem muitos pedidos de troca pendentes.');
+  var id = db.collection('brcsgo').doc().id, now = Date.now(), nm = us.playerName || name || 'Jogador';
+  var doc = { id: id, st: 'req', a: { uid: me.uid, name: me.name }, b: { uid: uid, name: nm }, pr: [me.uid, uid], at: now, up: now, by: '', o: {}, es: {}, ok: {}, esc: {}, cl: {} };
+  doc.o[me.uid] = []; doc.o[uid] = []; doc.es[me.uid] = false; doc.es[uid] = false; doc.ok[me.uid] = ''; doc.ok[uid] = ''; doc.esc[me.uid] = []; doc.esc[uid] = [];
+  await trRef(id).set(doc);
+  var mine = {}; mine[id] = now; await socRef(me.uid).set({ tr: mine }, { merge: true });
+  var nt = {}; nt['tr_trade_req_' + id] = { type: 'trade_req', from: me.uid, name: me.name, at: now, read: false, tid: id };
+  var th = {}; th[id] = now; await socRef(uid).set({ tr: th, nt: nt }, { merge: true });
+  TR.view = 'home'; activeTab = 'trocas'; render();
+  showToast('Pedido de troca enviado para ' + nm + '.');
+}
+async function trAccept(id){
+  var me = trMeUid(), d0 = await trTxn(id, function(d){
+    if(d.st !== 'req' || d.b.uid !== me) throw new Error('Este pedido não está mais disponível.');
+    return { st: 'open' };
+  });
+  await trDropNotice(id); trNotify(d0.a.uid, id, 'trade_ok');
+  TR.view = id; activeTab = 'trocas'; render();
+}
+async function trDecline(id){
+  var me = trMeUid(), d0 = await trTxn(id, function(d){ if(d.st !== 'req' || d.b.uid !== me) return null; return { st: 'decl', by: me }; });
+  await trDropNotice(id); if(d0.st === 'req') trNotify(d0.a.uid, id, 'trade_no'); renderTab();
+}
+async function trCancel(id){
+  var me = trMeUid(), d0 = await trTxn(id, function(d){ if(!trActive(d)) return null; return { st: 'cancel', by: me }; });
+  await trDropNotice(id);
+  try{ await trRefund(id); }catch(e){ console.warn('Troca: devolução pendente', e); }
+  if(trActive(d0)) trNotify(trOther(d0).uid, id, 'trade_no');
+  if(TR.view === id) TR.view = 'home';
+  renderTab();
+}
+async function trSetOffer(id, mutate){
+  var me = trMeUid();
+  return trTxn(id, function(d){
+    if(d.st !== 'open') throw new Error('Esta troca já foi encerrada.');
+    if(d.es[me]) throw new Error('Clique em "Editar minha oferta" antes de mexer nos itens.');
+    var list = mutate(d.o[me].slice());
+    var p = {}; p['o.' + me] = trPlain(list); p['ok.' + me] = ''; return p;
+  });
+}
+async function trOfferAdd(id, u){
+  var it = wallet.inv.find(function(i){ return i.u === u; }); if(!it) throw new Error('Esse item não está mais no seu inventário.');
+  if(!trNormItem(it)) throw new Error('Este item não pode ser trocado (dados inválidos).');
+  await trSetOffer(id, function(list){ if(list.some(function(x){ return x.u === u; })) return list; if(list.length >= TR_MAX) throw new Error('Limite de ' + TR_MAX + ' itens por troca.'); list.push(it); return list; });
+}
+async function trOfferRm(id, u){ await trSetOffer(id, function(list){ return list.filter(function(x){ return x.u !== u; }); }); }
+/* confirmar: retém os itens (se ainda não retidos) e registra "aceito a oferta atual do outro" */
+async function trConfirm(id){
+  var t = TR.cache[id]; if(!t || t.st !== 'open') return;
+  var me = trMeUid(), pu = trOther(t).uid, seen = trHash(t.o[pu]), items = [];
+  if(!t.o[me].length && !t.o[pu].length) throw new Error('Adicione pelo menos um item à troca.');
+  if(!t.es[me]){
+    if(!trWalletOk()) throw new Error('Seu inventário ainda está carregando. Tente de novo em instantes.');
+    t.o[me].forEach(function(x){ var it = wallet.inv.find(function(i){ return i.u === x.u; }); if(!it) throw new Error('Um dos itens da sua oferta não está mais no inventário. Remova-o e tente de novo.'); if(!trNormItem(it)) throw new Error('Um dos itens não pode ser trocado (dados inválidos). Remova-o da oferta.'); items.push(it); });
+    items = trPlain(items);
+    await trWalletTx(function(){
+      var set = {}; items.forEach(function(i){ set[i.u] = 1; });
+      wallet.inv = wallet.inv.filter(function(i){ return !set[i.u]; });
+      wallet.trd[id] = { s: 'esc', it: items, at: Date.now() };
+    });
+  }
+  var finished = false, d0;
+  try{
+    d0 = await trTxn(id, function(d){
+      if(d.st !== 'open') throw new Error('Esta troca não está mais aberta.');
+      if(trHash(d.o[pu]) !== seen) throw new Error('A oferta de ' + trName(pu, trOther(d).name) + ' mudou. Revise antes de confirmar.');
+      var p = {}, es = Object.assign({}, d.es), ok = Object.assign({}, d.ok);
+      if(!d.es[me]){ if(trHash(d.o[me]) !== trHash(items)) throw new Error('Sua oferta mudou. Tente de novo.'); p['es.' + me] = true; p['esc.' + me] = items; es[me] = true; }
+      p['ok.' + me] = seen; ok[me] = seen;
+      if(es[me] && es[pu] && ok[pu] === trHash(d.o[me])){ p.st = 'done'; p.dn = Date.now(); finished = true; }
+      return p;
+    });
+  }catch(e){ if(!t.es[me]) { try{ await trRefund(id); }catch(e2){ console.warn(e2); } } throw e; }
+  if(finished){ trNotify(pu, id, 'trade_done'); showToast('Os dois confirmaram. Finalizando a troca…'); }
+  else showToast('Você confirmou. Aguardando ' + trName(pu, trOther(t).name) + ' confirmar.');
+}
+/* editar oferta: libera o escrow e devolve os itens ao inventário */
+async function trUnlock(id){
+  var me = trMeUid();
+  await trTxn(id, function(d){
+    if(d.st !== 'open') throw new Error('Esta troca já foi encerrada.');
+    if(!d.es[me]) return null;
+    var p = {}; p['es.' + me] = false; p['esc.' + me] = []; p['ok.' + me] = ''; return p;
+  });
+  await trRefund(id);
+}
+
+/* ---- automação: devolução/entrega/expiração, sempre uma de cada vez ---- */
+function trAuto(id){ TR.chain = TR.chain.then(function(){ return trAutoRun(id); }).catch(function(e){ console.warn('Troca:', e && e.message || e); }); }
+async function trAutoRun(id){
+  if(!authUser) return;
+  if(!trWalletOk()){ if(++TR.wait < 40) setTimeout(function(){ trAuto(id); }, 1500); return; }
+  var t = TR.cache[id], me = authUser.uid, j = wallet.trd && wallet.trd[id];
+  if(!t){ if(j && j.s === 'esc' && TR.gone[id]) await trRefund(id); return; }
+  if(t.st === 'cancel' || t.st === 'decl'){ if(j && j.s === 'esc') await trRefund(id); return; }
+  if(trActive(t) && Date.now() - (t.up || t.at || 0) > TR_TTL){ try{ await trCancel(id); }catch(e){ console.warn(e); } return; }
+  if(t.st === 'req'){ if(j && j.s === 'esc') await trRefund(id); return; }
+  if(t.st === 'open'){
+    if(j && j.s === 'esc' && !t.es[me]){
+      if(Date.now() - (j.at || 0) > 90000) await trRefund(id); else setTimeout(function(){ trAuto(id); }, 95000);
+    }
+    return;
+  }
+  if(t.st === 'done') await trClaim(id, t);
+}
+function trBadgeCount(){
+  var me = trMeUid(), n = 0;
+  trList().forEach(function(t){
+    if(t.st === 'req' && t.b.uid === me) n++;
+    else if(t.st === 'open'){ var pu = trOther(t).uid; if(t.es[pu] && t.ok[pu] === trHash(t.o[me]) && t.ok[me] !== trHash(t.o[pu])) n++; }
+  });
+  return n;
+}
+function trPillHTML(){ var n = trBadgeCount(); return '<span class="pill tr-pill" ' + (n > 0 ? '' : 'hidden') + '>' + (n > 0 ? n : '') + '</span>'; }
+function trBadge(){ var n = trBadgeCount(); document.querySelectorAll('.tr-pill').forEach(function(p){ p.hidden = !(n > 0); p.textContent = n > 0 ? n : ''; }); }
+function trOnSnap(id, snap){
+  var me = trMeUid(), prev = TR.cache[id], t = null;
+  if(!snap.exists){ TR.gone[id] = true; delete TR.cache[id]; }
+  else { delete TR.gone[id]; t = trClean(snap.data(), me); if(t) TR.cache[id] = t; else delete TR.cache[id]; }
+  if(t && TR.init){
+    var other = trName(trOther(t).uid, trOther(t).name);
+    if(!prev && t.st === 'req' && t.b.uid === me) showToast(other + ' enviou um pedido de troca.');
+    else if(prev && prev.st === 'req' && t.st === 'open' && t.a.uid === me) showToast(other + ' aceitou sua troca.');
+    else if(prev && prev.st === 'req' && t.st === 'decl' && t.a.uid === me) showToast(other + ' recusou o pedido de troca.');
+    else if(prev && trActive(prev) && t.st === 'cancel' && t.by !== me) showToast(other + ' cancelou a troca. Seus itens voltam ao inventário.');
+  }
+  if(t && TR.view === id && t.st !== 'open') TR.view = 'home';
+  trBadge(); trAuto(id);
+  var el = document.activeElement, typing = el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName);
+  if(activeTab === 'trocas' && !typing){ try{ renderTab(); }catch(e){} }
+}
+/* chamado a cada atualização do doc social (lista de trocas do usuário) e quando a carteira termina de carregar */
+function trOnSoc(){
+  if(!db || !authUser) return;
+  var tr = (SOC.d && SOC.d.tr) || {}, me = authUser.uid;
+  var ids = Object.keys(tr).sort(function(a, b){ return (tr[b] || 0) - (tr[a] || 0); }).slice(0, 30);
+  var jr = (wallet && wallet.trd) || {}; Object.keys(jr).forEach(function(id){ if(jr[id] && jr[id].s === 'esc' && ids.indexOf(id) < 0) ids.push(id); });
+  ids.forEach(function(id){
+    if(TR.unsubs[id]) return;
+    TR.unsubs[id] = trRef(id).onSnapshot(function(s){ trOnSnap(id, s); }, function(e){ console.warn('Troca: sem acesso', id, e && e.code); });
+  });
+  Object.keys(TR.unsubs).forEach(function(id){ if(ids.indexOf(id) < 0){ try{ TR.unsubs[id](); }catch(e){} delete TR.unsubs[id]; delete TR.cache[id]; } });
+  if(!TR.initT) TR.initT = setTimeout(function(){ TR.init = true; }, 2500);
+  /* limpa da minha lista trocas encerradas há mais de 14 dias */
+  var old = {}, any = false; Object.keys(TR.cache).forEach(function(id){ var t = TR.cache[id]; if(t && !trActive(t) && Date.now() - (t.up || 0) > 14 * 86400000 && tr[id]){ old[id] = socFV().delete(); any = true; } });
+  if(any) socRef(me).set({ tr: old }, { merge: true }).catch(function(){});
+  trBadge();
+}
+function trStop(){
+  Object.keys(TR.unsubs).forEach(function(id){ try{ TR.unsubs[id](); }catch(e){} });
+  TR.unsubs = {}; TR.cache = {}; TR.gone = {}; TR.init = false; TR.view = 'home'; TR.wait = 0; if(TR.initT){ clearTimeout(TR.initT); TR.initT = null; }
+  mkWalletUid = null;
+}
+
+/* ---- telas ---- */
+function trItemsLabel(list){ list = list || []; if(!list.length) return 'nenhum item'; var nm = list.slice(0, 2).map(function(i){ return trEsc(i.n); }).join(', '); return nm + (list.length > 2 ? ' +' + (list.length - 2) : ''); }
+function trRowHTML(t){
+  var me = trMeUid(), o = trOther(t), esc = trEsc, name = trName(o.uid, o.name), mine = t.a.uid === me, cls = 'soc-item', txt = '', small = '', b = '', id = esc(t.id);
+  if(t.st === 'req'){
+    if(!mine){ cls += ' unread'; txt = '<b>' + esc(name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-accept="' + id + '">Aceitar</button><button class="secondary small" type="button" data-tr-decline="' + id + '">Recusar</button>'; }
+    else { txt = 'Pedido enviado para <b>' + esc(name) + '</b>'; small = 'aguardando resposta · '; b = '<button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>'; }
+  } else if(t.st === 'open'){
+    txt = 'Troca em andamento com <b>' + esc(name) + '</b>';
+    small = 'você oferece ' + (t.o[me] || []).length + ' · ' + esc(name) + ' oferece ' + (t.o[o.uid] || []).length + ' · ';
+    b = '<button class="primary small" type="button" data-tr-open="' + id + '">Abrir</button><button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>';
+  } else if(t.st === 'done'){
+    var gave = t.esc[me] || [], got = t.esc[o.uid] || [];
+    txt = 'Troca concluída com <b>' + esc(name) + '</b>';
+    small = 'você deu ' + trItemsLabel(gave) + ' (' + mkFmt(trSum(gave)) + ') · recebeu ' + trItemsLabel(got) + ' (' + mkFmt(trSum(got)) + ') · ';
+  } else if(t.st === 'decl'){ txt = mine ? '<b>' + esc(name) + '</b> recusou o pedido de troca' : 'Você recusou o pedido de <b>' + esc(name) + '</b>'; }
+  else { txt = 'Troca com <b>' + esc(name) + '</b> cancelada'; }
+  return '<div class="' + cls + '">' + socAv(name) + '<div class="soc-t">' + txt + '<small>' + small + socAgo(t.up || t.at || Date.now()) + '</small></div><div class="soc-b">' + b + '</div></div>';
+}
+function trHomeHTML(){
+  var me = trMeUid(), all = trList(), inc = all.filter(function(t){ return t.st === 'req' && t.b.uid === me; }), open = all.filter(function(t){ return t.st === 'open'; }),
+    sent = all.filter(function(t){ return t.st === 'req' && t.a.uid === me; }), hist = all.filter(function(t){ return !trActive(t); }).slice(0, 15);
+  var sec = function(title, list){ return list.length ? '<div class="tr-sec">' + title + '</div><div class="tr-list">' + list.map(trRowHTML).join('') + '</div>' : ''; };
+  return '<div class="panel tr-wrap"><h2>Trocas <span class="sub">troque skins, facas e luvas com amigos e membros</span></h2>' +
+    '<p class="empty-note">Envie um pedido para um amigo ou para qualquer membro. Se a pessoa aceitar, vocês montam a troca juntos, com qualquer item do inventário de cada um, e ela só acontece quando os dois confirmam.</p>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px"><button class="primary" type="button" data-tr-go="new">+ Nova troca</button></div>' +
+    sec('Pedidos recebidos', inc) + sec('Em andamento', open) + sec('Pedidos enviados', sent) + sec('Histórico recente', hist) +
+    (all.length ? '' : '<p class="empty-note" style="margin-top:16px">Você ainda não tem trocas. Clique em “Nova troca” para começar.</p>') + '</div>';
+}
+function trMembersList(){
+  var me = trMeUid(), q = TR.mq.trim().toLowerCase(), fr = (SOC.d && SOC.d.fr) || {}, base = [];
+  if(TR.mtab === 'friends') base = Object.keys(fr).map(function(u){ var pl = (users || []).find(function(x){ return x && x.uid === u; }); return { uid: u, name: (pl && pl.playerName) || fr[u].name, region: (pl && pl.region) || '' , ban: pl && pl.ban }; });
+  else base = (users || []).filter(function(u){ return u && u.uid; }).map(function(u){ return { uid: u.uid, name: u.playerName, region: u.region || '', ban: u.ban }; });
+  return base.filter(function(e){ return e.uid !== me && e.name && !banActive(e) && (!q || String(e.name).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+}
+function trMembersHTML(){
+  var list = trMembersList(), esc = trEsc, found = list.length; list = list.slice(0, 60);
+  var rows = list.map(function(e){
+    var ex = trWith(e.uid), btn = ex ? '<button class="secondary small" type="button" data-tr-open="' + esc(ex.id) + '">' + (ex.st === 'open' ? 'Abrir troca' : 'Pedido pendente') + '</button>' : '<button class="primary small" type="button" data-tr-send="' + esc(e.uid) + '" data-name="' + esc(e.name) + '">Enviar pedido de troca</button>';
+    return '<div class="soc-item">' + socAv(e.name) + '<div class="soc-t"><b>' + esc(e.name) + '</b>' + (e.region ? '<small>' + esc(e.region) + '</small>' : '') + '</div><div class="soc-b">' + btn + '</div></div>';
+  }).join('');
+  return '<div class="mk-count">' + found + ' jogador(es)' + (found > 60 ? ' · mostrando 60, use a busca' : '') + '</div><div class="tr-list">' + (rows || '<p class="empty-note">' + (TR.mtab === 'friends' ? 'Nenhum amigo encontrado. Você também pode usar a aba “Todos os membros”.' : 'Nenhum jogador encontrado.') + '</p>') + '</div>';
+}
+function trNewHTML(){
+  var nf = Object.keys((SOC.d && SOC.d.fr) || {}).length;
+  return '<div class="panel tr-wrap"><div class="tr-head"><button class="secondary small" type="button" data-tr-go="home">← Voltar</button><h2>Nova troca <span class="sub">escolha com quem trocar</span></h2></div>' +
+    '<div class="mk-chips"><button type="button" data-tr-mtab="friends" class="' + (TR.mtab === 'friends' ? 'on' : '') + '">Amigos (' + nf + ')</button><button type="button" data-tr-mtab="members" class="' + (TR.mtab === 'members' ? 'on' : '') + '">Todos os membros</button></div>' +
+    '<div class="mk-filters"><input id="trMQ" placeholder="Buscar jogador..." value="' + trEsc(TR.mq) + '"></div><div id="trMList">' + trMembersHTML() + '</div></div>';
+}
+function trOfferGrid(list, removable){
+  if(!list.length) return '<div class="tr-empty">' + (removable ? 'Nenhum item ainda. Escolha itens do seu inventário abaixo.' : 'Nenhum item ainda.') + '</div>';
+  return '<div class="tr-grid">' + list.map(function(i){
+    var card = mkItemCard(i, '', ''), btn = removable ? '<button class="secondary small" type="button" data-tr-rm="' + trEsc(i.u) + '">Remover</button>' : '';
+    var k = card.lastIndexOf('</div>'); return k >= 0 ? card.slice(0, k) + btn + card.slice(k) : card;
+  }).join('') + '</div>';
+}
+function trPickGridHTML(t){
+  var q = TR.q.trim().toLowerCase(), inOffer = {}; (t.o[trMeUid()] || []).forEach(function(i){ inOffer[i.u] = 1; });
+  var inv = (wallet.inv || []).filter(function(i){ return !inOffer[i.u] && (!TR.cat || i.cat === TR.cat) && (!q || String(i.n).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return mkItemVal(b) - mkItemVal(a); });
+  var shown = inv.slice(0, TR.n);
+  return '<div class="mk-count">' + inv.length + ' item(ns) disponíveis</div>' + (shown.length ? '<div class="mk-grid">' + shown.map(function(i){ return mkItemCard(i, 'data-tr-add="' + trEsc(i.u) + '" title="Clique para adicionar à troca"', ''); }).join('') + '</div>' : '<p class="empty-note">Nenhum item encontrado no seu inventário.</p>') +
+    (inv.length > TR.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" type="button" data-tr-more>Mostrar mais</button></div>' : '');
+}
+function trBoardHTML(t){
+  var me = trMeUid(), o = trOther(t), pu = o.uid, esc = trEsc, name = trName(pu, o.name);
+  var mine = t.o[me] || [], theirs = t.o[pu] || [], locked = !!t.es[me], pLocked = !!t.es[pu];
+  var myOk = locked && t.ok[me] === trHash(theirs), pOk = pLocked && t.ok[pu] === trHash(mine), vm = trSum(mine), vt = trSum(theirs);
+  var stMe = locked ? (myOk ? '<span class="tr-chip ok">Você confirmou</span>' : '<span class="tr-chip warn">Reconfirme: a oferta mudou</span>') : '<span class="tr-chip wait">Montando oferta</span>';
+  var stThem = pOk ? '<span class="tr-chip ok">Confirmou</span>' : (pLocked ? '<span class="tr-chip warn">Itens retidos, aguardando você</span>' : '<span class="tr-chip wait">Montando oferta</span>');
+  var warn = '';
+  if(!locked && vm > 0 && vm > vt * 1.5) warn = '<p class="tr-warn">Atenção: você está oferecendo bem mais (' + mkFmt(vm) + ') do que vai receber (' + mkFmt(vt) + ').</p>';
+  var acts = '';
+  if(!locked) acts = '<button class="primary" type="button" data-tr-lock="' + esc(t.id) + '"' + (!mine.length && !theirs.length ? ' disabled' : '') + '>Confirmar troca</button>';
+  else acts = (myOk ? '' : '<button class="primary" type="button" data-tr-lock="' + esc(t.id) + '">Confirmar de novo</button>') + '<button class="secondary" type="button" data-tr-unlock="' + esc(t.id) + '">Editar minha oferta</button>';
+  acts += '<button class="danger" type="button" data-tr-cancel="' + esc(t.id) + '">Cancelar troca</button>';
+  var cats = Array.from(new Set((wallet.inv || []).map(function(i){ return i.cat; }))).filter(Boolean).sort();
+  var chips = '<div class="mk-chips"><button type="button" data-tr-cat="" class="' + (!TR.cat ? 'on' : '') + '">Todas</button>' + cats.map(function(c){ return '<button type="button" data-tr-cat="' + esc(c) + '" class="' + (TR.cat === c ? 'on' : '') + '">' + esc(mkCatLabel(c)) + '</button>'; }).join('') + '</div>';
+  return '<div class="panel tr-wrap"><div class="tr-head"><button class="secondary small" type="button" data-tr-go="home">← Voltar</button><h2>Troca com ' + esc(name) + '</h2></div>' +
+    '<div class="tr-board"><div class="tr-side ' + (locked ? 'locked' : '') + '"><h3>Sua oferta ' + stMe + '</h3><span class="tr-sum">' + mine.length + ' item(ns) · ' + mkFmt(vm) + '</span>' + trOfferGrid(mine, !locked) + '</div>' +
+    '<div class="tr-side ' + (pLocked ? 'locked' : '') + '"><h3>Oferta de ' + esc(name) + ' ' + stThem + '</h3><span class="tr-sum">' + theirs.length + ' item(ns) · ' + mkFmt(vt) + '</span>' + trOfferGrid(theirs, false) + '</div></div>' +
+    warn + '<div class="tr-actions">' + acts + '</div>' +
+    '<p class="tr-hint">Ao confirmar, seus itens ficam retidos até a troca terminar ou ser cancelada (aí voltam para você). A troca só acontece quando os dois confirmam a oferta atual um do outro.</p>' +
+    (locked ? '' : '<div class="tr-pick"><h3>Seu inventário</h3>' + chips + '<div class="mk-filters"><input id="trQ" placeholder="Buscar no inventário (ex: Karambit, AK-47, luvas)" value="' + esc(TR.q) + '"></div><div id="trPickGrid">' + trPickGridHTML(t) + '</div></div>') + '</div>';
+}
+function trocasHTML(){
+  if(!db) return '<div class="panel"><p class="empty-note">Banco de dados indisponível.</p></div>';
+  if(TR.view === 'new') return trNewHTML();
+  var t = TR.cache[TR.view];
+  if(TR.view !== 'home' && t && t.st === 'open') return trBoardHTML(t);
+  TR.view = 'home'; return trHomeHTML();
+}
+function trRefreshPick(){ var g = document.getElementById('trPickGrid'), t = TR.cache[TR.view]; if(g && t) g.innerHTML = trPickGridHTML(t); }
+function trRefreshMembers(){ var g = document.getElementById('trMList'); if(g) g.innerHTML = trMembersHTML(); }
+
+/* ---- integração com o resto do site ---- */
+(function(){
+  var orig = window.renderTabRaw || renderTabRaw;
+  renderTabRaw = function(){
+    if(activeTab === 'trocas'){ document.getElementById('tabContent').innerHTML = trocasHTML(); return; }
+    return orig.apply(this, arguments);
+  };
+  /* botão “Trocar” nas linhas de “Todos os jogadores” e de amigos */
+  var oa = brcsSocialRowActions;
+  brcsSocialRowActions = function(e){
+    var html = oa(e);
+    if(!authUser || !e || !e.uid || !e.real || e.uid === authUser.uid) return html;
+    var btn = '<button type="button" class="primary small" data-tr-trade="' + trEsc(e.uid) + '">Trocar</button>';
+    return html.indexOf('<div class="soc-act">') >= 0 ? html.replace('<div class="soc-act">', '<div class="soc-act">' + btn) : html + '<div class="soc-act">' + btn + '</div>';
+  };
+  var of = friendsHTML;
+  friendsHTML = function(){
+    return of().replace(/<button class="secondary small" type="button" data-fr-remove="([^"]*)">/g, function(m, u){ return '<button class="primary small" type="button" data-tr-trade="' + u + '">Trocar</button>' + m; });
+  };
+})();
+document.addEventListener('input', function(ev){
+  var t = ev.target; if(!t) return;
+  if(t.id === 'trQ'){ TR.q = t.value; TR.n = 60; trRefreshPick(); }
+  else if(t.id === 'trMQ'){ TR.mq = t.value; trRefreshMembers(); }
+});
+document.addEventListener('click', async function(ev){
+  var t = ev.target && ev.target.closest && ev.target.closest('[data-tr-go],[data-tr-send],[data-tr-trade],[data-tr-open],[data-tr-accept],[data-tr-decline],[data-tr-cancel],[data-tr-add],[data-tr-rm],[data-tr-lock],[data-tr-unlock],[data-tr-mtab],[data-tr-cat],[data-tr-more]');
+  if(!t || t.disabled) return;
+  var ds = t.dataset;
+  try{
+    if(ds.trGo){ TR.view = ds.trGo === 'new' ? 'new' : 'home'; TR.q = ''; TR.cat = ''; TR.mq = ''; TR.n = 60; renderTab(); }
+    else if(ds.trMtab){ TR.mtab = ds.trMtab; TR.mq = ''; renderTab(); }
+    else if(ds.trCat !== undefined){ TR.cat = ds.trCat; TR.n = 60; renderTab(); }
+    else if(t.hasAttribute('data-tr-more')){ TR.n += 60; trRefreshPick(); }
+    else if(ds.trSend){ await trRun(function(){ return trSend(ds.trSend, ds.name); }); }
+    else if(ds.trTrade){
+      var us = (users || []).find(function(u){ return u && u.uid === ds.trTrade; }), nm = (us && us.playerName) || 'este jogador';
+      if(confirm('Enviar um pedido de troca para ' + nm + '?')) await trRun(function(){ return trSend(ds.trTrade, nm); });
+    }
+    else if(ds.trOpen){ var tt = TR.cache[ds.trOpen]; TR.view = (tt && tt.st === 'open') ? ds.trOpen : 'home'; TR.q = ''; TR.cat = ''; TR.n = 60; activeTab = 'trocas'; render(); }
+    else if(ds.trAccept){ await trRun(function(){ return trAccept(ds.trAccept); }); }
+    else if(ds.trDecline){ await trRun(function(){ return trDecline(ds.trDecline); }); }
+    else if(ds.trCancel){ if(confirm('Cancelar esta troca? Os itens retidos voltam para o inventário de cada um.')) await trRun(function(){ return trCancel(ds.trCancel); }); }
+    else if(ds.trAdd){ var id = TR.view; await trRun(function(){ return trOfferAdd(id, ds.trAdd); }); }
+    else if(ds.trRm){ var id2 = TR.view; await trRun(function(){ return trOfferRm(id2, ds.trRm); }); }
+    else if(ds.trLock){
+      var tl = TR.cache[ds.trLock], n = tl ? (tl.o[trMeUid()] || []).length : 0;
+      if(tl && !tl.es[trMeUid()] && !confirm('Confirmar a troca? Seus ' + n + ' item(ns) ficam retidos até a troca terminar ou ser cancelada.')) return;
+      await trRun(function(){ return trConfirm(ds.trLock); });
+    }
+    else if(ds.trUnlock){ await trRun(function(){ return trUnlock(ds.trUnlock); }); }
+  }catch(e){ showToast('Não foi possível concluir: ' + (e && e.message || e)); console.error(e); try{ renderTab(); }catch(x){} }
+});
 </script>
 
 </body>
