@@ -8967,8 +8967,13 @@ document.addEventListener('click', async function(ev){
 <!-- ===================== BRCS2 · PERFIL PÚBLICO + EMBLEMAS + INVENTÁRIO (STAFF) ===================== -->
 <style>
 .pf-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-bottom:16px}
-.pf-ban{width:100%;height:245px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
-.pf-ban img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-ban{width:100%;height:auto;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
+.pf-ban:empty{height:170px}
+.pf-ban img{display:block;width:auto;height:auto;max-width:100%;max-height:600px;margin:0}
+#pfSelf .pf-card{width:fit-content;min-width:min(100%,560px);max-width:min(100%,900px)}
+#pfSelf .pf-ban{width:auto}#pfSelf .pf-ban:empty{width:100%}
+.pf-modal-box .pf-ban,.pfe-prev .pf-ban{width:100%}
+.pf-modal-box .pf-ban img,.pfe-prev .pf-ban img{width:100%;max-height:340px;object-fit:cover}
 #pfSelf .pf-card,.pf-modal-box{box-sizing:border-box}
 .pf-id{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-46px;flex-wrap:wrap}
 .pf-av{flex:0 0 100px;width:100px;height:100px;border-radius:16px;border:3px solid var(--panel2);background:var(--panel3,#1b1b22);overflow:hidden;display:grid;place-items:center;font:700 28px 'Rajdhani',sans-serif;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
@@ -8997,8 +9002,7 @@ document.addEventListener('click', async function(ev){
 .pfe-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;cursor:pointer;line-height:1}
 .pfe-x:hover{color:#fff;border-color:rgba(var(--accent-rgb),.7)}
 .pfe-prev{position:relative;border-bottom:1px solid var(--line)}
-.pfe-prev .pf-ban{height:auto;aspect-ratio:3/1}
-@media(max-width:760px){.pf-ban{height:auto;aspect-ratio:3/1}}
+
 .pfe-prev .pf-id{margin-top:-40px;padding:0 20px 12px}
 .pfe-prev .pf-av{flex-basis:84px;width:84px;height:84px}
 .pfe-bd{padding:16px 18px;display:grid;gap:14px}
@@ -9022,7 +9026,7 @@ document.addEventListener('click', async function(ev){
 <script>
 /* ===== PERFIL PÚBLICO ===== */
 var PF = { cache: {}, bn: {}, aw: {}, bdg: {}, ready: {}, edit: false, draft: null };
-function pfOkImg(s){ return typeof s === 'string' && s.length < 3000000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s); }
+function pfOkImg(s){ return typeof s === 'string' && s.length < 9000000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s); }
 async function pfLoad(uid){
   if(PF.cache[uid]) return PF.cache[uid];
   var d = await loadShared('brcsgo:profile:' + uid); d = (d && !Array.isArray(d) && typeof d === 'object') ? d : {};
@@ -9089,8 +9093,8 @@ function pfEditOpen(){
   var m = document.createElement('div'); m.className = 'mk-modal'; m.id = 'pfEditModal';
   m.innerHTML = '<div class="pfe-box" role="dialog" aria-modal="true"><div class="pfe-hd"><h3>Editar perfil</h3><button class="pfe-x" type="button" data-pf-cancel aria-label="Fechar">✕</button></div>' +
     '<div class="pfe-prev" id="pfePrev"></div><div class="pfe-bd"><div class="pfe-acts">' +
-    '<div><label class="pfe-up"><input id="pfAvF" type="file" accept="image/*" hidden><span class="ic">📷</span><span><b>Foto de perfil</b><small>Quadrada · PNG, JPG ou GIF</small></span></label><button class="pfe-rm" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
-    '<div><label class="pfe-up"><input id="pfBnF" type="file" accept="image/*" hidden><span class="ic">🖼️</span><span><b>Banner</b><small>Ideal 3:1 · GIF até 1,5 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="banner">Remover banner</button></div></div>' +
+    '<div><label class="pfe-up"><input id="pfAvF" type="file" accept="image/*" hidden><span class="ic">📷</span><span><b>Foto de perfil</b><small>Quadrada · GIF até 1 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
+    '<div><label class="pfe-up"><input id="pfBnF" type="file" accept="image/*" hidden><span class="ic">🖼️</span><span><b>Banner</b><small>Qualquer proporção · GIF até 5 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="banner">Remover banner</button></div></div>' +
     '<div><textarea id="pfBio" class="pfe-bio" maxlength="160" placeholder="Sua bio (até 160 caracteres)">' + escapeUntrustedText(PF.draft.bio) + '</textarea><div class="pfe-cnt" id="pfeCnt">' + PF.draft.bio.length + '/160</div></div></div>' +
     '<div class="pfe-ft"><button class="secondary" type="button" data-pf-cancel>Cancelar</button><button class="primary" type="button" data-pf-save>Salvar perfil</button></div></div>';
   document.body.appendChild(m);
@@ -9101,28 +9105,47 @@ function pfEditOpen(){
   var o = perfilHTML;
   perfilHTML = function(){ var h = o(); if(!authUser) return h; pfEnsure(authUser.uid); return '<div id="pfSelf">' + pfSelfInner() + '</div>' + h; };
 })();
+function pfAnimated(buf, type){
+  var u = new Uint8Array(buf), t = '', n = Math.min(u.length, 65536), k;
+  if(type === 'image/gif') return true;
+  for(k = 0; k < n; k++) t += String.fromCharCode(u[k]);
+  return type === 'image/webp' ? t.indexOf('ANIM') > -1 : (type === 'image/png' ? t.indexOf('acTL') > -1 : false);
+}
 function pfReadFile(file, kind){
   return new Promise(function(res, rej){
     if(!file || !/^image\//.test(file.type)) return rej(new Error('Escolha uma imagem.'));
     var rd = new FileReader();
     rd.onerror = function(){ rej(new Error('Falha ao ler o arquivo.')); };
     rd.onload = function(){
-      var url = rd.result;
-      if(file.type === 'image/gif'){
-        var max = kind === 'avatar' ? 300 * 1024 : 1536 * 1024;
-        return file.size <= max ? res(url) : rej(new Error('GIF muito grande (máx. ' + (kind === 'avatar' ? '300 KB' : '1,5 MB') + ').'));
-      }
-      var im = new Image();
-      im.onerror = function(){ rej(new Error('Imagem inválida.')); };
-      im.onload = function(){
-        var W = kind === 'avatar' ? 256 : 1500, H = kind === 'avatar' ? 256 : 500, c = document.createElement('canvas'); c.width = W; c.height = H;
-        var k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k, g = c.getContext('2d');
-        g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-        res(c.toDataURL('image/jpeg', kind === 'avatar' ? 0.88 : 0.86));
+      var buf = rd.result, anim = pfAnimated(buf, file.type);
+      var rd2 = new FileReader();
+      rd2.onerror = rd.onerror;
+      rd2.onload = function(){
+        var url = rd2.result;
+        if(anim){
+          var max = kind === 'avatar' ? 1024 * 1024 : 5 * 1024 * 1024;
+          return file.size <= max ? res(url) : rej(new Error('Imagem animada muito grande (máx. ' + (kind === 'avatar' ? '1 MB' : '5 MB') + ').'));
+        }
+        var im = new Image();
+        im.onerror = function(){ rej(new Error('Imagem inválida.')); };
+        im.onload = function(){
+          var c = document.createElement('canvas'), g, W, H;
+          if(kind === 'avatar'){
+            W = H = 256; c.width = W; c.height = H;
+            var k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k; g = c.getContext('2d');
+            g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+          } else {
+            var f = Math.min(1, 1800 / im.width, 1200 / im.height);   // mantém a proporção original
+            W = Math.max(1, Math.round(im.width * f)); H = Math.max(1, Math.round(im.height * f)); c.width = W; c.height = H;
+            g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H);
+          }
+          res(c.toDataURL('image/jpeg', kind === 'avatar' ? 0.88 : 0.88));
+        };
+        im.src = url;
       };
-      im.src = url;
+      rd2.readAsDataURL(file);
     };
-    rd.readAsDataURL(file);
+    rd.readAsArrayBuffer(file);
   });
 }
 function pfRefreshSelf(){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
