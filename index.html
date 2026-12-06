@@ -8967,10 +8967,10 @@ document.addEventListener('click', async function(ev){
 <!-- ===================== BRCS2 · PERFIL PÚBLICO + EMBLEMAS + INVENTÁRIO (STAFF) ===================== -->
 <style>
 .pf-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-bottom:16px}
-.pf-ban{height:150px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
+.pf-ban{aspect-ratio:3/1;min-height:170px;max-height:310px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
 .pf-ban img{width:100%;height:100%;object-fit:cover;display:block}
-.pf-id{display:flex;gap:14px;align-items:flex-end;padding:0 18px;margin-top:-38px;flex-wrap:wrap}
-.pf-av{flex:0 0 84px;width:84px;height:84px;border-radius:16px;border:3px solid var(--panel2);background:var(--panel3,#1b1b22);overflow:hidden;display:grid;place-items:center;font:700 28px 'Rajdhani',sans-serif;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pf-id{display:flex;gap:14px;align-items:flex-end;padding:0 20px;margin-top:-46px;flex-wrap:wrap}
+.pf-av{flex:0 0 100px;width:100px;height:100px;border-radius:16px;border:3px solid var(--panel2);background:var(--panel3,#1b1b22);overflow:hidden;display:grid;place-items:center;font:700 28px 'Rajdhani',sans-serif;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
 .pf-av img{width:100%;height:100%;object-fit:cover;display:block}
 .pf-nm{flex:1 1 200px;min-width:0;padding-bottom:4px}
 .pf-nm>b{font:700 24px 'Rajdhani',sans-serif;letter-spacing:.06em;color:#fff;word-break:break-word}
@@ -8989,6 +8989,29 @@ document.addEventListener('click', async function(ev){
 .pf-edit small{color:var(--muted)}
 .pf-edit textarea{width:100%;min-height:62px;resize:vertical}
 .pf-top{position:absolute;right:12px;top:12px;z-index:2}
+.pfe-box{width:min(640px,100%);max-height:94vh;overflow:auto;border-radius:16px;position:relative;background:var(--panel2);border:1px solid var(--line);box-shadow:0 24px 70px rgba(0,0,0,.6);animation:pfeIn .18s ease-out}
+@keyframes pfeIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+.pfe-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.pfe-hd h3{margin:0;font:700 18px 'Rajdhani',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.pfe-x{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:16px;cursor:pointer;line-height:1}
+.pfe-x:hover{color:#fff;border-color:rgba(var(--accent-rgb),.7)}
+.pfe-prev{position:relative;border-bottom:1px solid var(--line)}
+.pfe-prev .pf-ban{min-height:0;max-height:none}
+.pfe-prev .pf-id{margin-top:-40px;padding:0 20px 12px}
+.pfe-prev .pf-av{flex-basis:84px;width:84px;height:84px}
+.pfe-bd{padding:16px 18px;display:grid;gap:14px}
+.pfe-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){.pfe-acts{grid-template-columns:1fr}}
+.pfe-up{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;border:1.5px dashed rgba(var(--accent-rgb),.55);background:rgba(var(--accent-rgb),.07);cursor:pointer;transition:.15s}
+.pfe-up:hover{background:rgba(var(--accent-rgb),.16);border-style:solid;transform:translateY(-1px)}
+.pfe-up .ic{flex:0 0 38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.95),rgba(var(--accent-rgb),.55));box-shadow:0 4px 12px rgba(var(--accent-rgb),.35)}
+.pfe-up b{display:block;font:700 14px 'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#fff}
+.pfe-up small{color:var(--muted);font-size:11px}
+.pfe-rm{padding:0;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer;text-decoration:underline;margin-top:4px}
+.pfe-rm:hover{color:#e5484d}
+.pfe-bio{width:100%;min-height:80px;resize:vertical}
+.pfe-cnt{text-align:right;color:var(--muted);font-size:11px}
+.pfe-ft{display:flex;gap:10px;justify-content:flex-end;padding:12px 18px 16px;border-top:1px solid var(--line)}
 .pf-inv{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
 .pf-inv h4{margin:0 0 8px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--orange-2)}
 .pf-modal-box{width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:14px;position:relative}
@@ -9041,22 +9064,36 @@ async function pfEnsure(uid){
   if(PF.ready[uid] === SEASON.history.length) return;
   PF.ready[uid] = SEASON.history.length;
   try{ await Promise.all([pfLoad(uid), pfLoadBn(uid), pfBadges(uid)]); }catch(e){ console.warn(e); }
-  if(activeTab === 'perfil' && !PF.edit){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
+  if(activeTab === 'perfil'){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
 }
 function pfSelfInner(){
-  var uid = authUser.uid, p = PF.cache[uid] || { avatar: '', bio: '' }, bn = PF.bn[uid] || '', d = PF.edit ? PF.draft : null;
-  var o = { name: (userProfile && userProfile.playerName) || 'Jogador', avatar: d ? d.avatar : p.avatar, banner: d ? d.banner : bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
-  var bio = d ? d.bio : p.bio;
-  var html = '<div class="pf-card">' + (PF.edit ? '' : '<button class="secondary small pf-top" type="button" data-pf-edit>Editar perfil</button>') + pfHeadHTML(o) +
-    '<div class="pf-body">' + (!PF.edit && bio ? '<p class="pf-bio">' + escapeUntrustedText(bio) + '</p>' : '');
-  if(PF.edit){
-    html += '<div class="pf-edit"><div class="row"><label class="secondary small button" style="cursor:pointer"><input id="pfAvF" type="file" accept="image/*" hidden>📷 Foto de perfil</label><button class="secondary small" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
-      '<div class="row"><label class="secondary small button" style="cursor:pointer"><input id="pfBnF" type="file" accept="image/*" hidden>🖼️ Banner (GIF animado aceito)</label><button class="secondary small" type="button" data-pf-rm="banner">Remover banner</button></div>' +
-      '<small>Para banner animado use um GIF de até 1,5 MB. Outras imagens são reduzidas automaticamente.</small>' +
-      '<textarea id="pfBio" maxlength="160" placeholder="Sua bio (até 160 caracteres)">' + escapeUntrustedText(bio) + '</textarea>' +
-      '<div class="row"><button class="primary" type="button" data-pf-save>Salvar perfil</button><button class="secondary" type="button" data-pf-cancel>Cancelar</button><small id="pfMsg"></small></div></div>';
-  }
-  return html + '</div></div>';
+  var uid = authUser.uid, p = PF.cache[uid] || { avatar: '', bio: '' }, bn = PF.bn[uid] || '';
+  var o = { name: (userProfile && userProfile.playerName) || 'Jogador', avatar: p.avatar, banner: bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
+  return '<div class="pf-card"><button class="secondary small pf-top" type="button" data-pf-edit>✏️ Editar perfil</button>' + pfHeadHTML(o) +
+    '<div class="pf-body">' + (p.bio ? '<p class="pf-bio">' + escapeUntrustedText(p.bio) + '</p>' : '') + '</div></div>';
+}
+/* --- modal de edição --- */
+function pfEditClose(){ var m = document.getElementById('pfEditModal'); if(m) m.remove(); PF.edit = false; PF.draft = null; }
+function pfEditPaint(){
+  var m = document.getElementById('pfEditModal'); if(!m || !PF.draft) return;
+  var d = PF.draft, name = (userProfile && userProfile.playerName) || 'Jogador';
+  m.querySelector('#pfePrev').innerHTML = '<div class="pf-ban">' + pfImg(d.banner, 'Banner') + '</div><div class="pf-id"><div class="pf-av">' + (pfImg(d.avatar, name) || pfInit(name)) + '</div><div class="pf-nm"><b>' + escapeUntrustedText(name) + '</b></div></div>';
+  m.querySelector('[data-pf-rm="avatar"]').style.display = d.avatar ? '' : 'none';
+  m.querySelector('[data-pf-rm="banner"]').style.display = d.banner ? '' : 'none';
+}
+function pfEditOpen(){
+  var u = authUser.uid; pfEditClose();
+  PF.draft = { avatar: PF.cache[u].avatar, banner: PF.bn[u], bio: PF.cache[u].bio }; PF.edit = true;
+  var m = document.createElement('div'); m.className = 'mk-modal'; m.id = 'pfEditModal';
+  m.innerHTML = '<div class="pfe-box" role="dialog" aria-modal="true"><div class="pfe-hd"><h3>Editar perfil</h3><button class="pfe-x" type="button" data-pf-cancel aria-label="Fechar">✕</button></div>' +
+    '<div class="pfe-prev" id="pfePrev"></div><div class="pfe-bd"><div class="pfe-acts">' +
+    '<div><label class="pfe-up"><input id="pfAvF" type="file" accept="image/*" hidden><span class="ic">📷</span><span><b>Foto de perfil</b><small>Quadrada · PNG, JPG ou GIF</small></span></label><button class="pfe-rm" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
+    '<div><label class="pfe-up"><input id="pfBnF" type="file" accept="image/*" hidden><span class="ic">🖼️</span><span><b>Banner</b><small>Ideal 3:1 · GIF até 1,5 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="banner">Remover banner</button></div></div>' +
+    '<div><textarea id="pfBio" class="pfe-bio" maxlength="160" placeholder="Sua bio (até 160 caracteres)">' + escapeUntrustedText(PF.draft.bio) + '</textarea><div class="pfe-cnt" id="pfeCnt">' + PF.draft.bio.length + '/160</div></div></div>' +
+    '<div class="pfe-ft"><button class="secondary" type="button" data-pf-cancel>Cancelar</button><button class="primary" type="button" data-pf-save>Salvar perfil</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('mousedown', function(e){ if(e.target === m) pfEditClose(); });
+  pfEditPaint();
 }
 (function(){
   var o = perfilHTML;
@@ -9076,10 +9113,10 @@ function pfReadFile(file, kind){
       var im = new Image();
       im.onerror = function(){ rej(new Error('Imagem inválida.')); };
       im.onload = function(){
-        var W = kind === 'avatar' ? 192 : 1000, H = kind === 'avatar' ? 192 : 333, c = document.createElement('canvas'); c.width = W; c.height = H;
+        var W = kind === 'avatar' ? 256 : 1500, H = kind === 'avatar' ? 256 : 500, c = document.createElement('canvas'); c.width = W; c.height = H;
         var k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k, g = c.getContext('2d');
         g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
-        res(c.toDataURL('image/jpeg', 0.84));
+        res(c.toDataURL('image/jpeg', kind === 'avatar' ? 0.88 : 0.86));
       };
       im.src = url;
     };
@@ -9090,16 +9127,17 @@ function pfRefreshSelf(){ var c = document.getElementById('pfSelf'); if(c) c.inn
 document.addEventListener('change', async function(ev){
   var t = ev.target; if(!t || (t.id !== 'pfAvF' && t.id !== 'pfBnF') || !PF.draft) return;
   var kind = t.id === 'pfAvF' ? 'avatar' : 'banner';
-  try{ var bio = document.getElementById('pfBio'); if(bio) PF.draft.bio = bio.value; PF.draft[kind] = await pfReadFile(t.files[0], kind); PF.draft['_' + kind] = 1; pfRefreshSelf(); }
+  try{ var bio = document.getElementById('pfBio'); if(bio) PF.draft.bio = bio.value; PF.draft[kind] = await pfReadFile(t.files[0], kind); PF.draft['_' + kind] = 1; if(kind === 'banner') PF.draft._rmbanner = 0; pfEditPaint(); }
   catch(e){ showToast(e.message || 'Não foi possível usar a imagem.'); }
+  t.value = '';
 });
-document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'pfBio' && PF.draft) PF.draft.bio = ev.target.value; });
+document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'pfBio' && PF.draft){ PF.draft.bio = ev.target.value; var c = document.getElementById('pfeCnt'); if(c) c.textContent = ev.target.value.length + '/160'; } });
 async function pfSave(){
   var uid = authUser.uid, d = PF.draft, bio = (document.getElementById('pfBio') || { value: d.bio }).value.trim().slice(0, 160);
   await saveShared('brcsgo:profile:' + uid, { avatar: d.avatar || '', bio: bio, at: Date.now() });
   PF.cache[uid] = { avatar: d.avatar || '', bio: bio };
   if(d._banner || d._rmbanner){ await saveShared('brcsgo:profilebn:' + uid, { banner: d.banner || '', at: Date.now() }); PF.bn[uid] = d.banner || ''; }
-  PF.edit = false; PF.draft = null; pfRefreshSelf(); showToast('Perfil salvo.');
+  pfEditClose(); pfRefreshSelf(); showToast('Perfil salvo.');
 }
 /* --- ver perfil de outro jogador (só contas reais) --- */
 function pfClose(){ var m = document.getElementById('pfModal'); if(m) m.remove(); }
@@ -9136,16 +9174,16 @@ async function pfInventory(uid){
       (shown.length ? '<div class="mk-grid">' + shown.map(function(i){ return mkItemCard(i, '', ''); }).join('') + '</div>' + (inv.length > 60 ? '<small style="color:var(--muted)">Mostrando as 60 de maior valor.</small>' : '') : '<p class="empty-note">Inventário vazio.</p>');
   }catch(e){ console.error(e); box.innerHTML = '<h4>Inventário</h4><p class="empty-note">Não foi possível carregar o inventário.</p>'; }
 }
-document.addEventListener('keydown', function(e){ if(e.key === 'Escape') pfClose(); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ pfClose(); pfEditClose(); } });
 document.addEventListener('click', async function(ev){
   var t = ev.target && ev.target.closest && ev.target.closest('[data-pf-open],[data-pf-edit],[data-pf-save],[data-pf-cancel],[data-pf-rm],[data-pf-close]');
   if(!t) return;
   try{
     if(t.hasAttribute('data-pf-close')) pfClose();
     else if(t.dataset.pfOpen) await pfOpen(t.dataset.pfOpen);
-    else if(t.hasAttribute('data-pf-edit')){ var u = authUser.uid; await Promise.all([pfLoad(u), pfLoadBn(u)]); PF.draft = { avatar: PF.cache[u].avatar, banner: PF.bn[u], bio: PF.cache[u].bio }; PF.edit = true; pfRefreshSelf(); }
-    else if(t.hasAttribute('data-pf-cancel')){ PF.edit = false; PF.draft = null; pfRefreshSelf(); }
-    else if(t.dataset.pfRm && PF.draft){ var bi = document.getElementById('pfBio'); if(bi) PF.draft.bio = bi.value; PF.draft[t.dataset.pfRm] = ''; PF.draft['_rm' + t.dataset.pfRm] = 1; if(t.dataset.pfRm === 'banner') PF.draft._banner = 0; pfRefreshSelf(); }
+    else if(t.hasAttribute('data-pf-edit')){ var u = authUser.uid; await Promise.all([pfLoad(u), pfLoadBn(u)]); pfEditOpen(); }
+    else if(t.hasAttribute('data-pf-cancel')) pfEditClose();
+    else if(t.dataset.pfRm && PF.draft){ var bi = document.getElementById('pfBio'); if(bi) PF.draft.bio = bi.value; PF.draft[t.dataset.pfRm] = ''; PF.draft['_rm' + t.dataset.pfRm] = 1; if(t.dataset.pfRm === 'banner') PF.draft._banner = 0; pfEditPaint(); }
     else if(t.hasAttribute('data-pf-save')) await pfSave();
   }catch(e){ showToast('Não foi possível concluir: ' + (e && e.message || e)); console.error(e); }
 });
