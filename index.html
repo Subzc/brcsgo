@@ -8765,8 +8765,15 @@ function seasonWatch(){
 async function seasonApply(num, name, reset){
   if(!brcsIsStaff()) throw new Error('Somente staff.');
   num = Math.max(1, Math.floor(Number(num) || 1)); name = String(name || '').trim().slice(0, 40);
-  var data = { num: num, name: name, startedAt: reset ? Date.now() : (SEASON.startedAt || 0), updatedAt: Date.now(), updatedBy: authUser.uid };
-  if(reset) data.history = firebase.firestore.FieldValue.arrayUnion({ num: SEASON.num, name: SEASON.name || '', endedAt: Date.now(), by: userProfile.playerName || '' });
+  var now = Date.now();
+  var data = { num: num, name: name, startedAt: reset ? now : (SEASON.startedAt || 0), updatedAt: now, updatedBy: authUser.uid };
+  if(reset){
+    // 1) entrega os emblemas da season que está acabando (antes de zerar qualquer coisa)
+    await saveShared('brcsgo:awards:' + now, { num: SEASON.num, name: SEASON.name || '', endedAt: now, p: seasonComputeAwards() });
+    var chk = await loadShared('brcsgo:awards:' + now);
+    if(!chk || !chk.p || Array.isArray(chk)) throw new Error('Não foi possível salvar os emblemas; o reset foi cancelado.');
+    data.history = firebase.firestore.FieldValue.arrayUnion({ num: SEASON.num, name: SEASON.name || '', endedAt: now, by: userProfile.playerName || '' });
+  }
   await db.collection('brcsgo').doc('season:current').set(data, { merge: true });
 }
 function seasonAdminHTML(){
@@ -8779,7 +8786,7 @@ function seasonAdminHTML(){
     '<div class="field"><label for="saName">Nome da season</label><input id="saName" maxlength="40" placeholder="Ex.: Origins" value="' + esc(SEASON.name) + '"></div></div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="secondary" id="saSave" type="button">Salvar número/nome (sem resetar)</button>' +
     '<button class="danger" id="saReset" type="button">Iniciar nova season e resetar níveis</button></div>' +
-    '<small style="display:block;margin-top:10px;color:var(--muted)">O reset zera nível/ELO e estatísticas dos jogadores <b>reais</b> — eles refazem a MD5. Jogadores fictícios não são afetados e nenhuma partida é apagada do histórico.</small>' +
+    '<small style="display:block;margin-top:10px;color:var(--muted)">O reset zera nível/ELO e estatísticas dos jogadores <b>reais</b> — eles refazem a MD5. Jogadores fictícios não são afetados e nenhuma partida é apagada do histórico. Quem concluiu a MD5 nesta season ganha o emblema dela no perfil (e o emblema Challenger / TOP, se estiver nele).</small>' +
     (hist ? '<div class="sa-hist">' + hist + '</div>' : '') + '</div>';
 }
 (function(){
@@ -8794,7 +8801,7 @@ function seasonAdminHTML(){
     });
     if(r) r.addEventListener('click', async function(){
       var v = val(), n = Math.max(1, Math.floor(Number(v[0]) || 1)); if(n === SEASON.num) n++;
-      if(!confirm('Iniciar a Season ' + n + (v[1] ? ' — ' + v[1] : '') + '?\n\nTODOS os jogadores reais voltam ao início (MD5 de novo). Fictícios não mudam. Isso afeta todos os usuários.')) return;
+      if(!confirm('Iniciar a Season ' + n + (v[1] ? ' — ' + v[1] : '') + '?\n\nTODOS os jogadores reais voltam ao início (MD5 de novo) e quem concluiu a MD5 recebe o emblema da season. Fictícios não mudam. Isso afeta todos os usuários.')) return;
       try{ await seasonApply(n, v[1], true); showToast('Nova season iniciada: níveis dos jogadores reais resetados.'); }catch(e){ showToast('Não foi possível resetar: ' + (e && e.message || e)); }
     });
   };
@@ -8944,6 +8951,218 @@ document.addEventListener('click', async function(ev){
     });
   }
   boot();
+})();
+</script>
+
+<!-- ===================== BRCS2 · PERFIL PÚBLICO + EMBLEMAS + INVENTÁRIO (STAFF) ===================== -->
+<style>
+.pf-card{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel2);margin-bottom:16px}
+.pf-ban{height:150px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.55),rgba(20,20,28,.95));overflow:hidden}
+.pf-ban img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-id{display:flex;gap:14px;align-items:flex-end;padding:0 18px;margin-top:-38px;flex-wrap:wrap}
+.pf-av{flex:0 0 84px;width:84px;height:84px;border-radius:16px;border:3px solid var(--panel2);background:var(--panel3,#1b1b22);overflow:hidden;display:grid;place-items:center;font:700 28px 'Rajdhani',sans-serif;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.pf-av img{width:100%;height:100%;object-fit:cover;display:block}
+.pf-nm{flex:1 1 200px;min-width:0;padding-bottom:4px}
+.pf-nm>b{font:700 24px 'Rajdhani',sans-serif;letter-spacing:.06em;color:#fff;word-break:break-word}
+.pf-staff{margin-left:8px;font-size:10px;letter-spacing:.14em;color:#fff;background:rgba(var(--accent-rgb),.8);border-radius:4px;padding:2px 6px;vertical-align:middle}
+.pf-bds{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.pf-bd{display:inline-flex;align-items:center;gap:4px;padding:2px 7px 2px 5px;border-radius:999px;border:1px solid var(--c);color:var(--c);background:rgba(0,0,0,.28);font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.06em;line-height:1.5;cursor:default}
+.pf-bd svg{width:11px;height:11px;fill:currentColor}
+.pf-body{padding:12px 18px 16px}
+.pf-bio{color:var(--muted);font-size:13.5px;margin:0 0 10px;white-space:pre-wrap;word-break:break-word}
+.pf-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted)}
+.pf-st{display:flex;flex-wrap:wrap;gap:8px}
+.pf-st div{flex:1 1 90px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;text-align:center}
+.pf-st b{display:block;font:700 18px 'Rajdhani',sans-serif;color:#fff}.pf-st span{font-size:11px;color:var(--muted)}
+.pf-edit{display:grid;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.pf-edit .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pf-edit small{color:var(--muted)}
+.pf-edit textarea{width:100%;min-height:62px;resize:vertical}
+.pf-top{position:absolute;right:12px;top:12px;z-index:2}
+.pf-inv{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.pf-inv h4{margin:0 0 8px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--orange-2)}
+.pf-modal-box{width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:14px;position:relative}
+.pf-x{position:absolute;right:10px;top:10px;z-index:3}
+</style>
+<script>
+/* ===== PERFIL PÚBLICO ===== */
+var PF = { cache: {}, bn: {}, aw: {}, bdg: {}, ready: {}, edit: false, draft: null };
+function pfOkImg(s){ return typeof s === 'string' && s.length < 3000000 && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s); }
+async function pfLoad(uid){
+  if(PF.cache[uid]) return PF.cache[uid];
+  var d = await loadShared('brcsgo:profile:' + uid); d = (d && !Array.isArray(d) && typeof d === 'object') ? d : {};
+  return (PF.cache[uid] = { avatar: pfOkImg(d.avatar) ? d.avatar : '', bio: String(d.bio || '').slice(0, 160) });
+}
+async function pfLoadBn(uid){
+  if(PF.bn[uid] != null) return PF.bn[uid];
+  var d = await loadShared('brcsgo:profilebn:' + uid);
+  return (PF.bn[uid] = (d && pfOkImg(d.banner)) ? d.banner : '');
+}
+async function pfBadges(uid){
+  var hist = SEASON.history || [], key = hist.length;
+  if(PF.bdg[uid] && PF.bdg[uid].k === key) return PF.bdg[uid].l;
+  await Promise.all(hist.map(async function(h){ if(PF.aw[h.endedAt]) return; var d = await loadShared('brcsgo:awards:' + h.endedAt); PF.aw[h.endedAt] = (d && d.p && !Array.isArray(d)) ? d : { p: {} }; }));
+  var l = [];
+  hist.forEach(function(h){ var a = PF.aw[h.endedAt], c = a && a.p ? a.p[uid] : null; if(c != null) l.push({ s: h.num, n: h.name, c: c }); });
+  PF.bdg[uid] = { k: key, l: l };
+  return l;
+}
+function pfTopColor(c){ return c === 9999 ? '#e5484d' : c > 500 ? '#d9534f' : c > 250 ? '#e67e22' : c > 125 ? '#f0b429' : c > 25 ? '#ffd84d' : '#7df9ff'; }
+function pfChip(label, title, color){
+  return '<span class="pf-bd" style="--c:' + color + '" title="' + escapeUntrustedText(title) + '"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2v5c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V3z"/></svg>' + escapeUntrustedText(label) + '</span>';
+}
+function pfBadgesHTML(list){
+  var out = [];
+  (list || []).forEach(function(b){
+    var nm = 'Season ' + b.s + (b.n ? ' — ' + b.n : '');
+    out.push(pfChip('S' + b.s, nm + ' · concluiu a MD5', '#9aa0ad'));
+    if(b.c > 0) out.push(pfChip(b.c === 9999 ? 'S' + b.s + ' CHALLENGER' : 'S' + b.s + ' TOP ' + b.c, nm + ' · ' + (b.c === 9999 ? 'Challenger' : 'Challenger TOP ' + b.c), pfTopColor(b.c)));
+  });
+  return out.join('');
+}
+function pfInit(n){ return escapeUntrustedText(String(n || '?').slice(0, 2).toUpperCase()); }
+function pfImg(src, alt){ return pfOkImg(src) ? '<img src="' + src + '" alt="' + escapeUntrustedText(alt || '') + '" decoding="async">' : ''; }
+function pfHeadHTML(o){
+  return '<div class="pf-ban">' + pfImg(o.banner, 'Banner') + '</div><div class="pf-id"><div class="pf-av">' + (pfImg(o.avatar, o.name) || pfInit(o.name)) + '</div>' +
+    '<div class="pf-nm"><b>' + escapeUntrustedText(o.name) + '</b>' + (o.staff ? '<span class="pf-staff">STAFF</span>' : '') + '<div class="pf-bds">' + (pfBadgesHTML(o.badges) || '<small style="color:var(--muted)">Sem emblemas ainda</small>') + '</div></div></div>';
+}
+/* --- meu perfil (card + editor) --- */
+async function pfEnsure(uid){
+  if(PF.ready[uid] === SEASON.history.length) return;
+  PF.ready[uid] = SEASON.history.length;
+  try{ await Promise.all([pfLoad(uid), pfLoadBn(uid), pfBadges(uid)]); }catch(e){ console.warn(e); }
+  if(activeTab === 'perfil' && !PF.edit){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
+}
+function pfSelfInner(){
+  var uid = authUser.uid, p = PF.cache[uid] || { avatar: '', bio: '' }, bn = PF.bn[uid] || '', d = PF.edit ? PF.draft : null;
+  var o = { name: (userProfile && userProfile.playerName) || 'Jogador', avatar: d ? d.avatar : p.avatar, banner: d ? d.banner : bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
+  var bio = d ? d.bio : p.bio;
+  var html = '<div class="pf-card">' + (PF.edit ? '' : '<button class="secondary small pf-top" type="button" data-pf-edit>Editar perfil</button>') + pfHeadHTML(o) +
+    '<div class="pf-body">' + (!PF.edit && bio ? '<p class="pf-bio">' + escapeUntrustedText(bio) + '</p>' : '');
+  if(PF.edit){
+    html += '<div class="pf-edit"><div class="row"><label class="secondary small button" style="cursor:pointer"><input id="pfAvF" type="file" accept="image/*" hidden>📷 Foto de perfil</label><button class="secondary small" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
+      '<div class="row"><label class="secondary small button" style="cursor:pointer"><input id="pfBnF" type="file" accept="image/*" hidden>🖼️ Banner (GIF animado aceito)</label><button class="secondary small" type="button" data-pf-rm="banner">Remover banner</button></div>' +
+      '<small>Para banner animado use um GIF de até 1,5 MB. Outras imagens são reduzidas automaticamente.</small>' +
+      '<textarea id="pfBio" maxlength="160" placeholder="Sua bio (até 160 caracteres)">' + escapeUntrustedText(bio) + '</textarea>' +
+      '<div class="row"><button class="primary" type="button" data-pf-save>Salvar perfil</button><button class="secondary" type="button" data-pf-cancel>Cancelar</button><small id="pfMsg"></small></div></div>';
+  }
+  return html + '</div></div>';
+}
+(function(){
+  var o = perfilHTML;
+  perfilHTML = function(){ var h = o(); if(!authUser) return h; pfEnsure(authUser.uid); return '<div id="pfSelf">' + pfSelfInner() + '</div>' + h; };
+})();
+function pfReadFile(file, kind){
+  return new Promise(function(res, rej){
+    if(!file || !/^image\//.test(file.type)) return rej(new Error('Escolha uma imagem.'));
+    var rd = new FileReader();
+    rd.onerror = function(){ rej(new Error('Falha ao ler o arquivo.')); };
+    rd.onload = function(){
+      var url = rd.result;
+      if(file.type === 'image/gif'){
+        var max = kind === 'avatar' ? 300 * 1024 : 1536 * 1024;
+        return file.size <= max ? res(url) : rej(new Error('GIF muito grande (máx. ' + (kind === 'avatar' ? '300 KB' : '1,5 MB') + ').'));
+      }
+      var im = new Image();
+      im.onerror = function(){ rej(new Error('Imagem inválida.')); };
+      im.onload = function(){
+        var W = kind === 'avatar' ? 192 : 1000, H = kind === 'avatar' ? 192 : 333, c = document.createElement('canvas'); c.width = W; c.height = H;
+        var k = Math.max(W / im.width, H / im.height), w = im.width * k, h = im.height * k, g = c.getContext('2d');
+        g.drawImage(im, (W - w) / 2, (H - h) / 2, w, h);
+        res(c.toDataURL('image/jpeg', 0.84));
+      };
+      im.src = url;
+    };
+    rd.readAsDataURL(file);
+  });
+}
+function pfRefreshSelf(){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
+document.addEventListener('change', async function(ev){
+  var t = ev.target; if(!t || (t.id !== 'pfAvF' && t.id !== 'pfBnF') || !PF.draft) return;
+  var kind = t.id === 'pfAvF' ? 'avatar' : 'banner';
+  try{ var bio = document.getElementById('pfBio'); if(bio) PF.draft.bio = bio.value; PF.draft[kind] = await pfReadFile(t.files[0], kind); PF.draft['_' + kind] = 1; pfRefreshSelf(); }
+  catch(e){ showToast(e.message || 'Não foi possível usar a imagem.'); }
+});
+document.addEventListener('input', function(ev){ if(ev.target && ev.target.id === 'pfBio' && PF.draft) PF.draft.bio = ev.target.value; });
+async function pfSave(){
+  var uid = authUser.uid, d = PF.draft, bio = (document.getElementById('pfBio') || { value: d.bio }).value.trim().slice(0, 160);
+  await saveShared('brcsgo:profile:' + uid, { avatar: d.avatar || '', bio: bio, at: Date.now() });
+  PF.cache[uid] = { avatar: d.avatar || '', bio: bio };
+  if(d._banner || d._rmbanner){ await saveShared('brcsgo:profilebn:' + uid, { banner: d.banner || '', at: Date.now() }); PF.bn[uid] = d.banner || ''; }
+  PF.edit = false; PF.draft = null; pfRefreshSelf(); showToast('Perfil salvo.');
+}
+/* --- ver perfil de outro jogador (só contas reais) --- */
+function pfClose(){ var m = document.getElementById('pfModal'); if(m) m.remove(); }
+async function pfOpen(uid){
+  var ent = brcsDirectory().find(function(e){ return e.uid === uid && e.real; });
+  if(!ent) return;   // jogadores fictícios não têm perfil
+  pfClose();
+  var m = document.createElement('div'); m.className = 'mk-modal'; m.id = 'pfModal';
+  m.innerHTML = '<div class="pf-card pf-modal-box"><button class="secondary small pf-x" type="button" data-pf-close>Fechar</button><div class="pf-body"><p class="empty-note">Carregando perfil…</p></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click', function(e){ if(e.target === m) pfClose(); });
+  try{
+    var r = await Promise.all([pfLoad(uid), pfLoadBn(uid), pfBadges(uid)]), p = r[0];
+    var pid = players.some(function(x){ return x && x.id === uid; }) ? uid : (ent.pids[0] || null), stats = '', tierTxt = '';
+    if(pid){
+      var pl = players.find(function(x){ return x.id === pid; }), s = computeModeStats(pid, 'competitivo');
+      if(s.calibrating) tierTxt = 'Calibrando (' + s.total + '/' + CALIB_N + ')';
+      else { var tr = playerTier(pl, s, 'competitivo'); tierTxt = tr.challenger ? 'Challenger' + (tr.top ? ' · TOP ' + tr.top : '') : (tr.name || ''); }
+      stats = '<div class="pf-st"><div><b>' + escapeUntrustedText(tierTxt || '—') + '</b><span>Nível</span></div><div><b>' + s.total + '</b><span>Partidas</span></div><div><b>' + s.wins + '</b><span>Vitórias</span></div><div><b>' + s.kd.toFixed(2) + '</b><span>K/D</span></div></div>';
+    }
+    var html = pfHeadHTML({ name: ent.name, avatar: p.avatar, banner: r[1], staff: ent.role === 'moderator', badges: r[2] }) +
+      '<div class="pf-body">' + (p.bio ? '<p class="pf-bio">' + escapeUntrustedText(p.bio) + '</p>' : '') + (ent.region ? '<div class="pf-meta">' + escapeUntrustedText(ent.region) + '</div>' : '') + stats + (brcsIsStaff() ? '<div class="pf-inv" id="pfInv"><h4>Inventário · visível só para staff</h4><p class="empty-note">Carregando…</p></div>' : '') + '</div>';
+    var box = m.querySelector('.pf-modal-box'); box.innerHTML = '<button class="secondary small pf-x" type="button" data-pf-close>Fechar</button>' + html;
+    if(brcsIsStaff()) pfInventory(uid);
+  }catch(e){ console.error(e); var b = m.querySelector('.pf-body'); if(b) b.innerHTML = '<p class="empty-note">Não foi possível carregar este perfil.</p>'; }
+}
+async function pfInventory(uid){
+  var box = document.getElementById('pfInv'); if(!box || !brcsIsStaff()) return;
+  try{
+    var w = await loadShared('brcsgo:wallet:' + uid), inv = (w && Array.isArray(w.inv)) ? w.inv.slice() : [];
+    inv.sort(function(a, b){ return mkItemVal(b) - mkItemVal(a); });
+    var total = inv.reduce(function(s, i){ return s + mkItemVal(i); }, 0), shown = inv.slice(0, 60);
+    box.innerHTML = '<h4>Inventário · visível só para staff</h4><div class="mk-count">' + inv.length + ' skin(s) · valor total ' + mkFmt(total) + (w && w.tokens ? ' · ' + mkFmt(w.tokens) + ' em tokens' : '') + '</div>' +
+      (shown.length ? '<div class="mk-grid">' + shown.map(function(i){ return mkItemCard(i, '', ''); }).join('') + '</div>' + (inv.length > 60 ? '<small style="color:var(--muted)">Mostrando as 60 de maior valor.</small>' : '') : '<p class="empty-note">Inventário vazio.</p>');
+  }catch(e){ console.error(e); box.innerHTML = '<h4>Inventário</h4><p class="empty-note">Não foi possível carregar o inventário.</p>'; }
+}
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape') pfClose(); });
+document.addEventListener('click', async function(ev){
+  var t = ev.target && ev.target.closest && ev.target.closest('[data-pf-open],[data-pf-edit],[data-pf-save],[data-pf-cancel],[data-pf-rm],[data-pf-close]');
+  if(!t) return;
+  try{
+    if(t.hasAttribute('data-pf-close')) pfClose();
+    else if(t.dataset.pfOpen) await pfOpen(t.dataset.pfOpen);
+    else if(t.hasAttribute('data-pf-edit')){ var u = authUser.uid; await Promise.all([pfLoad(u), pfLoadBn(u)]); PF.draft = { avatar: PF.cache[u].avatar, banner: PF.bn[u], bio: PF.cache[u].bio }; PF.edit = true; pfRefreshSelf(); }
+    else if(t.hasAttribute('data-pf-cancel')){ PF.edit = false; PF.draft = null; pfRefreshSelf(); }
+    else if(t.dataset.pfRm && PF.draft){ var bi = document.getElementById('pfBio'); if(bi) PF.draft.bio = bi.value; PF.draft[t.dataset.pfRm] = ''; PF.draft['_rm' + t.dataset.pfRm] = 1; if(t.dataset.pfRm === 'banner') PF.draft._banner = 0; pfRefreshSelf(); }
+    else if(t.hasAttribute('data-pf-save')) await pfSave();
+  }catch(e){ showToast('Não foi possível concluir: ' + (e && e.message || e)); console.error(e); }
+});
+
+/* ===== EMBLEMAS DE SEASON (calculados no encerramento) ===== */
+function seasonComputeAwards(){
+  var pos = challengerPositions('competitivo'), out = {};
+  (users || []).forEach(function(u){
+    if(!u || !u.uid) return;
+    var ids = players.filter(function(x){ return x && (x.id === u.uid || x.ownerUid === u.uid); }).map(function(x){ return x.id; }), done = false, best = 0;
+    ids.forEach(function(id){
+      var s = computeModeStats(id, 'competitivo');
+      if(!s.calibrating && s.total >= CALIB_N){ done = true; var ps = pos.get(id); if(ps){ var c = topBucket(ps) || 9999; if(!best || c < best) best = c; } }
+    });
+    if(done) out[u.uid] = best;   // 0 = só concluiu a MD5 · 9999 = Challenger sem TOP · senão o degrau do TOP
+  });
+  return out;
+}
+/* perfil: botão “Ver perfil” só para contas reais (fictícios não têm) */
+(function(){
+  var o = brcsSocialRowActions;
+  brcsSocialRowActions = function(e){
+    if(!authUser || !e || !e.uid || !e.real) return '';
+    var view = '<button type="button" class="secondary small" data-pf-open="' + escapeUntrustedText(e.uid) + '">Ver perfil</button>';
+    if(e.uid === authUser.uid) return '<div class="soc-act">' + view + '</div>';
+    return o(e).replace('<div class="soc-act">', '<div class="soc-act">' + view);
+  };
 })();
 </script>
 
