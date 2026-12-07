@@ -1722,7 +1722,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .cr-mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--red);box-shadow:0 0 14px var(--red);z-index:3}
 .cr-mark::before,.cr-mark::after{content:"";position:absolute;left:-7px;border:8px solid transparent}
 .cr-mark::before{top:0;border-top-color:var(--red)}.cr-mark::after{bottom:0;border-bottom-color:var(--red)}
-.cr-stage.multi{margin:8px 0;padding:8px 0}.cr-stage.multi .cr-sc img{height:52px}.cr-track{position:relative;display:flex;gap:8px;will-change:transform}
+.cr-track{position:relative;display:flex;gap:8px;will-change:transform}
 .cr-sc{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;background:var(--panel3);border:1px solid var(--line);border-bottom:3px solid var(--rc,#555);border-radius:6px;text-align:center}
 .cr-sc img{width:100%;height:70px;object-fit:contain}.cr-sc small{font-size:10px;color:var(--muted)}.cr-sc b{font-size:12px;font-weight:600;line-height:1.2}
 .cr-res{margin:18px 0;padding:18px;text-align:center;background:var(--panel2);border:1px solid var(--rc,#888);border-radius:10px;box-shadow:0 0 44px -12px var(--rc,#888);animation:crPop .5s cubic-bezier(.2,.9,.3,1.2)}
@@ -2145,9 +2145,9 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .cr-mode small{font-size:10px;font-weight:700;opacity:.85;letter-spacing:0;color:inherit;max-width:none}
 .cr-mode:hover:not(:disabled){transform:translateY(-1px)}.cr-mode:disabled{opacity:.5;cursor:not-allowed}
 .cr-mode.slick{--mc:#ff2d3f;--mb:rgba(255,45,63,.12);--mt:#ff7b86}
-.cr-mode.jester{--mc:#a855f7;--mb:rgba(168,85,247,.14);--mt:#d8b4fe}
+.cr-mode.jackpot{--mc:#a855f7;--mb:rgba(168,85,247,.14);--mt:#d8b4fe}
 .cr-mode.slick.on{background:#e11d2e;color:#fff;box-shadow:0 0 14px rgba(255,45,63,.55)}
-.cr-mode.jester.on{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;box-shadow:0 0 16px rgba(168,85,247,.65)}
+.cr-mode.jackpot.on{background:linear-gradient(135deg,#7c3aed,#c026d3);color:#fff;box-shadow:0 0 16px rgba(168,85,247,.65)}
 .cr-joker{display:inline-flex;width:34px;height:38px;filter:grayscale(.7) brightness(.8) drop-shadow(0 2px 3px rgba(0,0,0,.5));transition:filter .25s,transform .25s;transform-origin:50% 90%}
 .cr-joker svg{width:100%;height:100%;overflow:visible}
 .cr-joker .jk-bell{transform-box:fill-box;transform-origin:50% 0}
@@ -3408,6 +3408,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='ranking'?'active':''}" data-tab="ranking">${ICONS.ranking}Ranking</button>
       <button class="tab-btn ${activeTab==='eventos'?'active':''}" data-tab="eventos">${ICONS.eventos}Eventos ${(function(){const n=events.filter(ev=>!seenEventIds.includes(ev.id)&&ev.status!=='finished').length;return n>0?`<span class="pill">${n}</span>`:'';})()}</button>
       <button class="tab-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}Map Chooser</button>
+      <button class="tab-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}Matchmaking</button>
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
@@ -3474,6 +3475,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='ranking'?'active':''}" data-tab="ranking">${ICONS.ranking}<span>Ranking</span></button>
       <button class="dock-btn ${activeTab==='eventos'?'active':''}" data-tab="eventos">${ICONS.eventos}<span>Eventos</span></button>
       <button class="dock-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}<span>Mapas</span></button>
+      <button class="dock-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}<span>Jogar</span></button>
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
@@ -3537,6 +3539,7 @@ function renderTabRaw(){
   else if(activeTab === 'moderacao') el.innerHTML = moderacaoHTML();
   else if(activeTab === 'chat') el.innerHTML = chatHTML();
   else if(activeTab === 'mapchooser') el.innerHTML = mapChooserHTML();
+  else if(activeTab === 'matchmaking') el.innerHTML = mmHTML();
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
@@ -3549,6 +3552,7 @@ function renderTabRaw(){
   if(activeTab === 'chat') attachChatEvents();
   if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
+  if(activeTab === 'matchmaking') mmAttach();
   if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'economia'){ attachEconomiaEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
@@ -7208,12 +7212,12 @@ function attachMarketEvents(){
 // ====================================================================
 //  CRATES · caixas de skins abertas com Tokens (aba própria)
 // ====================================================================
-const CR_ODDS_W = [74, 18.2, 5.6, 2.2], CR_ODDS_K = [50, 29, 15, 6];
+const CR_ODDS_W = [79.92, 15.98, 3.2, 0.9], CR_ODDS_K = [55, 28, 13, 4];
 const CR_TN_W = ['Mil-Spec', 'Restricted', 'Classified', 'Covert'], CR_TC_W = ['#4b69ff', '#8847ff', '#d32ee6', '#eb4b4b'];
 const CR_TN_K = ['Básica', 'Clássica', 'Premium', 'Lendária'], CR_TC_K = ['#b9a46a', '#e4ae39', '#f5c24a', '#ffe08a'];
 const CR_KIND = { knife:'Somente facas', glove:'Somente luvas', weapon:'Somente armas', theme:'Temática', classic:'Clássica' };
 const CR_KIND_H = { classic:'Caixas clássicas', theme:'Caixas temáticas', knife:'Caixas de facas', glove:'Caixas de luvas', weapon:'Caixas de armas' };
-const CR_WIN = 42, CR_LEN = 54, CR_D = 5.8, CR_EDGE = 0.97, CR_ST = 0.1;
+const CR_WIN = 42, CR_LEN = 54, CR_D = 5.8, CR_EDGE = 1.08, CR_ST = 0.1;
 const CR_RAR = { c:'Consumer Grade', i:'Industrial Grade', m:'Mil-Spec Grade', r:'Restricted', l:'Classified', v:'Covert' };
 
 // ---- catálogo de caixas ----
@@ -7255,38 +7259,38 @@ const CR_DEFS = [
    list:`SSG 08|Tropical Storm:m;SCAR-20|Storm:m;G3SG1|Arctic Camo:c;SCAR-20|Contractor:c;AWP|Phobos:m;AWP|Worm God:m;AWP|Redline:r;SSG 08|Detour:r;SCAR-20|Cardiac:r;G3SG1|Demeter:r;AWP|Man-o'-war:r;AWP|Lightning Strike:l;AWP|Neo-Noir:l;SCAR-20|Cyrex:l;SSG 08|Big Iron:l;G3SG1|The Executioner:l;AWP|Asiimov:v;AWP|Hyper Beast:v;AWP|Containment Breach:v;AWP|Dragon Lore:v;SSG 08|Blood in the Water:v` },
  { id:'sidearm', kind:'weapon', n:'Sidearm Case', s:'SIDEARM', sil:'crate', pat:'stripes', em:'pistol', c:['#161618','#55575e','#f2d06b'],
    d:'Só pistolas: Glock-18, USP-S, Desert Eagle, P250, Five-SeveN, CZ75, Tec-9, R8 e mais.',
-   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;P2000|Granite Marbleized:c;Desert Eagle|Night:m;USP-S|Night Ops:m;Five-SeveN|Kami:m;Tec-9|Toxic:m;CZ75-Auto|Tuxedo:m;Glock-18|Bunsen Burner:r;USP-S|Guardian:r;P250|Nevermore:r;Desert Eagle|Light Rail:r;Dual Berettas|Cartel:r;Glock-18|Vogue:l;P250|Asiimov:l;Five-SeveN|Angry Mob:l;CZ75-Auto|Victoria:l;Desert Eagle|Blaze:l;R8 Revolver|Fade:l;Glock-18|Fade:l;USP-S|Kill Confirmed:v;Desert Eagle|Printstream:v;Five-SeveN|Hyper Beast:v;Desert Eagle|Code Red:v;Desert Eagle|Hypnotic:l;USP-S|Neo-Noir:v` },
+   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;P2000|Granite Marbleized:c;Desert Eagle|Night:m;USP-S|Night Ops:m;Five-SeveN|Kami:m;Tec-9|Toxic:m;CZ75-Auto|Tuxedo:m;Glock-18|Bunsen Burner:r;USP-S|Guardian:r;P250|Nevermore:r;Desert Eagle|Light Rail:r;Dual Berettas|Cartel:r;Glock-18|Vogue:l;P250|Asiimov:l;Five-SeveN|Angry Mob:l;CZ75-Auto|Victoria:l;Desert Eagle|Blaze:l;R8 Revolver|Fade:l;Glock-18|Fade:l;USP-S|Kill Confirmed:v;Desert Eagle|Printstream:v;Five-SeveN|Hyper Beast:v;Desert Eagle|Code Red:v` },
  { id:'assault', kind:'weapon', n:'Assault Case', s:'ASSAULT', sil:'canister', pat:'camo', em:'rifle', c:['#1b2310','#5b6b2f','#dde68f'],
    d:'Só rifles: AK-47, M4A4, M4A1-S, AUG, SG 553, Galil AR e FAMAS.',
    list:`AK-47|Safari Mesh:c;Galil AR|Stone Cold:m;AK-47|Elite Build:m;AK-47|Slate:m;M4A4|Magnesium:m;FAMAS|Hexane:m;SG 553|Pulse:m;AK-47|Redline:r;AK-47|Blue Laminate:r;M4A1-S|Atomic Alloy:r;M4A1-S|Guardian:r;AUG|Torque:r;Galil AR|Eco:r;FAMAS|Djinn:r;M4A4|Desolate Space:l;M4A1-S|Cyrex:l;SG 553|Cyrex:l;Galil AR|Chatterbox:l;FAMAS|Roll Cage:l;AK-47|Vulcan:v;AK-47|Asiimov:v;AK-47|Bloodsport:v;AK-47|Fuel Injector:v;M4A4|The Emperor:v;M4A1-S|Printstream:v;AUG|Akihabara Accept:v;M4A1-S|Golden Coil:v` },
  { id:'closeq', kind:'weapon', n:'Close Quarters Case', s:'CLOSE QUARTERS', sil:'hex', pat:'stripes', em:'smg', c:['#2a1204','#c8651b','#ffd9a3'],
    d:'Só SMGs e escopetas: MP9, MAC-10, MP7, UMP-45, P90, Bizon, Nova, XM1014, MAG-7 e Sawed-Off.',
-   list:`MP9|Sand Dashed:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;Nova|Polar Mesh:m;MP7|Anodized Navy:m;MP9|Storm:m;MP5-SD|Gauss:m;UMP-45|Carbon Fiber:m;MAC-10|Heat:r;MP9|Rose Iron:r;MP7|Skulls:r;UMP-45|Momentum:r;P90|Module:r;XM1014|Heaven Guard:r;MAG-7|Bulldozer:r;Sawed-Off|Origami:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;MP9|Hot Rod:l;MP7|Bloodsport:l;UMP-45|Primal Saber:l;P90|Asiimov:l;P90|Death by Kitty:l;Nova|Hyper Beast:l;XM1014|Tranquility:l;MAG-7|Praetorian:l;Sawed-Off|The Kraken:l;PP-Bizon|Judgement of Anubis:l;P90|Emerald Dragon:v;AK-47|Bloodsport:l;MP7|Neon Rider:l;UMP-45|Neo-Noir:l` },
+   list:`MP9|Sand Dashed:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;Nova|Polar Mesh:m;MP7|Anodized Navy:m;MP9|Storm:m;MP5-SD|Gauss:m;UMP-45|Carbon Fiber:m;MAC-10|Heat:r;MP9|Rose Iron:r;MP7|Skulls:r;UMP-45|Momentum:r;P90|Module:r;XM1014|Heaven Guard:r;MAG-7|Bulldozer:r;Sawed-Off|Origami:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;MP9|Hot Rod:l;MP7|Bloodsport:l;UMP-45|Primal Saber:l;P90|Asiimov:l;P90|Death by Kitty:l;Nova|Hyper Beast:l;XM1014|Tranquility:l;MAG-7|Praetorian:l;Sawed-Off|The Kraken:l;PP-Bizon|Judgement of Anubis:l;P90|Emerald Dragon:v` },
 
  { id:'wildfire', kind:'theme', n:'Wildfire Case', s:'WILDFIRE', sil:'crate', pat:'flames', em:'flame', c:['#1c0602','#e8420f','#ffd36b'],
    d:'Só skins de fogo: chamas, brasas, queimadores e dragões flamejantes.',
-   list:`XM1014|Blaze Orange:m;Desert Eagle|Oxide Blaze:m;MAC-10|Heat:r;MAG-7|Heat:r;Galil AR|Firefight:r;XM1014|Teclu Burner:r;Glock-18|Bunsen Burner:r;M249|Magma:r;UMP-45|Blaze:l;P2000|Fire Elemental:l;SSG 08|Dragonfire:l;Desert Eagle|Blaze:l;AWP|Wildfire:l;AUG|Hot Rod:l;M4A1-S|Chantico's Fire:v;M4A4|Hellfire:v;AK-47|Fire Serpent:v;AK-47|Bloodsport:v;M4A1-S|Hyper Beast:v;AK-47|Vulcan:v;AWP|Asiimov:l;M4A4|Asiimov:l` },
+   list:`XM1014|Blaze Orange:m;Desert Eagle|Oxide Blaze:m;MAC-10|Heat:r;MAG-7|Heat:r;Galil AR|Firefight:r;XM1014|Teclu Burner:r;Glock-18|Bunsen Burner:r;M249|Magma:r;UMP-45|Blaze:l;P2000|Fire Elemental:l;SSG 08|Dragonfire:l;Desert Eagle|Blaze:l;AWP|Wildfire:l;AUG|Hot Rod:l;M4A1-S|Chantico's Fire:v;M4A4|Hellfire:v;AK-47|Fire Serpent:v` },
  { id:'ocean', kind:'theme', n:'Ocean Depths Case', s:'OCEAN DEPTHS', sil:'canister', pat:'waves', em:'trident', c:['#02131f','#0b6e99','#8be9ff'],
    d:'Só skins do fundo do mar: águas escuras, espuma, peixes, krakens e Poseidon.',
-   list:`P250|Wave Spray:c;Nova|Koi:m;M4A1-S|Dark Water:r;USP-S|Dark Water:r;SSG 08|Dark Water:r;Negev|Man-o'-war:r;AWP|Man-o'-war:r;MP7|Ocean Foam:l;P2000|Ocean Foam:l;Glock-18|Water Elemental:l;Desert Eagle|Ocean Drive:l;Sawed-Off|The Kraken:l;M4A4|Poseidon:v;AK-47|Aquamarine Revenge:v;AWP|Containment Breach:v;M4A1-S|Printstream:v;USP-S|Neo-Noir:v;AWP|Neo-Noir:l;M4A4|Desolate Space:l` },
+   list:`P250|Wave Spray:c;Nova|Koi:m;M4A1-S|Dark Water:r;USP-S|Dark Water:r;SSG 08|Dark Water:r;Negev|Man-o'-war:r;AWP|Man-o'-war:r;MP7|Ocean Foam:l;P2000|Ocean Foam:l;Glock-18|Water Elemental:l;Desert Eagle|Ocean Drive:l;Sawed-Off|The Kraken:l;M4A4|Poseidon:v;AK-47|Aquamarine Revenge:v` },
  { id:'mythic', kind:'theme', n:'Mythic Beasts Case', s:'MYTHIC BEASTS', sil:'chest', pat:'scales', em:'eye', c:['#0b1a12','#2e8b57','#f3d36b'],
    d:'Só criaturas lendárias: dragões, Medusa, Kraken, Basilisco, Grifo, Oni e Gungnir.',
-   list:`FAMAS|Djinn:r;M4A1-S|Basilisk:r;Dual Berettas|Dualing Dragons:r;Glock-18|Dragon Tattoo:l;SSG 08|Dragonfire:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;M4A4|Griffin:l;Desert Eagle|Kumicho Dragon:l;Sawed-Off|The Kraken:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v;M4A4|Poseidon:v;AWP|Medusa:v;AWP|Gungnir:v;AWP|Dragon Lore:v;AK-47|Gold Arabesque:v;M4A1-S|Golden Coil:v;AK-47|Vulcan:v` },
+   list:`FAMAS|Djinn:r;M4A1-S|Basilisk:r;Dual Berettas|Dualing Dragons:r;Glock-18|Dragon Tattoo:l;SSG 08|Dragonfire:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;M4A4|Griffin:l;Desert Eagle|Kumicho Dragon:l;Sawed-Off|The Kraken:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v;M4A4|Poseidon:v;AWP|Medusa:v;AWP|Gungnir:v;AWP|Dragon Lore:v` },
  { id:'neon', kind:'theme', n:'Neon Circuit Case', s:'NEON CIRCUIT', sil:'hex', pat:'grid', em:'bolt', c:['#0a0420','#c800ff','#4df6ff'],
    d:'Só skins cyberpunk: neon, circuitos, robôs e futuro distópico.',
    list:`SG 553|Pulse:m;MP5-SD|Co-Processor:m;AUG|Random Access:m;P2000|Pulse:r;MAC-10|Ultraviolet:r;Desert Eagle|Light Rail:r;FAMAS|Mecha Industries:l;Desert Eagle|Mecha Industries:l;M4A1-S|Control Panel:l;M4A4|Cyber Security:l;MAC-10|Neon Rider:l;Glock-18|Neo-Noir:l;USP-S|Cortex:l;M4A1-S|Mecha Industries:l;M4A4|Neo-Noir:l;AWP|Neo-Noir:l;AK-47|Neon Rider:v;AK-47|Neon Revolution:v;USP-S|Neo-Noir:v;M4A1-S|Hyper Beast:v` },
  { id:'jungle', kind:'theme', n:'Wild Jungle Case', s:'WILD JUNGLE', sil:'crate', pat:'leaves', em:'leaf', c:['#07200f','#2f9a3f','#c9f58a'],
    d:'Só skins de selva: tigres, jaguar, cobras, escorpião, sapos venenosos e vegetação.',
-   list:`AWP|Safari Mesh:c;MP7|Forest DDPAT:c;Sawed-Off|Forest DDPAT:c;SSG 08|Tropical Storm:m;MAC-10|Malachite:m;M249|Emerald Poison Dart:m;AWP|Atheris:m;Glock-18|Weasel:r;Nova|Bloomstick:r;SG 553|Tiger Moth:r;CZ75-Auto|Poison Dart:r;XM1014|Red Python:r;AUG|Chameleon:r;Five-SeveN|Monkey Business:r;P2000|Scorpion:r;Nova|Gila:l;AUG|Bengal Tiger:l;USP-S|Overgrowth:l;AK-47|Jaguar:v;AK-47|Hydroponic:v;AK-47|Fuel Injector:v;AWP|Lightning Strike:l` },
+   list:`AWP|Safari Mesh:c;MP7|Forest DDPAT:c;Sawed-Off|Forest DDPAT:c;SSG 08|Tropical Storm:m;MAC-10|Malachite:m;M249|Emerald Poison Dart:m;AWP|Atheris:m;Glock-18|Weasel:r;Nova|Bloomstick:r;SG 553|Tiger Moth:r;CZ75-Auto|Poison Dart:r;XM1014|Red Python:r;AUG|Chameleon:r;Five-SeveN|Monkey Business:r;P2000|Scorpion:r;Nova|Gila:l;AUG|Bengal Tiger:l;USP-S|Overgrowth:l;AK-47|Jaguar:v;AK-47|Hydroponic:v` },
  { id:'syndicate', kind:'theme', n:'Syndicate Case', s:'SYNDICATE', sil:'briefcase', pat:'pin', em:'spade', c:['#09090b','#2b2b33','#d9b44a'],
    d:'Só skins de máfia e submundo: cartéis, ternos, tatuagens de Yakuza e golpes sujos.',
-   list:`Galil AR|Tuxedo:m;CZ75-Auto|Tuxedo:m;Dual Berettas|Black Limba:m;Dual Berettas|Cartel:r;P250|Cartel:r;P250|Franklin:r;P2000|Scorpion:r;Dual Berettas|Hemoglobin:r;Sawed-Off|Highwayman:l;Desert Eagle|Conspiracy:l;Desert Eagle|Crimson Web:l;Five-SeveN|Triumvirate:l;Glock-18|Vogue:l;AK-47|Cartel:l;AK-47|Head Shot:l;Desert Eagle|Kumicho Dragon:l;USP-S|Kill Confirmed:v;AK-47|Redline:r;M4A1-S|Printstream:v;Desert Eagle|Printstream:v;AWP|Asiimov:v;P250|Asiimov:l` },
+   list:`Galil AR|Tuxedo:m;CZ75-Auto|Tuxedo:m;Dual Berettas|Black Limba:m;Dual Berettas|Cartel:r;P250|Cartel:r;P250|Franklin:r;P2000|Scorpion:r;Dual Berettas|Hemoglobin:r;Sawed-Off|Highwayman:l;Desert Eagle|Conspiracy:l;Desert Eagle|Crimson Web:l;Five-SeveN|Triumvirate:l;Glock-18|Vogue:l;AK-47|Cartel:l;AK-47|Head Shot:l;Desert Eagle|Kumicho Dragon:l;USP-S|Kill Confirmed:v` },
  { id:'royal', kind:'theme', n:'Royal Court Case', s:'ROYAL COURT', sil:'chest', pat:'diamonds', em:'crown', c:['#1b0a33','#6a2bd1','#ffd86b'],
    d:'Só skins da realeza: reis, rainhas, imperadores, cavaleiros e ouro.',
-   list:`Sawed-Off|Yorick:r;Glock-18|Royal Legion:r;AUG|Aristocrat:r;Dual Berettas|Royal Consorts:l;M4A4|Royal Paladin:l;CZ75-Auto|Victoria:l;MAG-7|Praetorian:l;M4A1-S|Knight:v;AK-47|The Empress:v;M4A4|The Emperor:v;M4A1-S|Golden Coil:v;AWP|Queen's Gambit:v;AK-47|Gold Arabesque:v;AK-47|Vulcan:v;AWP|Asiimov:v;M4A4|Dragon King:l;P2000|Imperial Dragon:l;AK-47|Cartel:l` },
+   list:`Sawed-Off|Yorick:r;Glock-18|Royal Legion:r;AUG|Aristocrat:r;Dual Berettas|Royal Consorts:l;M4A4|Royal Paladin:l;CZ75-Auto|Victoria:l;MAG-7|Praetorian:l;M4A1-S|Knight:v;AK-47|The Empress:v;M4A4|The Emperor:v;M4A1-S|Golden Coil:v;AWP|Queen's Gambit:v;AK-47|Gold Arabesque:v` },
  { id:'starter', kind:'classic', tag:'INICIANTE', n:'Starter Case', s:'STARTER', sil:'crate', pat:'stripes', em:'star', c:['#10131a','#3d6fb0','#cfe3ff'],
    d:'Caixa clássica e econômica para começar: skins acessíveis de todas as armas, com chance rara de Classified e Covert.',
-   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;MP9|Sand Dashed:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;AK-47|Safari Mesh:c;Nova|Polar Mesh:m;MP7|Anodized Navy:m;AK-47|Slate:m;AK-47|Elite Build:m;M4A4|Magnesium:m;Five-SeveN|Kami:m;AWP|Phobos:m;MAC-10|Heat:r;AK-47|Blue Laminate:r;USP-S|Guardian:r;AWP|Redline:r;Glock-18|Bunsen Burner:r;M4A1-S|Atomic Alloy:r;P250|Asiimov:l;M4A1-S|Cyrex:l;AWP|Neo-Noir:l;AK-47|Vulcan:v;AWP|Asiimov:v;AK-47|Bloodsport:v;AWP|Containment Breach:v;AK-47|Fuel Injector:v` },
+   list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;MP9|Sand Dashed:c;P90|Scorched:c;Sawed-Off|Forest DDPAT:c;AK-47|Safari Mesh:c;Nova|Polar Mesh:m;MP7|Anodized Navy:m;AK-47|Slate:m;AK-47|Elite Build:m;M4A4|Magnesium:m;Five-SeveN|Kami:m;AWP|Phobos:m;MAC-10|Heat:r;AK-47|Blue Laminate:r;USP-S|Guardian:r;AWP|Redline:r;Glock-18|Bunsen Burner:r;M4A1-S|Atomic Alloy:r;P250|Asiimov:l;M4A1-S|Cyrex:l;AWP|Neo-Noir:l;AK-47|Vulcan:v;AWP|Asiimov:v` },
  { id:'goldrush', kind:'classic', tag:'HOT', n:'Gold Rush Case', s:'GOLD RUSH', sil:'chest', pat:'rays', em:'coin', c:['#2a1b02','#c8921b','#fff1b8'],
    d:'Caixa clássica premium: só o filé — Classified e Covert dominam o conteúdo, com Dragon Lore, Gungnir e Golden Coil.',
    list:`AK-47|Redline:r;M4A1-S|Guardian:r;AWP|Redline:r;USP-S|Guardian:r;Desert Eagle|Light Rail:r;AWP|Lightning Strike:l;M4A4|Desolate Space:l;P250|Asiimov:l;Desert Eagle|Blaze:l;Glock-18|Fade:l;AK-47|Head Shot:l;AK-47|Cartel:l;M4A1-S|Cyrex:l;AK-47|Bloodsport:v;AK-47|Fuel Injector:v;M4A4|The Emperor:v;AWP|Dragon Lore:v;AWP|Gungnir:v;M4A1-S|Golden Coil:v;Desert Eagle|Printstream:v;AK-47|Gold Arabesque:v;USP-S|Kill Confirmed:v` },
@@ -7301,22 +7305,22 @@ const CR_DEFS = [
    t:['Gut Knife|Ultraviolet;Navaja Knife|Ultraviolet;Flip Knife|Blue Steel;Bayonet|Blue Steel','Huntsman Knife|Ultraviolet;Falchion Knife|Blue Steel;Bowie Knife|Ultraviolet;Ursus Knife|Blue Steel','M9 Bayonet|Ultraviolet;Talon Knife|Blue Steel;Stiletto Knife|Ultraviolet;Skeleton Knife|Blue Steel','Karambit|Ultraviolet;Butterfly Knife|Ultraviolet;Karambit|Blue Steel;Butterfly Knife|Blue Steel'] },
  { id:'toxic', kind:'theme', tag:'NOVO', n:'Toxic Waste Case', s:'TOXIC WASTE', sil:'canister', pat:'hazard', em:'flask', c:['#0e1d05','#7bd11a','#f4ff7a'],
    d:'Só skins tóxicas: veneno, ácido, escorpiões, cobras e lixo radioativo.',
-   list:`M249|Emerald Poison Dart:m;MAC-10|Malachite:m;AWP|Atheris:m;CZ75-Auto|Poison Dart:r;Glock-18|Bunsen Burner:r;XM1014|Teclu Burner:r;P2000|Scorpion:r;AUG|Chameleon:r;Nova|Gila:l;USP-S|Overgrowth:l;AK-47|Hydroponic:v;Five-SeveN|Hyper Beast:v;AK-47|Fuel Injector:v;M4A1-S|Printstream:v;AWP|Containment Breach:v;MP7|Bloodsport:l;M4A4|Cyber Security:l;P90|Asiimov:l` },
+   list:`M249|Emerald Poison Dart:m;MAC-10|Malachite:m;AWP|Atheris:m;CZ75-Auto|Poison Dart:r;Glock-18|Bunsen Burner:r;XM1014|Teclu Burner:r;P2000|Scorpion:r;AUG|Chameleon:r;Nova|Gila:l;USP-S|Overgrowth:l;AK-47|Hydroponic:v;Five-SeveN|Hyper Beast:v` },
  { id:'cosmos', kind:'theme', tag:'NOVO', n:'Cosmos Case', s:'COSMOS', sil:'hex', pat:'stars', em:'rocket', c:['#05061a','#4a3bd8','#b9c4ff'],
    d:'Só skins espaciais: órbitas, supernovas, estrelas e naves.',
-   list:`P250|Supernova:r;Glock-18|Moonrise:r;AWP|Fever Dream:r;MP7|Nemesis:r;AK-47|Orbit Mk01:l;USP-S|Orion:l;M4A4|Asiimov:l;MP9|Starlight Protector:l;Galil AR|Chatterbox:l;P90|Asiimov:l;Desert Eagle|Blaze:l;AUG|Akihabara Accept:v;M4A1-S|Hyper Beast:v;SSG 08|Blood in the Water:v;AK-47|Neon Revolution:v;AWP|Hyper Beast:v;AK-47|Fuel Injector:v;AWP|Neo-Noir:l` },
+   list:`P250|Supernova:r;Glock-18|Moonrise:r;AWP|Fever Dream:r;MP7|Nemesis:r;AK-47|Orbit Mk01:l;USP-S|Orion:l;M4A4|Asiimov:l;MP9|Starlight Protector:l;Galil AR|Chatterbox:l;P90|Asiimov:l;Desert Eagle|Blaze:l;AUG|Akihabara Accept:v;M4A1-S|Hyper Beast:v;SSG 08|Blood in the Water:v` },
  { id:'bones', kind:'theme', tag:'NOVO', n:'Dead Men Case', s:'DEAD MEN', sil:'chest', pat:'scales', em:'skull', c:['#0d0d10','#7a1f2b','#e8d9c4'],
    d:'Só skins macabras: caveiras, veneno mortal, cães do inferno e Kill Confirmed.',
-   list:`MP7|Skulls:r;Glock-18|Death Rattle:r;MP9|Deadly Poison:r;Dual Berettas|Hemoglobin:r;P90|Death by Kitty:l;AK-47|Head Shot:l;Desert Eagle|Conspiracy:l;AWP|Wildfire:l;Sawed-Off|The Kraken:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v;AK-47|Bloodsport:v;AWP|Containment Breach:v;MP9|Hot Rod:l;AK-47|Nightwish:l;Glock-18|Vogue:l` },
+   list:`MP7|Skulls:r;Glock-18|Death Rattle:r;MP9|Deadly Poison:r;Dual Berettas|Hemoglobin:r;P90|Death by Kitty:l;AK-47|Head Shot:l;Desert Eagle|Conspiracy:l;AWP|Wildfire:l;Sawed-Off|The Kraken:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v` },
  { id:'shogun', kind:'theme', tag:'NOVO', n:'Shogun Case', s:'SHOGUN', sil:'briefcase', pat:'diamonds', em:'sword', c:['#1a0508','#b3122c','#ffe9d6'],
    d:'Só skins samurai e do Japão: koi, kami, dragões Kumicho, Oni Taiji e Emerald Dragon.',
-   list:`Nova|Koi:m;Five-SeveN|Kami:m;Galil AR|Kami:m;MP7|Akoben:m;Glock-18|Dragon Tattoo:l;Desert Eagle|Kumicho Dragon:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v;AK-47|Hydroponic:v;M4A1-S|Hyper Beast:v;AWP|Hyper Beast:v;Glock-18|Water Elemental:l;AWP|Wildfire:l;MP7|Bloodsport:l` },
+   list:`Nova|Koi:m;Five-SeveN|Kami:m;Galil AR|Kami:m;MP7|Akoben:m;Glock-18|Dragon Tattoo:l;Desert Eagle|Kumicho Dragon:l;P2000|Imperial Dragon:l;M4A4|Dragon King:l;AWP|Oni Taiji:v;P90|Emerald Dragon:v` },
  { id:'racer', kind:'theme', tag:'HOT', n:'Street Racer Case', s:'STREET RACER', sil:'canister', pat:'stripes', em:'bolt', c:['#0b0b12','#e8180f','#ffe14d'],
    d:'Só skins de corrida de rua: neon, hot rod, nitro e muita velocidade.',
    list:`SG 553|Pulse:m;AUG|Random Access:m;MP5-SD|Gauss:m;AK-47|Redline:r;MAC-10|Heat:r;P2000|Pulse:r;Galil AR|Eco:r;PP-Bizon|Fuel Rod:r;MAC-10|Neon Rider:l;AUG|Hot Rod:l;MP9|Hot Rod:l;Desert Eagle|Ocean Drive:l;Glock-18|Neo-Noir:l;P90|Asiimov:l;M4A4|Neo-Noir:l;USP-S|Cortex:l;AK-47|Neon Rider:v;AK-47|Fuel Injector:v;AK-47|Neon Revolution:v` },
  { id:'storm', kind:'theme', tag:'NOVO', n:'Storm Surge Case', s:'STORM SURGE', sil:'canister', pat:'rays', em:'storm', c:['#050a1c','#2a56d6','#ffe66b'],
    d:'Só skins elétricas: raios, neon, circuitos e tempestade.',
-   list:`MP9|Storm:m;SCAR-20|Storm:m;SG 553|Pulse:m;AUG|Random Access:m;P2000|Pulse:r;Desert Eagle|Light Rail:r;P250|Supernova:r;AWP|Fever Dream:r;AWP|Lightning Strike:l;MAC-10|Neon Rider:l;USP-S|Cortex:l;M4A4|Cyber Security:l;M4A1-S|Control Panel:l;P90|Asiimov:l;AK-47|Neon Revolution:v;AK-47|Fuel Injector:v;M4A1-S|Printstream:v;AWP|Hyper Beast:v;AK-47|Bloodsport:v;P250|Asiimov:l` },
+   list:`MP9|Storm:m;SCAR-20|Storm:m;SG 553|Pulse:m;AUG|Random Access:m;P2000|Pulse:r;Desert Eagle|Light Rail:r;P250|Supernova:r;AWP|Fever Dream:r;AWP|Lightning Strike:l;MAC-10|Neon Rider:l;USP-S|Cortex:l;M4A4|Cyber Security:l;M4A1-S|Control Panel:l;P90|Asiimov:l;AK-47|Neon Revolution:v;AK-47|Fuel Injector:v` },
  { id:'desert', kind:'theme', tag:'NOVO', n:'Desert Ops Case', s:'DESERT OPS', sil:'crate', pat:'dots', em:'sun', c:['#241405','#c9812a','#ffe3a6'],
    d:'Só skins de deserto: areia, camuflagem, escorpiões e sol a pino.',
    list:`Glock-18|Sand Dune:c;P250|Sand Dune:c;MP9|Sand Dashed:c;AK-47|Safari Mesh:c;AWP|Safari Mesh:c;Desert Eagle|Oxide Blaze:m;XM1014|Blaze Orange:m;Galil AR|Stone Cold:m;AK-47|Elite Build:m;P2000|Scorpion:r;AK-47|Redline:r;Nova|Gila:l;Sawed-Off|Highwayman:l;Desert Eagle|Blaze:l;AWP|Wildfire:l;AK-47|Jaguar:v;AK-47|Fire Serpent:v` },
@@ -7325,13 +7329,13 @@ const CR_DEFS = [
    list:`Glock-18|Sand Dune:c;MP9|Sand Dashed:c;Nova|Polar Mesh:m;AK-47|Slate:m;Five-SeveN|Kami:m;AK-47|Redline:r;AWP|Redline:r;M4A1-S|Guardian:r;USP-S|Guardian:r;AK-47|Head Shot:l;Desert Eagle|Blaze:l;M4A1-S|Cyrex:l;P250|Asiimov:l;AK-47|Vulcan:v;AWP|Asiimov:v;AWP|Dragon Lore:v;AWP|Gungnir:v;M4A4|The Emperor:v;AK-47|Gold Arabesque:v;M4A1-S|Golden Coil:v;Desert Eagle|Code Red:v` },
  { id:'clover', kind:'theme', tag:'NOVO', n:'Lucky Clover Case', s:'LUCKY CLOVER', sil:'chest', pat:'leaves', em:'clover', c:['#03170a','#18a34a','#fdf0a0'],
    d:'Só skins verdes e de sorte: trevos, selva, serpentes e dragões esmeralda.',
-   list:`P250|Nevermore:r;AUG|Chameleon:r;Nova|Bloomstick:r;XM1014|Red Python:r;SG 553|Tiger Moth:r;MAC-10|Malachite:m;AWP|Atheris:m;M249|Emerald Poison Dart:m;AUG|Bengal Tiger:l;USP-S|Overgrowth:l;Dual Berettas|Royal Consorts:l;P90|Emerald Dragon:v;AK-47|Hydroponic:v;AK-47|Jaguar:v;AWP|Gungnir:v;AK-47|Fuel Injector:v;M4A1-S|Printstream:v;AK-47|Vulcan:v;M4A4|Neo-Noir:l` },
+   list:`P250|Nevermore:r;AUG|Chameleon:r;Nova|Bloomstick:r;XM1014|Red Python:r;SG 553|Tiger Moth:r;MAC-10|Malachite:m;AWP|Atheris:m;M249|Emerald Poison Dart:m;AUG|Bengal Tiger:l;USP-S|Overgrowth:l;Dual Berettas|Royal Consorts:l;P90|Emerald Dragon:v;AK-47|Hydroponic:v;AK-47|Jaguar:v;AWP|Gungnir:v` },
  { id:'wings', kind:'theme', tag:'NOVO', n:'Wings of Fate Case', s:'WINGS OF FATE', sil:'hex', pat:'rays', em:'wings', c:['#17060b','#c4182c','#ffe4e4'],
    d:'Anjos e demônios: cavaleiros, dragões, fênix de fogo e Medusa.',
-   list:`Glock-18|Royal Legion:r;AUG|Aristocrat:r;Sawed-Off|Yorick:r;Glock-18|Dragon Tattoo:l;SSG 08|Dragonfire:l;P2000|Fire Elemental:l;M4A4|Griffin:l;M4A4|Royal Paladin:l;MAG-7|Praetorian:l;Dual Berettas|Royal Consorts:l;M4A1-S|Knight:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v;AK-47|The Empress:v;USP-S|Kill Confirmed:v;AWP|Medusa:v;AK-47|Gold Arabesque:v;M4A4|The Emperor:v;AWP|Asiimov:v;AK-47|Vulcan:v` },
+   list:`Glock-18|Royal Legion:r;AUG|Aristocrat:r;Sawed-Off|Yorick:r;Glock-18|Dragon Tattoo:l;SSG 08|Dragonfire:l;P2000|Fire Elemental:l;M4A4|Griffin:l;M4A4|Royal Paladin:l;MAG-7|Praetorian:l;Dual Berettas|Royal Consorts:l;M4A1-S|Knight:v;M4A4|Hellfire:v;M4A1-S|Chantico's Fire:v;AK-47|The Empress:v;USP-S|Kill Confirmed:v;AWP|Medusa:v` },
  { id:'heavy', kind:'weapon', tag:'NOVO', n:'Heavy Metal Case', s:'HEAVY METAL', sil:'canister', pat:'hazard', em:'gear', c:['#17140a','#8f6b1a','#ffe08a'],
    d:'Só armas pesadas: M249, Negev, escopetas e shotguns de assalto.',
-   list:`Nova|Polar Mesh:m;M249|Emerald Poison Dart:m;Nova|Koi:m;M249|Magma:r;Negev|Man-o'-war:r;MAG-7|Bulldozer:r;MAG-7|Heat:r;XM1014|Heaven Guard:r;Sawed-Off|Origami:r;PP-Bizon|Fuel Rod:r;M249|Nebula Crusader:l;Negev|Power Loader:l;MAG-7|Praetorian:l;XM1014|Tranquility:l;Nova|Hyper Beast:l;Sawed-Off|The Kraken:l;P90|Emerald Dragon:v;AK-47|Bloodsport:v;M4A1-S|Printstream:v;AWP|Containment Breach:v;P250|Asiimov:l` },
+   list:`Nova|Polar Mesh:m;M249|Emerald Poison Dart:m;Nova|Koi:m;M249|Magma:r;Negev|Man-o'-war:r;MAG-7|Bulldozer:r;MAG-7|Heat:r;XM1014|Heaven Guard:r;Sawed-Off|Origami:r;PP-Bizon|Fuel Rod:r;M249|Nebula Crusader:l;Negev|Power Loader:l;MAG-7|Praetorian:l;XM1014|Tranquility:l;Nova|Hyper Beast:l;Sawed-Off|The Kraken:l;P90|Emerald Dragon:v` },
  { id:'emerald', kind:'knife', tag:'NOVO', n:'Emerald Knife Case', s:'EMERALD', sil:'hex', pat:'scales', em:'gem', c:['#031610','#0f9d6e','#b8ffe0'],
    d:'Lâminas verdes: Gamma Doppler, Forest DDPAT, Safari Mesh, Tiger Tooth e Lore.',
    t:['Gut Knife|Gamma Doppler;Bayonet|Forest DDPAT;Flip Knife|Safari Mesh;Navaja Knife|Forest DDPAT','Huntsman Knife|Gamma Doppler;Falchion Knife|Forest DDPAT;Bowie Knife|Safari Mesh;Ursus Knife|Safari Mesh','M9 Bayonet|Gamma Doppler;Talon Knife|Forest DDPAT;Stiletto Knife|Marble Fade;Skeleton Knife|Forest DDPAT','Karambit|Gamma Doppler;Butterfly Knife|Gamma Doppler;Karambit|Tiger Tooth;M9 Bayonet|Lore'] },
@@ -7349,7 +7353,7 @@ const CR_DEFS = [
    t:['Hand Wraps|Duct Tape;Driver Gloves|Lunar Weave;Moto Gloves|Eclipse;Bloodhound Gloves|Charred','Sport Gloves|Arid;Specialist Gloves|Forest DDPAT;Driver Gloves|Overtake;Hand Wraps|Badlands','Moto Gloves|Polygon;Specialist Gloves|Fade;Sport Gloves|Hedge Maze;Driver Gloves|Crimson Weave','Sport Gloves|Vice;Sport Gloves|Pandora\'s Box;Specialist Gloves|Emerald Web;Hydra Gloves|Case Hardened'] },
  { id:'phantom', kind:'theme', tag:'NOVO', n:'Phantom Case', s:'PHANTOM', sil:'canister', pat:'dots', em:'ghost', c:['#080c17','#5b6b8f','#e6ecff'],
    d:'Só skins fantasmagóricas: caveiras, veneno, sangue e assombrações.',
-   list:`P90|Scorched:c;MP9|Deadly Poison:r;MP7|Skulls:r;Glock-18|Death Rattle:r;Dual Berettas|Hemoglobin:r;P250|Nevermore:r;AWP|Atheris:m;P90|Death by Kitty:l;Sawed-Off|The Kraken:l;Desert Eagle|Conspiracy:l;AK-47|Head Shot:l;AK-47|Nightwish:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;AWP|Medusa:v;AK-47|Bloodsport:v;AWP|Containment Breach:v;M4A1-S|Printstream:v;Glock-18|Vogue:l` }
+   list:`P90|Scorched:c;MP9|Deadly Poison:r;MP7|Skulls:r;Glock-18|Death Rattle:r;Dual Berettas|Hemoglobin:r;P250|Nevermore:r;AWP|Atheris:m;P90|Death by Kitty:l;Sawed-Off|The Kraken:l;Desert Eagle|Conspiracy:l;AK-47|Head Shot:l;AK-47|Nightwish:l;USP-S|Kill Confirmed:v;M4A4|Hellfire:v;AWP|Medusa:v` }
 ];
 
 // ---- resolução das skins (usa o catálogo do Mercado; sem foto/preço da API cai num item local) ----
@@ -7392,12 +7396,12 @@ function crGet(id){ return crAll().find(d => d.id === id) || null; }
 const crTC = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TC_K : CR_TC_W)[i];
 const crTN = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TN_K : CR_TN_W)[i];
 
-// ---- modos de abertura: SLICK (5x chance de itens bons, caixa 5x mais cara) · JESTER MODE (todos os itens com exatamente a mesma chance; preço = valor esperado) ----
-const CR_MODES = { slick:{ mul:5, n:'SLICK' }, jester:{ mul:1, n:'JESTER MODE' } };
+// ---- modos de abertura: SLICK (5x chance de itens bons, caixa 5x mais cara) · JACKPOT (todos os itens com a mesma chance, caixa 2x mais cara) ----
+const CR_MODES = { slick:{ mul:5, n:'SLICK' }, jackpot:{ mul:2, n:'JACKPOT' } };
 function crMul(){ return cr.mode && CR_MODES[cr.mode] ? CR_MODES[cr.mode].mul : 1; }
-function crPrice(d){ return cr.mode === 'jester' ? Math.max(1, Math.round(crModeEV(d) * CR_EDGE)) : d.price * crMul(); }
+function crPrice(d){ return d.price * crMul(); }
 function crOdds(d){
-  if(cr.mode === 'jester') return d.tiers.map(a => a.length / d.count);
+  if(cr.mode === 'jackpot') return d.tiers.map(a => a.length / d.count);
   if(cr.mode === 'slick'){
     const good = d.p[2] + d.p[3];
     if(good > 0 && good < 1){ const nb = Math.min(good * 5, .95); return d.p.map((x, i) => i >= 2 ? x * nb / good : x * (1 - nb) / (1 - good)); }
@@ -7408,7 +7412,7 @@ function crModeEV(d){ const p = crOdds(d); let ev = 0; d.tiers.forEach((a, i) =>
 
 // ---- sorteio ----
 function crPickTier(d){ const P = crOdds(d), r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += P[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
-function crDraw(d){ if(cr.mode === 'jester'){ let k = Math.floor(mkRand() * d.count); for(let i = 0; i < 4; i++){ if(k < d.tiers[i].length) return { it:d.tiers[i][k], t:i }; k -= d.tiers[i].length; } } const t = crPickTier(d), arr = d.tiers[t]; return { it:arr[Math.floor(mkRand() * arr.length)], t }; }
+function crDraw(d){ const t = crPickTier(d), arr = d.tiers[t]; return { it:arr[Math.floor(mkRand() * arr.length)], t }; }
 function crRoll(d){ const x = crDraw(d), s = x.it.s; return { it:x.it, t:x.t, f:s.min + (s.max - s.min) * mkRand(), sd:1 + Math.floor(mkRand() * 1000), st:!!s.st && mkRand() < CR_ST }; }
 function crStrip(d, r){ const a = []; for(let i = 0; i < CR_LEN; i++) a.push(i === CR_WIN ? { it:r.it, t:r.t } : crDraw(d)); return a; }
 
@@ -7495,18 +7499,18 @@ function crResHTML(r){
 }
 function crDetailHTML(d){
   const q = cr.qty || 1, tot = crPrice(d) * q, can = wallet.tokens >= tot, busy = cr.spin, P = crOdds(d), mm = crMul();
-  const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(P[i] * 100).toFixed(2)}%</td><td>${a.length}</td>${cr.mode === 'jester' ? '<td>' + (100 / d.count).toFixed(2) + '%</td>' : ''}</tr>` : '').join('');
-  const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(P[i] * 100).toFixed(2)}%${cr.mode === 'jester' ? ' · ' + (100 / d.count).toFixed(2) + '% cada' : ''}</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
-  const stage = busy && cr.strip ? (cr.strips || [cr.strip]).map((st, k) => `<div class="cr-stage${cr.strips && cr.strips.length > 1 ? ' multi' : ''}" id="crView${k}"><div class="cr-mark"></div><div class="cr-track" id="crTrack${k}" style="${cr.fxs && cr.fxs[k] != null ? 'transform:translateX(-' + cr.fxs[k] + 'px)' : ''}">${st.map(x => crSc(d, x)).join('')}</div></div>`).join('') : '';
+  const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(P[i] * 100).toFixed(2)}%</td><td>${a.length}</td></tr>` : '').join('');
+  const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(P[i] * 100).toFixed(2)}%</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
+  const stage = busy && cr.strip ? `<div class="cr-stage" id="crView"><div class="cr-mark"></div><div class="cr-track" id="crTrack" style="${cr.fx != null ? 'transform:translateX(-' + cr.fx + 'px)' : ''}">${cr.strip.map(x => crSc(d, x)).join('')}</div></div>` : '';
   const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
   const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))}</span>`).join('')}</div>` : '';
   return `<button class="secondary small" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
   <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND[d.kind]}</span><h3>${mkE(d.n)}</h3><p class="mk-meta">${mkE(d.d)}</p>
-    <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th>${cr.mode === 'jester' ? '<th>Por item</th>' : ''}</tr>${odds}</table>
+    <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th></tr>${odds}</table>
     <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
-    <div class="cr-modes"><button type="button" data-crmode="slick" class="cr-mode slick ${cr.mode === 'slick' ? 'on' : ''}" title="5x chance de itens bons · caixa 5x mais cara" ${busy ? 'disabled' : ''}>SLICK <small>x5</small></button><span class="cr-mode-grp"><button type="button" data-crmode="jester" class="cr-mode jester ${cr.mode === 'jester' ? 'on' : ''}" title="Todos os itens com exatamente a mesma chance · preço ajustado pelo valor da caixa" ${busy ? 'disabled' : ''}>JESTER MODE</button><span class="cr-joker ${cr.mode === 'jester' ? 'on' : ''}" aria-hidden="true"><svg viewBox="0 0 48 54" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jkP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><linearGradient id="jkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M9 31C3 22 3 13 6 8c7 2 12 8 14 17z" fill="url(#jkP)" stroke="#2e1065" stroke-width="1.3" stroke-linejoin="round"/><path d="M39 31c6-9 6-18 3-23-7 2-12 8-14 17z" fill="url(#jkP)" stroke="#2e1065" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 28C15 17 19 8 24 3c5 5 9 14 7 25z" fill="url(#jkG)" stroke="#78350f" stroke-width="1.3" stroke-linejoin="round"/><g class="jk-bell"><circle cx="6" cy="8" r="3.4" fill="url(#jkG)" stroke="#78350f" stroke-width="1"/></g><g class="jk-bell"><circle cx="42" cy="8" r="3.4" fill="url(#jkG)" stroke="#78350f" stroke-width="1"/></g><g class="jk-bell"><circle cx="24" cy="3.5" r="3.4" fill="url(#jkP)" stroke="#2e1065" stroke-width="1"/></g><rect x="9" y="27" width="30" height="6" rx="2" fill="#2e1065" stroke="#fbbf24" stroke-width="1"/><path d="M14 30l2-2 2 2-2 2zM22 30l2-2 2 2-2 2zM30 30l2-2 2 2-2 2z" fill="#fbbf24"/><ellipse cx="24" cy="42" rx="13" ry="11" fill="#fff4e3" stroke="#2e1065" stroke-width="1.3"/><path d="M15 38l4-3 4 3-4 3zM25 38l4-3 4 3-4 3z" fill="#7c3aed"/><circle cx="17" cy="45" r="2.3" fill="#f472b6" opacity=".6"/><circle cx="31" cy="45" r="2.3" fill="#f472b6" opacity=".6"/><circle cx="24" cy="43" r="2.2" fill="#e11d48"/><path d="M15.5 47c3 6 14 6 17 0-5 2.4-12 2.4-17 0z" fill="#be123c" stroke="#2e1065" stroke-width="1" stroke-linejoin="round"/><path class="jk-spk" d="M44 26l1.4 3.6L49 31l-3.6 1.4L44 36l-1.4-3.6L39 31l3.6-1.4z" fill="#f5d0fe"/><path class="jk-spk b" d="M2 30l1 2.6L5.6 33.6 3 34.6 2 37.2 1 34.6-1.6 33.6 1 32.6z" fill="#fde68a"/></svg></span></span></div>
-    <small class="cr-mode-hint">${cr.mode === 'slick' ? 'SLICK: 5x mais chance de itens bons · caixa 5x mais cara' : cr.mode === 'jester' ? 'JESTER MODE: todos os itens com a mesma chance (' + (100 / d.count).toFixed(2) + '% cada) · preço ajustado ao valor dos itens' : 'SLICK: 5x chance de itens bons (caixa 5x) · JESTER MODE: chances iguais para todos os itens'}</small>
-    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>Retorno médio ~${Math.round((cr.mode === 'jester' ? crModeEV(d) / crPrice(d) : d.rtp) * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
+    <div class="cr-modes"><button type="button" data-crmode="slick" class="cr-mode slick ${cr.mode === 'slick' ? 'on' : ''}" title="5x chance de itens bons · caixa 5x mais cara" ${busy ? 'disabled' : ''}>SLICK <small>x5</small></button><span class="cr-mode-grp"><button type="button" data-crmode="jackpot" class="cr-mode jackpot ${cr.mode === 'jackpot' ? 'on' : ''}" title="Todos os itens com a mesma chance · caixa 2x mais cara" ${busy ? 'disabled' : ''}>JACKPOT <small>x2</small></button><span class="cr-joker ${cr.mode === 'jackpot' ? 'on' : ''}" aria-hidden="true"><svg viewBox="0 0 48 54" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="jkP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c026d3"/><stop offset="1" stop-color="#6d28d9"/></linearGradient><linearGradient id="jkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs><path d="M9 31C3 22 3 13 6 8c7 2 12 8 14 17z" fill="url(#jkP)" stroke="#2e1065" stroke-width="1.3" stroke-linejoin="round"/><path d="M39 31c6-9 6-18 3-23-7 2-12 8-14 17z" fill="url(#jkP)" stroke="#2e1065" stroke-width="1.3" stroke-linejoin="round"/><path d="M17 28C15 17 19 8 24 3c5 5 9 14 7 25z" fill="url(#jkG)" stroke="#78350f" stroke-width="1.3" stroke-linejoin="round"/><g class="jk-bell"><circle cx="6" cy="8" r="3.4" fill="url(#jkG)" stroke="#78350f" stroke-width="1"/></g><g class="jk-bell"><circle cx="42" cy="8" r="3.4" fill="url(#jkG)" stroke="#78350f" stroke-width="1"/></g><g class="jk-bell"><circle cx="24" cy="3.5" r="3.4" fill="url(#jkP)" stroke="#2e1065" stroke-width="1"/></g><rect x="9" y="27" width="30" height="6" rx="2" fill="#2e1065" stroke="#fbbf24" stroke-width="1"/><path d="M14 30l2-2 2 2-2 2zM22 30l2-2 2 2-2 2zM30 30l2-2 2 2-2 2z" fill="#fbbf24"/><ellipse cx="24" cy="42" rx="13" ry="11" fill="#fff4e3" stroke="#2e1065" stroke-width="1.3"/><path d="M15 38l4-3 4 3-4 3zM25 38l4-3 4 3-4 3z" fill="#7c3aed"/><circle cx="17" cy="45" r="2.3" fill="#f472b6" opacity=".6"/><circle cx="31" cy="45" r="2.3" fill="#f472b6" opacity=".6"/><circle cx="24" cy="43" r="2.2" fill="#e11d48"/><path d="M15.5 47c3 6 14 6 17 0-5 2.4-12 2.4-17 0z" fill="#be123c" stroke="#2e1065" stroke-width="1" stroke-linejoin="round"/><path class="jk-spk" d="M44 26l1.4 3.6L49 31l-3.6 1.4L44 36l-1.4-3.6L39 31l3.6-1.4z" fill="#f5d0fe"/><path class="jk-spk b" d="M2 30l1 2.6L5.6 33.6 3 34.6 2 37.2 1 34.6-1.6 33.6 1 32.6z" fill="#fde68a"/></svg></span></span></div>
+    <small class="cr-mode-hint">${cr.mode === 'slick' ? 'SLICK: 5x mais chance de itens bons · caixa 5x mais cara' : cr.mode === 'jackpot' ? 'JACKPOT: todos os itens com a mesma chance · caixa 2x mais cara' : 'SLICK: 5x chance de itens bons (caixa 5x) · JACKPOT: chances iguais para todos os itens (caixa 2x)'}</small>
+    <div class="cr-buyrow"><button class="primary" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button><small>Retorno médio ~${Math.round(d.rtp * 100)}% · 10% de chance de StatTrak™ · desgaste (float) e pattern sorteados</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
 function cratesHTML(){
@@ -7522,21 +7526,17 @@ function crTicks(X, stride, half){
   for(let ms = 4; ms <= CR_D * 1000; ms += 4){ const t = ms / 1000, k = Math.floor((X * ez(t / CR_D) + half) / stride); if(k > last){ last = k; if(t - lastT >= 0.03){ window.SFX.play('upTick', t); lastT = t; } } }
 }
 function crAnimate(){
-  const n = (cr.strips || [cr.strip]).length, trs = [];
-  for(let k = 0; k < n; k++){ const tr = document.getElementById('crTrack' + k), vw = document.getElementById('crView' + k); if(!tr || !vw || tr.children.length < 2) return; trs.push([tr, vw]); }
-  cr.fxs = []; void document.body.offsetWidth;
-  const jobs = trs.map(([tr, vw], k) => {
-    const c0 = tr.children[0], c1 = tr.children[1], cw = c0.offsetWidth, stride = c1.offsetLeft - c0.offsetLeft, half = vw.clientWidth / 2;
-    const X = Math.round(CR_WIN * stride + cw / 2 - half + (mkRand() - .5) * cw * .8); cr.fxs[k] = X; cr.fx = X;
-    tr.style.transition = 'transform ' + CR_D + 's cubic-bezier(.12,.7,.1,1)';
-    return { tr, X, stride, half };
-  });
-  requestAnimationFrame(() => requestAnimationFrame(() => jobs.forEach((j, k) => { j.tr.style.transform = 'translateX(' + (-j.X) + 'px)'; if(k === 0) crTicks(j.X, j.stride, j.half); })));
+  const tr = document.getElementById('crTrack'), vw = document.getElementById('crView'); if(!tr || !vw || tr.children.length < 2) return;
+  const c0 = tr.children[0], c1 = tr.children[1], cw = c0.offsetWidth, stride = c1.offsetLeft - c0.offsetLeft, half = vw.clientWidth / 2;
+  const X = Math.round(CR_WIN * stride + cw / 2 - half + (mkRand() - .5) * cw * .8); cr.fx = X;
+  void tr.offsetWidth;
+  tr.style.transition = 'transform ' + CR_D + 's cubic-bezier(.12,.7,.1,1)';
+  requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + (-X) + 'px)'; crTicks(X, stride, half); }));
   clearTimeout(cr.tm); cr.tm = setTimeout(crFinish, CR_D * 1000 + 350);
 }
 function crFinish(){
   if(!cr.spin || !cr.cur) return;
-  const r = cr.cur; cr.spin = false; cr.fx = null; cr.fxs = null; cr.strips = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
+  const r = cr.cur; cr.spin = false; cr.fx = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
   if(activeTab === 'crates'){ renderTab(); if(window.SFX) window.SFX.play(r.d.kind === 'knife' || r.t >= 2 ? 'upWin' : 'confirm'); }
 }
 async function crOpen(){
@@ -7547,11 +7547,11 @@ async function crOpen(){
   for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv); }
   wallet.tokens = Math.round((wallet.tokens - tot) * 100) / 100;
   const best = rs.reduce((a, b) => mkItemVal(b.inv) > mkItemVal(a.inv) ? b : a);
-  cr.res = null; cr.fx = null; cr.fxs = null; cr.strips = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
+  cr.res = null; cr.fx = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
   if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
   try{ await mkSave(); }catch(e){ console.error(e); }
   if(cr.skip){ cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab(); if(window.SFX) window.SFX.play(best.t >= 2 || d.kind === 'knife' ? 'upWin' : 'confirm'); return; }
-  cr.spin = true; cr.cur = best; cr.strips = rs.map(r => crStrip(d, r)); cr.strip = cr.strips[0]; renderTab();
+  cr.spin = true; cr.cur = best; cr.strip = crStrip(d, best); renderTab();
 }
 function crMultiHTML(m){
   const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= crPrice(m.d) * (cr.qty || 1);
@@ -10394,6 +10394,236 @@ document.addEventListener('click', function(e){
   var nav = t.closest('#brcTopbar [data-tb]');
   if(nav){ var tab = nav.dataset.tb; if(tab === 'economia') ecoMode = 'dep'; activeTab = tab; if(typeof render === 'function') render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
+</script>
+<style id="mm-style">
+/* ===== BRCS2 MATCHMAKING ===== */
+.mm{ --mm-bg:#0c0c10; --mm-card:#14141a; --mm-line:rgba(255,255,255,.08); --mm-dim:#8d8d99; display:flex; flex-direction:column; gap:18px; }
+.mm-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:linear-gradient(135deg,rgba(var(--accent-rgb),.14),rgba(255,255,255,.02)); border:1px solid rgba(var(--accent-rgb),.28); border-radius:16px; padding:16px 20px; }
+.mm-title{ font-family:'Orbitron','Inter',sans-serif; letter-spacing:.14em; font-size:15px; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+.mm-title b{ color:var(--accent); }
+.mm-srv{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--mm-dim); }
+.mm-dot{ width:9px; height:9px; border-radius:50%; background:#555; box-shadow:0 0 0 0 transparent; }
+.mm-dot.on{ background:#2fd573; animation:mmPulse 1.8s infinite; }
+.mm-dot.off{ background:var(--accent); }
+@keyframes mmPulse{ 0%{box-shadow:0 0 0 0 rgba(47,213,115,.6)} 70%{box-shadow:0 0 0 9px rgba(47,213,115,0)} 100%{box-shadow:0 0 0 0 rgba(47,213,115,0)} }
+.mm-panel{ background:var(--mm-card); border:1px solid var(--mm-line); border-radius:16px; padding:20px; }
+.mm-opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+.mm-opts h4{ margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mm-dim); }
+.mm-chips{ display:flex; gap:8px; flex-wrap:wrap; }
+.mm-chip{ padding:9px 14px; border-radius:10px; border:1px solid var(--mm-line); background:rgba(255,255,255,.03); color:#ddd; cursor:pointer; font-size:13px; font-weight:600; transition:.18s; }
+.mm-chip:hover{ border-color:rgba(var(--accent-rgb),.5); transform:translateY(-1px); }
+.mm-chip.on{ background:rgba(var(--accent-rgb),.2); border-color:var(--accent); color:#fff; box-shadow:0 0 18px -6px rgba(var(--accent-rgb),.8); }
+.mm select{ width:100%; }
+.mm-cta{ margin-top:6px; padding:16px 28px; font-size:15px; letter-spacing:.14em; font-weight:800; text-transform:uppercase; border-radius:12px; width:100%; }
+.mm-err{ color:#ff8a8f; background:rgba(var(--accent-rgb),.12); border:1px solid rgba(var(--accent-rgb),.35); padding:12px 14px; border-radius:12px; font-size:13px; }
+.mm-note{ color:var(--mm-dim); font-size:12px; }
+.mm-steps{ display:flex; gap:0; overflow-x:auto; padding:4px 2px 2px; }
+.mm-step{ flex:1 0 96px; text-align:center; position:relative; font-size:10.5px; color:var(--mm-dim); letter-spacing:.04em; padding-top:22px; }
+.mm-step::before{ content:''; position:absolute; top:6px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#2a2a33; border:2px solid #3a3a46; z-index:2; transition:.3s; }
+.mm-step::after{ content:''; position:absolute; top:11px; left:-50%; width:100%; height:2px; background:#2a2a33; z-index:1; }
+.mm-step:first-child::after{ display:none; }
+.mm-step.done{ color:#cfcfd6; } .mm-step.done::before{ background:var(--accent); border-color:var(--accent); } .mm-step.done::after{ background:var(--accent); }
+.mm-step.cur{ color:#fff; font-weight:700; } .mm-step.cur::before{ background:#fff; border-color:var(--accent); animation:mmPulseR 1.4s infinite; }
+@keyframes mmPulseR{ 0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.7)} 70%{box-shadow:0 0 0 10px rgba(var(--accent-rgb),0)} 100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)} }
+.mm-status{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+.mm-status h3{ margin:0; font-size:20px; letter-spacing:.06em; text-transform:uppercase; }
+.mm-status h3.err{ color:#ff6b70; } .mm-status h3.ok{ color:#2fd573; }
+.mm-meta{ display:flex; gap:8px; flex-wrap:wrap; }
+.mm-tag{ font-size:11px; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.06); border:1px solid var(--mm-line); color:#cfcfd6; letter-spacing:.06em; }
+.mm-vs{ display:grid; grid-template-columns:1fr 54px 1fr; gap:14px; align-items:start; }
+.mm-team{ background:var(--mm-card); border:1px solid var(--mm-line); border-radius:16px; overflow:hidden; }
+.mm-team-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 16px; font-family:'Orbitron','Inter',sans-serif; font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+.mm-team.ct .mm-team-h{ background:linear-gradient(90deg,rgba(80,140,255,.22),transparent); border-bottom:1px solid rgba(80,140,255,.35); }
+.mm-team.t .mm-team-h{ background:linear-gradient(90deg,rgba(var(--accent-rgb),.25),transparent); border-bottom:1px solid rgba(var(--accent-rgb),.4); }
+.mm-score{ font-size:22px; font-weight:800; }
+.mm-vsmid{ align-self:center; text-align:center; font-weight:900; font-size:18px; color:var(--accent); letter-spacing:.1em; }
+.mm-list{ display:flex; flex-direction:column; }
+.mm-pl{ display:grid; grid-template-columns:46px 1fr auto; gap:12px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--mm-line); }
+.mm-pl:last-child{ border-bottom:none; }
+.mm-pl.mm-new{ animation:mmIn .45s ease both; }
+@keyframes mmIn{ from{opacity:0; transform:translateX(-14px)} to{opacity:1; transform:none} }
+.mm-av{ width:46px; height:46px; border-radius:12px; background:#1d1d25 center/cover no-repeat; border:1px solid var(--mm-line); display:flex; align-items:center; justify-content:center; font-weight:800; color:#aaa; font-size:17px; }
+.mm-pl.bot .mm-av{ color:var(--accent); }
+.mm-nm{ font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mm-sub{ font-size:11px; color:var(--mm-dim); display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:3px; }
+.mm-mono{ font-family:ui-monospace,Consolas,monospace; font-size:10.5px; opacity:.8; }
+.mm-st{ font-size:10.5px; padding:4px 9px; border-radius:20px; letter-spacing:.05em; white-space:nowrap; border:1px solid var(--mm-line); color:#aaa; background:rgba(255,255,255,.04); }
+.mm-st.ok{ color:#2fd573; border-color:rgba(47,213,115,.4); background:rgba(47,213,115,.08); }
+.mm-st.wait{ color:#ffc54d; border-color:rgba(255,197,77,.4); background:rgba(255,197,77,.08); }
+.mm-st.bad{ color:#ff6b70; border-color:rgba(255,107,112,.4); background:rgba(255,107,112,.08); }
+.mm-empty .mm-av{ border-style:dashed; animation:mmBlink 1.6s infinite; }
+@keyframes mmBlink{ 50%{opacity:.35} }
+.mm-actions{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+.mm-actions .grow{ flex:1; }
+.mm-log{ font-size:11.5px; color:var(--mm-dim); display:flex; flex-direction:column; gap:4px; max-height:140px; overflow:auto; }
+.mm-spin{ width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.2); border-top-color:var(--accent); display:inline-block; animation:mmSp .8s linear infinite; vertical-align:-3px; margin-right:8px; }
+@keyframes mmSp{ to{ transform:rotate(360deg) } }
+@media (max-width:820px){ .mm-vs{ grid-template-columns:1fr; } .mm-vsmid{ padding:2px 0; } }
+
+</style>
+<script id="mm-script">
+/* ===== BRCS2 MATCHMAKING (site) =====
+   Lê em tempo real os documentos mm:* do Firestore (escritos SÓ pelo Worker, a partir do que o plugin vê no CS2).
+   Nenhum nick de bot é gerado aqui: tudo vem de match.roster. */
+const MM_SERVER = 'treino-bots';
+const MM_MAP_LABEL = { de_dust2:'Dust II', de_mirage:'Mirage', de_inferno:'Inferno', de_nuke:'Nuke', de_overpass:'Overpass', de_ancient:'Ancient', de_anubis:'Anubis', de_vertigo:'Vertigo', de_train:'Train' };
+const MM_STEPS = [['found','Encontrada'],['queued','Confirmada'],['preparing','Preparando'],['creating_bots','Criando bots'],['syncing','Sincronizando'],['ready','Pronta'],['started','Iniciada']];
+const MM_HEAD = { found:'Aguardando confirmação', queued:'Partida confirmada', preparing:'Preparando servidor', creating_bots:'Criando bots', syncing:'Sincronizando jogadores', ready:'Partida pronta', started:'Partida iniciada', finished:'Partida finalizada', cancelled:'Partida cancelada', error:'Erro na inicialização' };
+const MM_DIFF_LABEL = { easy:'Fácil', normal:'Normal', hard:'Difícil', expert:'Expert' };
+const mm = { uid:null, match:null, matchId:null, hb:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random', difficulty:'normal' }, seen:new Set(), logOpen:false };
+
+function mmParse(snap){ if(!snap.exists) return null; const v = snap.data().value; try{ return typeof v === 'string' ? JSON.parse(v) : v; }catch(e){ return null; } }
+function mmStop(){ mm.unsubs.forEach(u => { try{ u(); }catch(e){} }); mm.unsubs = []; mm.match = null; mm.matchId = null; mm.hb = null; }
+function mmWatchMatch(id){
+  if(mm.matchId === id) return;
+  if(mm.unsubMatch){ try{ mm.unsubMatch(); }catch(e){} mm.unsubMatch = null; }
+  mm.matchId = id; mm.match = null;
+  if(!id){ mmRefresh(); return; }
+  mm.unsubMatch = db.collection('brcsgo').doc('mm:m:' + id).onSnapshot(s => { mm.match = mmParse(s); mmRefresh(); }, e => console.error('[MM] partida', e));
+}
+function mmStart(){
+  if(!db || !authUser){ return; }
+  if(mm.uid === authUser.uid) return;
+  mmStop(); mm.uid = authUser.uid;
+  mm.unsubs.push(db.collection('brcsgo').doc('mm:h:' + MM_SERVER).onSnapshot(s => { mm.hb = mmParse(s); mmRefresh(); }, e => console.error('[MM] servidor', e)));
+  mm.unsubs.push(db.collection('brcsgo').doc('mm:u:' + authUser.uid).onSnapshot(s => { const p = mmParse(s); mmWatchMatch(p && p.matchId || null); }, e => console.error('[MM] ponteiro', e)));
+  mm.unsubs.push(() => { if(mm.unsubMatch){ mm.unsubMatch(); mm.unsubMatch = null; } });
+}
+async function mmCall(action, body){
+  if(!authUser) throw new Error('Faça login no BRCS2 primeiro.');
+  const r = await fetch(STEAM_WORKER + '/mm/' + action, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + await authUser.getIdToken() }, body: JSON.stringify(body || {}) });
+  const d = await r.json().catch(() => ({}));
+  if(!r.ok || d.ok === false) throw new Error(d.error || 'Falha na comunicação com o servidor BRCS2.');
+  return d;
+}
+const mmE = v => (typeof escapeUntrustedText === 'function' ? escapeUntrustedText(v == null ? '' : v) : String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+const mmOnline = () => !!(mm.hb && Date.now() - Number(mm.hb.lastSeen || 0) < 90000);
+const mmTerminal = m => !m || ['finished','error','cancelled'].includes(m.phase);
+
+function mmElo(playerId){
+  try{
+    const row = getModeRanking('competitivo').find(r => r.p.id === playerId);
+    if(!row || row.s.calibrating) return null;
+    const hidden = isEloHidden(row.s.elo) && !canSeeHiddenElo();
+    return { elo: row.s.elo, hidden, tier: getTier(row.s.elo) };
+  }catch(e){ return null; }
+}
+function mmEloHTML(playerId){
+  const x = mmElo(playerId);
+  if(!x) return '<span>ELO —</span>';
+  let ico = ''; try{ if(typeof tierIconSVG === 'function') ico = `<span style="display:inline-flex;width:22px;height:22px">${tierIconSVG(x.tier, 22)}</span>`; }catch(e){}
+  return `${ico}<span>${x.hidden ? 'ELO oculto' : 'ELO ' + x.elo}</span><span>${mmE(x.tier.name || '')}</span>`;
+}
+
+function mmCard(m, r){
+  const key = m.id + ':' + r.kind + ':' + r.entityIndex + ':' + r.name;
+  const isNew = !mm.seen.has(key); mm.seen.add(key);
+  const human = r.kind === 'human';
+  const own = human ? m.owner : null;
+  const av = own && own.avatar ? `style="background-image:url('${mmE(own.avatar)}')"` : '';
+  const ini = mmE((r.name || '?').trim().charAt(0).toUpperCase() || '?');
+  const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
+  const sub = human
+    ? `${mmEloHTML(own.playerId)}${own.name && own.name !== r.name ? `<span>BRCS2: ${mmE(own.name)}</span>` : ''}`
+    : `<span>BOT · ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
+  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : '🤖')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
+}
+function mmOwnerPending(m){
+  const o = m.owner, confirmed = m.confirm && m.confirm.user;
+  const av = o.avatar ? `style="background-image:url('${mmE(o.avatar)}')"` : '';
+  return `<div class="mm-pl human"><div class="mm-av" ${av}>${av ? '' : mmE((o.name || '?').charAt(0).toUpperCase())}</div><div style="min-width:0"><div class="mm-nm">${mmE(o.name)}</div><div class="mm-sub">${mmEloHTML(o.playerId)}<span>Você</span></div></div>${confirmed ? '<span class="mm-st ok">Confirmado</span>' : '<span class="mm-st wait">Aguardando confirmação</span>'}</div>`;
+}
+function mmEmpty(m){
+  const t = m.phase === 'found' ? 'Definido pelo servidor ao confirmar' : 'Aguardando o servidor…';
+  return `<div class="mm-pl bot mm-empty"><div class="mm-av">🤖</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
+}
+function mmTeam(m, side){
+  const n = m.expected[side], real = (m.roster || []).filter(r => r.team === side);
+  const cards = real.map(r => mmCard(m, r));
+  if(side === 'CT' && !real.some(r => r.kind === 'human')) cards.unshift(mmOwnerPending(m));
+  while(cards.length < n) cards.push(mmEmpty(m));
+  const sc = m.scores ? m.scores[side] : null;
+  return `<div class="mm-team ${side === 'CT' ? 'ct' : 't'}"><div class="mm-team-h"><span>${side === 'CT' ? 'Time 1 — CT' : 'Time 2 — TR'}</span>${sc != null && ['started','finished'].includes(m.phase) ? `<span class="mm-score">${sc}</span>` : `<span class="mm-note">${real.filter(r => r.connected).length}/${n}</span>`}</div><div class="mm-list">${cards.join('')}</div></div>`;
+}
+
+function mmFindView(){
+  const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
+  const chip = (k, v, label) => `<button type="button" class="mm-chip ${o[k] === v ? 'on' : ''}" data-mm="opt" data-k="${k}" data-v="${v}">${label}</button>`;
+  const maps = ['random', ...Object.keys(MM_MAP_LABEL)].map(k => `<option value="${k}" ${o.map === k ? 'selected' : ''}>${k === 'random' ? 'Aleatório' : MM_MAP_LABEL[k]}</option>`).join('');
+  let banner = '';
+  if(last && last.phase === 'error') banner = `<div class="mm-err"><b>Erro na inicialização.</b> ${mmE(last.error || 'Falha desconhecida.')}</div>`;
+  else if(last && last.phase === 'cancelled') banner = `<div class="mm-note">Última partida cancelada${last.error ? ': ' + mmE(last.error) : '.'}</div>`;
+  else if(last && last.phase === 'finished' && last.scores) banner = `<div class="mm-panel" style="border-color:rgba(47,213,115,.35)"><b>Última partida finalizada</b> — ${mmE(MM_MAP_LABEL[last.config.map] || last.config.map)} · CT ${last.scores.CT} × ${last.scores.T} TR</div>`;
+  return `${banner}<div class="mm-panel"><div class="mm-opts">
+    <div><h4>Jogadores por time</h4><div class="mm-chips">${[1,2,3,4,5].map(n => chip('teamSize', n, n + ' x ' + n)).join('')}</div></div>
+    <div><h4>Mapa</h4><select id="mmMap">${maps}</select></div>
+    <div><h4>Dificuldade dos bots</h4><div class="mm-chips">${Object.keys(MM_DIFF_LABEL).map(k => chip('difficulty', k, MM_DIFF_LABEL[k])).join('')}</div></div></div>
+    ${mm.err ? `<div class="mm-err" style="margin-top:14px">${mmE(mm.err)}</div>` : ''}
+    <button class="mm-cta" data-mm="find" ${mm.busy || !on ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Procurando…' : 'Encontrar partida'}</button>
+    ${on ? '' : '<div class="mm-note" style="margin-top:10px">O servidor CS2 está offline. Abra o servidor com o plugin BRCS2 Matchmaking.</div>'}</div>`;
+}
+
+function mmMatchView(m){
+  const idx = MM_STEPS.findIndex(s => s[0] === m.phase), failed = ['error','cancelled'].includes(m.phase);
+  const steps = MM_STEPS.map((s, i) => `<div class="mm-step ${!failed && i < idx ? 'done' : ''} ${!failed && i === idx ? 'cur' : ''} ${m.phase === 'finished' ? 'done' : ''}">${s[1]}</div>`).join('');
+  const cls = m.phase === 'error' ? 'err' : (m.phase === 'ready' || m.phase === 'started' || m.phase === 'finished') ? 'ok' : '';
+  const working = ['queued','preparing','creating_bots','syncing'].includes(m.phase);
+  const mapNow = m.mapName || m.config.map;
+  let actions = '';
+  if(m.phase === 'found') actions = `<button class="mm-cta grow" data-mm="confirm" ${mm.busy ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Confirmando…' : 'Confirmar'}</button><button class="secondary" data-mm="cancel" ${mm.busy ? 'disabled' : ''}>Recusar</button><span class="mm-note" id="mmExp"></span>`;
+  else if(!mmTerminal(m)) actions = `<span class="grow mm-note">${working ? '<span class="mm-spin"></span>' : ''}${m.phase === 'syncing' || m.phase === 'ready' ? 'Entre no servidor para a partida começar.' : m.phase === 'started' ? 'Partida em andamento no servidor.' : 'O servidor está preparando a partida…'}</span><button class="secondary" data-mm="cancel" ${mm.busy ? 'disabled' : ''}>Cancelar partida</button>`;
+  else actions = `<button class="mm-cta grow" data-mm="again">Nova partida</button>`;
+  const addr = mm.hb && mm.hb.connect;
+  const connect = addr && ['preparing','creating_bots','syncing','ready','started'].includes(m.phase)
+    ? `<a class="mm-chip on" style="text-decoration:none" href="steam://connect/${mmE(addr)}">Entrar no servidor (${mmE(addr)})</a>` : '';
+  const log = (m.log || []).slice(-8).reverse().map(l => `<div>${new Date(l.t).toLocaleTimeString('pt-BR')} — ${mmE(l.m)}</div>`).join('');
+  return `<div class="mm-panel"><div class="mm-status"><h3 class="${cls}">${MM_HEAD[m.phase] || m.phase}</h3><div class="mm-meta"><span class="mm-tag">${mmE(MM_MAP_LABEL[m.config.map] || m.config.map)}</span><span class="mm-tag">${m.config.teamSize} x ${m.config.teamSize}</span><span class="mm-tag">Bots: ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span>${m.round ? `<span class="mm-tag">Round ${m.round}</span>` : ''}</div></div>
+    <div class="mm-steps" style="margin-top:14px">${steps}</div>
+    ${m.error && failed ? `<div class="mm-err" style="margin-top:12px">${mmE(m.error)}</div>` : ''}${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>
+    <div class="mm-vs">${mmTeam(m, 'CT')}<div class="mm-vsmid">VS</div>${mmTeam(m, 'T')}</div>
+    <div class="mm-panel"><div class="mm-actions">${actions}${connect}</div></div>
+    <div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Registro da partida</div><div class="mm-log">${log}</div></div>`;
+}
+
+function mmView(){
+  const on = mmOnline(), m = mm.match;
+  let body;
+  if(!authUser) body = '<div class="mm-panel">Faça login para jogar.</div>';
+  else if(m && !(mmTerminal(m) && mm.dismissed === m.id)) body = mmMatchView(m);   // partida encerrada fica visível até "Nova partida"
+  else body = mmFindView();
+  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : 'Servidor offline'}</div></div>${body}</div>`;
+}
+const mmHTML = () => { mmStart(); return mmView(); };
+function mmRefresh(){
+  if(typeof activeTab === 'undefined' || activeTab !== 'matchmaking') return;
+  const el = document.getElementById('mmRoot'); if(el) el.outerHTML = mmView();
+}
+function mmTickDom(){
+  if(activeTab !== 'matchmaking') return;
+  const s = document.getElementById('mmSrv');
+  if(s){ const on = mmOnline(); s.innerHTML = `<span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : 'Servidor offline'}`; }
+  const e = document.getElementById('mmExp');
+  if(e && mm.match && mm.match.phase === 'found'){ const left = Math.max(0, 600 - Math.floor((Date.now() - mm.match.createdAt) / 1000)); e.textContent = 'Expira em ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); }
+}
+function mmAttach(){ mmStart(); mmTickDom(); }
+setInterval(mmTickDom, 1000);
+
+async function mmAction(a, el){
+  if(mm.busy && a !== 'opt') return;
+  try{
+    if(a === 'opt'){ mm.opts[el.dataset.k] = el.dataset.k === 'teamSize' ? +el.dataset.v : el.dataset.v; mm.err = ''; mmRefresh(); return; }
+    mm.busy = true; mm.err = ''; mmRefresh();
+    if(a === 'find'){ const d = await mmCall('find', mm.opts); mmWatchMatch(d.matchId); }
+    else if(a === 'confirm') await mmCall('confirm', { matchId: mm.matchId });
+    else if(a === 'cancel') await mmCall('cancel', { matchId: mm.matchId });
+    else if(a === 'again'){ if(mm.match) mm.dismissed = mm.match.id; }
+  }catch(e){ mm.err = e.message || String(e); }
+  finally{ mm.busy = false; mmRefresh(); }
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mm]'); if(b && b.closest('#mmRoot')) mmAction(b.dataset.mm, b); });
+document.addEventListener('change', e => { if(e.target && e.target.id === 'mmMap') mm.opts.map = e.target.value; });
+ICONS.matchmaking = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>';
+
 </script>
 </body>
 </html>
