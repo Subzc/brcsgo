@@ -1722,7 +1722,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .cr-mark{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--red);box-shadow:0 0 14px var(--red);z-index:3}
 .cr-mark::before,.cr-mark::after{content:"";position:absolute;left:-7px;border:8px solid transparent}
 .cr-mark::before{top:0;border-top-color:var(--red)}.cr-mark::after{bottom:0;border-bottom-color:var(--red)}
-.cr-track{position:relative;display:flex;gap:8px;will-change:transform}
+.cr-stage.multi{margin:8px 0;padding:8px 0}.cr-stage.multi .cr-sc img{height:52px}.cr-track{position:relative;display:flex;gap:8px;will-change:transform}
 .cr-sc{flex:0 0 132px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 6px 10px;background:var(--panel3);border:1px solid var(--line);border-bottom:3px solid var(--rc,#555);border-radius:6px;text-align:center}
 .cr-sc img{width:100%;height:70px;object-fit:contain}.cr-sc small{font-size:10px;color:var(--muted)}.cr-sc b{font-size:12px;font-weight:600;line-height:1.2}
 .cr-res{margin:18px 0;padding:18px;text-align:center;background:var(--panel2);border:1px solid var(--rc,#888);border-radius:10px;box-shadow:0 0 44px -12px var(--rc,#888);animation:crPop .5s cubic-bezier(.2,.9,.3,1.2)}
@@ -7497,7 +7497,7 @@ function crDetailHTML(d){
   const q = cr.qty || 1, tot = crPrice(d) * q, can = wallet.tokens >= tot, busy = cr.spin, P = crOdds(d), mm = crMul();
   const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${(P[i] * 100).toFixed(2)}%</td><td>${a.length}</td>${cr.mode === 'jester' ? '<td>' + (100 / d.count).toFixed(2) + '%</td>' : ''}</tr>` : '').join('');
   const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${(P[i] * 100).toFixed(2)}%${cr.mode === 'jester' ? ' · ' + (100 / d.count).toFixed(2) + '% cada' : ''}</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
-  const stage = busy && cr.strip ? `<div class="cr-stage" id="crView"><div class="cr-mark"></div><div class="cr-track" id="crTrack" style="${cr.fx != null ? 'transform:translateX(-' + cr.fx + 'px)' : ''}">${cr.strip.map(x => crSc(d, x)).join('')}</div></div>` : '';
+  const stage = busy && cr.strip ? (cr.strips || [cr.strip]).map((st, k) => `<div class="cr-stage${cr.strips && cr.strips.length > 1 ? ' multi' : ''}" id="crView${k}"><div class="cr-mark"></div><div class="cr-track" id="crTrack${k}" style="${cr.fxs && cr.fxs[k] != null ? 'transform:translateX(-' + cr.fxs[k] + 'px)' : ''}">${st.map(x => crSc(d, x)).join('')}</div></div>`).join('') : '';
   const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
   const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${mkE(h.inv.col)}"><b>${mkE(h.inv.n)}</b> ${mkE(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))}</span>`).join('')}</div>` : '';
   return `<button class="secondary small" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
@@ -7522,17 +7522,21 @@ function crTicks(X, stride, half){
   for(let ms = 4; ms <= CR_D * 1000; ms += 4){ const t = ms / 1000, k = Math.floor((X * ez(t / CR_D) + half) / stride); if(k > last){ last = k; if(t - lastT >= 0.03){ window.SFX.play('upTick', t); lastT = t; } } }
 }
 function crAnimate(){
-  const tr = document.getElementById('crTrack'), vw = document.getElementById('crView'); if(!tr || !vw || tr.children.length < 2) return;
-  const c0 = tr.children[0], c1 = tr.children[1], cw = c0.offsetWidth, stride = c1.offsetLeft - c0.offsetLeft, half = vw.clientWidth / 2;
-  const X = Math.round(CR_WIN * stride + cw / 2 - half + (mkRand() - .5) * cw * .8); cr.fx = X;
-  void tr.offsetWidth;
-  tr.style.transition = 'transform ' + CR_D + 's cubic-bezier(.12,.7,.1,1)';
-  requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + (-X) + 'px)'; crTicks(X, stride, half); }));
+  const n = (cr.strips || [cr.strip]).length, trs = [];
+  for(let k = 0; k < n; k++){ const tr = document.getElementById('crTrack' + k), vw = document.getElementById('crView' + k); if(!tr || !vw || tr.children.length < 2) return; trs.push([tr, vw]); }
+  cr.fxs = []; void document.body.offsetWidth;
+  const jobs = trs.map(([tr, vw], k) => {
+    const c0 = tr.children[0], c1 = tr.children[1], cw = c0.offsetWidth, stride = c1.offsetLeft - c0.offsetLeft, half = vw.clientWidth / 2;
+    const X = Math.round(CR_WIN * stride + cw / 2 - half + (mkRand() - .5) * cw * .8); cr.fxs[k] = X; cr.fx = X;
+    tr.style.transition = 'transform ' + CR_D + 's cubic-bezier(.12,.7,.1,1)';
+    return { tr, X, stride, half };
+  });
+  requestAnimationFrame(() => requestAnimationFrame(() => jobs.forEach((j, k) => { j.tr.style.transform = 'translateX(' + (-j.X) + 'px)'; if(k === 0) crTicks(j.X, j.stride, j.half); })));
   clearTimeout(cr.tm); cr.tm = setTimeout(crFinish, CR_D * 1000 + 350);
 }
 function crFinish(){
   if(!cr.spin || !cr.cur) return;
-  const r = cr.cur; cr.spin = false; cr.fx = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
+  const r = cr.cur; cr.spin = false; cr.fx = null; cr.fxs = null; cr.strips = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
   if(activeTab === 'crates'){ renderTab(); if(window.SFX) window.SFX.play(r.d.kind === 'knife' || r.t >= 2 ? 'upWin' : 'confirm'); }
 }
 async function crOpen(){
@@ -7543,11 +7547,11 @@ async function crOpen(){
   for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv); }
   wallet.tokens = Math.round((wallet.tokens - tot) * 100) / 100;
   const best = rs.reduce((a, b) => mkItemVal(b.inv) > mkItemVal(a.inv) ? b : a);
-  cr.res = null; cr.fx = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
+  cr.res = null; cr.fx = null; cr.fxs = null; cr.strips = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
   if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
   try{ await mkSave(); }catch(e){ console.error(e); }
   if(cr.skip){ cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab(); if(window.SFX) window.SFX.play(best.t >= 2 || d.kind === 'knife' ? 'upWin' : 'confirm'); return; }
-  cr.spin = true; cr.cur = best; cr.strip = crStrip(d, best); renderTab();
+  cr.spin = true; cr.cur = best; cr.strips = rs.map(r => crStrip(d, r)); cr.strip = cr.strips[0]; renderTab();
 }
 function crMultiHTML(m){
   const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), diff = tot - m.cost, can = wallet.tokens >= crPrice(m.d) * (cr.qty || 1);
