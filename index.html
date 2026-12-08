@@ -3094,11 +3094,13 @@ function computePlacementElo(first10, mode){
   return Math.max(ELO_MIN, Math.round(skill));
 }
 
-function computeModeStats(playerId, mode, preList){
+function computeModeStats(playerId, mode, preList, seasonRange){
   const cfg = MODES[mode];
   const pm0 = (preList || matches.filter(m => m.playerId === playerId && m.status === 'aprovada' && (m.mode || 'competitivo') === mode))
     .sort((a,b) => a.createdAt - b.createdAt);
-  const pm = (typeof brcsSeasonFilter === 'function') ? brcsSeasonFilter(playerId, pm0) : pm0;   // Season: reset só de jogadores reais
+  const pm = seasonRange
+    ? pm0.filter(m => (m.createdAt || 0) >= seasonRange.start && (m.createdAt || 0) < seasonRange.end)   // visão de uma season específica (arquivo)
+    : ((typeof brcsSeasonFilter === 'function') ? brcsSeasonFilter(playerId, pm0) : pm0);   // Season: reset só de jogadores reais
   const total = pm.length;
   const kills = pm.reduce((s,m) => s + m.kills, 0);
   const deaths = pm.reduce((s,m) => s + m.deaths, 0);
@@ -3975,6 +3977,7 @@ function perfilHTML(){
   let p = players.find(p => p.id === currentPlayerId);
   if(!p && authUser){ p = players.find(x => x.id === authUser.uid); if(p) currentPlayerId = p.id; }
   if(!p) return `<div class="panel accent-muted"><p class="empty-note">Selecione ou crie um jogador acima para ver o perfil.</p></div>${steamPanelHTML()}`;
+  if(typeof perfPastHTML === 'function'){ const _past = perfPastHTML(p); if(_past) return _past; }   // season anterior (somente leitura)
   const cfg = MODES[viewMode];
   const s = computeModeStats(p.id, viewMode);
   const pendingOwn = matches.filter(m => m.playerId === p.id && m.status === 'pendente' && (m.mode||'competitivo') === viewMode).length;
@@ -4079,9 +4082,11 @@ function perfilHTML(){
     ${activeProfileBannerHTML()}
     <div class="panel accent-blue">
       <h2>Meu Perfil <span class="sub">${p.name} · ${MODES[viewMode].label}</span></h2>
+      ${typeof perfSeasonBarHTML === 'function' ? perfSeasonBarHTML() : ''}
       ${rankBlock}${shareRowHTML(cfg, s)}${regionBlockHTML(p)}
       ${pendingOwn > 0 ? `<div class="helper-note">Você tem ${pendingOwn} partida(s) de ${MODES[viewMode].label} aguardando aprovação.</div>` : ''}
       <div class="stat-cards">${cards.join('')}</div>
+      ${typeof perfSeasonSummaryHTML === 'function' ? perfSeasonSummaryHTML(p) : ''}
     </div>
     ${steamPanelHTML()}
     ${claimBlock}
@@ -4096,8 +4101,13 @@ function historicoHTML(){
   if(!p) return `<div class="panel accent-muted"><p class="empty-note">Selecione um jogador para ver o histórico.</p></div>`;
   const cfg = MODES[viewMode];
   const s = computeModeStats(p.id, viewMode);
-  const all = matches.filter(m => m.playerId === p.id && (m.mode||'competitivo') === viewMode).sort((a,b) => b.createdAt - a.createdAt);
-  if(all.length === 0) return `<div class="panel accent-muted"><h2>Histórico <span class="sub">${p.name} · ${cfg.label}</span></h2>${modPick}<p class="empty-note">Nenhuma partida registrada neste modo ainda.</p></div>`;
+  const allSeasons = matches.filter(m => m.playerId === p.id && (m.mode||'competitivo') === viewMode).sort((a,b) => b.createdAt - a.createdAt);
+  const seL = brcsSeasonList(), hs = seL.find(x => x.key === histSeason) || null;
+  const all = hs ? allSeasons.filter(m => brcsMatchInSeason(m, hs)) : allSeasons;
+  const seasonBar = brcsHistSeasonBar(seL, allSeasons);
+  if(allSeasons.length === 0) return `<div class="panel accent-muted"><h2>Histórico <span class="sub">${p.name} · ${cfg.label}</span></h2>${modPick}<p class="empty-note">Nenhuma partida registrada neste modo ainda.</p></div>`;
+
+  if(all.length === 0) return `<div class="panel accent-muted"><h2>Histórico <span class="sub">${p.name} · ${cfg.label}</span></h2>${modPick}${seasonBar}<p class="empty-note">Nenhuma partida sua nesta season.</p></div>`;
 
   const rows = all.map(m => {
     const approved = s.historyMap[m.id];
@@ -4110,6 +4120,7 @@ function historicoHTML(){
     return `
       <tr class="row-${rcls}">
         <td><span class="date-main">${m.date}</span></td>
+        <td>${brcsSeasonTag(m, seL)}</td>
         ${cfg.hasResultado ? `<td><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}" title="${m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span></td>` : ''}
         <td>${m.map}</td>
         <td>${m.kills} / ${m.deaths}${cfg.fields.includes('assists') ? ' / '+(m.assists||0) : ''}</td>
@@ -4125,10 +4136,11 @@ function historicoHTML(){
   return `
     <div class="panel accent-muted">
       <h2>Histórico <span class="sub">${p.name} · ${cfg.label}</span></h2>
-      ${modPick}
+      ${modPick}${seasonBar}
       <table>
         <thead><tr>
           <th>Data</th>
+          <th>Season</th>
           ${cfg.hasResultado ? '<th>Resultado</th>' : ''}
           <th>Mapa</th>
           <th>K/D${cfg.fields.includes('assists')?'/A':''}</th><th>K/D</th><th>Pontos</th>
@@ -9921,6 +9933,122 @@ function seasonComputeAwards(){
     return o(e).replace('<div class="soc-act">', '<div class="soc-act">' + view);
   };
 })();
+</script>
+
+
+<!-- ===================== BRCS2 · HISTÓRICO POR SEASON ===================== -->
+<style>
+.season-tag{display:inline-block;padding:2px 9px;border-radius:999px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:rgba(255,255,255,.03)}
+.season-tag.cur{border-color:rgba(var(--accent-rgb),.6);color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.sp-note{margin:10px 0;padding:10px 14px;border-radius:10px;border:1px solid rgba(var(--accent-rgb),.45);background:rgba(var(--accent-rgb),.08);font-size:13.5px;line-height:1.45}
+.sp-sum{margin-top:18px}
+.sp-sum h3{font-family:'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:14px;margin:0 0 8px;color:var(--muted)}
+.sp-sum table{width:100%}
+.sp-actions{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+</style>
+<script>
+/* Seasons arquivadas: cada season encerrada guarda { num, name, endedAt } em SEASON.history.
+   A season N começa quando a anterior terminou (a primeira começa em 0) e termina em endedAt.
+   Nenhuma partida é apagada no reset, então o histórico completo de cada season continua disponível. */
+var histSeason = 'all';   // 'all' | 'cur' | 's<endedAt>'
+var perfSeason = 'cur';   // 'cur' | 's<endedAt>'
+function brcsSeasonList(){
+  var hist = (SEASON.history || []).filter(function(h){ return h && Number(h.endedAt) > 0; }).sort(function(a, b){ return a.endedAt - b.endedAt; }), out = [], prev = 0;
+  hist.forEach(function(h){ out.push({ key: 's' + h.endedAt, num: h.num, name: h.name || '', start: prev, end: Number(h.endedAt), cur: false }); prev = Number(h.endedAt); });
+  out.push({ key: 'cur', num: SEASON.num, name: SEASON.name || '', start: SEASON.startedAt || prev, end: Infinity, cur: true });
+  return out;
+}
+function brcsSeasonLabel(se){ return 'Season ' + se.num + (se.name ? ' — ' + se.name : ''); }
+function brcsMatchInSeason(m, se){ var t = (m && m.createdAt) || 0; return t >= se.start && t < se.end; }
+function brcsSeasonOf(m, list){
+  list = list || brcsSeasonList();
+  for(var i = 0; i < list.length; i++){ if(brcsMatchInSeason(m, list[i])) return list[i]; }
+  return list[list.length - 1];
+}
+function brcsSeasonTag(m, list){
+  var se = brcsSeasonOf(m, list), esc = escapeUntrustedText;
+  return '<span class="season-tag' + (se.cur ? ' cur' : '') + '" title="' + esc(brcsSeasonLabel(se) + (se.cur ? ' (atual)' : '')) + '">Season ' + esc(se.num) + '</span>';
+}
+function brcsHistSeasonBar(list, allMatches){
+  if(list.length < 2) return '';
+  var esc = escapeUntrustedText, sel = (histSeason === 'all' || list.some(function(x){ return x.key === histSeason; })) ? histSeason : 'all';
+  var opts = '<option value="all"' + (sel === 'all' ? ' selected' : '') + '>Todas as seasons</option>' + list.slice().reverse().map(function(se){
+    var n = allMatches.filter(function(m){ return brcsMatchInSeason(m, se); }).length;
+    return '<option value="' + se.key + '"' + (sel === se.key ? ' selected' : '') + '>' + esc(brcsSeasonLabel(se)) + (se.cur ? ' (atual)' : '') + ' · ' + n + (n === 1 ? ' partida' : ' partidas') + '</option>';
+  }).join('');
+  return '<div class="region-row"><label for="histSeasonSel">Season</label><select id="histSeasonSel">' + opts + '</select></div>';
+}
+function perfSeasonBarHTML(){
+  var list = brcsSeasonList(); if(list.length < 2) return '';
+  var esc = escapeUntrustedText, sel = list.some(function(x){ return x.key === perfSeason; }) ? perfSeason : 'cur';
+  var opts = list.slice().reverse().map(function(se){ return '<option value="' + se.key + '"' + (sel === se.key ? ' selected' : '') + '>' + esc(brcsSeasonLabel(se)) + (se.cur ? ' (atual)' : '') + '</option>'; }).join('');
+  return '<div class="region-row"><label for="perfSeasonSel">Ver season</label><select id="perfSeasonSel">' + opts + '</select></div>';
+}
+function perfSeasonSummaryHTML(p){
+  var list = brcsSeasonList(); if(list.length < 2 || !p) return '';
+  var esc = escapeUntrustedText, cfg = MODES[viewMode];
+  var rows = list.slice().reverse().map(function(se){
+    var s = se.cur ? computeModeStats(p.id, viewMode) : computeModeStats(p.id, viewMode, undefined, { start: se.start, end: se.end });
+    if(!se.cur && s.total === 0) return '';
+    var lvl = '—';
+    if(cfg.hasPatente){ var t = getTier(s.elo); lvl = s.calibrating ? 'MD5 ' + s.total + '/' + CALIB_N : (t.challenger ? 'Challenger' : t.name); }
+    return '<tr><td><span class="season-tag' + (se.cur ? ' cur' : '') + '">' + esc(brcsSeasonLabel(se)) + '</span></td><td>' + s.total + '</td>' +
+      (cfg.hasResultado ? '<td>' + s.wins + 'V / ' + s.losses + 'D</td>' : '') +
+      '<td>' + s.kd.toFixed(2) + '</td><td>' + esc(lvl) + '</td>' +
+      '<td><button type="button" class="secondary small" data-perf-season="' + se.key + '">Ver</button></td></tr>';
+  }).join('');
+  return '<div class="sp-sum"><h3>Histórico por season</h3><div style="overflow-x:auto"><table><thead><tr><th>Season</th><th>Partidas</th>' + (cfg.hasResultado ? '<th>V / D</th>' : '') + '<th>K/D</th><th>Nível</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div></div>';
+}
+function perfPastHTML(p){
+  if(perfSeason === 'cur') return '';
+  var list = brcsSeasonList(), se = list.filter(function(x){ return x.key === perfSeason; })[0];
+  if(!se || se.cur || list.length < 2) return '';
+  var esc = escapeUntrustedText, cfg = MODES[viewMode];
+  var s = computeModeStats(p.id, viewMode, undefined, { start: se.start, end: se.end });
+  var uid = p.ownerUid || p.id, award = null;
+  try{
+    if(!PF.bdg[uid]){ pfBadges(uid).then(function(){ if(activeTab === 'perfil' && perfSeason !== 'cur') renderTab(); }).catch(function(){}); }
+    else (PF.bdg[uid].l || []).forEach(function(b){ if(b.s === se.num) award = b; });
+  }catch(e){}
+  var rank = '';
+  if(cfg.hasPatente){
+    if(s.total === 0) rank = '<div class="helper-note">Você não jogou partidas de ' + esc(cfg.label) + ' nesta season.</div>';
+    else if(s.calibrating) rank = '<div class="helper-note">Nesta season você jogou ' + s.total + ' de ' + CALIB_N + ' partidas da MD5 e não chegou a revelar o nível.</div>';
+    else {
+      var t = getTier(s.elo);
+      var nm = t.challenger ? 'Challenger' + (award && award.c && award.c !== 9999 ? ' · TOP ' + award.c : '') : t.name;
+      rank = '<div class="rank-row">' + tierBadgeHTML(t) + '<div class="rank-info"><div class="rank-name">' + esc(nm) + '</div><div class="elo mono">Nível final · ' + esc('Season ' + se.num) + '</div></div></div>';
+    }
+  }
+  var cards = [];
+  cards.push('<div class="stat-card"><div class="val">' + s.total + '</div><div class="lbl">Partidas</div></div>');
+  if(cfg.hasResultado){
+    cards.push('<div class="stat-card"><div class="val win">' + s.wins + '</div><div class="lbl">Vitórias</div></div>');
+    cards.push('<div class="stat-card"><div class="val loss">' + s.losses + '</div><div class="lbl">Derrotas</div></div>');
+    cards.push('<div class="stat-card"><div class="val">' + s.winRate.toFixed(0) + '%</div><div class="lbl">Taxa Vitória</div></div>');
+  }
+  cards.push('<div class="stat-card"><div class="val">' + s.kd.toFixed(2) + '</div><div class="lbl">K/D</div></div>');
+  cards.push('<div class="stat-card"><div class="val">' + s.kills + '</div><div class="lbl">Kills Totais</div></div>');
+  cards.push('<div class="stat-card"><div class="val">' + s.pontos + '</div><div class="lbl">Pontos Totais</div></div>');
+  if(cfg.fields.includes('mvps')) cards.push('<div class="stat-card"><div class="val">' + s.mvps + '</div><div class="lbl">MVPs</div></div>');
+  return (typeof activeProfileBannerHTML === 'function' ? activeProfileBannerHTML() : '') +
+    '<div class="panel accent-blue"><h2>Meu Perfil <span class="sub">' + esc(p.name) + ' · ' + esc(cfg.label) + ' · ' + esc(brcsSeasonLabel(se)) + '</span></h2>' +
+    perfSeasonBarHTML() +
+    '<div class="sp-note">📜 Você está vendo seu perfil como ficou na <b>' + esc(brcsSeasonLabel(se)) + '</b>' + (isFinite(se.end) ? ' (encerrada em ' + new Date(se.end).toLocaleDateString('pt-BR') + ')' : '') + '. É só consulta — nada aqui muda seu nível atual.</div>' +
+    rank + '<div class="stat-cards">' + cards.join('') + '</div>' +
+    '<div class="sp-actions"><button type="button" class="secondary" data-hist-season="' + se.key + '">Ver partidas desta season</button><button type="button" class="secondary" data-perf-season="cur">Voltar para a season atual</button></div>' +
+    perfSeasonSummaryHTML(p) + '</div>';
+}
+document.addEventListener('change', function(e){
+  var t = e.target; if(!t || !t.id) return;
+  if(t.id === 'histSeasonSel'){ histSeason = t.value; renderTab(); }
+  else if(t.id === 'perfSeasonSel'){ perfSeason = t.value; renderTab(); }
+});
+document.addEventListener('click', function(e){
+  var el = e.target && e.target.closest ? e.target.closest('[data-perf-season],[data-hist-season]') : null; if(!el) return;
+  if(el.dataset.histSeason){ histSeason = el.dataset.histSeason; activeTab = 'historico'; render(); }
+  else { perfSeason = el.dataset.perfSeason; renderTab(); }
+});
 </script>
 
 <!-- ===================== BRCS2 · TROCAS (trades entre jogadores) ===================== -->
