@@ -7643,7 +7643,9 @@ function crBoostOdds(P){
   if(cbBoost === 1) return P;
   const o = P.slice(); let extra = 0;
   for(let i = 1; i < 4; i++){ const n = P[i] * cbBoost; extra += n - P[i]; o[i] = n; }
-  o[0] = Math.max(0, P[0] - extra); return o;
+  o[0] = Math.max(0, P[0] - extra);
+  const tot = o.reduce((x, y) => x + y, 0);   // caixas Elite: o boost estourava 100% e o nível mais alto nunca saía; agora normaliza
+  return tot > 1.000001 ? o.map(x => x / tot) : o;
 }
 function crPickTier(d){ const P = crBoostOdds(crOdds(d)), r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += P[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
 function crDraw(d){ if(cr.mode === 'jester'){ let k = Math.floor(mkRand() * d.count); for(let i = 0; i < 4; i++){ if(k < d.tiers[i].length) return { it:d.tiers[i][k], t:i }; k -= d.tiers[i].length; } } const t = crPickTier(d), arr = d.tiers[t]; return { it:arr[Math.floor(mkRand() * arr.length)], t }; }
