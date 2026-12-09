@@ -9495,10 +9495,30 @@ function mapIconHTML(name, size){
 <div class="acc-w" id="accWidget">
   <button class="acc-btn" id="accBtn" type="button" aria-label="Personalizar cor de destaque" title="Cor de destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg></button>
   <div class="acc-panel" id="accPanel" hidden>
-    <div class="acc-t">Cor de destaque</div>
-    <div class="acc-sw" id="accSw"></div>
-    <label class="acc-custom"><input type="color" id="accPick" value="#e5262b"><span>Escolher outra cor</span></label>
-    <button class="acc-reset" id="accReset" type="button">Restaurar vermelho padrão</button>
+    <div class="acc-tabs" role="tablist">
+      <button type="button" class="on" data-accpg="cor" role="tab">Cores</button>
+      <button type="button" data-accpg="fundo" role="tab">Fundo</button>
+    </div>
+    <div class="acc-pg" data-pg="cor">
+      <div class="acc-t">Cor de destaque</div>
+      <div class="acc-sw" id="accSw"></div>
+      <label class="acc-custom"><input type="color" id="accPick" value="#e5262b"><span>Escolher outra cor</span></label>
+      <button class="acc-reset" id="accReset" type="button">Restaurar vermelho padrão</button>
+    </div>
+    <div class="acc-pg" data-pg="fundo" hidden>
+      <div class="acc-t">Cor do fundo</div>
+      <div class="acc-sw" id="bgSw"></div>
+      <label class="acc-custom"><input type="color" id="bgPick" value="#000000"><span>Escolher outra cor</span></label>
+      <div class="acc-t" style="margin-top:16px">Imagem / GIF</div>
+      <label class="acc-file" for="bgFile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span id="bgFileLbl">Enviar PNG, JPG, WebP ou GIF</span></label>
+      <input type="file" id="bgFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <div class="acc-rng"><span>Escurecer</span><input type="range" id="bgDim" min="0" max="90" value="45"><b id="bgDimV">45%</b></div>
+      <div class="acc-rng"><span>Desfoque</span><input type="range" id="bgBlur" min="0" max="20" value="0"><b id="bgBlurV">0</b></div>
+      <div class="acc-fit" id="bgFit"><button type="button" data-fit="cover" class="on">Preencher</button><button type="button" data-fit="contain">Caber</button><button type="button" data-fit="repeat">Repetir</button></div>
+      <p class="acc-msg" id="bgMsg" hidden></p>
+      <button class="acc-reset" id="bgClear" type="button">Remover imagem</button>
+      <button class="acc-reset" id="bgReset" type="button">Restaurar fundo preto</button>
+    </div>
   </div>
 </div>
 <script>
@@ -12379,6 +12399,129 @@ renderTabRaw = function(){
   }
   return _cbRtr.apply(this, arguments);
 };
+</script>
+<style id="brcs-black-bg">
+/* ===== Fundo padrão PRETO + fundo personalizável ===== */
+:root{
+  --site-bg:#000000;
+  --panel:color-mix(in srgb,var(--site-bg),#fff 4%);
+  --panel2:color-mix(in srgb,var(--site-bg),#fff 7%);
+  --panel3:color-mix(in srgb,var(--site-bg),#fff 10%);
+  --black:var(--site-bg); --black-2:color-mix(in srgb,var(--site-bg),#fff 2%);
+  --line:rgba(255,255,255,.07); --line-strong:rgba(255,255,255,.14);
+  --fc-bg:var(--site-bg); --fc-card:var(--panel); --fc-head:var(--panel2); --fc-row:var(--panel); --fc-line:rgba(255,255,255,.08);
+  --bg-dim:.45; --bg-blur:0px;
+}
+html{background:var(--site-bg)!important}
+body{background:transparent!important}
+.header,.side{background:var(--black-2)!important}
+.header{border-bottom-color:var(--line)!important}
+.tabs{border-bottom-color:var(--line)!important}
+.panel,.stat-card,.group-box{background:var(--panel)!important;border-color:var(--line)!important}
+.stat-card:hover{background:var(--panel2)!important}
+select,input:not([type=range]):not([type=color]),textarea{background:var(--black-2)}
+select,input:not([type=range]):not([type=color]){border-color:var(--line-strong)}
+th,.helper-note{background:var(--panel2)!important}
+.side .tab-btn:hover{background:var(--panel)!important}
+.acc-btn,.acc-panel{background:#050505}
+/* camada de fundo (imagem / gif) */
+#brcsBg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;display:none}
+#brcsBg.on{display:block}
+#brcsBg .bg-img{position:absolute;inset:-24px;background-position:center;background-repeat:no-repeat;background-size:cover;filter:blur(var(--bg-blur))}
+#brcsBg .bg-img.contain{background-size:contain;inset:0}
+#brcsBg .bg-img.repeat{background-size:auto;background-repeat:repeat;inset:0}
+#brcsBg::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--bg-dim))}
+/* com imagem, os painéis ficam levemente translúcidos */
+body.has-bgimg .panel,body.has-bgimg .stat-card,body.has-bgimg .group-box{background:color-mix(in srgb,var(--panel) 80%,transparent)!important}
+body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--black-2) 78%,transparent)!important}
+/* painel do widget */
+.acc-panel{width:264px;max-height:min(78vh,560px);overflow:auto}
+.acc-tabs{display:flex;gap:4px;padding:3px;margin-bottom:14px;border-radius:9px;background:rgba(255,255,255,.05)}
+.acc-tabs button{flex:1;padding:7px 0;border:0;border-radius:7px;background:transparent;color:#9A9AA3;font:600 12px 'Inter',sans-serif;cursor:pointer}
+.acc-tabs button.on{background:rgba(255,255,255,.1);color:#fff}
+.acc-pg[hidden]{display:none}
+.acc-sw button.bgs{border:2px solid rgba(255,255,255,.12)}
+.acc-file{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px dashed rgba(255,255,255,.22);border-radius:9px;color:#C9C9D2;font-size:12px;cursor:pointer;transition:border-color .15s,color .15s}
+.acc-file:hover{border-color:var(--accent);color:#fff}
+.acc-file svg{width:18px;height:18px;flex:none}
+.acc-file span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-rng{display:grid;grid-template-columns:62px 1fr 32px;align-items:center;gap:8px;margin-top:12px;font-size:12px;color:#9A9AA3}
+.acc-rng b{font-weight:500;text-align:right;color:#C9C9D2;font-variant-numeric:tabular-nums}
+.acc-rng input{width:100%;accent-color:var(--accent);background:transparent;border:0;padding:0}
+.acc-fit{display:flex;gap:4px;margin-top:12px}
+.acc-fit button{flex:1;padding:7px 0;border-radius:7px;border:1px solid var(--line-strong);background:transparent;color:#9A9AA3;font-size:11px;cursor:pointer}
+.acc-fit button.on{color:#fff;border-color:var(--accent)}
+.acc-msg{margin:10px 0 0;font-size:11px;line-height:1.4;color:#ff8a8a}
+@media (prefers-reduced-motion:reduce){#brcsBg .bg-img{animation:none}}
+</style>
+<div id="brcsBg" aria-hidden="true"><div class="bg-img"></div></div>
+<script>
+(function(){
+  var R=document.documentElement, K={c:'brcs_bg_color',d:'brcs_bg_dim',b:'brcs_bg_blur',f:'brcs_bg_fit'}, DB='brcs_bg_db', ST='img', KEY='bg';
+  var layer=document.getElementById('brcsBg'), img=layer.firstElementChild, curURL=null;
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){return null;}}
+  var PRESETS=[['#000000','Preto (padrão)'],['#0b0d14','Azul-noite'],['#10090b','Vinho escuro'],['#07100c','Verde escuro'],['#0e0a14','Roxo escuro'],['#16161a','Grafite'],['#1d1d22','Cinza'],['#ffffff','Branco']];
+  var OK=/^#[0-9a-f]{6}$/i;
+  function setColor(c,save){
+    if(!OK.test(c||''))c='#000000';
+    R.style.setProperty('--site-bg',c);
+    var m=document.querySelector('meta[name=theme-color]');if(m)m.content=c;
+    if(save!==false)ls(K.c,c==='#000000'?null:c.toLowerCase());
+    mark();
+  }
+  /* ---- IndexedDB (guarda a imagem/gif, que pode passar do limite do localStorage) ---- */
+  function open(){return new Promise(function(ok,no){try{var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST);};r.onsuccess=function(){ok(r.result);};r.onerror=function(){no(r.error);};}catch(e){no(e);}});}
+  function dbGet(){return open().then(function(d){return new Promise(function(ok){var q=d.transaction(ST).objectStore(ST).get(KEY);q.onsuccess=function(){ok(q.result||null);};q.onerror=function(){ok(null);};});}).catch(function(){return null;});}
+  function dbSet(blob){return open().then(function(d){return new Promise(function(ok,no){var t=d.transaction(ST,'readwrite');t.objectStore(ST).put(blob,KEY);t.oncomplete=ok;t.onerror=function(){no(t.error);};});});}
+  function dbDel(){return open().then(function(d){return new Promise(function(ok){var t=d.transaction(ST,'readwrite');t.objectStore(ST).delete(KEY);t.oncomplete=ok;t.onerror=ok;});}).catch(function(){});}
+  function showImg(blob){
+    if(curURL){URL.revokeObjectURL(curURL);curURL=null;}
+    if(!blob){layer.classList.remove('on');document.body.classList.remove('has-bgimg');img.style.backgroundImage='';lbl(null);return;}
+    curURL=URL.createObjectURL(blob);img.style.backgroundImage='url("'+curURL+'")';
+    layer.classList.add('on');document.body.classList.add('has-bgimg');lbl(blob.name||'Imagem de fundo');
+  }
+  function lbl(n){var e=document.getElementById('bgFileLbl');if(e)e.textContent=n?n:'Enviar PNG, JPG, WebP ou GIF';}
+  function setDim(v,save){v=Math.max(0,Math.min(90,+v||0));R.style.setProperty('--bg-dim',(v/100).toFixed(2));var i=document.getElementById('bgDim');if(i)i.value=v;var o=document.getElementById('bgDimV');if(o)o.textContent=v+'%';if(save!==false)ls(K.d,String(v));}
+  function setBlur(v,save){v=Math.max(0,Math.min(20,+v||0));R.style.setProperty('--bg-blur',v+'px');var i=document.getElementById('bgBlur');if(i)i.value=v;var o=document.getElementById('bgBlurV');if(o)o.textContent=v;if(save!==false)ls(K.b,String(v));}
+  function setFit(f,save){if(['cover','contain','repeat'].indexOf(f)<0)f='cover';img.classList.toggle('contain',f==='contain');img.classList.toggle('repeat',f==='repeat');[].forEach.call(document.querySelectorAll('#bgFit button'),function(b){b.classList.toggle('on',b.dataset.fit===f);});if(save!==false)ls(K.f,f==='cover'?null:f);}
+  function msg(t){var m=document.getElementById('bgMsg');if(!m)return;m.hidden=!t;m.textContent=t||'';}
+  function mark(){var c=(R.style.getPropertyValue('--site-bg')||'#000000').trim().toLowerCase();var pk=document.getElementById('bgPick');if(pk&&OK.test(c))pk.value=c;[].forEach.call(document.querySelectorAll('#bgSw button'),function(b){b.classList.toggle('on',b.dataset.c===c);});}
+
+  /* ---- aplica o que estava salvo ---- */
+  var c0=ls(K.c);if(c0&&OK.test(c0))setColor(c0,false);
+  var d0=ls(K.d);if(d0!==null&&d0!=='')setDim(d0,false);
+  var b0=ls(K.b);if(b0!==null&&b0!=='')setBlur(b0,false);
+  var f0=ls(K.f);if(f0)setFit(f0,false);
+  dbGet().then(function(b){if(b)showImg(b);});
+
+  /* ---- interface ---- */
+  var sw=document.getElementById('bgSw'),pick=document.getElementById('bgPick'),file=document.getElementById('bgFile');
+  if(!sw)return;
+  PRESETS.forEach(function(p){var b=document.createElement('button');b.type='button';b.className='bgs';b.style.background=p[0];b.dataset.c=p[0];b.title=p[1];b.setAttribute('aria-label',p[1]);b.addEventListener('click',function(){setColor(p[0]);});sw.appendChild(b);});
+  mark();
+  pick.addEventListener('input',function(){setColor(pick.value);});
+  document.getElementById('bgDim').addEventListener('input',function(e){setDim(e.target.value);});
+  document.getElementById('bgBlur').addEventListener('input',function(e){setBlur(e.target.value);});
+  document.getElementById('bgFit').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setFit(b.dataset.fit);});
+  file.addEventListener('change',function(){
+    var f=file.files&&file.files[0];file.value='';msg('');if(!f)return;
+    if(!/^image\/(png|jpeg|webp|gif)$/.test(f.type)){msg('Formato não suportado. Use PNG, JPG, WebP ou GIF.');return;}
+    if(f.size>25*1024*1024){msg('Arquivo grande demais (máx. 25 MB).');return;}
+    var blob=f.slice(0,f.size,f.type);blob.name=f.name;
+    showImg(f);
+    dbSet(f).catch(function(){msg('A imagem foi aplicada, mas o navegador não deixou salvá-la — ela some ao recarregar.');});
+  });
+  document.getElementById('bgClear').addEventListener('click',function(){msg('');showImg(null);dbDel();});
+  document.getElementById('bgReset').addEventListener('click',function(){
+    msg('');showImg(null);dbDel();setColor('#000000');setDim(45);setBlur(0);setFit('cover');
+  });
+  /* abas Cores / Fundo */
+  var tabs=document.querySelector('.acc-tabs');
+  tabs.addEventListener('click',function(e){var b=e.target.closest('button[data-accpg]');if(!b)return;
+    [].forEach.call(tabs.children,function(x){x.classList.toggle('on',x===b);});
+    [].forEach.call(document.querySelectorAll('.acc-pg'),function(g){g.hidden=g.dataset.pg!==b.dataset.accpg;});});
+  var bt=document.getElementById('accBtn');if(bt){bt.title='Personalizar cores e fundo';bt.setAttribute('aria-label','Personalizar cores e fundo');}
+})();
 </script>
 </body>
 </html>
