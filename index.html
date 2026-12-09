@@ -3049,7 +3049,8 @@ function getTier(elo){
   return {...LEVELS[idx], index: idx};
 }
 // Nível 10 (2001–3999): o ELO fica OCULTO — ninguém descobre se está perto do Challenger
-function isEloHidden(elo){ return elo >= LEVELS[9].min && elo < CHALLENGER_ELO; }
+function isEloHidden(elo){ return false; }
+function streamerOn(){ if(window.__streamer !== undefined) return !!window.__streamer; try{ return localStorage.getItem('brcs2:streamer')==='1'; }catch(e){ return false; } }
 // O número do ELO não aparece em lugar nenhum (perfil, ranking, histórico, compartilhar). Pra staff voltar a ver, troque pra true.
 const ELO_SHOW_STAFF = false;
 function canSeeHiddenElo(){ return ELO_SHOW_STAFF && !!(userProfile && userProfile.role === 'moderator'); }
@@ -4083,19 +4084,14 @@ function perfilHTML(){
       if(tier.challenger){
         const prog = topProgress(tier.pos, posMap.size);
         nameTxt = 'Challenger' + (tier.top ? ' · TOP ' + tier.top : '');
-        eloTxt = `Challenger${tier.pos ? ' · #' + tier.pos + ' do site' : ''}`;
+        eloTxt = `Challenger${tier.pos ? ' · #' + tier.pos + ' do site' : ''}` + (streamerOn() ? '' : ' · ' + Math.round(s.elo).toLocaleString('pt-BR') + ' ELO');
         barHTML = `<div class="progress-bar"><div class="progress-fill" data-target="${prog.pct}"></div></div>`;
         labelTxt = prog.label;
-      } else if(lockedElo){
-        nameTxt = tier.name;
-        eloTxt = 'Nível 10 · ELO oculto';
-        barHTML = `<div class="secret-bar" title="Ninguém descobre quando está perto do Challenger"><span>🔒 ???</span></div>`;
-        labelTxt = 'Rumo ao Challenger — seu progresso é secreto. Continue vencendo.';
       } else {
+        const t0 = getTier(s.elo), nt = LEVELS[t0.index + 1], nx = nt ? nt.min : CHALLENGER_ELO, pctE = Math.max(0, Math.min(100, (s.elo - t0.min) / (nx - t0.min) * 100));
         nameTxt = tier.name;
-        eloTxt = `Nível ${tier.level} · ELO oculto`;
-        barHTML = `<div class="secret-bar" title="Seu ELO é secreto"><span>🔒 ???</span></div>`;
-        labelTxt = 'Seu ELO é secreto — continue jogando e vencendo pra subir de nível.';
+        if(streamerOn()){ eloTxt = `Nível ${tier.level} · ELO oculto (Modo Streamer)`; barHTML = `<div class="secret-bar" title="Modo Streamer ativo"><span>🔒 ???</span></div>`; labelTxt = 'Modo Streamer ativo — desative em Configurações para ver seu ELO.'; }
+        else { eloTxt = `${Math.round(s.elo).toLocaleString('pt-BR')} ELO · Nível ${tier.level}`; barHTML = `<div class="progress-bar"><div class="progress-fill" data-target="${pctE.toFixed(0)}"></div></div>`; labelTxt = `${Math.round(pctE)}% até ${nt ? 'Nível ' + nt.level : 'Challenger'}`; }
       }
       rankBlock = `
         <div class="rank-row">
@@ -4535,7 +4531,7 @@ const paginationHTML = `
         : `<span class="mini-badge" style="background:none">${tierIconSVG(t, 28)}</span>`;
       const tierName = r.s.calibrating ? `Calibrando (${r.s.total}/${CALIB_N})` : (t.challenger ? `Challenger${topPillHTML(t.top)}` : t.name);
       if(posCh){ posCell = '#' + posCh; rowCls = 'is-challenger'; } else if(locked){ posCell = '—'; }
-      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td class="mono">${posCh ? Math.round(r.s.elo).toLocaleString('pt-BR') + ' pts' : '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
+      metricCols = `<td class="name-cell">${badge}${r.p.name}</td><td>${tierName}</td><td>${r.p.region || '—'}</td><td class="mono">${posCh ? (streamerOn() && r.p.id === currentPlayerId ? '•••' : Math.round(r.s.elo).toLocaleString('pt-BR') + ' pts') : '—'}</td><td>${r.s.total}</td><td>${r.s.winRate.toFixed(0)}%</td>`;
     } else if(cfg.rankBy === 'winRate'){
       metricCols = `<td class="name-cell">${r.p.name}</td><td>${r.s.winRate.toFixed(0)}%</td><td>${r.s.total}</td><td>${r.s.kills}</td><td>${r.s.pontos}</td>`;
     } else {
@@ -9305,8 +9301,9 @@ init();
       e.style.cssText = '--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(2+Math.random()*5).toFixed(1)+'px;--d:'+(4+Math.random()*5).toFixed(1)+'s;--dl:'+(Math.random()*4).toFixed(1)+'s;--dx:'+((Math.random()-.5)*160).toFixed(0)+'px';
       host.appendChild(e); }
   }
-  function play(info){
-    if(active) return; active = true;
+  function play(info){ if(active) return; try{ return playInner(info); }catch(e){ active = false; console.error('cs10', e); } }
+  function playInner(info){
+    active = true;
     info = info || {};
     var T = L(), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
     var delays = reduce ? [0,250,250,250,250,250,250,250,250,300] : [0,620,620,620,640,660,700,760,860,1050];
@@ -9419,8 +9416,8 @@ init();
         if(active || !MODES[mode].hasPatente) return;
         var st = computeModeStats(p.id, mode), t0 = getTier(st.elo);
         var lvl = st.calibrating ? 0 : (t0.challenger ? 11 : t0.level);       // 11 = Challenger
-        var key = 'brcsgo:lvlseen:'+authUser.uid+':'+mode, seen = getSeen(key);
-        var doneKey = 'brcsgo:cs10done:'+authUser.uid+':'+mode;
+        var key = 'brcsgo:lvlseen:'+authUser.uid+':'+p.id+':'+mode, seen = getSeen(key);
+        var doneKey = 'brcsgo:cs10done:'+authUser.uid+':'+p.id+':'+mode;
         // o nível "visto" só sobe, nunca desce: assim a subida 9 → 10 é detectada uma única vez
         setSeen(key, seen === null ? lvl : Math.max(Number(seen), lvl));
         // TOP dentro do Challenger (1000 → 500 → ... → 1)
@@ -9428,7 +9425,7 @@ init();
         if(lvl === 11){
           var pm = challengerPositions(mode), pos = pm.get(p.id) || 0, tb = topBucket(pos);
           topInfo = {pos: pos, top: tb};
-          var tkey = 'brcsgo:topseen:'+authUser.uid+':'+mode, tseen = getSeen(tkey);
+          var tkey = 'brcsgo:topseen:'+authUser.uid+':'+p.id+':'+mode, tseen = getSeen(tkey);
           setSeen(tkey, tseen === null ? (tb || 99999) : Math.min(Number(tseen), tb || 99999));
           if(seen !== null && Number(seen) === 11 && tseen !== null && tb && tb < Number(tseen)){
             topPopup({top: tb, pos: pos, mode: MODES[mode].label});
@@ -9437,7 +9434,7 @@ init();
         }
         if(seen !== null && Number(seen) < 11 && lvl === 11){
           play({mode: MODES[mode].label, name: p.name, region: p.region || '', challenger: true, from10: Number(seen) === 10});
-        } else if(seen !== null && Number(seen) < 10 && lvl === 10 && !getSeen(doneKey)){
+        } else if(lvl === 10 && (seen === null || Number(seen) < 10) && !getSeen(doneKey)){
           setSeen(doneKey, '1');   // marca ANTES de tocar: nunca mais repete
           play({mode: MODES[mode].label, name: p.name, region: p.region || '', challenger: false});
         } else if(seen !== null && lvl > Number(seen) && lvl < 10){
@@ -9592,6 +9589,8 @@ init();
     var when = function(t){ return t ? new Date(t).toLocaleString('pt-BR') : '—'; };
     var opts = Object.keys(CURS).map(function(k){ return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + CURS[k].name + '</option>'; }).join('');
     return '<div class="panel"><h2>⚙ Configurações</h2>' +
+      '<div class="field" style="margin-bottom:16px"><label>Modo Streamer</label><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="cfgStreamer"' + (streamerOn() ? ' checked' : '') + '> Ocultar meu ELO atual</label><small style="color:var(--muted);display:block;margin-top:6px">Ativado: seu ELO some do seu perfil e do ranking. Desativado: o ELO aparece em Meu Perfil.</small>' +
+      '<button class="secondary small" id="cfgCs10" type="button" style="margin-top:10px">▶ Rever animação do Nível 10</button></div>' +
       '<div class="field"><label>Moeda de exibição</label><select id="cfgCur" style="max-width:280px">' + opts + '</select>' +
       '<small style="color:var(--muted);display:block;margin-top:8px">Só muda como os valores aparecem. Os saldos continuam guardados em R$ e são convertidos pelo câmbio do dia. ' +
       'Campos que você digita (depósito, aposta, prêmio de campeonato) são sempre em R$.</small></div>' +
@@ -9604,6 +9603,9 @@ init();
   };
   window.attachConfigEvents = function(){
     var sel = document.getElementById('cfgCur'), btn = document.getElementById('cfgRefresh');
+    var sm = document.getElementById('cfgStreamer'), cs = document.getElementById('cfgCs10');
+    if(sm) sm.addEventListener('change', function(){ window.__streamer = sm.checked; try{ localStorage.setItem('brcs2:streamer', sm.checked ? '1' : '0'); }catch(e){} showToast(sm.checked ? 'Modo Streamer ativado: seu ELO está oculto.' : 'Modo Streamer desativado.'); });
+    if(cs) cs.addEventListener('click', function(){ if(window.playLevel10Cutscene) window.playLevel10Cutscene({mode:'Competitivo', name:(userProfile&&userProfile.playerName)||'Player', challenger:false}); });
     if(sel) sel.addEventListener('change', function(){ BRCMoney.set(sel.value); renderTab(); showToast('Moeda: ' + CURS[sel.value].name); });
     if(btn) btn.addEventListener('click', function(){ loadRates(); loadMarket(true).then(function(){ showToast(MKT && !mktErr ? 'Preços atualizados.' : 'Não consegui atualizar agora.'); }); renderTab(); });
   };
@@ -11222,7 +11224,7 @@ function mmElo(playerId){
   try{
     const row = getModeRanking('competitivo').find(r => r.p.id === playerId);
     if(!row || row.s.calibrating) return null;
-    const hidden = isEloHidden(row.s.elo) && !canSeeHiddenElo();
+    const hidden = streamerOn() && typeof myProfileIds === 'function' && myProfileIds().includes(playerId);
     return { elo: row.s.elo, hidden, tier: getTier(row.s.elo) };
   }catch(e){ return null; }
 }
@@ -11490,7 +11492,7 @@ ICONS.matchmaking = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 'use strict';
 
 /* ---------- constantes ---------- */
-const LV_MAX = 50, LV_PMAX = 10, XP_CAP = 2500, XP_MIN = 3;
+const LV_MAX = 50, LV_PMAX = 25, XP_CAP = 2500, XP_MIN = 3;
 const BR_PER_REAL = 0.1;                                  // R$ 1 depositado = 0,10 BR Points (R$ 10 = 1 BR Point)
 const lvNeed = n => 100 + 40 * (n - 1);                   // XP para sair do nível n
 const LV_CUM = [0]; for(let n = 1; n < LV_MAX; n++) LV_CUM[n] = LV_CUM[n - 1] + lvNeed(n);   // LV_CUM[n] = XP para completar o nível n
@@ -11510,7 +11512,7 @@ const LV_SRC = {
 };
 
 /* ---------- catálogo de recompensas ---------- */
-const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const ROMAN = Array.from({length:26}, (_, n) => { let o = ''; [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v, r]) => { while(n >= v){ o += r; n -= v; } }); return o; });
 const LV_BD = [
   { id:'b01', at:1,  n:'Recruta',               g:'🎯', c:'#9ca3af' },
   { id:'b05', at:5,  n:'Colecionador',          g:'📦', c:'#60a5fa' },
@@ -11586,6 +11588,89 @@ const LV_CAT_N = { badge:'Emblema', title:'Título', frame:'Moldura do avatar', 
 const LV_CAT_I = { badge:'🏅', title:'🏷️', frame:'🖼️', color:'🎨', banner:'🌄' };
 const PUBK = { badge:'b', title:'t', frame:'f', color:'c', banner:'n' };
 
+/* ---------- MAIS PERSONALIZAÇÃO (v2) ---------- */
+const lvMk = (p, rows, f) => rows.map((r, i) => Object.assign({ id:p + i, n:r[0] }, r[1] > 100 ? { pr:r[1] - 100 } : { at:r[1] }, f(r)));
+LV_BD.push(...lvMk('xb', [['Primeiro Passo',3,'🚀','#60a5fa'],['Olho de Águia',8,'🦅','#fbbf24'],['Fantasma',13,'👻','#e5e7eb'],['Raio',18,'⚡','#facc15'],['Tubarão',23,'🦈','#22d3ee'],['Dragão',28,'🐉','#ef4444'],['Diamante',33,'💎','#67e8f9'],['Fênix',38,'🔥','#fb923c'],['Cérebro',43,'🧠','#f0abfc'],['Rei',48,'🤴','#ffd54a'],['Lua',102,'🌙','#c7d2fe'],['Cometa',104,'☄️','#93c5fd'],['Estrela',106,'🌟','#fde047'],['Tridente',108,'🔱','#22d3ee'],['Planeta',109,'🪐','#fbbf24'],['Flor-de-lis',112,'⚜️','#ffd54a'],['Olho Místico',115,'🧿','#60a5fa'],['Galáxia',120,'🌌','#a78bfa'],['Yin-Yang',122,'☯️','#ffffff'],['Onisciente',125,'👁️','#ff5ad6']], r => ({ g:r[2], c:r[3] })));
+LV_TT.push(...lvMk('xt', [['Aprendiz',4],['Colecionador de Facas',9],['Apostador Nato',14],['Caçador de Lendas',19],['Mestre do Risco',24],['Barão das Skins',29],['Olho Clínico',34],['Magnata',39],['Rei do Mercado',44],['Quase Imperador',49],['Persistente',102],['Imparável',104],['Cinco Estrelas',105],['Imortal',108],['Mito',112],['Soberano',115],['Divindade',118],['Lenda Absoluta',120],['Além do Fim',122],['O Último Prestígio',125]], () => ({})));
+LV_FR.push(...lvMk('xf', [['Neon Verde',5,'#39ff14'],['Neon Rosa',10,'#ff2bd6'],['Titânio',15,'#8b95a5'],['Cobre',20,'#b87333'],['Coral',25,'#ff7f7f'],['Violeta',30,'#8b5cf6'],['Radioativo',35,'#a3e635','gold'],['Plasma',40,'#22d3ee','hue','100% 60%'],['Eclipse',45,'#f59e0b','fire'],['Aura Dourada',102,'#ffd54a','gold'],['Relâmpago',104,'#facc15','hue','100% 55%',1],['Cristal',106,'#bae6fd','ice'],['Inferno',108,'#ff3b1f','fire'],['Cósmica',110,'#a78bfa','hue','100% 65%',1],['Nebulosa',115,'#ff5ad6','hue','90% 60%',2],['Ouro Real',120,'#ffd54a','gold'],['Divina',125,'#ffffff','hue','100% 75%',2]], r => ({ c:r[2], a:r[3], hs:r[4], big:r[5] })));
+const LV_GR = ['linear-gradient(90deg,#b8860b,#ffd54a,#fff3b0,#ffd54a,#b8860b)','linear-gradient(90deg,#bae6fd,#fff,#a5f3fc,#fff,#bae6fd)','linear-gradient(90deg,#7f1d1d,#ef4444,#7f1d1d)','linear-gradient(90deg,#4c1d95,#a78bfa,#22d3ee,#a78bfa,#4c1d95)','linear-gradient(90deg,#fde047,#fff,#38bdf8,#fff,#fde047)','linear-gradient(90deg,#ff3b1f,#ff9a3c,#fff3b0,#ff9a3c,#ff3b1f)','linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#22d3ee,#a78bfa,#f472b6,#f87171)','linear-gradient(90deg,#fff,#ff5ad6,#22d3ee,#ffd54a,#fff)'];
+LV_NC.push(...lvMk('xc', [['Vermelho',3,'#f87171'],['Lima',8,'#a3e635'],['Turquesa',13,'#2dd4bf'],['Violeta',18,'#a78bfa'],['Salmão',23,'#fda4af'],['Âmbar',28,'#fbbf24'],['Índigo',33,'#818cf8'],['Menta',38,'#6ee7b7'],['Oceano',20,'linear-gradient(90deg,#22d3ee,#3b82f6)'],['Floresta',25,'linear-gradient(90deg,#4ade80,#166534)'],['Entardecer',30,'linear-gradient(90deg,#f97316,#ec4899,#8b5cf6)'],['Neon',35,'linear-gradient(90deg,#39ff14,#22d3ee,#ff2bd6)'],['Fogo Vivo',40,'linear-gradient(90deg,#ef4444,#f59e0b,#fde047,#ef4444)',1],['Aurora',45,'linear-gradient(90deg,#34d399,#60a5fa,#c084fc,#34d399)',1],['Cósmico',50,'linear-gradient(90deg,#a78bfa,#22d3ee,#f0abfc,#fde68a,#a78bfa)',1],['Ouro Animado',101,LV_GR[0],1],['Cristal',103,LV_GR[1],1],['Sangue',104,LV_GR[2],1],['Galáxia',105,LV_GR[3],1],['Elétrico',109,LV_GR[4],1],['Chama Eterna',110,LV_GR[5],1],['Prisma',115,LV_GR[6],1],['Supernova',120,LV_GR[7],1]], r => r[2][0] === '#' ? { c:r[2] } : { g:r[2], an:r[3] }));
+LV_NC.push({ id:'cx25', pr:25, n:'Cor Personalizada (HUE)', g:'linear-gradient(90deg,var(--lvcc,#fff),var(--lvcc,#fff))', custom:true });
+LV_BN.push(...lvMk('xn', [['Ardósia',2,'#0b0f14','#334155','#94a3b8'],['Oceano',6,'#03132b','#0e7490','#67e8f9'],['Floresta',11,'#04130a','#166534','#86efac'],['Neon City',16,'#0b0220','#be185d','#22d3ee'],['Carbono',21,'#050505','#27272a','#71717a'],['Rosa Choque',26,'#3b0a2a','#db2777','#fbcfe8'],['Tempestade',31,'#0a0f1f','#312e81','#a5b4fc'],['Esmeralda',36,'#022c22','#059669','#a7f3d0'],['Nebulosa',41,'#12002b','#7e22ce','#f0abfc'],['Platina',46,'#1f2937','#9ca3af','#f9fafb'],['Aurora Boreal',102,'#021a1a','#10b981','#a78bfa'],['Eclipse',103,'#000','#7c2d12','#fbbf24'],['Supernova',105,'#0a0014','#ec4899','#fde047'],['Sangue',106,'#1a0000','#b91c1c','#fca5a5'],['Abismo',107,'#000814','#003566','#00b4d8'],['Dourado Real',108,'#2b1a00','#f59e0b','#fff7cc'],['Cyber',109,'#00110f','#00ffd0','#ff00e5'],['Infinito',110,'#000','#6d28d9','#38bdf8'],['Cosmos',112,'#02010a','#3730a3','#f472b6'],['Holográfico',115,'#a5f3fc','#f0abfc','#fde68a'],['Ouro Branco',120,'#78716c','#fafaf9','#fde68a'],['Divino',125,'#fff7ed','#fbbf24','#ec4899']], r => ({ bg:'linear-gradient(120deg,' + r[2] + ',' + r[3] + ' 55%,' + r[4] + ')' })));
+const LV_BG = lvMk('bg', [['Grade',2,'linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px) 0 0/22px 22px,linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px) 0 0/22px 22px,#0d0d12'],['Pontilhado',7,'radial-gradient(rgba(255,255,255,.12) 1px,transparent 1.5px) 0 0/16px 16px,#0d0d12'],['Listras',12,'repeating-linear-gradient(45deg,rgba(255,255,255,.035) 0 10px,transparent 10px 20px),#0d0d12'],['Noite Azul',17,'linear-gradient(180deg,#050a1f,#0b1b4a)'],['Brasa',22,'radial-gradient(circle at 50% 120%,#7c2d12,#0d0d12 60%)'],['Mata',27,'linear-gradient(180deg,#04130a,#0f3d22)'],['Vinho',32,'linear-gradient(180deg,#1a0510,#4c0f2d)'],['Holofote',37,'radial-gradient(circle at 50% 0,rgba(255,255,255,.18),transparent 55%),#0d0d12'],['Espaço',42,'radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 70% 60%,#fff,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),radial-gradient(1px 1px at 85% 20%,#fff,transparent),#03030c'],['Ouro Negro',47,'linear-gradient(135deg,#0a0a0a,#2a1f00 50%,#0a0a0a)'],['Prestígio',101,'radial-gradient(circle at 80% 0,rgba(255,213,74,.25),transparent 50%),#0d0d12'],['Aurora',103,'linear-gradient(135deg,#031a1a,#1e1b4b 60%,#3b0764)'],['Carmesim',105,'linear-gradient(160deg,#0d0d12,#450a0a)'],['Matrix',107,'repeating-linear-gradient(0deg,rgba(52,211,153,.08) 0 2px,transparent 2px 6px),#020b05'],['Vaporwave',110,'linear-gradient(180deg,#2b0a4a,#ff71ce 140%)'],['Galáxia',115,'radial-gradient(circle at 20% 20%,#7c3aed55,transparent 45%),radial-gradient(circle at 80% 80%,#2563eb55,transparent 50%),#05050f'],['Infinito',120,'conic-gradient(from 200deg at 50% 50%,#0d0d12,#312e81,#0d0d12,#831843,#0d0d12)'],['Divino',125,'radial-gradient(circle at 50% 0,rgba(255,255,255,.3),transparent 60%),linear-gradient(180deg,#2a2a40,#0d0d12)']], r => ({ bg:r[2] }));
+const LV_CD = lvMk('cd', [['Fino Branco',2,'#e5e7eb'],['Azul',9,'#3b82f6'],['Verde',14,'#22c55e'],['Dourado',19,'#ffd54a'],['Rubi',24,'#ef4444'],['Violeta',29,'#8b5cf6'],['Neon Ciano',34,'#22d3ee'],['Brasa',39,'#ff7a18','fire'],['Gelo',44,'#67e8f9','ice'],['Ouro Pulsante',101,'#ffd54a','gold'],['Arco-íris',104,'#ff5a5f','hue'],['Lendário',115,'#ffffff','hue']], r => ({ c:r[2], a:r[3] }));
+const LV_SH = lvMk('sh', [['Círculo',6,'50%'],['Squircle',16,'32%'],['Pílula',21,'50%/36%'],['Folha',26,'50% 0 50% 0'],['Gota',31,'50% 50% 50% 0'],['Ovo',36,'50% 50% 50% 50%/60% 60% 40% 40%'],['Reto',41,'3px'],['Orgânico',103,'42% 58% 70% 30%/45% 30% 70% 55%']], r => ({ r:r[2] }));
+const LV_FX = lvMk('fx', [['Brilho',7,'text-shadow:0 0 12px currentColor'],['Sombra',12,'text-shadow:2px 2px 0 rgba(0,0,0,.85)'],['Neon',23,'text-shadow:0 0 4px #fff,0 0 12px currentColor,0 0 26px currentColor'],['Glitch',32,'text-shadow:2px 0 #f0f,-2px 0 #0ff'],['Pulsar',37,'animation:lvPulse 1.6s ease-in-out infinite'],['Fogo',43,'text-shadow:0 -2px 6px #ff7a18,0 -7px 16px #ff3b1f'],['Gelo',48,'text-shadow:0 0 8px #67e8f9,0 0 20px #38bdf8'],['Ouro Real',102,'text-shadow:0 0 10px #ffd54a,0 0 24px #b8860b'],['Tremor',106,'animation:lvShake .5s linear infinite'],['Supernova',112,'text-shadow:0 0 6px #fff,0 0 18px #ff5ad6,0 0 36px #22d3ee;animation:lvPulse 2s ease-in-out infinite']], r => ({ css:r[2] }));
+const LV_ST = lvMk('st', [['Jogando agora',1,'🟢','#4ade80'],['Procurando time',5,'🔍','#60a5fa'],['Treinando',10,'🎯','#fbbf24'],['Em campeonato',15,'🏆','#ffd54a'],['Streamando',20,'📺','#a78bfa'],['No clutch',25,'😤','#fb923c'],['Dominando',30,'😎','#22d3ee'],['Ocupado',35,'⛔','#ef4444'],['Descansando',40,'💤','#94a3b8'],['Lendário',101,'👑','#ffd54a'],['Desafiando Challenger',105,'🔥','#ff5a5f'],['Além dos limites',115,'🌌','#c084fc']], r => ({ g:r[2], c:r[3] }));
+Object.assign(LV_CATS, { bg:LV_BG, card:LV_CD, shape:LV_SH, fx:LV_FX, status:LV_ST });
+Object.assign(LV_CAT_N, { bg:'Fundo do perfil', card:'Borda do cartão', shape:'Formato do avatar', fx:'Efeito do nome', status:'Status (como no Steam)' });
+Object.assign(LV_CAT_I, { bg:'🖼️', card:'🔲', shape:'⬭', fx:'✨', status:'💬' });
+function lvHex(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
+function lvHsl(hex){ const n = parseInt((hex || '#ff5a5f').slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0; if(d){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if(h < 0) h += 360; } return [h, Math.round(s * 100), Math.round(l * 100)]; }
+function lvPubSelf(){ const L = lvS(), e = L.eq; return { l:lvFromXp(L.xp), p:L.pr, b:e.badge || '', t:e.title || '', f:e.frame || '', c:e.color || '', n:e.banner || '', g:e.bg || '', d:e.card || '', s:e.shape || '', x:e.fx || '', u:e.status || '', cc:e.ccol || '', m:(e.motto || '').slice(0, 60) }; }
+function lvPubClean(d){
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const has = (a, id) => id && a.some(x => x.id === id) ? id : '';
+  return { l:Math.max(1, Math.min(LV_MAX, Math.floor(+d.l) || 1)), p:Math.max(0, Math.min(LV_PMAX, Math.floor(+d.p) || 0)), b:has(LV_BD, d.b), t:has(LV_TT, d.t), f:has(LV_FR, d.f), c:has(LV_NC, d.c), n:has(LV_BN, d.n), g:has(LV_BG, d.g), d:has(LV_CD, d.d), s:has(LV_SH, d.s), x:has(LV_FX, d.x), u:has(LV_ST, d.u), cc:/^#[0-9a-f]{6}$/i.test(d.cc || '') ? d.cc : '', m:String(d.m || '').slice(0, 60) };
+}
+function lvDecorate(h, P){
+  if(!P) return h;
+  const g = (a, id) => a.find(x => x.id === id), f = g(LV_FR, P.f), c = g(LV_NC, P.c), n = g(LV_BN, P.n), t = g(LV_TT, P.t), b = g(LV_BD, P.b), bg = g(LV_BG, P.g), cd = g(LV_CD, P.d), sh = g(LV_SH, P.s), fx = g(LV_FX, P.x), st = g(LV_ST, P.u);
+  h = h.replace('<div class="pf-av">', '<div class="pf-av' + (f ? ' lv-fr lv-fr-' + f.id : '') + (sh ? ' lv-sh-' + sh.id : '') + '">');
+  if(n) h = h.replace('<div class="pf-ban"></div>', '<div class="pf-ban lv-bn lv-bn-' + n.id + '"></div>');
+  if(bg || cd) h = h.replace('<div class="pf-id">', '<i hidden class="' + (bg ? 'lv-bg-' + bg.id : '') + ' ' + (cd ? 'lv-cd-' + cd.id : '') + '"></i><div class="pf-id">');
+  const pill = '<span class="lv-pill" title="Nível de skins' + (P.p ? ' · Prestígio ' + ROMAN[P.p] : '') + '">' + lvRing(P.l, P.p, 22) + '<b>Nv ' + P.l + '</b>' + (P.p ? '<i>★' + P.p + '</i>' : '') + '</span>' + (b ? '<span class="lv-emb" style="--ec:' + b.c + '" title="' + E(b.n) + '">' + b.g + '</span>' : '');
+  const cls = [c ? 'lv-nc lv-nc-' + c.id : '', fx ? 'lv-fx-' + fx.id : ''].filter(Boolean).join(' '), cc = c && c.custom && P.cc ? ' style="--lvcc:' + P.cc + '"' : '';
+  h = h.replace(/(<div class="pf-nm"><b)([^>]*>[\s\S]*?<\/b>)/, (m, a, z) => a + (cls ? ' class="' + cls + '"' : '') + cc + z + pill);
+  const extra = (t ? '<div class="lv-title">' + E(t.n) + '</div>' : '') + (st ? '<div class="lv-stat" style="--sc:' + st.c + '">' + st.g + ' ' + E(st.n) + '</div>' : '') + (P.m ? '<div class="lv-motto">“' + E(P.m) + '”</div>' : '');
+  return extra ? h.replace('<div class="pf-bds">', extra + '<div class="pf-bds">') : h;
+}
+function lvItemChip(cat, it, L, active){
+  const ok = lvUnlocked(it, L); let pv;
+  if(cat === 'badge') pv = '<span class="lv-emb" style="--ec:' + it.c + '">' + it.g + '</span>';
+  else if(cat === 'title') pv = '<span class="lv-ttp">' + E(it.n) + '</span>';
+  else if(cat === 'frame') pv = '<span class="lv-fpv"><span class="lv-fr lv-fr-' + it.id + '"></span></span>';
+  else if(cat === 'color') pv = '<span class="lv-ncp lv-nc lv-nc-' + it.id + '" style="--lvcc:' + (L.eq.ccol || '#ffffff') + '">Aa</span>';
+  else if(cat === 'banner') pv = '<span class="lv-bnp lv-bn lv-bn-' + it.id + '"></span>';
+  else if(cat === 'bg') pv = '<span class="lv-bnp lv-bgp-' + it.id + '"></span>';
+  else if(cat === 'card') pv = '<span class="lv-bnp lv-cdp-' + it.id + '"></span>';
+  else if(cat === 'shape') pv = '<span class="lv-fpv"><span class="lv-fr lv-shp lv-sh-' + it.id + '"></span></span>';
+  else if(cat === 'fx') pv = '<span class="lv-ncp lv-fx-' + it.id + '">Aa</span>';
+  else pv = '<span class="lv-ttp">' + it.g + ' ' + E(it.n) + '</span>';
+  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '🔒 ' + lvReq(it)) + '</em></button>';
+}
+function lvCustomPanel(L){
+  const ok = L.pr >= 25, cc = L.eq.ccol || '#ff5a5f', hs = lvHsl(cc), name = E((userProfile && userProfile.playerName) || 'Jogador'), mOk = L.pr >= 1 || lvFromXp(L.xp) >= 15;
+  const hue = ok ? '<div class="lv-hue"><div class="lv-hue-prev lv-nc lv-nc-cx25" id="lvHuePrev" style="--lvcc:' + cc + '">' + name + '</div><label>Matiz (HUE)<input type="range" id="lvHue" min="0" max="360" value="' + hs[0] + '"></label><label>Saturação<input type="range" id="lvSat" min="0" max="100" value="' + hs[1] + '"></label><label>Brilho<input type="range" id="lvLit" min="10" max="95" value="' + hs[2] + '"></label><label>Cor exata<input type="color" id="lvCc" value="' + cc + '"></label><small class="lv-sub">Ao mexer, a cor já é equipada no seu nome.</small></div>' : '<p class="lv-sub">🔒 Libera no Prestígio XXV: escolha qualquer cor para o seu nome em um seletor HUE.</p>';
+  const mot = mOk ? '<input id="lvMotto" maxlength="60" placeholder="Ex.: Só mais uma partida…" value="' + E(L.eq.motto || '') + '" style="max-width:420px">' : '<p class="lv-sub">🔒 Libera no nível 15.</p>';
+  return '<div class="lv-cat"><h4>🌈 Cor do nome totalmente personalizada</h4>' + hue + '</div><div class="lv-cat"><h4>📝 Frase de destaque (aparece sob o seu nome)</h4>' + mot + '</div>';
+}
+function lvExtraCss(){
+  let c = '@keyframes lvPulse{50%{opacity:.55}}@keyframes lvShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}';
+  c += '.lv-hue{padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:grid;gap:10px}.lv-hue label{display:grid;gap:4px;font-size:12px;color:var(--muted)}.lv-hue input[type=range]{width:100%}#lvHue{background:linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);height:10px;border-radius:99px;-webkit-appearance:none;appearance:none}#lvHue::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid #000}.lv-hue-prev{font:700 30px Rajdhani,sans-serif;letter-spacing:.06em}.lv-hue input[type=color]{width:64px;height:34px;padding:0;border:0;background:none}.lv-stat{display:inline-flex;gap:6px;align-items:center;margin:4px 0;padding:2px 10px;border-radius:99px;border:1px solid var(--sc);color:var(--sc);font:600 11px "IBM Plex Mono",monospace}.lv-motto{margin:4px 0;font-style:italic;color:var(--muted);font-size:13px}.lv-shp{background:var(--panel3)}';
+  LV_BG.forEach(b => { c += '.pf-card:has(.lv-bg-' + b.id + '){background:' + b.bg + '!important}.lv-bgp-' + b.id + '{background:' + b.bg + '!important}'; });
+  const AN = { fire:'lvFire 1.6s', ice:'lvIce 2s', gold:'lvGold 2s' };
+  LV_CD.forEach(d => { const r = d.a === 'hue' ? 'animation:lvHue 5s linear infinite!important;border:2px solid hsl(var(--lvh) 90% 60%)!important' : AN[d.a] ? 'animation:' + AN[d.a] + ' ease-in-out infinite!important;border:2px solid ' + d.c + '!important' : 'border:2px solid ' + d.c + '!important;box-shadow:0 0 22px ' + hexA(d.c, .45) + '!important'; c += '.pf-card:has(.lv-cd-' + d.id + '){' + r + '}.lv-cdp-' + d.id + '{' + r + ';border-radius:7px;display:block;width:84px;height:30px}'; });
+  LV_SH.forEach(x => { c += '.lv-sh-' + x.id + '{border-radius:' + x.r + '!important}'; });
+  LV_FX.forEach(x => { c += '.lv-fx-' + x.id + '{' + x.css + '}'; });
+  return c;
+}
+document.addEventListener('input', function(e){
+  const t = e.target; if(!t || !['lvHue', 'lvSat', 'lvLit', 'lvCc'].includes(t.id)) return;
+  const L = lvS(); if(L.pr < 25) return; const $ = id => document.getElementById(id);
+  const hex = t.id === 'lvCc' ? t.value : lvHex(+$('lvHue').value, +$('lvSat').value, +$('lvLit').value);
+  L.eq.color = 'cx25'; L.eq.ccol = hex;
+  const pv = $('lvHuePrev'); if(pv) pv.style.setProperty('--lvcc', hex);
+  const ci = $('lvCc'); if(ci && t.id !== 'lvCc') ci.value = hex;
+});
+document.addEventListener('change', async function(e){
+  const t = e.target; if(!t) return; const L = lvS();
+  if(t.id === 'lvMotto'){ L.eq.motto = t.value.trim().slice(0, 60); }
+  else if(!['lvHue', 'lvSat', 'lvLit', 'lvCc'].includes(t.id)) return;
+  try{ await mkSave(); lvPublish(); renderTab(); }catch(err){ console.error(err); }
+});
+
+
 /* ---------- caixas de BR Points (ficam na aba Crates) ---------- */
 // brp = custo em BR Points · cap = valor máximo de qualquer skin sorteada (R$) · odds = chance por raridade [Mil-Spec, Restricted, Classified, Covert]
 const LV_BR_DEFS = [
@@ -11642,8 +11727,8 @@ function lvProg(L){
   const base = LV_CUM[lvl - 1], need = lvNeed(lvl), cur = L.xp - base;
   return { lvl, cur, need, pct:Math.min(100, cur / need * 100), max:false };
 }
-const lvXpBonus = L => 0.05 * L.pr;
-const lvBrBonus = L => 0.05 * Math.floor((L.pr >= 1 ? LV_MAX : lvFromXp(L.xp)) / 10) + 0.02 * L.pr;
+const lvXpBonus = L => 0.05 * Math.min(L.pr, 10) + 0.02 * Math.max(0, L.pr - 10);
+const lvBrBonus = L => 0.05 * Math.floor((L.pr >= 1 ? LV_MAX : lvFromXp(L.xp)) / 10) + 0.02 * Math.min(L.pr, 10) + 0.01 * Math.max(0, L.pr - 10);
 const lvUnlocked = (it, L) => { L = L || lvS(); return it.pr ? L.pr >= it.pr : (L.pr >= 1 || lvFromXp(L.xp) >= it.at); };
 const lvReq = it => it.pr ? 'Prestígio ' + ROMAN[it.pr] : 'Nv ' + it.at;
 function lvLog(k, v, extra){
@@ -11755,7 +11840,7 @@ async function lvPrestige(){
   const L = lvS();
   if(lvFromXp(L.xp) < LV_MAX){ showToast('Chegue ao nível 50 para fazer Prestígio.'); return; }
   if(L.pr >= LV_PMAX){ showToast('Você já está no Prestígio máximo.'); return; }
-  const np = L.pr + 1, reward = 500 * np;
+  const np = L.pr + 1, reward = Math.min(5000, 500 * np);
   if(!window.confirm('Fazer Prestígio ' + ROMAN[np] + '?\n\nVocê volta ao nível 1, mas MANTÉM todos os emblemas, títulos, molduras, cores e banners.\nGanha ' + fmtN(reward) + ' BR Points, +5% de XP e +2% de BR Points para sempre, e itens exclusivos de prestígio.')) return;
   L.pr = np; L.xp = 0; L.brp += reward; L.brpTot += reward; lvLog('pr', reward, { p:np });
   await mkSave(); lvPublish();
@@ -11937,7 +12022,7 @@ function lvPageHTML(){
 
   const custom = `<div class="lv-sec"><h3>Personalizar perfil</h3><p class="lv-sub">Equipe o que você desbloqueou. Aparece no seu perfil e na barra superior. Itens de prestígio ficam disponíveis para sempre.</p>
     <div class="lv-custom"><div class="lv-prevbox">${lvPreviewHTML()}</div>
-    ${Object.keys(LV_CATS).map(cat => `<div class="lv-cat"><h4>${LV_CAT_I[cat]} ${LV_CAT_N[cat]}</h4><div class="lv-its"><button type="button" class="lv-it none ${eq[cat] ? '' : 'on'}" data-lveq="${cat}:"><span class="lv-ttp">—</span><small>Nenhum</small><em>${eq[cat] ? 'Remover' : 'Equipado'}</em></button>${LV_CATS[cat].map(it => lvItemChip(cat, it, L, eq[cat] === it.id)).join('')}</div></div>`).join('')}</div></div>`;
+    ${Object.keys(LV_CATS).map(cat => `<div class="lv-cat"><h4>${LV_CAT_I[cat]} ${LV_CAT_N[cat]}</h4><div class="lv-its"><button type="button" class="lv-it none ${eq[cat] ? '' : 'on'}" data-lveq="${cat}:"><span class="lv-ttp">—</span><small>Nenhum</small><em>${eq[cat] ? 'Remover' : 'Equipado'}</em></button>${LV_CATS[cat].map(it => lvItemChip(cat, it, L, eq[cat] === it.id)).join('')}</div></div>`).join('')}${lvCustomPanel(L)}</div></div>`;
 
   const bonusTxt = { 10:'+5%', 20:'+10%', 30:'+15%', 40:'+20%', 50:'+25%' };
   const cells = Array.from({ length:LV_MAX }, (_, i) => {
@@ -11951,7 +12036,7 @@ function lvPageHTML(){
     <li><b>Quando:</b> ao completar o nível 50 você pode prestigiar (até ${LV_PMAX} vezes).</li>
     <li><b>O que acontece:</b> volta para o nível 1 e começa a subir de novo, abrindo mais caixas e skins.</li>
     <li><b>Você mantém:</b> todos os emblemas, títulos, molduras, cores e banners já desbloqueados e seus BR Points.</li>
-    <li><b>Você ganha:</b> ${brIcon(13)} 500 × nº do prestígio em BR Points, +5% de XP e +2% de BR Points por prestígio, e itens exclusivos (Prestígio I, III, V, VII e X).</li></ul></div></div>`;
+    <li><b>Você ganha:</b> ${brIcon(13)} 500 × nº do prestígio em BR Points (máx. 5.000), +5% de XP e +2% de BR Points por prestígio, e itens exclusivos (Prestígio I, III, V, VII e X).</li></ul></div></div>`;
 
   const xpRows = Object.keys(LV_SRC).map(k => `<tr><td>${LV_SRC[k].i} ${LV_SRC[k].n}</td><td>${LV_SRC[k].t}${L.st[k] ? ' · <span class="lv-cnt">' + fmtN(L.st[k]) + 'x feito</span>' : ''}</td></tr>`).join('');
   const how = `<div class="lv-sec"><h3>Como ganhar XP</h3><table class="mk-tbl lv-tbl">${xpRows}</table><p class="lv-sub">Mínimo de ${XP_MIN} XP por ação e máximo de ${fmtN(XP_CAP)} XP por ação. Prestígio aumenta o XP em +5% cada.</p></div>`;
@@ -12015,7 +12100,7 @@ renderTabRaw = function(){
     css += '.lv-nc-' + c.id + '{' + (c.g ? 'background:' + c.g + ';background-size:' + (c.an ? '200% 100%' : '100% 100%') + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important' + (c.an ? ';animation:lvTxt 4s linear infinite' : '') : 'color:' + c.c + '!important') + '}';
   });
   LV_BN.forEach(b => { css += '.lv-bn-' + b.id + '{background:' + b.bg + '!important}'; });
-  const st = document.createElement('style'); st.id = 'lv-gen-style'; st.textContent = css; document.head.appendChild(st);
+  css += lvExtraCss(); const st = document.createElement('style'); st.id = 'lv-gen-style'; st.textContent = css; document.head.appendChild(st);
 })();
 
 /* ---------- API pública (usada também para testes) ---------- */
