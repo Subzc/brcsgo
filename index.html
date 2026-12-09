@@ -2609,6 +2609,33 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .dir-row,.tn-team,.tn-row,.event-card{ content-visibility:auto; contain-intrinsic-size:auto 84px }
 .modal-overlay{ will-change:auto }
 @media (prefers-reduced-motion:reduce){ *,*::before,*::after{ animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important } }
+/* ===== Skin Changer ===== */
+.ch-wrap{--ch:#38bdf8;display:flex;flex-direction:column;gap:16px}
+.ch-wrap.plus{--ch:#ffd86b}
+.ch-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ch-tabs button{display:flex;flex-direction:column;gap:2px;text-align:left;padding:12px 16px;border-radius:12px;border:1px solid var(--line-strong);background:var(--panel);color:inherit;cursor:pointer}
+.ch-tabs b{font:700 18px 'Rajdhani',sans-serif}.ch-tabs span{font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0}
+.ch-tabs button[aria-pressed="true"]{border-color:var(--ch);box-shadow:inset 0 -3px 0 var(--ch)}
+.ch-bench{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch}
+.ch-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:230px;min-width:0;padding:14px;text-align:center;border-radius:16px;border:1.5px dashed var(--line-strong);background:var(--panel)}
+.ch-slot.full{border:1.5px solid var(--rc);background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--rc) 28%,transparent),transparent 70%),var(--panel)}
+.ch-slot small{font-size:12px;color:var(--muted)}.ch-slot span{font-size:12px;color:var(--muted)}
+.ch-slot img{width:100%;max-width:230px;height:130px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.55))}
+.ch-slot b{font:700 17px 'Rajdhani',sans-serif;overflow-wrap:anywhere}.ch-slot strong{font:700 22px 'Rajdhani',sans-serif;color:var(--ch)}
+.ch-op{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--ch)}
+.ch-op i{font-style:normal;font-size:28px}.ch-op em{font:700 15px 'Rajdhani',sans-serif;font-style:normal;padding:4px 10px;border:1px solid var(--ch);border-radius:99px;white-space:nowrap}
+.ch-action{display:flex;flex-direction:column;gap:12px;align-items:center}
+.ch-action>#chGo{min-width:min(320px,100%)}
+.ch-money{display:flex;flex-direction:column;gap:8px;align-items:center;width:min(420px,100%);font-size:13px}
+.ch-money input[type=number]{width:100%;text-align:center;font:700 24px 'Rajdhani',sans-serif}
+.ch-money input[type=range]{width:100%;accent-color:var(--ch)}.ch-money small{color:var(--muted)}
+.ch-quick{display:flex;gap:6px}.ch-quick button{padding:4px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel);color:inherit;cursor:pointer}
+.ch-sum{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin:0}.ch-sum div{text-align:center}.ch-sum dt{font-size:12px;color:var(--muted)}.ch-sum dd{margin:0;font:700 18px 'Rajdhani',sans-serif}.ch-sum dd.pay{color:var(--ch)}
+.ch-got{max-width:260px;width:100%;margin:0 auto;text-align:center}
+.ch-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ch-cols section{min-width:0}
+.ch-diff{font-size:12px;font-weight:700;color:var(--ch)}
+@media (max-width:720px){.ch-tabs,.ch-cols{grid-template-columns:1fr}.ch-bench{grid-template-columns:1fr}.ch-op{flex-direction:row}.ch-slot{min-height:170px}}
+
 </style>
 </head>
 <body>
@@ -6850,36 +6877,83 @@ function mkSolve(s, V, it){
   const f = (lo + hi) / 2, v = mkPrice(s.base, s.name, f, sd, st, s.svEv);
   return Math.abs(v - V) <= Math.max(1, V * 0.003) ? { f, sd, v, st } : null;
 }
+// ---- modo "Troca com saldo": sua skin entra pelo valor cheio e você paga só a diferença ----
+const CH_LS = new WeakMap();
+function chListings(sk){ let l = CH_LS.get(sk); if(!l){ l = mkListings(sk).slice().sort((a,b) => a.price - b.price); CH_LS.set(sk, l); } return l; }
+// oferta mais barata da skin que vale mais que V e cabe no limite
+function chOffer(sk, V, max){
+  for(const l of chListings(sk)){
+    const v = mkPrice(sk.base, sk.name, l.f, l.sd, l.st, sk.svEv || '');
+    if(v > V && v <= V + max) return { f:l.f, sd:l.sd, st:l.st, v };
+  }
+  return null;
+}
+function chAdd(){ const bal = Math.max(0, Math.floor(wallet.tokens)); return mk.ch.add == null ? bal : Math.max(0, Math.min(bal, mk.ch.add)); }
+function chDeal(it, sk){
+  if(!it || !sk || sk.id === it.id) return null;
+  const V = mkItemVal(it);
+  if(mk.ch.mode !== 'plus'){ const r = mkSolve(sk, V, it); return r ? { f:r.f, sd:r.sd, st:r.st, v:r.v, pay:0 } : null; }
+  const o = chOffer(sk, V, chAdd());
+  return o ? Object.assign(o, { pay:Math.round((o.v - V) * 100) / 100 }) : null;
+}
+function chSlot(label, col, img, name, meta, value){
+  return name ? `<div class="ch-slot full" style="--rc:${mkE(col)}"><small>${label}</small>${img}<b>${mkE(name)}</b><span>${meta}</span><strong>${value}</strong></div>`
+    : `<div class="ch-slot"><small>${label}</small><span>${meta}</span></div>`;
+}
 function changerHTML(){
   if(!skinDB) return mkSkinGrid();
-  const c = mk.ch, inv = wallet.inv.slice().sort((a,b) => mkItemVal(b) - mkItemVal(a));
-  const it = wallet.inv.find(i => i.u === c.u) || null, V = it ? mkItemVal(it) : 0;
+  const c = mk.ch, plus = c.mode === 'plus', inv = wallet.inv.slice().sort((a,b) => mkItemVal(b) - mkItemVal(a));
+  const it = wallet.inv.find(i => i.u === c.u) || null, V = it ? mkItemVal(it) : 0, bal = Math.max(0, Math.floor(wallet.tokens)), add = chAdd();
   let cands = [];
-  if(it){ const q = c.q.trim().toLowerCase(); skinDB.forEach(s => { if(s.id === it.id) return; if(q && s.name.toLowerCase().indexOf(q) < 0) return; if(c.cat && s.cat !== c.cat) return; const r = mkSolve(s, V, it); if(r) cands.push({ s, r }); }); cands.sort((a,b) => a.s.name.localeCompare(b.s.name)); }
+  if(it){
+    const q = c.q.trim().toLowerCase();
+    skinDB.forEach(sk => { if(q && sk.name.toLowerCase().indexOf(q) < 0) return; if(c.cat && sk.cat !== c.cat) return; const r = chDeal(it, sk); if(r) cands.push({ s:sk, r }); });
+    cands.sort((a,b) => plus ? (c.desc ? b.r.v - a.r.v : a.r.v - b.r.v) : a.s.name.localeCompare(b.s.name));
+  }
   const found = cands.length; cands = cands.slice(0, c.n);
-  const tg = it && c.tid ? skinMap[c.tid] : null, tr = tg ? mkSolve(tg, V, it) : null;
-  const cats = Array.from(new Set(skinDB.map(s => s.cat))).sort();
-  return `<div class="up-grid">
-    <div><h4 class="mk-h">1 · Sua skin</h4><div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-chitem="${mkE(i.u)}"`, c.u === i.u ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div></div>
-    <div class="up-mid"><div class="mk-meta" style="margin-bottom:12px">Troque por outra skin de mesmo valor.<br>Sem taxa e sem risco.</div>
-      ${it ? `<div class="mk-meta">Sua skin</div><div class="mk-n">${mkE(it.n)}</div><div class="mk-p"><b>${mkFmt(V)}</b></div>` : '<div class="mk-empty">Escolha uma skin do inventário</div>'}
-      ${tg && tr ? `<div class="up-arrow">↓</div><div class="mk-meta">Nova skin</div><div class="mk-n">${mkE(tg.name)}</div>${mkTagHTML(tg)}<div class="mk-meta">${mkWearName(tr.f)} · ${tr.f.toFixed(4)}</div><div class="mk-p"><b>${mkFmt(tr.v)}</b>${tr.v !== V ? ' (' + (tr.v > V ? '+' : '') + (tr.v - V) + ')' : ''}</div>` : ''}
-      <button class="primary" id="chGo" type="button" style="margin-top:14px" ${tg && tr ? '' : 'disabled'}>Trocar skin</button>
-      ${c.res ? `<div class="mk-meta" style="margin-top:14px">Você recebeu</div><div class="up-got" style="grid-template-columns:1fr">${mkItemCard(c.res, '', '')}</div>` : ''}</div>
-    <div><h4 class="mk-h">2 · Escolha a skin nova</h4>
-      <div class="mk-filters"><input id="chQ" placeholder="Buscar skin" value="${mkE(c.q)}"><select id="chC"><option value="">Todas</option>${cats.map(x => `<option value="${mkE(x)}" ${c.cat === x ? 'selected' : ''}>${mkE(mkCatLabel(x))}</option>`).join('')}</select></div>
-      ${it ? `<div class="mk-count">${found} skin(s) com o mesmo valor${it.st ? ' (StatTrak™)' : ''}</div>` : ''}
-      <div class="up-list">${cands.map(x => `<button class="mk-card ${c.tid === x.s.id ? 'sel' : ''}" data-chtarget="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}</span>${mkTagHTML(x.s)}<span class="mk-meta">${mkWearName(x.r.f)} · ${x.r.f.toFixed(4)}</span><span class="mk-p"><b>${mkFmt(x.r.v)}</b></span></button>`).join('') || `<p class="mk-empty">${it ? 'Nenhuma skin com esse valor.' : 'Escolha uma skin primeiro.'}</p>`}</div>
-      ${found > c.n ? '<div style="text-align:center;margin-top:12px"><button class="secondary small" id="chMore" type="button">Carregar mais</button></div>' : ''}</div></div>`;
+  const tg = it && c.tid ? skinMap[c.tid] : null, tr = chDeal(it, tg), ok = !!(tr && tr.pay <= wallet.tokens);
+  const cats = Array.from(new Set(skinDB.map(x => x.cat))).sort();
+  const empty = !it ? 'Escolha primeiro uma skin sua.' : plus ? (add < 1 ? 'Adicione saldo para ver skins mais caras.' : 'Nenhuma skin mais cara cabe nesse valor. Aumente o saldo adicionado.') : 'Nenhuma skin com esse valor.';
+  const money = plus ? `<div class="ch-money">
+      <label for="chAmt">Quanto você quer adicionar, no máximo</label>
+      <input id="chAmt" type="number" inputmode="numeric" min="0" max="${bal}" step="1" value="${add}">
+      <input id="chRange" type="range" min="0" max="${bal}" step="1" value="${add}" aria-label="Saldo adicionado">
+      <div class="ch-quick">${[25,50,75,100].map(p => `<button type="button" data-chpct="${p}">${p === 100 ? 'Tudo' : p + '%'}</button>`).join('')}</div>
+      <small>Saldo disponível: ${mkFmt(wallet.tokens)}</small></div>` : '';
+  const sum = it && tr ? `<dl class="ch-sum"><div><dt>Sua skin vale</dt><dd>${mkFmt(V)}</dd></div>${plus ? `<div><dt>Você paga</dt><dd class="pay">${mkFmt(tr.pay)}</dd></div><div><dt>Saldo depois</dt><dd>${mkFmt(Math.round((wallet.tokens - tr.pay) * 100) / 100)}</dd></div>` : ''}<div><dt>Nova skin</dt><dd>${mkFmt(tr.v)}</dd></div></dl>` : '';
+  const btn = !tr ? 'Escolha as duas skins' : !plus ? 'Trocar skin' : c.confirm ? 'Confirmar: pagar ' + mkFmt(tr.pay) : 'Trocar pagando ' + mkFmt(tr.pay);
+  return `<div class="ch-wrap${plus ? ' plus' : ''}">
+    <div class="ch-tabs" role="group" aria-label="Tipo de troca">
+      <button type="button" data-chmode="same" aria-pressed="${!plus}"><b>Troca direta</b><span>Skin por skin do mesmo valor, sem taxa</span></button>
+      <button type="button" data-chmode="plus" aria-pressed="${plus}"><b>Troca com saldo</b><span>Sua skin + dinheiro por uma mais cara</span></button>
+    </div>
+    <div class="ch-bench">
+      ${chSlot('Você entrega', it && it.col, it ? mkImgTag(it.img, it.n, it.cat, it.col) : '', it && it.n, it ? mkWearName(it.f) + ' · ' + it.f.toFixed(4) + (it.st ? ' · ST™' : '') : 'Escolha uma skin do inventário', mkFmt(V))}
+      <div class="ch-op" aria-hidden="true">${plus ? `<i>+</i><em>${tr ? mkFmt(tr.pay) : 'saldo'}</em>` : ''}<i>⇄</i></div>
+      ${chSlot('Você recebe', tg && tg.col, tr ? mkImgTag(tg.img, tg.name, tg.cat, tg.col) : '', tr && tg.name, tr ? mkWearName(tr.f) + ' · ' + tr.f.toFixed(4) + (tr.st ? ' · ST™' : '') : 'Escolha a skin que você quer', tr ? mkFmt(tr.v) : '')}
+    </div>
+    <div class="ch-action">${money}${sum}<button class="primary" id="chGo" type="button" ${ok && !c.busy ? '' : 'disabled'}>${btn}</button></div>
+    ${c.res ? `<div class="ch-got"><h4 class="mk-h">Você recebeu</h4>${mkItemCard(c.res, '', '')}</div>` : ''}
+    <div class="ch-cols">
+      <section><h4 class="mk-h">Sua skin</h4><div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-chitem="${mkE(i.u)}"`, c.u === i.u ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div></section>
+      <section><h4 class="mk-h">Skin que você quer</h4>
+        <div class="mk-filters"><input id="chQ" placeholder="Buscar skin" value="${mkE(c.q)}"><select id="chC" aria-label="Categoria"><option value="">Todas</option>${cats.map(x => `<option value="${mkE(x)}" ${c.cat === x ? 'selected' : ''}>${mkE(mkCatLabel(x))}</option>`).join('')}</select>${plus ? `<select id="chS" aria-label="Ordem"><option value="">Menor preço</option><option value="1" ${c.desc ? 'selected' : ''}>Maior preço</option></select>` : ''}</div>
+        ${it ? `<div class="mk-count">${found} skin(s) disponíveis</div>` : ''}
+        <div class="up-list">${cands.map(x => `<button class="mk-card ${c.tid === x.s.id ? 'sel' : ''}" data-chtarget="${mkE(x.s.id)}" type="button" style="--rc:${mkE(x.s.col)}">${mkImgTag(x.s.img, x.s.name, x.s.cat, x.s.col)}<span class="mk-n">${mkE(x.s.name)}${x.r.st ? ' <em>ST™</em>' : ''}</span>${mkTagHTML(x.s)}<span class="mk-meta">${mkWearName(x.r.f)} · ${x.r.f.toFixed(4)}</span><span class="mk-p"><b>${mkFmt(x.r.v)}</b></span>${plus ? `<span class="ch-diff">pague ${mkFmt(x.r.pay)}</span>` : ''}</button>`).join('') || `<p class="mk-empty">${empty}</p>`}
+        ${found > c.n ? '<div style="text-align:center;margin-top:12px;grid-column:1/-1"><button class="secondary small" id="chMore" type="button">Carregar mais</button></div>' : ''}</div></section>
+    </div></div>`;
 }
 async function mkChange(){
-  const c = mk.ch, it = wallet.inv.find(i => i.u === c.u), s = skinMap[c.tid]; if(!it || !s) return;
-  const r = mkSolve(s, mkItemVal(it), it); if(!r){ showToast('Essa troca não está mais disponível.'); return; }
-  const n = mkNewItem(s, r.f, r.sd, r.st);
+  const c = mk.ch, it = wallet.inv.find(i => i.u === c.u), sk = skinMap[c.tid]; if(!it || !sk || c.busy) return;
+  const r = chDeal(it, sk); if(!r || r.pay > wallet.tokens){ showToast('Essa troca não está mais disponível.'); renderTab(); return; }
+  if(c.mode === 'plus' && !c.confirm){ c.confirm = true; renderTab(); return; }
+  c.busy = true;
+  const n = mkNewItem(sk, r.f, r.sd, r.st);
   wallet.inv = wallet.inv.filter(i => i.u !== it.u); wallet.inv.push(n);
+  if(r.pay) wallet.tokens = Math.round((wallet.tokens - r.pay) * 100) / 100;
   await mkSave();
-  mk.ch = { u:null, tid:null, q:'', cat:'', n:36, res:n };
-  showToast(it.n + ' foi trocada por ' + n.n + '!');
+  mk.ch = { u:null, tid:null, q:'', cat:'', n:36, res:n, mode:c.mode, add:null, desc:c.desc };
+  showToast(it.n + ' foi trocada por ' + n.n + (r.pay ? ' (você pagou ' + mkFmt(r.pay) + ')' : '') + '!');
   if(window.SFX) window.SFX.play('confirm');
   renderTab();
 }
@@ -7238,12 +7312,19 @@ function attachMarketEvents(){
   });
   on('#upPromoOff', 'click', async e => { e.preventDefault(); wallet.upPromo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
   on('[data-upclose]', 'click', () => { mk.res = null; mk.ang = 0; renderTab(); });
-  on('[data-chitem]', 'click', e => { mk.ch.u = e.currentTarget.dataset.chitem; mk.ch.tid = null; mk.ch.res = null; mk.ch.n = 36; renderTab(); });
-  on('[data-chtarget]', 'click', e => { mk.ch.tid = e.currentTarget.dataset.chtarget; renderTab(); });
+  on('[data-chitem]', 'click', e => { mk.ch.confirm = false; mk.ch.u = e.currentTarget.dataset.chitem; mk.ch.tid = null; mk.ch.res = null; mk.ch.n = 36; renderTab(); });
+  on('[data-chtarget]', 'click', e => { mk.ch.confirm = false; mk.ch.tid = e.currentTarget.dataset.chtarget; renderTab(); });
   on('#chQ', 'input', e => { mk.ch.q = e.target.value; mk.ch.n = 36; renderTab(); mkRefocus('chQ'); });
   on('#chC', 'change', e => { mk.ch.cat = e.target.value; mk.ch.n = 36; renderTab(); });
   on('#chMore', 'click', () => { mk.ch.n += 36; renderTab(); });
   on('#chGo', 'click', mkChange);
+  on('[data-chmode]', 'click', e => { Object.assign(mk.ch, { mode:e.currentTarget.dataset.chmode, tid:null, res:null, confirm:false, n:36 }); renderTab(); });
+  const chSet = v => { Object.assign(mk.ch, { add:Math.max(0, Math.floor(v) || 0), confirm:false, n:36 }); renderTab(); };
+  on('#chAmt', 'change', e => chSet(+e.target.value));
+  on('#chRange', 'change', e => chSet(+e.target.value));
+  on('#chRange', 'input', e => { const a = document.getElementById('chAmt'); if(a) a.value = e.target.value; });
+  on('[data-chpct]', 'click', e => chSet(wallet.tokens * e.currentTarget.dataset.chpct / 100));
+  on('#chS', 'change', e => { mk.ch.desc = !!e.target.value; renderTab(); });
   gmAttach(on);
 }
 
