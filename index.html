@@ -9881,6 +9881,9 @@ init();
 <!-- ===================== BRCS2 · SEASON + AMIGOS + NOTIFICAÇÕES + STAFF ===================== -->
 <style>
 .season-banner{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;padding:6px 14px;border-radius:8px;border:1px solid rgba(var(--accent-rgb),.55);background:linear-gradient(90deg,rgba(var(--accent-rgb),.05),rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.05));font-family:'Rajdhani',sans-serif;text-transform:uppercase;letter-spacing:.18em;line-height:1}
+.season-notice{display:flex;align-items:flex-start;justify-content:center;gap:8px;margin:-4px 0 12px;padding:8px 14px;border-radius:8px;border:1px solid var(--line-strong);background:rgba(255,255,255,.05);font-size:13px;line-height:1.4;color:var(--text,#fff);text-align:center}
+.season-notice .sn-txt{white-space:pre-line;overflow-wrap:anywhere}
+.sa-notice textarea{width:100%;max-width:560px;min-height:70px;resize:vertical}
 .sb-title{font-weight:700;font-size:15px;color:#fff}
 .sb-title b{color:var(--accent-2)}
 .sb-name{font-weight:600;font-size:13px;color:var(--muted)}
@@ -9899,7 +9902,7 @@ init();
 </style>
 <script>
 /* ===== SEASON ===== */
-var SEASON = { num: 1, name: 'Inaugural', startedAt: 0, history: [] };
+var SEASON = { num: 1, name: 'Inaugural', startedAt: 0, history: [], notice: '', noticeAt: 0 };
 var seasonUnsub = null, seasonLoaded = false;
 function brcsIsStaff(){ return !!(userProfile && userProfile.role === 'moderator'); }
 var _realSet = { pn: -1, un: -1, set: null };
@@ -9920,14 +9923,20 @@ function brcsSeasonFilter(playerId, list){
 function seasonBannerHTML(){
   var esc = escapeUntrustedText;
   return '<div class="season-banner" id="seasonBanner" role="banner" aria-label="Season atual"><span class="sb-title">Season <b>' + esc(SEASON.num) + '</b></span>' +
-    (SEASON.name ? '<span class="sb-name">' + esc(SEASON.name) + '</span>' : '') + '</div>';
+    (SEASON.name ? '<span class="sb-name">' + esc(SEASON.name) + '</span>' : '') + '</div>' +
+    (SEASON.notice ? '<div class="season-notice" id="seasonNotice" role="status"><span class="sn-ico">📢</span><span class="sn-txt">' + esc(SEASON.notice) + '</span></div>' : '');
+}
+async function seasonNoticeSave(text){
+  if(!brcsIsStaff()) throw new Error('Somente staff.');
+  text = String(text || '').trim().slice(0, 200);
+  await db.collection('brcsgo').doc('season:current').set({ notice: text, noticeAt: text ? Date.now() : 0, noticeBy: authUser.uid }, { merge: true });
 }
 function seasonWatch(){
   if(!db || seasonUnsub) return;
   seasonUnsub = db.collection('brcsgo').doc('season:current').onSnapshot(function(snap){
-    var d = snap.exists ? snap.data() : {}, prev = JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt]);
-    SEASON = { num: Number(d.num) || 1, name: String(d.name == null ? (snap.exists ? '' : 'Inaugural') : d.name), startedAt: Number(d.startedAt) || 0, history: Array.isArray(d.history) ? d.history : [] };
-    var changed = prev !== JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt]);
+    var d = snap.exists ? snap.data() : {}, prev = JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt, SEASON.notice]);
+    SEASON = { num: Number(d.num) || 1, name: String(d.name == null ? (snap.exists ? '' : 'Inaugural') : d.name), startedAt: Number(d.startedAt) || 0, history: Array.isArray(d.history) ? d.history : [], notice: String(d.notice || ''), noticeAt: Number(d.noticeAt) || 0 };
+    var changed = prev !== JSON.stringify([SEASON.num, SEASON.name, SEASON.startedAt, SEASON.notice]);
     if(seasonLoaded && changed && userProfile){ try{ render(); }catch(e){ console.error(e); } }
     else if(!seasonLoaded && userProfile){ try{ render(); }catch(e){} }
     seasonLoaded = true;
@@ -9958,7 +9967,12 @@ function seasonAdminHTML(){
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="secondary" id="saSave" type="button">Salvar número/nome (sem resetar)</button>' +
     '<button class="danger" id="saReset" type="button">Iniciar nova season e resetar níveis</button></div>' +
     '<small style="display:block;margin-top:10px;color:var(--muted)">O reset zera nível/ELO e estatísticas dos jogadores <b>reais</b> — eles refazem a MD5. Jogadores fictícios não são afetados e nenhuma partida é apagada do histórico. Quem concluiu a MD5 nesta season ganha o emblema dela no perfil (e o emblema Challenger / TOP, se estiver nele).</small>' +
-    (hist ? '<div class="sa-hist">' + hist + '</div>' : '') + '</div>';
+    (hist ? '<div class="sa-hist">' + hist + '</div>' : '') + '</div>' +
+    '<div class="panel sa-notice" id="seasonNoticeAdmin"><h2>📢 Aviso de atualização <span class="sub">somente staff</span></h2>' +
+    '<p class="empty-note">Aparece para todos os jogadores logo abaixo da faixa da Season. Ex.: "Rebalanceamento dos BR Points: agora R$ 10 depositados = 1 BR Point."</p>' +
+    '<div class="field"><label for="snText">Texto do aviso <span id="snCount" style="text-transform:none;letter-spacing:0">(' + SEASON.notice.length + '/200)</span></label><textarea id="snText" maxlength="200" placeholder="Ex.: Rebalanceamento nos pontos de depósito e novas caixas.">' + esc(SEASON.notice) + '</textarea></div>' +
+    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="primary" id="snSave" type="button">Publicar aviso</button>' +
+    '<button class="secondary" id="snClear" type="button"' + (SEASON.notice ? '' : ' disabled') + '>Remover aviso</button></div></div>';
 }
 (function(){
   var oh = window.configHTML, oa = window.attachConfigEvents;
@@ -9969,6 +9983,15 @@ function seasonAdminHTML(){
     var val = function(){ return [document.getElementById('saNum').value, document.getElementById('saName').value]; };
     if(s) s.addEventListener('click', async function(){
       var v = val(); try{ await seasonApply(v[0], v[1], false); showToast('Season atualizada.'); }catch(e){ showToast('Não foi possível salvar: ' + (e && e.message || e)); }
+    });
+    var nt = document.getElementById('snText'), ns = document.getElementById('snSave'), nc = document.getElementById('snClear');
+    if(nt) nt.addEventListener('input', function(){ var c = document.getElementById('snCount'); if(c) c.textContent = '(' + nt.value.length + '/200)'; });
+    if(ns) ns.addEventListener('click', async function(){
+      var t = nt.value.trim(); if(!t){ showToast('Escreva o aviso antes de publicar.'); return; }
+      try{ await seasonNoticeSave(t); showToast('Aviso publicado.'); }catch(e){ showToast('Não foi possível publicar: ' + (e && e.message || e)); }
+    });
+    if(nc) nc.addEventListener('click', async function(){
+      try{ await seasonNoticeSave(''); showToast('Aviso removido.'); }catch(e){ showToast('Não foi possível remover: ' + (e && e.message || e)); }
     });
     if(r) r.addEventListener('click', async function(){
       var v = val(), n = Math.max(1, Math.floor(Number(v[0]) || 1)); if(n === SEASON.num) n++;
