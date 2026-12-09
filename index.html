@@ -3489,6 +3489,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> Notificações ${typeof socPillHTML === 'function' ? socPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
+      ${isMod ? `<button class="tab-btn ${activeTab==='emblemas'?'active':''}" data-tab="emblemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Emblemas <span class="sub" style="margin-left:4px">staff</span></button>` : ''}
     </div>
       <div class="header-controls">
         <span class="mono" style="color:var(--white); font-size:13px; display:flex; align-items:center; gap:8px;">
@@ -3556,6 +3557,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Trocas</span></button>
       <button class="dock-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span>Avisos</span></button>
       <button class="dock-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Config</span></button>
+      ${isMod ? `<button class="dock-btn ${activeTab==='emblemas'?'active':''}" data-tab="emblemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg><span>Emblemas</span></button>` : ''}
     </nav>
   `;
 
@@ -12012,6 +12014,233 @@ window.BRCLevels = { lvS, lvFromXp, lvProg, lvRollBR, lvGain, lvDeposit, lvPrest
 try{ if(typeof authUser !== 'undefined' && authUser && typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }catch(e){}
 })();
 
+</script>
+
+<!-- ===================== BRCS2 · EMBLEMAS CUSTOMIZADOS (STAFF) ===================== -->
+<style>
+.bdg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;align-items:start}
+.bdg-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bdg-form{display:grid;gap:12px}
+.bdg-form .row2{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.bdg-form input[type=color]{width:100%;height:42px;padding:2px;border-radius:8px;cursor:pointer}
+.bdg-prev{padding:12px;border:1px dashed var(--line-strong);border-radius:10px;min-height:44px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.bdg-sw{display:flex;gap:6px;flex-wrap:wrap}
+.bdg-sw button{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-strong);padding:0;cursor:pointer}
+.bdg-list{display:grid;gap:8px;max-height:380px;overflow:auto}
+.bdg-item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.bdg-item .bdg-t{flex:1 1 120px;min-width:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.bdg-item.sel{border-color:rgba(var(--accent-rgb),.8)}
+.bdg-chk{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer}
+.bdg-chk input{width:18px;height:18px;flex:none}
+.bdg-chk.on{border-color:rgba(var(--accent-rgb),.8)}
+.pf-bd .bdg-ic{font-size:11px;line-height:1}
+</style>
+<script>
+/* ===== EMBLEMAS CUSTOMIZADOS: a staff cria e entrega; ficam salvos no perfil para sempre ===== */
+var BDG = { defs: null, defsAt: 0, asg: {}, sel: null, edit: null, q: '' };
+var BDG_DEFS_KEY = 'brcsgo:custombadges', BDG_ASG_KEY = 'brcsgo:badgeassign:', BDG_TTL = 30000;
+var BDG_PRESETS = ['#9aa0ad','#7df9ff','#3ddc84','#ffd84d','#f0b429','#e67e22','#e5484d','#ff5fa2','#b48cff','#4f8dff'];
+function bdgOkColor(c){ return typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c); }
+async function bdgWrite(key, val){
+  if(!db) throw new Error('Sem conexão com o banco.');
+  await db.collection('brcsgo').doc(key).set({ value: JSON.stringify(val), chunks: 0 });
+}
+async function bdgDefs(force){
+  if(!force && BDG.defs && Date.now() - BDG.defsAt < BDG_TTL) return BDG.defs;
+  var d = await loadShared(BDG_DEFS_KEY), l = (d && Array.isArray(d.list)) ? d.list : [];
+  BDG.defs = l.filter(function(b){ return b && typeof b.id === 'string' && b.label; }).map(function(b){
+    return { id: String(b.id), label: String(b.label).slice(0, 18), title: String(b.title || '').slice(0, 80), color: bdgOkColor(b.color) ? b.color : '#9aa0ad', icon: String(b.icon || '').slice(0, 4) };
+  });
+  BDG.defsAt = Date.now(); return BDG.defs;
+}
+async function bdgAsgGet(uid, force){
+  var c = BDG.asg[uid];
+  if(!force && c && Date.now() - c.at < BDG_TTL) return c.ids;
+  var d = await loadShared(BDG_ASG_KEY + uid), ids = (d && Array.isArray(d.ids)) ? d.ids.map(String) : [];
+  BDG.asg[uid] = { ids: ids, at: Date.now() }; return ids;
+}
+function bdgChip(b){
+  var e = escapeUntrustedText;
+  var ico = b.icon ? '<span class="bdg-ic" aria-hidden="true">' + e(b.icon) + '</span>' : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1l6 2v5c0 3.5-2.5 6-6 7-3.5-1-6-3.5-6-7V3z"/></svg>';
+  return '<span class="pf-bd" style="--c:' + (bdgOkColor(b.color) ? b.color : '#9aa0ad') + '" title="' + e(b.title || b.label) + '">' + ico + e(b.label) + '</span>';
+}
+/* --- ganchos no perfil: todo perfil passa a mostrar os emblemas customizados --- */
+var _cbPfBadges = pfBadges;
+pfBadges = async function(uid){
+  var l = await _cbPfBadges(uid);
+  try{
+    var r = await Promise.all([bdgDefs(), bdgAsgGet(uid)]);
+    l.custom = r[1].map(function(id){ return r[0].find(function(d){ return d.id === id; }); }).filter(Boolean);
+  }catch(e){ l.custom = []; }
+  return l;
+};
+var _cbPfBadgesHTML = pfBadgesHTML;
+pfBadgesHTML = function(list){
+  return _cbPfBadgesHTML(list) + ((list && list.custom) || []).map(bdgChip).join('');
+};
+function bdgRefreshProfiles(uid){
+  try{
+    if(PF.bdg[uid] && PF.bdg[uid].l){
+      var defs = BDG.defs || [], ids = (BDG.asg[uid] && BDG.asg[uid].ids) || [];
+      PF.bdg[uid].l.custom = ids.map(function(id){ return defs.find(function(d){ return d.id === id; }); }).filter(Boolean);
+    }
+    if(authUser && uid === authUser.uid && activeTab === 'perfil'){ var c = document.getElementById('pfSelf'); if(c) c.innerHTML = pfSelfInner(); }
+  }catch(e){ console.warn(e); }
+}
+/* --- aba (somente staff) --- */
+function bdgPageHTML(){
+  return '<div class="panel accent-blue"><h2>🏅 Emblemas <span class="sub">somente staff</span></h2>' +
+    '<p class="empty-note" style="margin:0">Crie emblemas como os de Season (S1, TOP 250) e entregue para qualquer jogador. Os emblemas ficam salvos <b>permanentemente</b> no perfil e aparecem para todos.</p></div>' +
+    '<div class="bdg-grid">' +
+    '<div class="panel"><h2 id="bdgFormTitle">Criar emblema</h2><div class="bdg-form">' +
+      '<div class="field"><label for="bdgLabel">Nome (aparece no emblema)</label><input id="bdgLabel" maxlength="18" placeholder="Ex.: CAMPEÃO"></div>' +
+      '<div class="field"><label for="bdgTitle">Descrição (aparece ao passar o mouse)</label><input id="bdgTitle" maxlength="80" placeholder="Ex.: Campeão do 1º Campeonato"></div>' +
+      '<div class="row2"><div class="field"><label>Cor</label><div class="bdg-sw" id="bdgSw">' + BDG_PRESETS.map(function(c){ return '<button type="button" data-bdg-sw="' + c + '" style="background:' + c + '" aria-label="Cor ' + c + '"></button>'; }).join('') + '</div></div>' +
+      '<div class="field"><label for="bdgColor">Outra</label><input id="bdgColor" type="color" value="#f0b429"></div></div>' +
+      '<div class="field"><label for="bdgIcon">Ícone (emoji, opcional)</label><input id="bdgIcon" maxlength="4" placeholder="Vazio = escudo padrão" style="max-width:200px"></div>' +
+      '<div class="bdg-prev" id="bdgPrev"></div>' +
+      '<div class="bdg-row"><button class="primary" id="bdgSave" type="button">Criar emblema</button><button class="secondary" id="bdgCancel" type="button" style="display:none">Cancelar edição</button></div>' +
+    '</div></div>' +
+    '<div class="panel"><h2>Emblemas criados</h2><div class="bdg-list" id="bdgDefs"><p class="empty-note">Carregando…</p></div></div>' +
+    '<div class="panel"><h2>Dar emblemas a um jogador</h2><div class="field"><label for="bdgSearch">Buscar jogador</label><input id="bdgSearch" placeholder="Digite o nick…" autocomplete="off"></div>' +
+      '<div class="bdg-list" id="bdgUsers" style="margin-top:10px"></div><div id="bdgSel" style="margin-top:12px"></div></div>' +
+    '</div>';
+}
+function bdgFormVals(){
+  var g = function(id){ var e = document.getElementById(id); return e ? e.value : ''; };
+  var ic = Array.from(g('bdgIcon').trim()).slice(0, 2).join('');
+  return { label: g('bdgLabel').trim().slice(0, 18), title: g('bdgTitle').trim().slice(0, 80), color: g('bdgColor'), icon: ic };
+}
+function bdgPaintPrev(){
+  var v = bdgFormVals(), el = document.getElementById('bdgPrev'); if(!el) return;
+  el.innerHTML = v.label ? bdgChip(v) : '<small style="color:var(--muted)">Prévia do emblema</small>';
+}
+function bdgPaintDefs(){
+  var el = document.getElementById('bdgDefs'); if(!el) return;
+  var d = BDG.defs || [];
+  el.innerHTML = d.length ? d.map(function(b){
+    return '<div class="bdg-item">' + bdgChip(b) + '<span class="bdg-t">' + escapeUntrustedText(b.title) + '</span>' +
+      '<button class="secondary small" type="button" data-bdg-edit="' + b.id + '">Editar</button><button class="danger small" type="button" data-bdg-del="' + b.id + '">Excluir</button></div>';
+  }).join('') : '<p class="empty-note">Nenhum emblema criado ainda.</p>';
+}
+function bdgPaintUsers(){
+  var el = document.getElementById('bdgUsers'); if(!el) return;
+  var q = BDG.q.trim().toLowerCase(), esc = escapeUntrustedText;
+  var list = brcsDirectory().filter(function(e){ return e.real && e.uid && (!q || String(e.name).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).slice(0, 30);
+  el.innerHTML = list.length ? list.map(function(e){
+    return '<div class="bdg-item' + (BDG.sel === e.uid ? ' sel' : '') + '"><b style="flex:1 1 120px;min-width:0;overflow-wrap:anywhere">' + esc(e.name) + (e.role === 'moderator' ? ' <small style="color:var(--muted)">staff</small>' : '') + '</b>' +
+      '<button class="secondary small" type="button" data-bdg-pick="' + esc(e.uid) + '">Gerenciar</button></div>';
+  }).join('') : '<p class="empty-note">Nenhum jogador encontrado.</p>';
+}
+async function bdgPaintSel(){
+  var el = document.getElementById('bdgSel'); if(!el) return;
+  if(!BDG.sel){ el.innerHTML = ''; return; }
+  var uid = BDG.sel, ent = brcsDirectory().find(function(e){ return e.uid === uid; }), esc = escapeUntrustedText;
+  el.innerHTML = '<p class="empty-note">Carregando…</p>';
+  try{
+    var r = await Promise.all([bdgDefs(), bdgAsgGet(uid, true)]);
+    if(BDG.sel !== uid) return;
+    var defs = r[0], ids = r[1];
+    el.innerHTML = '<h4 style="margin:0 0 8px;font:700 13px Rajdhani,sans-serif;letter-spacing:.14em;text-transform:uppercase">Emblemas de ' + esc(ent ? ent.name : 'jogador') + '</h4>' +
+      (defs.length ? '<div class="bdg-list">' + defs.map(function(b){
+        var on = ids.indexOf(b.id) >= 0;
+        return '<label class="bdg-chk' + (on ? ' on' : '') + '"><input type="checkbox" data-bdg-tog="' + b.id + '"' + (on ? ' checked' : '') + '>' + bdgChip(b) + '</label>';
+      }).join('') + '</div>' : '<p class="empty-note">Crie um emblema primeiro.</p>');
+  }catch(e){ el.innerHTML = '<p class="empty-note">Não foi possível carregar.</p>'; }
+}
+async function bdgInit(){
+  BDG.sel = null; BDG.edit = null; BDG.q = '';
+  bdgPaintPrev(); bdgPaintUsers(); bdgPaintSel();
+  try{ await bdgDefs(true); }catch(e){}
+  bdgPaintDefs();
+}
+function bdgFormReset(){
+  BDG.edit = null;
+  ['bdgLabel','bdgTitle','bdgIcon'].forEach(function(id){ var e = document.getElementById(id); if(e) e.value = ''; });
+  var c = document.getElementById('bdgColor'); if(c) c.value = '#f0b429';
+  var t = document.getElementById('bdgFormTitle'); if(t) t.textContent = 'Criar emblema';
+  var s = document.getElementById('bdgSave'); if(s) s.textContent = 'Criar emblema';
+  var x = document.getElementById('bdgCancel'); if(x) x.style.display = 'none';
+  bdgPaintPrev();
+}
+async function bdgSaveDef(){
+  if(!brcsIsStaff()){ showToast('Somente staff.'); return; }
+  var v = bdgFormVals();
+  if(!v.label){ showToast('Dê um nome ao emblema.'); return; }
+  if(!bdgOkColor(v.color)){ showToast('Cor inválida.'); return; }
+  try{
+    var defs = (await bdgDefs(true)).slice();
+    if(BDG.edit){
+      var i = defs.findIndex(function(b){ return b.id === BDG.edit; });
+      if(i < 0){ showToast('Esse emblema não existe mais.'); bdgFormReset(); return; }
+      defs[i] = { id: BDG.edit, label: v.label, title: v.title, color: v.color, icon: v.icon };
+    } else defs.push({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), label: v.label, title: v.title, color: v.color, icon: v.icon });
+    await bdgWrite(BDG_DEFS_KEY, { list: defs, at: Date.now(), by: authUser.uid });
+    var wasEdit = !!BDG.edit; BDG.defs = defs; BDG.defsAt = Date.now();
+    bdgFormReset(); bdgPaintDefs(); bdgPaintSel();
+    if(authUser) bdgRefreshProfiles(authUser.uid);
+    showToast(wasEdit ? 'Emblema atualizado.' : 'Emblema criado.');
+  }catch(e){ showToast('Não foi possível salvar: ' + (e && e.message || e)); }
+}
+async function bdgDeleteDef(id){
+  var b = (BDG.defs || []).find(function(x){ return x.id === id; }); if(!b) return;
+  if(!confirm('Excluir o emblema "' + b.label + '"?\n\nEle some do perfil de todos os jogadores que o têm.')) return;
+  try{
+    var defs = (await bdgDefs(true)).filter(function(x){ return x.id !== id; });
+    await bdgWrite(BDG_DEFS_KEY, { list: defs, at: Date.now(), by: authUser.uid });
+    BDG.defs = defs; BDG.defsAt = Date.now();
+    if(BDG.edit === id) bdgFormReset();
+    bdgPaintDefs(); bdgPaintSel(); showToast('Emblema excluído.');
+  }catch(e){ showToast('Não foi possível excluir: ' + (e && e.message || e)); }
+}
+async function bdgToggle(uid, id, on){
+  try{
+    var ids = (await bdgAsgGet(uid, true)).slice(), i = ids.indexOf(id);
+    if(on && i < 0) ids.push(id); else if(!on && i >= 0) ids.splice(i, 1);
+    await bdgWrite(BDG_ASG_KEY + uid, { ids: ids, at: Date.now(), by: authUser.uid });
+    BDG.asg[uid] = { ids: ids, at: Date.now() };
+    bdgRefreshProfiles(uid); bdgPaintSel();
+    showToast(on ? 'Emblema entregue.' : 'Emblema removido do jogador.');
+  }catch(e){ showToast('Não foi possível salvar: ' + (e && e.message || e)); bdgPaintSel(); }
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-bdg-sw],[data-bdg-edit],[data-bdg-del],[data-bdg-pick],#bdgSave,#bdgCancel') : null;
+  if(!t || !brcsIsStaff()) return;
+  if(t.dataset.bdgSw){ var c = document.getElementById('bdgColor'); if(c){ c.value = t.dataset.bdgSw; bdgPaintPrev(); } }
+  else if(t.dataset.bdgEdit){
+    var b = (BDG.defs || []).find(function(x){ return x.id === t.dataset.bdgEdit; }); if(!b) return;
+    BDG.edit = b.id;
+    document.getElementById('bdgLabel').value = b.label; document.getElementById('bdgTitle').value = b.title;
+    document.getElementById('bdgColor').value = b.color; document.getElementById('bdgIcon').value = b.icon || '';
+    document.getElementById('bdgFormTitle').textContent = 'Editar emblema'; document.getElementById('bdgSave').textContent = 'Salvar alterações';
+    document.getElementById('bdgCancel').style.display = ''; bdgPaintPrev();
+    document.getElementById('bdgLabel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  else if(t.dataset.bdgDel) bdgDeleteDef(t.dataset.bdgDel);
+  else if(t.dataset.bdgPick){ BDG.sel = t.dataset.bdgPick; bdgPaintUsers(); bdgPaintSel(); }
+  else if(t.id === 'bdgSave') bdgSaveDef();
+  else if(t.id === 'bdgCancel') bdgFormReset();
+});
+document.addEventListener('input', function(ev){
+  var id = ev.target && ev.target.id;
+  if(id === 'bdgLabel' || id === 'bdgTitle' || id === 'bdgColor' || id === 'bdgIcon') bdgPaintPrev();
+  else if(id === 'bdgSearch'){ BDG.q = ev.target.value; bdgPaintUsers(); }
+});
+document.addEventListener('change', function(ev){
+  var t = ev.target;
+  if(t && t.dataset && t.dataset.bdgTog && BDG.sel && brcsIsStaff()) bdgToggle(BDG.sel, t.dataset.bdgTog, t.checked);
+});
+var _cbRtr = renderTabRaw;
+renderTabRaw = function(){
+  if(activeTab === 'emblemas'){
+    if(!brcsIsStaff()){ activeTab = 'ranking'; return _cbRtr.apply(this, arguments); }
+    var el = document.getElementById('tabContent');
+    if(el){ el.innerHTML = bdgPageHTML(); bdgInit(); }
+    if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh();
+    return;
+  }
+  return _cbRtr.apply(this, arguments);
+};
 </script>
 </body>
 </html>
