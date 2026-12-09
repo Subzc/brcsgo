@@ -4179,22 +4179,29 @@ function historicoHTML(){
   const rows = all.map(m => {
     const approved = s.historyMap[m.id];
     const pts = m.status === 'aprovada' ? mkMatchPts(m) : null;
-    const deltaCell = pts !== null
-      ? `<span class="pts-arrow ${pts>=0?'win':'loss'}" title="Pontos desta partida (4 por kill + 2 por assistência + 30 da vitória, máx. 150; derrota = -2x)">${pts>=0?'▲':'▼'} ${Math.abs(pts)}<small>pts</small></span>`
-      : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     const rcls = m.result==='vitoria'?'win':m.result==='derrota'?'loss':'draw';
     const kdv = (m.kills||0) / Math.max(1, m.deaths||0);
+    let sq = '<span class="hx-sq cal" title="Sem nível registrado">–</span>';
+    if(approved && cfg.hasPatente){
+      if(approved.isPlacement) sq = '<span class="hx-sq cal" title="Calibragem">?</span>';
+      else { const t = getTier(approved.eloAfter); sq = t.challenger
+        ? `<span class="hx-sq ch" style="--c:${CHALLENGER_TIER.color}" title="Challenger">C</span>`
+        : `<span class="hx-sq" style="--c:${t.color}" title="Nível ${t.level} após esta partida">${t.level}</span>`; }
+    }
+    const deltaCell = pts !== null
+      ? `<span class="hx-pts ${pts>=0?'win':'loss'}" title="Pontos desta partida (4 por kill + 2 por assistência + 30 da vitória, máx. 150; derrota = -2x)">${pts>=0?'▲ +':'▼ −'}${Math.abs(pts)}<small>pts</small></span>`
+      : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     return `
       <tr class="row-${rcls}">
         <td><span class="date-main">${m.date}</span></td>
-        <td>${brcsSeasonTag(m, seL)}</td>
         ${cfg.hasResultado ? `<td><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}" title="${m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span></td>` : ''}
-        <td>${m.map}</td>
-        <td>${m.kills} / ${m.deaths}${cfg.fields.includes('assists') ? ' / '+(m.assists||0) : ''}</td>
+        <td class="hx-map">${m.map}</td>
+        <td><span class="hx-score">${m.kills}<i>/</i>${m.deaths}${cfg.fields.includes('assists') ? '<i>/</i>'+(m.assists||0) : ''}</span></td>
         <td class="${kdv>=1?'kd-good':'kd-bad'}">${kdv.toFixed(2)}</td>
-        <td>${m.pontos||0}</td>
-        ${cfg.fields.includes('mvps') ? `<td class="stars">${starString(m.mvps||0)}</td>` : ''}
+        <td>${sq}</td>
         <td>${deltaCell}${m.correctedByAI ? '<span class="ai-tag">🤖 ajustado</span>' : ''}</td>
+        ${cfg.fields.includes('mvps') ? `<td class="stars">${starString(m.mvps||0)}</td>` : ''}
+        <td>${brcsSeasonTag(m, seL)}</td>
         ${isMod ? `<td>${m.status === 'aprovada' ? `<button class="danger small" data-remove-match="${m.id}" title="Remover partida do histórico">Remover</button>` : ''}</td>` : ''}
       </tr>
     `;
@@ -4207,12 +4214,12 @@ function historicoHTML(){
       <table>
         <thead><tr>
           <th>Data</th>
-          <th>Season</th>
           ${cfg.hasResultado ? '<th>Resultado</th>' : ''}
           <th>Mapa</th>
-          <th>K/D${cfg.fields.includes('assists')?'/A':''}</th><th>K/D</th><th>Pontos</th>
+          <th>Placar K/D${cfg.fields.includes('assists')?'/A':''}</th><th>K/D</th>
+          <th>Nível</th><th>Pontos</th>
           ${cfg.fields.includes('mvps') ? '<th>MVPs</th>' : ''}
-          <th>Status / Pontos</th>${isMod ? '<th>Ação</th>' : ''}
+          <th>Season</th>${isMod ? '<th>Ação</th>' : ''}
         </tr></thead>
         <tbody>${rows}</tbody>
       </table>
@@ -9301,98 +9308,39 @@ init();
       e.style.cssText = '--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+(2+Math.random()*5).toFixed(1)+'px;--d:'+(4+Math.random()*5).toFixed(1)+'s;--dl:'+(Math.random()*4).toFixed(1)+'s;--dx:'+((Math.random()-.5)*160).toFixed(0)+'px';
       host.appendChild(e); }
   }
-  function play(info){ if(active) return; try{ return playInner(info); }catch(e){ active = false; console.error('cs10', e); } }
-  function playInner(info){
-    active = true;
-    info = info || {};
-    var T = L(), reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var delays = reduce ? [0,250,250,250,250,250,250,250,250,300] : [0,620,620,620,640,660,700,760,860,1050];
-    var el = document.createElement('div'); el.className = 'cs10'; el.setAttribute('role','dialog'); el.setAttribute('aria-live','polite');
-    var nodes = LEVELS.map(function(lv,i){ return '<div class="cs10-node" data-i="'+i+'">'+tierIconSVG(lv,44)+'</div>'; }).join('');
-    el.innerHTML =
-      '<div class="cs10-rays"></div><div class="cs10-big">10</div><div class="cs10-scan"></div><div class="cs10-bar top"></div><div class="cs10-bar bot"></div>'+
-      '<button class="cs10-snd" type="button" aria-label="Som">'+(window.SFX.enabled()?'🔊':'🔇')+'</button>'+
-      '<button class="cs10-skip" type="button">'+T.skip+'</button>'+
-      '<div class="cs10-stage">'+
-        '<div class="cs10-kicker"></div>'+
-        '<div class="cs10-iconwrap"><i class="cs10-streak"></i><i class="cs10-beam"></i><div class="cs10-icon"></div></div>'+
-        '<div class="cs10-title"></div>'+
-        '<div class="cs10-track"><div class="cs10-rail"><div class="cs10-fill"></div></div><div class="cs10-nodes">'+nodes+'</div></div>'+
-        '<div class="cs10-final"><div class="cs10-name"></div><h3>'+(info.challenger?T.doneCh:T.done)+'</h3><p><b>'+(info.challenger ? (info.mode||'') : T.hid)+'</b>'+(info.region?' · '+info.region:'')+'<br>'+(info.challenger?T.ch:T.sub)+'</p><button class="cs10-go" type="button">'+T.go+'</button></div>'+
-      '</div><div class="cs10-flash"></div>';
-    el.querySelector('.cs10-kicker').textContent = (info.mode||'')+(info.name?' · '+info.name:'');
-    el.querySelector('.cs10-name').textContent = info.name || '';
-    document.body.appendChild(el);
-    sfxIntro();
-    var prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    var icon = el.querySelector('.cs10-icon'), title = el.querySelector('.cs10-title'), fill = el.querySelector('.cs10-fill'), nodeEls = el.querySelectorAll('.cs10-node');
-    var timers = [], closed = false;
-    function later(fn,ms){ timers.push(setTimeout(fn,ms)); }
-    function setLevel(i){
-      var lv = LEVELS[i];
-      el.style.setProperty('--c', lv.color);
-      icon.innerHTML = tierIconSVG(lv,170); icon.classList.remove('pop'); void icon.offsetWidth; icon.classList.add('pop');
-      title.textContent = T.lv+' '+lv.level;
-      fill.style.transitionDuration = (delays[i]||300)+'ms,400ms';
-      fill.style.width = (i/(LEVELS.length-1)*100)+'%';
-      nodeEls.forEach(function(n,k){ n.classList.toggle('lit',k<=i); n.classList.toggle('cur',k===i); });
-      sfxStep(i); if(i >= 6) el.classList.add('tense'); if(i === 9){ el.classList.add('peak'); sfxRiser(); }
-    }
-    function close(){
-      if(closed) return; closed = true; timers.forEach(clearTimeout); stopDrone(0.4); sfxOut();
-      el.classList.add('out'); el.classList.remove('on');
-      setTimeout(function(){ el.remove(); document.body.style.overflow = prevOverflow; active = false; document.removeEventListener('keydown',onKey); }, 750);
-    }
-    function onKey(e){ if(e.key==='Escape'||(e.key==='Enter'&&el.classList.contains('done'))) close(); }
-    document.addEventListener('keydown', onKey);
-    el.querySelector('.cs10-skip').onclick = close;
-    el.querySelector('.cs10-go').onclick = function(){ S.play('confirm'); close(); };
-    el.querySelector('.cs10-snd').onclick = function(e){
-      e.currentTarget.textContent = window.SFX.toggle() ? '🔊' : '🔇';
-    };
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('on'); }); });
-    var t = reduce ? 500 : 1500;
-    var from = info.from10 ? 9 : 0;       // já era Nível 10 → só o último degrau até o Challenger
-    if(from > 0){
-      fill.style.transitionDuration = '0ms,0ms'; fill.style.width = ((from-1)/(LEVELS.length-1)*100)+'%';
-      nodeEls.forEach(function(n,k){ n.classList.toggle('lit',k<from); });
-    }
-    LEVELS.forEach(function(lv,i){
-      if(i < from) return;
-      t += delays[i];
-      (function(i){ later(function(){ if(!closed) setLevel(i); }, t); })(i);
-    });
-    // clímax: explosão grave no Nível 10 (mais pesada ainda no Challenger)
-    later(function(){
-      if(closed) return; el.classList.remove('peak'); el.classList.add('slam'); sfxSlam(info.challenger); sparks(el); later(function(){ if(!closed) sparks(el); }, 260); later(function(){ if(!closed) embers(el); }, 600);
-      if(info.challenger){ el.style.setProperty('--c', CHALLENGER_TIER.color); icon.innerHTML = tierIconSVG(CHALLENGER_TIER,170); title.textContent = 'CHALLENGER'; }
-    }, t + (reduce?200:750));
-    later(function(){ if(!closed){ el.classList.add('done'); sfxReveal(); } }, t + (reduce?500:1900));
+  // cartão minimalista (estilo FACEIT) — sem som, sem tela cheia
+  function play(info){
+    try{
+      info = info || {}; var T = L();
+      var tier = info.challenger ? CHALLENGER_TIER : LEVELS[9];
+      var title = info.challenger ? 'Challenger' : (T.lv+' 10');
+      var sub = info.challenger ? T.doneCh : T.done;
+      showCard(tier, title, sub, (info.mode||'')+(info.name?' · '+info.name:''), 5200);
+    }catch(e){ console.error('cs10', e); }
   }
+
   // ---- popup verde de subida de nível ----
   var upTimer = null, upEl = null;
-  function sfxLevelUp(){ S.play('levelup'); }
-  function levelUpPopup(info){
-    info = info || {}; var T = L(), lv = LEVELS[Math.max(0,Math.min(9,(info.level||1)-1))];
+  function showCard(tier, title, sub, meta, ms){
     if(upEl){ upEl.remove(); clearTimeout(upTimer); }
     var el = document.createElement('div'); upEl = el; el.className = 'lvlup'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
-    el.innerHTML = tierIconSVG(lv,48)+'<div><b>▲ '+T.up+'</b><span>'+T.lv+' '+lv.level+'</span>'+(info.elo?'<small>'+info.elo+' '+T.elo+(info.mode?' · '+info.mode:'')+'</small>':'')+'</div>';
+    el.style.setProperty('--lv', tier.color);
+    el.innerHTML = tierIconSVG(tier,44)+'<div class="lvlup-t"><small>▲ '+sub+'</small><span>'+title+'</span>'+(meta?'<em>'+meta+'</em>':'')+'</div>';
+    el.style.setProperty('--dur', ms+'ms');
     document.body.appendChild(el);
     requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('on'); }); });
-    sfxLevelUp();
-    upTimer = setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); if(upEl===el) upEl=null; }, 600); }, 4000);
+    function hide(){ clearTimeout(upTimer); el.classList.remove('on'); setTimeout(function(){ el.remove(); if(upEl===el) upEl=null; }, 400); }
+    el.style.pointerEvents = 'auto'; el.style.cursor = 'pointer'; el.onclick = hide;
+    upTimer = setTimeout(hide, ms);
+  }
+  function levelUpPopup(info){
+    info = info || {}; var T = L(), lv = LEVELS[Math.max(0,Math.min(9,(info.level||1)-1))];
+    showCard(lv, T.lv+' '+lv.level, T.up, info.mode||'', 3800);
   }
   window.playLevelUpPopup = function(n){ levelUpPopup({level:n||4, mode:'Competitivo'}); };
   function topPopup(info){
     var T = L();
-    if(upEl){ upEl.remove(); clearTimeout(upTimer); }
-    var el = document.createElement('div'); upEl = el; el.className = 'lvlup'; el.setAttribute('role','status'); el.setAttribute('aria-live','polite');
-    el.style.borderColor = CHALLENGER_TIER.color; el.style.setProperty('--lv', CHALLENGER_TIER.color);
-    el.innerHTML = tierIconSVG(CHALLENGER_TIER,48)+'<div><b style="color:'+CHALLENGER_TIER.color+'">▲ '+T.topUp+'</b><span>TOP '+info.top+'</span><small>#'+info.pos+(info.mode?' · '+info.mode:'')+'</small></div>';
-    document.body.appendChild(el);
-    requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add('on'); }); });
-    S.play('levelup');
-    upTimer = setTimeout(function(){ el.classList.remove('on'); setTimeout(function(){ el.remove(); if(upEl===el) upEl=null; }, 600); }, 4200);
+    showCard(CHALLENGER_TIER, 'TOP '+info.top, T.topUp, '#'+info.pos+(info.mode?' · '+info.mode:''), 4000);
   }
 
   window.playLevel10Cutscene = play;
@@ -9451,6 +9399,29 @@ init();
 })();
 </script>
 
+<style id="brcs-minimal-up">
+/* aviso de subida — minimalista (FACEIT-like), sem som */
+.lvlup{--lv:#1CE400;top:16px;gap:12px;padding:10px 18px 12px 12px;border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--lv);border-radius:8px;background:rgba(18,18,20,.96);box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
+.lvlup svg{filter:none}
+.lvlup.on svg{animation:none}
+.lvlup .lvlup-t small{display:block;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lv);margin:0}
+.lvlup .lvlup-t span{font-size:20px;font-weight:700;letter-spacing:.04em;line-height:1.15}
+.lvlup .lvlup-t em{display:block;font:500 11px 'IBM Plex Mono',monospace;color:rgba(255,255,255,.5);font-style:normal;margin-top:1px}
+.lvlup::after{height:2px;background:var(--lv);opacity:.8}
+.lvlup.on::after{animation:lvlupBar var(--dur,4s) linear forwards}
+.lv-up{top:16px;gap:12px;padding:10px 18px 10px 12px;border-radius:8px;background:rgba(18,18,20,.96);border:1px solid rgba(255,255,255,.08);border-left:3px solid var(--accent-2);box-shadow:0 10px 30px -10px rgba(0,0,0,.7)}
+.lv-up-t b{font-size:20px}
+/* histórico — estilo FACEIT minimalista */
+.hx-score{font:600 14px 'IBM Plex Mono',monospace;letter-spacing:.02em;white-space:nowrap}
+.hx-score i{font-style:normal;color:var(--muted);margin:0 2px}
+.hx-sq{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;border:1.5px solid var(--c,#666);background:rgba(255,255,255,.03);color:var(--c,#aaa);font:700 15px 'Rajdhani',sans-serif;line-height:1}
+.hx-sq.cal{border-style:dashed;color:var(--muted);border-color:rgba(255,255,255,.25)}
+.hx-sq.ch{background:var(--c);color:#111}
+.hx-pts{display:inline-flex;align-items:center;gap:4px;font:600 13px 'IBM Plex Mono',monospace;white-space:nowrap}
+.hx-pts.win{color:#1CE400}.hx-pts.loss{color:#ff4d4d}
+.hx-pts small{opacity:.55;font-size:10px}
+.hx-map{font-weight:600;letter-spacing:.02em}
+</style>
 <div class="acc-w" id="accWidget">
   <button class="acc-btn" id="accBtn" type="button" aria-label="Personalizar cor de destaque" title="Cor de destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg></button>
   <div class="acc-panel" id="accPanel" hidden>
@@ -11799,7 +11770,6 @@ function lvBannerNext(){
   el.innerHTML = '<div class="lv-up-r">' + lvRing(q.l, L.pr, 54) + '</div><div class="lv-up-t"><small>SUBIU DE NÍVEL</small><b>Nível ' + q.l + '</b><span>' + brIcon(14) + ' +' + fmtN(q.br) + ' BR Points' + (un.length ? ' · ' + un.join(' · ') : '') + '</span></div>';
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
-  try{ if(window.SFX) window.SFX.play('upWin'); }catch(e){}
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.remove(); lvQBusy = false; lvBannerNext(); }, 450); }, 4600);
 }
 
@@ -11844,7 +11814,7 @@ async function lvPrestige(){
   if(!window.confirm('Fazer Prestígio ' + ROMAN[np] + '?\n\nVocê volta ao nível 1, mas MANTÉM todos os emblemas, títulos, molduras, cores e banners.\nGanha ' + fmtN(reward) + ' BR Points, +5% de XP e +2% de BR Points para sempre, e itens exclusivos de prestígio.')) return;
   L.pr = np; L.xp = 0; L.brp += reward; L.brpTot += reward; lvLog('pr', reward, { p:np });
   await mkSave(); lvPublish();
-  lvPop('★ Prestígio ' + ROMAN[np] + '!', 'brp'); try{ if(window.SFX) window.SFX.play('upWin'); }catch(e){}
+  lvPop('★ Prestígio ' + ROMAN[np] + '!', 'brp');
   showToast('Prestígio ' + ROMAN[np] + ' conquistado! +' + fmtN(reward) + ' BR Points.');
   renderTab();
 }
