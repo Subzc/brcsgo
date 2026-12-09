@@ -2145,7 +2145,7 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .cb-arena{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
 .cb-col{--tc:#38bdf8;min-width:0;min-height:240px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border-top:3px solid var(--tc);background:var(--panel)}
 .cb-col.t1{--tc:#ff4d5e}.cb-col.t2{--tc:#22c55e}.cb-col.t3{--tc:#c084fc}.cb-col.win{box-shadow:0 0 0 2px #ffd86b,0 0 22px rgba(255,216,107,.45)}
-.cb-col header{display:flex;flex-direction:column;align-items:center}.cb-col em{font-size:10px;font-style:normal;color:var(--tc)}
+.cb-col header{display:flex;flex-direction:column;align-items:center}.cb-col header b{max-width:100%;overflow-wrap:anywhere;text-align:center}.cb-col header .dir-av{flex:none;margin-bottom:4px}
 .cb-col.wait{align-items:center;justify-content:center;font-size:12px;text-align:center;color:var(--muted)}
 .cb-spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line-strong);border-top-color:var(--tc);animation:cbSp .8s linear infinite}@keyframes cbSp{to{transform:rotate(360deg)}}
 .cb-ready{margin:auto;color:#7CFF9B}
@@ -8131,11 +8131,15 @@ function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   cbAttach(on); }
 
 // ====================================================================
-//  CASE BATTLE contra bots (os bots entram sozinhos entre 1 e 10 s cada)
+//  CASE BATTLE contra jogadores da lista (entram sozinhos entre 1 e 10 s cada)
 // ====================================================================
 const CB_MODES = { classic:['Clássico','Maior total leva tudo'], crazy:['Crazy','Menor total leva tudo'], terminal:['Terminal','Só a última caixa decide'], jackpot:['Jackpot','Roleta: quanto mais você tirar, maior a chance'], shared:['Dividido','O total é repartido igualmente'] };
 const CB_FMT = { '1v1':2, '1v1v1':3, '1v1v1v1':4, '2v2':4 };
-const CB_BOTS = ['Faísca','Corvo','Mandacaru','Pixel','Trovão','Sagui','Neblina','Cobalto','Tucano','Vórtex','Paçoca','Lince'];
+// adversários: só perfis da lista de jogadores marcados como "Criado (sem conta)"; contas reais ficam de fora
+function cbRivals(){
+  const seen = new Set();
+  return brcsDirectory().filter(e => { const k = String(e.name || '').trim().toLowerCase(); if(!k || e.real || banActive(e) || seen.has(k)) return false; seen.add(k); return true; });
+}
 const cb = { cases:[], mode:'classic', fmt:'1v1', b:null, sc:0 };
 function cbTopbar(){ if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }
 function cbRender(){ if(activeTab === 'mercado' && mk.tab === 'battle') renderTab(); }
@@ -8143,12 +8147,13 @@ function cbCost(){ return cb.cases.reduce((a, id) => a + crGet(id).price, 0); }
 function cbTeam(b, i){ return b.fmt === '2v2' ? Math.floor(i / 2) : i; }
 function cbCreate(){
   if(cb.b || !cb.cases.length || !gmCan(cbCost())) return;
-  const names = CB_BOTS.slice().sort(() => mkRand() - .5);
+  const names = cbRivals().map(e => ({ e, k:mkRand() })).sort((x, y) => x.k - y.k).map(x => String(x.e.name));
+  if(names.length < CB_FMT[cb.fmt] - 1){ showToast('Faltam jogadores sem conta na lista para esse formato.'); return; }
   const b = cb.b = { phase:'wait', mode:cb.mode, fmt:cb.fmt, cases:cb.cases.map(crGet), cost:cbCost(), pl:Array.from({ length:CB_FMT[cb.fmt] }, (_, i) => i ? null : { n:'Você' }), r:0, tm:[] };
   let at = 0;
   for(let i = 1; i < b.pl.length; i++){
     at += 1000 + mkRand() * 9000;
-    b.tm.push(setTimeout(() => { b.pl[i] = { n:names[i], bot:true }; gmSfx('confirm'); cbRender(); if(b.pl.every(Boolean)) b.tm.push(setTimeout(cbStart, 900)); }, at));
+    b.tm.push(setTimeout(() => { b.pl[i] = { n:names[i - 1] }; gmSfx('confirm'); cbRender(); if(b.pl.every(Boolean)) b.tm.push(setTimeout(cbStart, 900)); }, at));
   }
   renderTab();
 }
@@ -8186,11 +8191,11 @@ function cbEnd(){
 function battleHTML(){
   const b = cb.b;
   if(!b){
-    const cost = cbCost(), chips = (obj, cur, key, label) => `<div class="mk-chips">${Object.keys(obj).map(k => `<button type="button" data-${key}="${k}" class="${cur === k ? 'on' : ''}">${label(k)}</button>`).join('')}</div>`;
+    const cost = cbCost(), need = CB_FMT[cb.fmt] - 1, have = cbRivals().length, chips = (obj, cur, key, label) => `<div class="mk-chips">${Object.keys(obj).map(k => `<button type="button" data-${key}="${k}" class="${cur === k ? 'on' : ''}">${label(k)}</button>`).join('')}</div>`;
     return `<h4 class="mk-h">Modo</h4>${chips(CB_MODES, cb.mode, 'cbm', k => CB_MODES[k][0])}<div class="mk-meta">${CB_MODES[cb.mode][1]}</div>
     <h4 class="mk-h">Formato</h4>${chips(CB_FMT, cb.fmt, 'cbf', k => k)}
     <h4 class="mk-h">Rodadas (${cb.cases.length}/10)</h4><div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas abaixo para adicionar rodadas.</span>'}</div>
-    <button class="primary" id="cbNew" type="button" ${cost && wallet.tokens >= cost ? '' : 'disabled'}>${!cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
+    <button class="primary" id="cbNew" type="button" ${have >= need && cost && wallet.tokens >= cost ? '' : 'disabled'}>${have < need ? 'A lista tem ' + have + ' jogador(es) sem conta; esse formato pede ' + need : !cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
     <div class="cb-cases" id="cbCases">${crAll().slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
   }
   const done = b.phase === 'end', shown = b.rounds ? b.rounds.slice(0, b.r) : [], rn = Math.min(b.r + 1, b.cases.length);
@@ -8199,7 +8204,7 @@ function battleHTML(){
     const cls = `cb-col t${cbTeam(b, i)}${won(i) ? ' win' : ''}`;
     if(!p) return `<div class="${cls} wait"><div class="cb-spin"></div><span>Procurando jogador…</span></div>`;
     const cur = b.phase === 'run' ? b.rounds[b.r][i] : null;
-    return `<div class="${cls}"><header><b>${p.n}</b>${p.bot ? '<em>BOT</em>' : ''}<strong>${mkFmt(shown.reduce((a, row) => a + row[i].v, 0))}</strong></header>
+    return `<div class="${cls}"><header><span class="dir-av">${escapeUntrustedText(p.n.slice(0, 2).toUpperCase())}</span><b>${escapeUntrustedText(p.n)}</b><strong>${mkFmt(shown.reduce((a, row) => a + row[i].v, 0))}</strong></header>
       ${cur ? `<div class="cb-reel"><div>${cur.strip.map(x => crSc(cur.d, x)).join('')}</div></div>` : b.phase === 'wait' ? '<div class="cb-ready">Pronto</div>' : ''}
       <div class="cb-drops">${shown.map(row => `<span style="--rc:${mkE(row[i].inv.col)}">${mkImgTag(row[i].inv.img, row[i].inv.n, row[i].inv.cat, row[i].inv.col)}<small>${mkE(row[i].inv.n)}</small><b>${mkFmt(row[i].v)}</b></span>`).reverse().join('')}</div></div>`;
   }).join('');
