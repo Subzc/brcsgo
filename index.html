@@ -7389,8 +7389,8 @@ function attachMarketEvents(){
 const CR_ODDS_W = [74, 18.2, 5.6, 2.2], CR_ODDS_K = [50, 29, 15, 6], CR_ODDS_V = [8, 12, 35, 45];
 const CR_TN_W = ['Mil-Spec', 'Restricted', 'Classified', 'Covert'], CR_TC_W = ['#4b69ff', '#8847ff', '#d32ee6', '#eb4b4b'];
 const CR_TN_K = ['Básica', 'Clássica', 'Premium', 'Lendária'], CR_TC_K = ['#b9a46a', '#e4ae39', '#f5c24a', '#ffe08a'];
-const CR_KIND = { knife:'Somente facas', glove:'Somente luvas', weapon:'Somente armas', theme:'Temática', classic:'Clássica' };
-const CR_KIND_H = { classic:'Caixas clássicas', theme:'Caixas temáticas', knife:'Caixas de facas', glove:'Caixas de luvas', weapon:'Caixas de armas' };
+const CR_KIND = { vault:'Caixa Elite', knife:'Somente facas', glove:'Somente luvas', weapon:'Somente armas', theme:'Temática', classic:'Clássica' };
+const CR_KIND_H = { vault:'Caixas Elite · os maiores prêmios do jogo', classic:'Caixas clássicas', theme:'Caixas temáticas', knife:'Caixas de facas', glove:'Caixas de luvas', weapon:'Caixas de armas' };
 const CR_WIN = 42, CR_LEN = 54, CR_D = 5.8, CR_EDGE = 0.97, CR_ST = 0.1;
 const CR_RAR = { c:'Consumer Grade', i:'Industrial Grade', m:'Mil-Spec Grade', r:'Restricted', l:'Classified', v:'Covert' };
 
@@ -7560,7 +7560,7 @@ function crBuild(d){
   if(vault) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()){ const it = crResolve(x); it.tier = i; tiers[i].push(it); } }));
   else if(knife) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()) tiers[i].push(crResolve(x, i)); }));
   else d.list.split(';').forEach(x => { if(x.trim()){ const it = crResolve(x); if(mkEl(it.name, 0) <= 1) tiers[it.tier].push(it); } });
-  const W = vault ? CR_ODDS_V : knife ? CR_ODDS_K : CR_ODDS_W, act = tiers.map((a, i) => a.length ? W[i] : 0), tot = act.reduce((a, b) => a + b, 0), p = act.map(w => w / tot);
+  const W = Array.isArray(d.odds) ? d.odds : vault ? CR_ODDS_V : knife ? CR_ODDS_K : CR_ODDS_W, act = tiers.map((a, i) => a.length ? W[i] : 0), tot = act.reduce((a, b) => a + b, 0), p = act.map(w => w / tot);
   let ev = 0; tiers.forEach((a, i) => { if(a.length) ev += p[i] * a.reduce((s, it) => s + crItemEV(it), 0) / a.length; });
   const price = Math.max(1, Math.round(ev * CR_EDGE));
   return Object.assign({}, d, { tiers, p, ev, price, rtp: ev / price, count: tiers.reduce((a, t) => a + t.length, 0) });
@@ -7725,10 +7725,10 @@ function crCard(d){
   return `<button type="button" class="cr-card" data-crate="${mkE(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag">${mkE(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${mkE(d.n)}</span><span class="cr-kind">${CR_KIND[d.kind]}</span><span class="cr-pr"><b>${mkFmt(d.price)}</b> · ${d.count} skins</span></button>`;
 }
 function crListHTML(){
-  const all = crAll(), kinds = [['all', 'Todas'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
+  const all = crAll(), kinds = [['all', 'Todas'], ['vault', 'Elite'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
   const chips = `<div class="mk-chips">${kinds.map(k => `<button type="button" data-crf="${k[0]}" class="${cr.f === k[0] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>`;
-  const groups = ['classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4><div class="cr-grid">${all.filter(d => d.kind === k).map(crCard).join('')}</div>`).join('');
-  return `${chips}<div class="mk-count">${all.filter(d => d.kind !== 'vault').length} caixas · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
+  const groups = ['vault', 'classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4><div class="cr-grid">${all.filter(d => d.kind === k).map(crCard).join('')}</div>`).join('');
+  return `${chips}<div class="mk-count">${all.length} caixas · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
 }
 function crItemCard(d, it, i){
   const s = it.s;
@@ -7973,13 +7973,20 @@ Object.assign(CR_EMB, {
 
 // ---- catálogo v3 (preço calculado automaticamente pelo valor das skins; sem Dragon Lore/Gungnir/Medusa fora da Hall of Fame) ----
 const crN = (id, kind, n, s, sil, pat, em, c, d, data, tag) => Object.assign({ id, kind, tag:tag || 'NOVO', n, s, sil, pat, em, c, d }, Array.isArray(data) ? { t:data } : { list:data });
-// ----- caixa exclusiva do CASE BATTLE (kind 'vault': não aparece na aba Crates) -----
+// ----- caixas ELITE (kind 'vault'): aparecem nas Crates e no Case Battle -----
 CR_DEFS.push({ id:'imperialvault', kind:'vault', tag:'ELITE', n:'Imperial Vault Case', s:'IMPERIAL VAULT', sil:'chest', pat:'diamonds', em:'prism', c:['#1a1405','#d4a017','#fff3b0'],
-  d:'Exclusiva do Case Battle: caixa caríssima com skins de R$ 100 até mais de R$ 200 mil — Dragon Lore, Gungnir, Howl, Medusa e Fire Serpent.',
+  d:'Caixa Elite (Crates e Case Battle): caríssima, com skins de R$ 100 até mais de R$ 200 mil — Dragon Lore, Gungnir, Howl, Medusa e Fire Serpent.',
   t:['AK-47|Vulcan;AK-47|Asiimov;M4A1-S|Printstream;AWP|Asiimov;Desert Eagle|Code Red;M4A4|Asiimov',
      '★ Karambit|Fade;★ Butterfly Knife|Doppler;★ M9 Bayonet|Tiger Tooth;★ Talon Knife|Fade;★ Bayonet|Marble Fade;★ Karambit|Doppler',
      'AK-47|Fire Serpent;AWP|Medusa',
      'M4A4|Howl:x;AWP|Dragon Lore;AWP|Gungnir'] });
+CR_DEFS.push({ id:'dynastyvault', kind:'vault', tag:'LENDÁRIA', n:'Dynasty Vault Case', s:'DYNASTY VAULT', sil:'chest', pat:'rays', em:'crown', c:['#12041a','#c026d3','#fde68a'],
+  odds:[3, 9, 30, 58],
+  d:'Caixa Elite acima da Imperial: preço altíssimo e só prêmio gigante — facas Doppler e Fade, luvas raras, Case Hardened, Lore, Dragon Lore, Gungnir e Howl. Mais da metade dos drops é Lendário.',
+  t:['AK-47|Fire Serpent;AWP|Medusa;★ Karambit|Slaughter;★ M9 Bayonet|Crimson Web;★ Flip Knife|Doppler;★ Huntsman Knife|Fade',
+     '★ Karambit|Doppler;★ Talon Knife|Fade;★ Butterfly Knife|Tiger Tooth;★ M9 Bayonet|Marble Fade;★ Sport Gloves|Pandora\'s Box;★ Specialist Gloves|Crimson Kimono',
+     '★ Karambit|Gamma Doppler;★ Butterfly Knife|Fade;★ M9 Bayonet|Fade;★ Karambit|Case Hardened;★ Sport Gloves|Vice;★ Talon Knife|Doppler',
+     'AWP|Dragon Lore;AWP|Gungnir;M4A4|Howl:x;★ Butterfly Knife|Case Hardened;★ Karambit|Lore;★ Karambit|Fade'] });
 CR_DEFS.push(
  // ----- armas -----
  crN('handcannon', 'weapon', 'Hand Cannon Case', 'HAND CANNON', 'shield', 'rays', 'pistol', ['#1d1308', '#b5651d', '#ffd9a0'], 'Só Desert Eagle: a pistola mais temida, de Urban Rubble a Printstream e Code Red.',
@@ -11861,12 +11868,12 @@ crCard = function(d){
   return `<button type="button" class="cr-card lv-brcard ${lock ? 'lock' : ''}" data-crate="${E(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag lv-brtag">${E(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${E(d.n)}</span><span class="cr-kind">itens até ${mkFmt(d.cap)}${lock ? ' · 🔒 Nv ' + d.minLv : ''}</span><span class="cr-pr">${brIcon(15)} <b>${fmtN(d.brp)}</b> BR Pts · ${d.count} skins</span></button>`;
 };
 crListHTML = function(){
-  const all = crAll(), kinds = [['all', 'Todas'], ['brp', 'BR Points'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
+  const all = crAll(), kinds = [['all', 'Todas'], ['brp', 'BR Points'], ['vault', 'Elite'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
   const chips = `<div class="mk-chips">${kinds.map(k => `<button type="button" data-crf="${k[0]}" class="${cr.f === k[0] ? 'on' : ''} ${k[0] === 'brp' ? 'lv-brchip' : ''}">${k[0] === 'brp' ? brIcon(14) + ' ' : ''}${k[1]}</button>`).join('')}</div>`;
   const L = lvS();
   const intro = `<div class="lv-brintro"><div class="lv-brintro-i">${brIcon(40)}</div><div class="lv-brintro-t"><b>Você tem ${fmtN(L.brp)} BR Points</b><span>A cada R$ 10 depositados você ganha ${fmtN(10 * BR_PER_REAL)} BR Point${lvBrBonus(L) ? ' (+' + Math.round(lvBrBonus(L) * 100) + '% de bônus do seu nível)' : ''}. Use nas caixas abaixo: não gastam saldo e só dropam skins baratas.</span></div><button class="primary small" type="button" data-lvgo="economia">Depositar</button></div>`;
-  const groups = ['brp', 'classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4>${k === 'brp' ? intro : ''}<div class="cr-grid">${all.filter(d => d.kind === k).map(d => crCard(d)).join('')}</div>`).join('');
-  return `${chips}<div class="mk-count">${all.filter(d => d.kind !== 'vault' && d.kind !== 'brp').length} caixas de saldo + ${all.filter(d => d.kind === 'brp').length} caixas de BR Points · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
+  const groups = ['brp', 'vault', 'classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4>${k === 'brp' ? intro : ''}<div class="cr-grid">${all.filter(d => d.kind === k).map(d => crCard(d)).join('')}</div>`).join('');
+  return `${chips}<div class="mk-count">${all.filter(d => d.kind !== 'brp').length} caixas de saldo + ${all.filter(d => d.kind === 'brp').length} caixas de BR Points · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
 };
 
 /* ---------- barra superior (BR Points + nível + moldura) ---------- */
