@@ -7607,7 +7607,7 @@ function crModeEV(d){
 }
 
 // ---- sorteio ----
-// Boost do Case Battle (código STAFF30): as chances dos níveis acima do mais baixo ficam 35% maiores (a diferença sai do nível mais baixo).
+// Boost do Case Battle (código STAFF30): as chances dos níveis acima do mais baixo ficam 75% maiores (a diferença sai do nível mais baixo).
 let cbBoost = 1;
 function crBoostOdds(P){
   if(cbBoost === 1) return P;
@@ -8150,7 +8150,7 @@ function cbRivals(){
 }
 const cb = { cases:[], mode:'classic', fmt:'1v1', b:null, sc:0 };
 // Códigos do Case Battle — SOMENTE staff, como nas outras áreas. boost = multiplicador da chance de itens melhores.
-const CB_PROMO = { 'STAFF30': { boost: 1.35 } };
+const CB_PROMO = { 'STAFF30': { boost: 1.75 } };
 function cbPromoOn(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(CB_PROMO, String(wallet.cbPromo || '')); }
 function cbIsMod(){ return !!(userProfile && userProfile.role === 'moderator'); }
 // cria perfis sem conta na lista de jogadores (só moderador; vários nomes separados por vírgula)
@@ -8239,7 +8239,7 @@ function battleHTML(){
       <div class="cb-drops">${shown.map(row => `<span style="--rc:${mkE(row[i].inv.col)}">${mkImgTag(row[i].inv.img, row[i].inv.n, row[i].inv.cat, row[i].inv.col)}<small>${mkE(row[i].inv.n)}</small><b>${mkFmt(row[i].v)}</b></span>`).reverse().join('')}</div></div>`;
   }).join('');
   const got = done ? b.cash + b.items.reduce((a, x) => a + mkItemVal(x), 0) : 0;
-  return `<div class="cb-head"><b>${CB_MODES[b.mode][0]} ${b.fmt}</b><span>${b.phase === 'wait' ? 'Aguardando jogadores' : done ? 'Batalha encerrada' : 'Rodada ' + rn + ' de ' + b.cases.length + ' · ' + mkE(b.cases[rn - 1].n)}</span></div>
+  return `<div class="cb-head"><b>${CB_MODES[b.mode][0]} ${b.fmt}${b.boost > 1 ? ' · <span style="color:var(--accent,#ff4d4d)">STAFF30 ativo +' + Math.round((b.boost - 1) * 100) + '%</span>' : ''}</b><span>${b.phase === 'wait' ? 'Aguardando jogadores' : done ? 'Batalha encerrada' : 'Rodada ' + rn + ' de ' + b.cases.length + ' · ' + mkE(b.cases[rn - 1].n)}</span></div>
   ${done ? `<div class="gm-res ${got > 0 ? 'w' : 'l'}">${b.mode === 'shared' ? 'Total dividido' : got > 0 ? 'Vitória!' : 'Derrota'} · você recebeu ${mkFmt(got)} (entrada ${mkFmt(b.cost)})${b.chance != null ? ' · sua chance era ' + (b.chance * 100).toFixed(1) + '%' : ''}${b.items.length ? ' · skins no inventário' : got > 0 ? ' · pago em saldo' : ''}</div>` : ''}
   <div class="cb-arena" style="--n:${b.pl.length}">${cols}</div>
   ${b.phase === 'wait' ? '<button class="secondary" id="cbCancel" type="button">Cancelar (nada é cobrado)</button>' : done ? '<button class="primary" id="cbBack" type="button">Nova batalha</button>' : '<button class="secondary" id="cbSkip" type="button">Pular animação</button>'}`;
