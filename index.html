@@ -6413,7 +6413,7 @@ const MK = { TOKEN_POINTS:1, PLAY:10, WIN:100, WIN_MVP:150, LOSS:-50, WIN_BONUS:
 const MK_WEARS = [['Nova de Fábrica',0,.07],['Pouco Usada',.07,.15],['Testada em Campo',.15,.38],['Bem Desgastada',.38,.45],['Veterana de Guerra',.45,1]];
 const MK_XS = [0,.07,.15,.38,.45,1], MK_YS = [1.6,1,.82,.6,.5,.38];
 let skinDB = null, skinMap = {}, skinLoading = false, skinErr = false;
-let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[], trd:{} };
+let wallet = { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
 var mkWalletUid = null;   // uid da carteira já carregada do banco (trocas só mexem na carteira depois disso)
 let mk = { tab:'loja', q:'', cat:'', rar:'', kind:'', sort:'asc', n:48, up:[], tgs:[], tq:'', tcat:'', tk:'', tm:0, ts:'asc', ang:0, spin:false, res:null,
   ch:{ u:null, tid:null, q:'', cat:'', n:36, res:null } };
@@ -6665,7 +6665,7 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', wd:[], trd:{} };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
   mkWalletUid = authUser ? authUser.uid : null;
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
@@ -7607,7 +7607,15 @@ function crModeEV(d){
 }
 
 // ---- sorteio ----
-function crPickTier(d){ const P = crOdds(d), r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += P[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
+// Boost do Case Battle (código STAFF30): as chances dos níveis acima do mais baixo ficam 35% maiores (a diferença sai do nível mais baixo).
+let cbBoost = 1;
+function crBoostOdds(P){
+  if(cbBoost === 1) return P;
+  const o = P.slice(); let extra = 0;
+  for(let i = 1; i < 4; i++){ const n = P[i] * cbBoost; extra += n - P[i]; o[i] = n; }
+  o[0] = Math.max(0, P[0] - extra); return o;
+}
+function crPickTier(d){ const P = crBoostOdds(crOdds(d)), r = mkRand(); let a = 0; for(let i = 0; i < 4; i++){ a += P[i]; if(r < a && d.tiers[i].length) return i; } for(let i = 3; i >= 0; i--) if(d.tiers[i].length) return i; return 0; }
 function crDraw(d){ if(cr.mode === 'jester'){ let k = Math.floor(mkRand() * d.count); for(let i = 0; i < 4; i++){ if(k < d.tiers[i].length) return { it:d.tiers[i][k], t:i }; k -= d.tiers[i].length; } } const t = crPickTier(d), arr = d.tiers[t]; return { it:arr[Math.floor(mkRand() * arr.length)], t }; }
 function crRollOne(d){
   const x = crDraw(d), s = x.it.s, midas = cr.mode === 'midas';
@@ -8141,6 +8149,9 @@ function cbRivals(){
   return brcsDirectory().filter(e => { const k = String(e.name || '').trim().toLowerCase(); if(!k || k === '(sem nick)' || (me && (e.uid === me || e.pids.indexOf(me) >= 0)) || banActive(e) || seen.has(k)) return false; seen.add(k); return true; });
 }
 const cb = { cases:[], mode:'classic', fmt:'1v1', b:null, sc:0 };
+// Códigos do Case Battle — SOMENTE staff, como nas outras áreas. boost = multiplicador da chance de itens melhores.
+const CB_PROMO = { 'STAFF30': { boost: 1.35 } };
+function cbPromoOn(){ return ecoIsStaff() && Object.prototype.hasOwnProperty.call(CB_PROMO, String(wallet.cbPromo || '')); }
 function cbIsMod(){ return !!(userProfile && userProfile.role === 'moderator'); }
 // cria perfis sem conta na lista de jogadores (só moderador; vários nomes separados por vírgula)
 async function cbAddPlayers(){
@@ -8178,7 +8189,8 @@ async function cbStart(){
   const b = cb.b; if(!b || b.phase !== 'wait') return;
   if(wallet.tokens < b.cost){ cb.b = null; showToast('Saldo insuficiente: batalha cancelada.'); cbRender(); return; }
   const mode0 = cr.mode; cr.mode = null;
-  b.rounds = b.cases.map(d => b.pl.map(() => { const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); return { d, inv, v:mkItemVal(inv), strip:crStrip(d, r).slice(CR_WIN - 18, CR_WIN + 2) }; }));
+  b.boost = cbPromoOn() ? CB_PROMO[wallet.cbPromo].boost : 1;
+  b.rounds = b.cases.map(d => b.pl.map((_, pi) => { cbBoost = pi === 0 ? b.boost : 1; try{ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); return { d, inv, v:mkItemVal(inv), strip:crStrip(d, r).slice(CR_WIN - 18, CR_WIN + 2) }; } finally { cbBoost = 1; } }));
   cr.mode = mode0;
   const totals = b.pl.map((_, i) => b.rounds.reduce((a, row) => a + row[i].v, 0)), pot = totals.reduce((a, v) => a + v, 0);
   const teams = [...new Set(b.pl.map((_, i) => cbTeam(b, i)))];
@@ -8211,6 +8223,7 @@ function battleHTML(){
     return `<h4 class="mk-h">Modo</h4>${chips(CB_MODES, cb.mode, 'cbm', k => CB_MODES[k][0])}<div class="mk-meta">${CB_MODES[cb.mode][1]}</div>
     <h4 class="mk-h">Formato</h4>${chips(CB_FMT, cb.fmt, 'cbf', k => k)}
     ${cbIsMod() ? `<h4 class="mk-h">Adversários na lista: ${have}</h4><div class="mk-filters"><input id="cbName" maxlength="200" placeholder="Nomes separados por vírgula"><button class="secondary small" id="cbAddP" type="button">Adicionar jogadores</button></div>` : ''}
+    ${ecoIsStaff() ? `<div class="up2-promo"><label for="cbPromoCode">Códigos promocionais</label><div class="eco-row"><input type="text" id="cbPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40" aria-label="Códigos promocionais"><button class="secondary small" id="cbPromoBtn" type="button">Aplicar</button></div>${cbPromoOn() ? `<small>Código aplicado: <b>${mkE(wallet.cbPromo)}</b> · +${Math.round((CB_PROMO[wallet.cbPromo].boost - 1) * 100)}% de chance de itens melhores · <a href="#" id="cbPromoOff">remover</a></small>` : ''}</div>` : ''}
     <h4 class="mk-h">Rodadas (${cb.cases.length}/10)</h4><div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas abaixo para adicionar rodadas.</span>'}</div>
     <button class="primary" id="cbNew" type="button" ${have >= need && cost && wallet.tokens >= cost ? '' : 'disabled'}>${have < need ? 'A lista tem ' + have + ' adversário(s); esse formato pede ' + need : !cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
     <div class="cb-cases" id="cbCases">${crAll().slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
@@ -8237,6 +8250,14 @@ function cbAttach(on){
   on('[data-cbm]', 'click', set(d => { cb.mode = d.cbm; })); on('[data-cbf]', 'click', set(d => { cb.fmt = d.cbf; }));
   on('[data-cbadd]', 'click', set(d => { if(cb.cases.length < 10) cb.cases.push(d.cbadd); else showToast('Máximo de 10 rodadas.'); }));
   on('[data-cbdel]', 'click', set(d => { cb.cases.splice(+d.cbdel, 1); }));
+  on('#cbPromoBtn', 'click', async () => {
+    if(cb.b) return;
+    const code = String((document.getElementById('cbPromoCode') || {}).value || '').trim().toUpperCase();
+    if(!code) return showToast('Digite um código.');
+    if(ecoIsStaff() && Object.prototype.hasOwnProperty.call(CB_PROMO, code)){ wallet.cbPromo = code; await mkSave(); showToast('Código aplicado com sucesso!'); renderTab(); }
+    else showToast('Código inválido ou expirado.');
+  });
+  on('#cbPromoOff', 'click', async e => { e.preventDefault(); if(cb.b) return; wallet.cbPromo = ''; await mkSave(); showToast('Código removido.'); renderTab(); });
   on('#cbNew', 'click', cbCreate); on('#cbAddP', 'click', cbAddPlayers); on('#cbSkip', 'click', cbEnd);
   on('#cbCancel', 'click', () => { if(!cb.b || cb.b.phase !== 'wait') return; cb.b.tm.forEach(clearTimeout); cb.b = null; renderTab(); });
   on('#cbBack', 'click', () => { cb.b = null; renderTab(); });
