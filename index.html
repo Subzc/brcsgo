@@ -2124,7 +2124,33 @@ tr.is-challenger td.pos{color:var(--orange-2);font-weight:700}
 .cr-sp{transform-box:fill-box;transform-origin:center;animation:crTw 2.4s ease-in-out infinite}@keyframes crTw{50%{opacity:.15;transform:scale(.45)}}
 .cr-tag{position:absolute;top:9px;left:9px;z-index:2;padding:3px 8px;border-radius:4px;background:linear-gradient(135deg,var(--c2),var(--c1));color:#000;font:700 10px 'Rajdhani',sans-serif;letter-spacing:.14em;box-shadow:0 2px 10px rgba(0,0,0,.5)}
 .mk-sub{flex-wrap:wrap}
-.gm-box{display:grid;gap:14px;max-width:780px;margin:0 auto}
+.gm-box{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;max-width:780px;margin:0 auto}
+.ct-paper{display:grid;gap:10px;padding:16px;border-radius:16px;border:1.5px solid #ffd86b;background:radial-gradient(ellipse at top,rgba(255,216,107,.14),transparent 70%),var(--panel)}
+.ct-slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ct-slot{height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:10px;border:1.5px dashed var(--line-strong);background:none;color:var(--muted);font-size:11px;padding:2px;min-width:0}
+.ct-slot.full{border:1.5px solid var(--rc);color:inherit;cursor:pointer;animation:ctIn .3s}.ct-slot img{width:100%;height:48px;object-fit:contain}
+.ct-bar{height:6px;border-radius:9px;background:var(--line-strong);overflow:hidden}.ct-bar i{display:block;height:100%;background:#ffd86b;transition:width .3s}
+.ct-info,.ct-btns{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:13px}
+.ct-forge{position:relative;height:340px;text-align:center;overflow:hidden}.ct-forge>b{font:700 22px 'Rajdhani',sans-serif}
+.ct-melt span{position:absolute;left:50%;top:55%;width:80px;margin:-30px 0 0 -40px;animation:ctSuck 2.4s ease-in forwards;animation-delay:calc(var(--i)*40ms)}.ct-melt img{width:100%;filter:drop-shadow(0 0 8px var(--rc))}
+.ct-core{position:absolute;left:50%;top:55%;width:90px;height:90px;margin:-45px;border-radius:50%;background:radial-gradient(#fff,#ffd86b 35%,transparent 70%);animation:ctCore 2.6s ease-in forwards}
+.ct-res{display:grid;justify-items:center;gap:6px;padding:14px;border-radius:16px;border:1.5px solid var(--rc);animation:ctIn .5s}.ct-res>b{font:700 34px 'Rajdhani',sans-serif}.ct-res.w>b{color:#7CFF9B}.ct-res.l>b{color:#ff6b78}.ct-res .mk-item{max-width:240px}
+@keyframes ctIn{from{transform:scale(.6);opacity:0}}
+@keyframes ctSuck{from{transform:rotate(calc(var(--i)*36deg)) translateX(150px) rotate(calc(var(--i)*-36deg))}to{transform:rotate(calc(var(--i)*36deg + 540deg)) translateX(0) scale(.1);opacity:0}}
+@keyframes ctCore{from{transform:scale(.2)}85%{transform:scale(1.3)}to{transform:scale(3);opacity:0}}
+.cb-picked{display:flex;flex-wrap:wrap;gap:6px;min-height:62px;align-items:center}.cb-picked button{width:66px;padding:0;background:none;border:1px solid var(--line-strong);border-radius:8px;cursor:pointer}.cb-picked svg,.cb-cases svg{width:100%;height:auto}
+.cb-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:420px;overflow:auto}
+.cb-cases button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px;border-radius:10px;border:1px solid var(--line-strong);background:var(--panel);color:inherit;font-size:11px;cursor:pointer}
+.cb-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}.cb-head b{font:700 22px 'Rajdhani',sans-serif}
+.cb-arena{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.cb-col{--tc:#38bdf8;min-width:0;min-height:240px;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:12px;border-top:3px solid var(--tc);background:var(--panel)}
+.cb-col.t1{--tc:#ff4d5e}.cb-col.t2{--tc:#22c55e}.cb-col.t3{--tc:#c084fc}.cb-col.win{box-shadow:0 0 0 2px #ffd86b,0 0 22px rgba(255,216,107,.45)}
+.cb-col header{display:flex;flex-direction:column;align-items:center}.cb-col em{font-size:10px;font-style:normal;color:var(--tc)}
+.cb-col.wait{align-items:center;justify-content:center;font-size:12px;text-align:center;color:var(--muted)}
+.cb-spin{width:34px;height:34px;border-radius:50%;border:3px solid var(--line-strong);border-top-color:var(--tc);animation:cbSp .8s linear infinite}@keyframes cbSp{to{transform:rotate(360deg)}}
+.cb-ready{margin:auto;color:#7CFF9B}
+.cb-reel{height:120px;overflow:hidden;border-block:2px solid #ffd86b}.cb-reel .cr-sc{height:120px;width:100%;min-width:0;margin:0;box-sizing:border-box;overflow:hidden}.cb-reel img{max-width:100%;height:64px;object-fit:contain}
+.cb-drops{display:grid;gap:6px}.cb-drops span{display:flex;flex-direction:column;align-items:center;text-align:center;border-bottom:2px solid var(--rc);padding:4px;font-size:11px;min-width:0;overflow-wrap:anywhere}.cb-drops img{width:100%;max-width:90px;height:46px;object-fit:contain}
 .gm-bet{display:grid;gap:8px}.gm-bet label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.gm-bet input{max-width:200px}
 .gm-coin{width:150px;height:150px;border-radius:50%;margin:8px auto;display:grid;place-items:center;font:700 22px 'Rajdhani',sans-serif;letter-spacing:.1em;background:radial-gradient(circle at 35% 30%,#fff3b0,#e4ae39 45%,#7a5210);color:#2a1a02;box-shadow:0 0 40px rgba(228,174,57,.35),inset 0 0 0 6px rgba(0,0,0,.18)}
 .gm-coin.fl{animation:gmFlip 1.3s ease-in-out}@keyframes gmFlip{to{transform:rotateY(1800deg)}}
@@ -8006,10 +8032,10 @@ CR_DEFS.push(
 })();
 
 // ---- modos de jogo ----
-const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer'],['contrato','Contratos'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
+const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
 const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
 const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k); };
-function gmRoute(){ const t = mk.tab; return t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
+function gmRoute(){ const t = mk.tab; return t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ battle:battleHTML, contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
 function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (R$) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
 function gmBetVal(){ const el = document.getElementById('gmBet'), v = Math.floor(+(el ? el.value : gm.bet)); gm.bet = v >= 1 ? v : 1; return gm.bet; }
 function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Saldo insuficiente.'); return false; }
@@ -8067,12 +8093,20 @@ async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) re
 
 // Contratos (trade-up): 3 a 10 skins viram 1 skin (0,2x a 1,6x do valor). Jackpot: 0,025% Blue Gem TOP · 0,05% ultra raros (escala com nº de skins e valor até 1000 T)
 function gmJpK(n, sv){ return Math.min(1, n / 10) * Math.min(1, sv / 1000); }
-function contratoHTML(){ const c = gm.ct, inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(sel.length, sv);
-  return `<div class="mk-meta">Escolha de 3 a 10 skins. Elas somem e você recebe 1 skin sorteada de ~0,2x a ~1,6x do valor total. Jackpot raríssimo: <b>0,025%</b> de Blue Gem TOP (AK-47 Case Hardened #661, ~1 milhão de T) e <b>0,05%</b> de skin ultra rara (Gungnir, Dragon Lore, Medusa, Howl…). A chance cheia vale para 10 skins somando 1000 T ou mais; abaixo disso ela diminui.</div>
-  <div class="up-tools"><button class="secondary small" id="ctClr" type="button">Limpar</button><span class="mk-meta">${sel.length}/10 · ${mkFmt(sv)} · jackpot: ${(0.025 * k).toFixed(4)}% Blue Gem · ${(0.05 * k).toFixed(4)}% ultra raro</span><button class="primary small" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div>
-  ${c.res ? `<div class="up-resbox"><b class="win">${c.res.jp ? '💎 JACKPOT! ' : ''}Contrato fechado! ${mkFmt(c.res.sv)} → ${mkFmt(mkItemVal(c.res.it))}</b><div class="up-got">${mkItemCard(c.res.it, '', '')}</div></div>` : ''}
+function contratoHTML(){
+  const c = gm.ct;
+  if(c.busy) return `<div class="ct-forge"><b>Forjando seu contrato…</b><div class="ct-melt">${c.busy.used.map((x, i) => `<span style="--i:${i};--rc:${mkE(x.col)}">${mkImgTag(x.img, x.n, x.cat, x.col)}</span>`).join('')}</div><div class="ct-core"></div></div>`;
+  const inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(sel.length, sv);
+  const slots = [...Array(10).keys()].map(n => { const x = sel[n]; return x ? `<button type="button" class="ct-slot full" data-ctitem="${mkE(x.u)}" style="--rc:${mkE(x.col)}" title="Remover ${mkE(x.n)}">${mkImgTag(x.img, x.n, x.cat, x.col)}<small>${mkFmt(mkItemVal(x))}</small></button>` : `<span class="ct-slot">${n < 3 ? 'obrigatória' : '+'}</span>`; }).join('');
+  const mult = c.res ? mkItemVal(c.res.it) / c.res.sv : 0;
+  return `${c.res ? `<div class="ct-res ${mult >= 1 ? 'w' : 'l'}" style="--rc:${mkE(c.res.it.col)}"><b>${c.res.jp ? '💎 Jackpot! ' : ''}x${mult.toFixed(2)}</b><span>${mkFmt(c.res.sv)} viraram ${mkFmt(mkItemVal(c.res.it))}</span>${mkItemCard(c.res.it, '', '')}</div>` : ''}
+  <div class="ct-paper"><div class="ct-slots">${slots}</div>
+    <div class="ct-bar"><i style="width:${sel.length * 10}%"></i></div>
+    <div class="ct-info"><span>${sel.length}/10 skins</span><span>Entrada <b>${mkFmt(sv)}</b></span><span>Retorno comum <b>${mkFmt(Math.round(sv * .2))} a ${mkFmt(Math.round(sv * 1.6))}</b></span></div>
+    <div class="ct-info"><span>Blue Gem TOP ${(0.025 * k).toFixed(4)}%</span><span>Ultra rara ${(0.05 * k).toFixed(4)}%</span></div>
+    <div class="ct-btns"><button class="secondary small" id="ctAuto" type="button">Preencher com as mais baratas</button><button class="secondary small" id="ctClr" type="button">Limpar</button><button class="primary" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div></div>
   <div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-ctitem="${mkE(i.u)}"`, c.sel.indexOf(i.u) >= 0 ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div>`; }
-async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.sel.indexOf(i.u) >= 0); if(items.length < 3 || items.length > 10) return;
+async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.sel.indexOf(i.u) >= 0); if(c.busy || items.length < 3 || items.length > 10) return;
   const sv = items.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(items.length, sv), jr = mkRand(); let best = null, jp = false;
   if(jr < 0.00025 * k){ best = skinDB.find(x => x.sp && x.sp.tag === 'Blue Gem TOP ' + (mkRand() < .7 ? 1 : 2)); }
   else if(jr < 0.00075 * k){ const el = skinDB.filter(x => x.elite && !x.sp && !x.svEv); if(el.length) best = el[Math.floor(mkRand() * el.length)]; }
@@ -8081,7 +8115,9 @@ async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.s
     for(let n = 0; n < 500; n++){ const x = pool[Math.floor(mkRand() * pool.length)], d = Math.abs(mkTargetVal(x, mkBestWear(x)) - goal); if(d < bd){ bd = d; best = x; } } }
   const wb = MK_WEARS[mkBestWear(best)], lo = Math.max(best.min, wb[1]), hi = Math.min(best.max, wb[2]), f = hi >= lo ? lo + (hi - lo) * mkRand() : best.min;
   const it = mkNewItem(best, f, best.sp ? best.sp.seed : 1 + Math.floor(mkRand() * 1000), false);
-  wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); await mkSave(); gm.ct = { sel:[], res:{ it, sv, jp } }; gmSfx('upWin'); renderTab(); }
+  wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
+  try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
+  setTimeout(() => { gm.ct = { sel:[], res:{ it, sv, jp } }; cbTopbar(); gmSfx(mkItemVal(it) >= sv ? 'upWin' : 'upLose'); if(activeTab === 'mercado' && mk.tab === 'contrato') renderTab(); }, 2600); }
 function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   on('[data-gmb]', 'click', e => { const k = e.currentTarget.dataset.gmb; let v = gmBetVal(); v = k === 'half' ? Math.max(1, Math.floor(v / 2)) : k === 'dbl' ? v * 2 : k === 'max' ? Math.max(1, Math.floor(wallet.tokens)) : +k; gm.bet = v; const el = document.getElementById('gmBet'); if(el) el.value = v; });
   on('#gmBet', 'input', () => gmBetVal());
@@ -8089,8 +8125,100 @@ function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   on('#gmCrashGo', 'click', gmCrashGo); on('#gmCashout', 'click', () => gmCrashEnd(true));
   on('[data-gmc]', 'click', e => { gm.color = e.currentTarget.dataset.gmc; R(); }); on('#gmRouGo', 'click', gmRou);
   on('[data-gmm]', 'click', e => { gm.mc = +e.currentTarget.dataset.gmm; R(); }); on('#gmMnGo', 'click', gmMnGo); on('[data-mn]', 'click', e => gmMnPick(+e.currentTarget.dataset.mn)); on('#gmMnCash', 'click', gmMnCash);
-  on('[data-ctitem]', 'click', e => { const u = e.currentTarget.dataset.ctitem, s = gm.ct.sel, i = s.indexOf(u); if(i >= 0) s.splice(i, 1); else if(s.length < 10) s.push(u); gm.ct.res = null; renderTab(); });
-  on('#ctClr', 'click', () => { gm.ct.sel = []; renderTab(); }); on('#ctGo', 'click', gmContract); }
+  on('[data-ctitem]', 'click', e => { if(gm.ct.busy) return; const u = e.currentTarget.dataset.ctitem, s = gm.ct.sel, i = s.indexOf(u); if(i >= 0) s.splice(i, 1); else if(s.length < 10) s.push(u); gm.ct.res = null; renderTab(); });
+  on('#ctClr', 'click', () => { if(gm.ct.busy) return; gm.ct.res = null; gm.ct.sel = []; renderTab(); }); on('#ctGo', 'click', gmContract);
+  on('#ctAuto', 'click', () => { if(gm.ct.busy) return; gm.ct = { sel:wallet.inv.slice().sort((a, b) => mkItemVal(a) - mkItemVal(b)).slice(0, 10).map(i => i.u), res:null }; renderTab(); });
+  cbAttach(on); }
+
+// ====================================================================
+//  CASE BATTLE contra bots (os bots entram sozinhos entre 1 e 10 s cada)
+// ====================================================================
+const CB_MODES = { classic:['Clássico','Maior total leva tudo'], crazy:['Crazy','Menor total leva tudo'], terminal:['Terminal','Só a última caixa decide'], jackpot:['Jackpot','Roleta: quanto mais você tirar, maior a chance'], shared:['Dividido','O total é repartido igualmente'] };
+const CB_FMT = { '1v1':2, '1v1v1':3, '1v1v1v1':4, '2v2':4 };
+const CB_BOTS = ['Faísca','Corvo','Mandacaru','Pixel','Trovão','Sagui','Neblina','Cobalto','Tucano','Vórtex','Paçoca','Lince'];
+const cb = { cases:[], mode:'classic', fmt:'1v1', b:null, sc:0 };
+function cbTopbar(){ if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }
+function cbRender(){ if(activeTab === 'mercado' && mk.tab === 'battle') renderTab(); }
+function cbCost(){ return cb.cases.reduce((a, id) => a + crGet(id).price, 0); }
+function cbTeam(b, i){ return b.fmt === '2v2' ? Math.floor(i / 2) : i; }
+function cbCreate(){
+  if(cb.b || !cb.cases.length || !gmCan(cbCost())) return;
+  const names = CB_BOTS.slice().sort(() => mkRand() - .5);
+  const b = cb.b = { phase:'wait', mode:cb.mode, fmt:cb.fmt, cases:cb.cases.map(crGet), cost:cbCost(), pl:Array.from({ length:CB_FMT[cb.fmt] }, (_, i) => i ? null : { n:'Você' }), r:0, tm:[] };
+  let at = 0;
+  for(let i = 1; i < b.pl.length; i++){
+    at += 1000 + mkRand() * 9000;
+    b.tm.push(setTimeout(() => { b.pl[i] = { n:names[i], bot:true }; gmSfx('confirm'); cbRender(); if(b.pl.every(Boolean)) b.tm.push(setTimeout(cbStart, 900)); }, at));
+  }
+  renderTab();
+}
+// sorteia e paga tudo no início; a animação só revela
+async function cbStart(){
+  const b = cb.b; if(!b || b.phase !== 'wait') return;
+  if(wallet.tokens < b.cost){ cb.b = null; showToast('Saldo insuficiente: batalha cancelada.'); cbRender(); return; }
+  const mode0 = cr.mode; cr.mode = null;
+  b.rounds = b.cases.map(d => b.pl.map(() => { const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); return { d, inv, v:mkItemVal(inv), strip:crStrip(d, r).slice(CR_WIN - 18, CR_WIN + 2) }; }));
+  cr.mode = mode0;
+  const totals = b.pl.map((_, i) => b.rounds.reduce((a, row) => a + row[i].v, 0)), pot = totals.reduce((a, v) => a + v, 0);
+  const teams = [...new Set(b.pl.map((_, i) => cbTeam(b, i)))];
+  const score = t => (b.mode === 'terminal' ? b.rounds[b.rounds.length - 1].map(x => x.v) : totals).reduce((a, v, i) => cbTeam(b, i) === t ? a + v : a, 0);
+  let win = null;
+  if(b.mode === 'jackpot'){ let x = mkRand() * pot; win = teams.find(t => (x -= score(t)) < 0); if(win == null) win = teams[teams.length - 1]; }
+  else if(b.mode !== 'shared'){ const sc = teams.map(score), best = b.mode === 'crazy' ? Math.min(...sc) : Math.max(...sc), tied = teams.filter((t, i) => sc[i] === best); win = tied[Math.floor(mkRand() * tied.length)]; }
+  let cash = 0, items = [];
+  if(b.mode === 'shared') cash = gmR2(pot / b.pl.length);
+  else if(win === 0){ if(b.fmt === '2v2') cash = gmR2(pot / 2); else items = b.rounds.flat().map(x => x.inv); }
+  Object.assign(b, { phase:'run', pot, win, cash, items, chance:b.mode === 'jackpot' ? score(0) / pot : null });
+  wallet.tokens = gmR2(wallet.tokens - b.cost + cash); wallet.inv.push(...items);
+  try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
+  cbRound();
+}
+function cbRound(){
+  const b = cb.b; cbRender();
+  document.querySelectorAll('.cb-reel>div').forEach(el => { void el.offsetWidth; el.style.transition = 'transform 2.4s cubic-bezier(.1,.7,.1,1)'; el.style.transform = 'translateY(-' + (18 * 120) + 'px)'; });
+  gmSfx('upTick');
+  b.tm.push(setTimeout(() => { b.r++; if(b.r >= b.rounds.length) cbEnd(); else cbRound(); }, 3100));
+}
+function cbEnd(){
+  const b = cb.b; if(!b || b.phase !== 'run') return;
+  b.tm.forEach(clearTimeout); b.phase = 'end'; b.r = b.rounds.length; cbTopbar(); gmSfx(b.cash + b.items.length > 0 ? 'upWin' : 'upLose'); cbRender();
+}
+function battleHTML(){
+  const b = cb.b;
+  if(!b){
+    const cost = cbCost(), chips = (obj, cur, key, label) => `<div class="mk-chips">${Object.keys(obj).map(k => `<button type="button" data-${key}="${k}" class="${cur === k ? 'on' : ''}">${label(k)}</button>`).join('')}</div>`;
+    return `<h4 class="mk-h">Modo</h4>${chips(CB_MODES, cb.mode, 'cbm', k => CB_MODES[k][0])}<div class="mk-meta">${CB_MODES[cb.mode][1]}</div>
+    <h4 class="mk-h">Formato</h4>${chips(CB_FMT, cb.fmt, 'cbf', k => k)}
+    <h4 class="mk-h">Rodadas (${cb.cases.length}/10)</h4><div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas abaixo para adicionar rodadas.</span>'}</div>
+    <button class="primary" id="cbNew" type="button" ${cost && wallet.tokens >= cost ? '' : 'disabled'}>${!cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
+    <div class="cb-cases" id="cbCases">${crAll().slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
+  }
+  const done = b.phase === 'end', shown = b.rounds ? b.rounds.slice(0, b.r) : [], rn = Math.min(b.r + 1, b.cases.length);
+  const won = i => done && (b.mode === 'shared' || cbTeam(b, i) === b.win);
+  const cols = b.pl.map((p, i) => {
+    const cls = `cb-col t${cbTeam(b, i)}${won(i) ? ' win' : ''}`;
+    if(!p) return `<div class="${cls} wait"><div class="cb-spin"></div><span>Procurando jogador…</span></div>`;
+    const cur = b.phase === 'run' ? b.rounds[b.r][i] : null;
+    return `<div class="${cls}"><header><b>${p.n}</b>${p.bot ? '<em>BOT</em>' : ''}<strong>${mkFmt(shown.reduce((a, row) => a + row[i].v, 0))}</strong></header>
+      ${cur ? `<div class="cb-reel"><div>${cur.strip.map(x => crSc(cur.d, x)).join('')}</div></div>` : b.phase === 'wait' ? '<div class="cb-ready">Pronto</div>' : ''}
+      <div class="cb-drops">${shown.map(row => `<span style="--rc:${mkE(row[i].inv.col)}">${mkImgTag(row[i].inv.img, row[i].inv.n, row[i].inv.cat, row[i].inv.col)}<small>${mkE(row[i].inv.n)}</small><b>${mkFmt(row[i].v)}</b></span>`).reverse().join('')}</div></div>`;
+  }).join('');
+  const got = done ? b.cash + b.items.reduce((a, x) => a + mkItemVal(x), 0) : 0;
+  return `<div class="cb-head"><b>${CB_MODES[b.mode][0]} ${b.fmt}</b><span>${b.phase === 'wait' ? 'Aguardando jogadores' : done ? 'Batalha encerrada' : 'Rodada ' + rn + ' de ' + b.cases.length + ' · ' + mkE(b.cases[rn - 1].n)}</span></div>
+  ${done ? `<div class="gm-res ${got > 0 ? 'w' : 'l'}">${b.mode === 'shared' ? 'Total dividido' : got > 0 ? 'Vitória!' : 'Derrota'} · você recebeu ${mkFmt(got)} (entrada ${mkFmt(b.cost)})${b.chance != null ? ' · sua chance era ' + (b.chance * 100).toFixed(1) + '%' : ''}${b.items.length ? ' · skins no inventário' : got > 0 ? ' · pago em saldo' : ''}</div>` : ''}
+  <div class="cb-arena" style="--n:${b.pl.length}">${cols}</div>
+  ${b.phase === 'wait' ? '<button class="secondary" id="cbCancel" type="button">Cancelar (nada é cobrado)</button>' : done ? '<button class="primary" id="cbBack" type="button">Nova batalha</button>' : '<button class="secondary" id="cbSkip" type="button">Pular animação</button>'}`;
+}
+function cbAttach(on){
+  const list = document.getElementById('cbCases'); if(list){ list.scrollTop = cb.sc; list.addEventListener('scroll', () => { cb.sc = list.scrollTop; }); }
+  const set = fn => e => { if(cb.b) return; fn(e.currentTarget.dataset); renderTab(); };
+  on('[data-cbm]', 'click', set(d => { cb.mode = d.cbm; })); on('[data-cbf]', 'click', set(d => { cb.fmt = d.cbf; }));
+  on('[data-cbadd]', 'click', set(d => { if(cb.cases.length < 10) cb.cases.push(d.cbadd); else showToast('Máximo de 10 rodadas.'); }));
+  on('[data-cbdel]', 'click', set(d => { cb.cases.splice(+d.cbdel, 1); }));
+  on('#cbNew', 'click', cbCreate); on('#cbSkip', 'click', cbEnd);
+  on('#cbCancel', 'click', () => { if(!cb.b || cb.b.phase !== 'wait') return; cb.b.tm.forEach(clearTimeout); cb.b = null; renderTab(); });
+  on('#cbBack', 'click', () => { cb.b = null; renderTab(); });
+}
 
 async function init(){
   if(!db){
