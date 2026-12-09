@@ -3480,6 +3480,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}Matchmaking</button>
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
+      <button class="tab-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}Níveis</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
       <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
@@ -3547,6 +3548,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}<span>Jogar</span></button>
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
+      <button class="dock-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}<span>Níveis</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
       <button class="dock-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}<span>Economia</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
@@ -6667,7 +6669,7 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,200) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,200) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {}, lv:(w.lv && typeof w.lv === 'object' && !Array.isArray(w.lv)) ? w.lv : null } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
   mkWalletUid = authUser ? authUser.uid : null;
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
@@ -7003,6 +7005,7 @@ function mkOpenSkin(id){
   m.querySelectorAll('[data-buy]').forEach(b => b.addEventListener('click', async () => {
     const l = ls[+b.dataset.buy];
     if(wallet.tokens < l.price){ showToast('Saldo insuficiente: faltam ' + mkFmt(l.price - wallet.tokens) + '.'); return; }
+    lvGain('market', l.price);
     wallet.tokens = Math.round((wallet.tokens - l.price)*100)/100;
     wallet.inv.push(mkNewItem(s, l.f, l.sd, l.st));
     await mkSave(); showToast(s.name + ' foi para o seu Inventário!'); close(); renderTab();
@@ -7036,6 +7039,7 @@ async function mkUpgrade(){
     const it = mkNewItem(t.s, f, sd, false); wallet.inv.push(it); won.push(it);
   });
   wallet.lossStreak = win ? 0 : (wallet.lossStreak || 0) + 1;
+  lvGain('upgrade', u.sv);
   wallet.hist = [{ win, sv:u.sv, tv:u.tv, ch:u.chance, n:u.tgs.length, t:Date.now() }].concat(wallet.hist || []).slice(0, 20);
   await mkSave();
   const ptr = document.getElementById('upPtr'), btn = document.getElementById('upGo'); if(btn){ btn.disabled = true; btn.textContent = 'Girando…'; }
@@ -7159,7 +7163,7 @@ function attachEconomiaEvents(){
       if(!ok) return showToast('Pagamento não confirmado.');
     }
     wallet.tokens = Math.round((wallet.tokens + q) * 100) / 100;
-    ecoLog('deposito', q, ECO_METHODS[ecoMethod].name); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
+    ecoLog('deposito', q, ECO_METHODS[ecoMethod].name); lvDeposit(q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
   });
   const wd = $('ecoWdBtn');
   if(wd) wd.addEventListener('click', async () => {
@@ -7794,6 +7798,7 @@ async function crOpen(){
   const rs = [];
   for(let i = 0; i < q; i++){ const r = crRoll(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st); rs.push({ d, it:r.it, t:r.t, inv, alt:r.alt }); wallet.inv.push(inv); }
   wallet.tokens = Math.round((wallet.tokens - tot) * 100) / 100;
+  lvGain('crate', tot);
   const best = rs.reduce((a, b) => mkItemVal(b.inv) > mkItemVal(a.inv) ? b : a);
   cr.res = null; cr.fx = null; cr.fxs = null; cr.strips = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
   if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
@@ -8086,7 +8091,7 @@ function coinHTML(){ const c = gm.coin, r = c.res;
   <button class="primary" id="gmCoinGo" type="button" ${c.spin ? 'disabled' : ''}>Girar moeda · paga 2x</button>${r && !c.spin ? `<div class="gm-res ${r.win ? 'w' : 'l'}">${r.win ? '+' + mkFmt(r.b) : '-' + mkFmt(r.b)}</div>` : ''}`; }
 async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVal(); if(!gmCan(b)) return;
   const win = mkRand() < 0.485, o = win ? c.side : (c.side === 'h' ? 't' : 'h');
-  wallet.tokens = gmR2(wallet.tokens - b + (win ? b * 2 : 0)); c.spin = true; c.res = { o, win, b }; await mkSave(); renderTab();
+  lvGain('coin', b); wallet.tokens = gmR2(wallet.tokens - b + (win ? b * 2 : 0)); c.spin = true; c.res = { o, win, b }; await mkSave(); renderTab();
   setTimeout(() => { c.spin = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 1300); }
 
 // Crash: o multiplicador sobe; retire antes de explodir
@@ -8094,7 +8099,7 @@ function crashHTML(){ const s = gm.cs, live = s && s.on;
   return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? '💥 Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b)) : 'Aposte e retire antes que exploda'}</small></div>
   ${live ? '<button class="primary" id="gmCashout" type="button">Retirar agora</button>' : '<button class="primary" id="gmCrashGo" type="button">Apostar</button>'}`; }
 async function gmCrashGo(){ if(gm.cs && gm.cs.on) return; const b = gmBetVal(); if(!gmCan(b)) return;
-  wallet.tokens = gmR2(wallet.tokens - b); await mkSave();
+  lvGain('crash', b); wallet.tokens = gmR2(wallet.tokens - b); await mkSave();
   const s = gm.cs = { on:true, b, m:1, at:Math.min(200, Math.max(1, Math.floor(97 / (1 - mkRand())) / 100)), t0:Date.now(), bust:false, win:0 }; renderTab();
   s.iv = setInterval(() => { const el = document.getElementById('gmCm'); s.m = Math.exp(0.12 * (Date.now() - s.t0) / 1000);
     if(s.m >= s.at){ s.m = s.at; gmCrashEnd(false); return; } if(!el){ gmCrashEnd(true); return; } el.textContent = s.m.toFixed(2) + 'x'; }, 50); }
@@ -8110,7 +8115,7 @@ function roletaHTML(){ const s = gm.ro, anim = s && s.anim, cell = n => `<i clas
   <button class="primary" id="gmRouGo" type="button" ${anim ? 'disabled' : ''}>Girar roleta</button>${s && !anim ? `<div class="gm-res ${s.win ? 'w' : 'l'}">Caiu ${s.n} · ${s.win ? '+' + mkFmt(s.pay - s.b) : '-' + mkFmt(s.b)}</div>` : ''}`; }
 async function gmRou(){ const s0 = gm.ro; if(s0 && s0.anim) return; const b = gmBetVal(); if(!gmCan(b)) return;
   const n = Math.floor(mkRand() * 15), col = GM_RC(n), win = col === gm.color, pay = win ? b * (col === 'g' ? 14 : 2) : 0;
-  wallet.tokens = gmR2(wallet.tokens - b + pay); await mkSave();
+  lvGain('roulette', b); wallet.tokens = gmR2(wallet.tokens - b + pay); await mkSave();
   gm.ro = { anim:true, n, win, b, pay, cells:Array.from({ length:50 }, (_, i) => i === 38 ? n : Math.floor(mkRand() * 15)) }; renderTab();
   const tr = document.getElementById('gmRt'); if(tr){ const half = tr.parentNode.clientWidth / 2; void tr.offsetWidth; tr.style.transition = 'transform 4.5s cubic-bezier(.12,.7,.1,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + (-(38 * 64 + 32 - half)) + 'px)'; })); }
   setTimeout(() => { gm.ro.anim = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 4900); }
@@ -8123,7 +8128,7 @@ function minesHTML(){ const s = gm.mn, live = s && s.on, k = s ? s.open.length :
   ${live ? `<div class="mk-meta" style="text-align:center">${k} 💎 · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)}</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
 async function gmMnGo(){ if(gm.mn && gm.mn.on) return; const b = gmBetVal(); if(!gmCan(b)) return; const m = gm.mc || 3, idx = [...Array(25).keys()];
   for(let i = 24; i > 0; i--){ const j = Math.floor(mkRand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-  wallet.tokens = gmR2(wallet.tokens - b); await mkSave(); gm.mn = { on:true, b, m, mines:idx.slice(0, m), open:[], msg:'', won:false }; renderTab(); }
+  lvGain('mines', b); wallet.tokens = gmR2(wallet.tokens - b); await mkSave(); gm.mn = { on:true, b, m, mines:idx.slice(0, m), open:[], msg:'', won:false }; renderTab(); }
 function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) return;
   if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b); gmSfx('upLose'); renderTab(); return; }
   s.open.push(i); if(s.open.length >= 25 - s.m){ gmMnCash(); return; } gmSfx('confirm'); renderTab(); }
@@ -8154,7 +8159,7 @@ async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.s
     for(let n = 0; n < 500; n++){ const x = pool[Math.floor(mkRand() * pool.length)], d = Math.abs(mkTargetVal(x, mkBestWear(x)) - goal); if(d < bd){ bd = d; best = x; } } }
   const wb = MK_WEARS[mkBestWear(best)], lo = Math.max(best.min, wb[1]), hi = Math.min(best.max, wb[2]), f = hi >= lo ? lo + (hi - lo) * mkRand() : best.min;
   const it = mkNewItem(best, f, best.sp ? best.sp.seed : 1 + Math.floor(mkRand() * 1000), false);
-  wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
+  lvGain('contract', sv); wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
   try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
   setTimeout(() => { gm.ct = { sel:[], res:{ it, sv, jp } }; cbTopbar(); gmSfx(mkItemVal(it) >= sv ? 'upWin' : 'upLose'); if(activeTab === 'mercado' && mk.tab === 'contrato') renderTab(); }, 2600); }
 function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
@@ -8233,7 +8238,7 @@ async function cbStart(){
   if(b.mode === 'shared') cash = gmR2(pot / b.pl.length);
   else if(win === 0){ if(b.fmt === '2v2') cash = gmR2(pot / 2); else items = b.rounds.flat().map(x => x.inv); }
   Object.assign(b, { phase:'run', pot, win, cash, items, chance:b.mode === 'jackpot' ? score(0) / pot : null });
-  wallet.tokens = gmR2(wallet.tokens - b.cost + cash); wallet.inv.push(...items);
+  lvGain('battle', b.cost); wallet.tokens = gmR2(wallet.tokens - b.cost + cash); wallet.inv.push(...items);
   try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
   cbRound();
 }
@@ -8257,7 +8262,7 @@ function battleHTML(){
     ${ecoIsStaff() ? `<div class="up2-promo"><label for="cbPromoCode">Códigos promocionais</label><div class="eco-row"><input type="text" id="cbPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40" aria-label="Códigos promocionais"><button class="secondary small" id="cbPromoBtn" type="button">Aplicar</button></div>${cbPromoOn() ? `<small>Código aplicado: <b>${mkE(wallet.cbPromo)}</b> · +${Math.round((CB_PROMO[wallet.cbPromo].boost - 1) * 100)}% de chance de itens melhores · <a href="#" id="cbPromoOff">remover</a></small>` : ''}</div>` : ''}
     <h4 class="mk-h">Rodadas (${cb.cases.length}/10)</h4><div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas abaixo para adicionar rodadas.</span>'}</div>
     <button class="primary" id="cbNew" type="button" ${have >= need && cost && wallet.tokens >= cost ? '' : 'disabled'}>${have < need ? 'A lista tem ' + have + ' adversário(s); esse formato pede ' + need : !cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
-    <div class="cb-cases" id="cbCases">${crAll().slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
+    <div class="cb-cases" id="cbCases">${crAll().filter(d => d.kind !== 'brp').slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
   }
   const done = b.phase === 'end', shown = b.rounds ? b.rounds.slice(0, b.r) : [], rn = Math.min(b.r + 1, b.cases.length);
   const won = i => done && (b.mode === 'shared' || cbTeam(b, i) === b.win);
@@ -10298,7 +10303,7 @@ async function pfEnsure(uid){
 }
 function pfSelfInner(){
   var uid = authUser.uid, p = PF.cache[uid] || { avatar: '', bio: '' }, bn = PF.bn[uid] || '';
-  var o = { name: (userProfile && userProfile.playerName) || 'Jogador', avatar: p.avatar, banner: bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
+  var o = { uid: uid, name: (userProfile && userProfile.playerName) || 'Jogador', avatar: p.avatar, banner: bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
   return '<div class="pf-card"><button class="secondary small pf-top" type="button" data-pf-edit>✏️ Editar perfil</button>' + pfHeadHTML(o) +
     '<div class="pf-body">' + (p.bio ? '<p class="pf-bio">' + escapeUntrustedText(p.bio) + '</p>' : '') + '</div></div>';
 }
@@ -10402,7 +10407,7 @@ async function pfOpen(uid){
   document.body.appendChild(m);
   m.addEventListener('click', function(e){ if(e.target === m) pfClose(); });
   try{
-    var r = await Promise.all([pfLoad(uid), pfLoadBn(uid), pfBadges(uid)]), p = r[0];
+    var r = await Promise.all([pfLoad(uid), pfLoadBn(uid), pfBadges(uid), (typeof lvPubLoad === 'function' ? lvPubLoad(uid) : null)]), p = r[0];
     var pid = players.some(function(x){ return x && x.id === uid; }) ? uid : (ent.pids[0] || null), stats = '', tierTxt = '';
     if(pid){
       var pl = players.find(function(x){ return x.id === pid; }), s = computeModeStats(pid, 'competitivo');
@@ -10410,7 +10415,7 @@ async function pfOpen(uid){
       else { var tr = playerTier(pl, s, 'competitivo'); tierTxt = tr.challenger ? 'Challenger' + (tr.top ? ' · TOP ' + tr.top : '') : (tr.name || ''); }
       stats = '<div class="pf-st"><div><b>' + escapeUntrustedText(tierTxt || '—') + '</b><span>Nível</span></div><div><b>' + s.total + '</b><span>Partidas</span></div><div><b>' + s.wins + '</b><span>Vitórias</span></div><div><b>' + s.kd.toFixed(2) + '</b><span>K/D</span></div></div>';
     }
-    var html = pfHeadHTML({ name: ent.name, avatar: p.avatar, banner: r[1], staff: ent.role === 'moderator', badges: r[2] }) +
+    var html = pfHeadHTML({ uid: uid, name: ent.name, avatar: p.avatar, banner: r[1], staff: ent.role === 'moderator', badges: r[2] }) +
       '<div class="pf-body">' + (p.bio ? '<p class="pf-bio">' + escapeUntrustedText(p.bio) + '</p>' : '') + (ent.region ? '<div class="pf-meta">' + escapeUntrustedText(ent.region) + '</div>' : '') + stats + (brcsIsStaff() ? '<div class="pf-inv" id="pfInv"><h4>Inventário · visível só para staff</h4><p class="empty-note">Carregando…</p></div>' : '') + '</div>';
     var box = m.querySelector('.pf-modal-box'); box.innerHTML = '<button class="secondary small pf-x" type="button" data-pf-close>Fechar</button>' + html;
     if(brcsIsStaff()) pfInventory(uid);
@@ -11300,6 +11305,689 @@ async function mmAction(a, el){
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mm]'); if(b && b.closest('#mmRoot')) mmAction(b.dataset.mm, b); });
 document.addEventListener('change', e => { if(e.target && e.target.id === 'mmMap') mm.opts.map = e.target.value; });
 ICONS.matchmaking = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>';
+
+</script>
+<style id="lv-style">
+/* ===== NÍVEIS · PRESTÍGIO · BR POINTS ===== */
+:root{ --brp:#1f6fff; --brp-2:#5aa2ff; --brp-rgb:31,111,255; --gold:#ffd54a; }
+
+/* barra superior */
+.tb-brp,.tb-lvl{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 9px;border:1px solid rgba(var(--brp-rgb),.45);border-radius:10px;background:linear-gradient(180deg,rgba(var(--brp-rgb),.18),rgba(var(--brp-rgb),.06));color:var(--white);font:700 14px 'IBM Plex Mono',monospace;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.tb-brp:hover{border-color:var(--brp-2);background:linear-gradient(180deg,rgba(var(--brp-rgb),.28),rgba(var(--brp-rgb),.1))}
+.tb-brp b{white-space:nowrap;color:#d6e6ff}
+.tb-brp .lv-bri{filter:drop-shadow(0 0 6px rgba(var(--brp-rgb),.75));flex:none}
+.tb-lvl{padding:0 10px 0 6px;border-color:var(--line);background:var(--panel2)}
+.tb-lvl:hover{border-color:var(--line-strong);background:var(--panel3)}
+.lv-mini{display:grid;place-items:center;flex:none}
+.lv-mini-t{display:flex;flex-direction:column;gap:3px;min-width:46px}
+.lv-mini-t b{font:700 12px 'Rajdhani',sans-serif;letter-spacing:.06em;white-space:nowrap}
+.lv-mini-t b em{font-style:normal;color:var(--gold)}
+.lv-mini-t i{display:block;height:4px;border-radius:99px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.lv-mini-t i::after{content:"";position:absolute;inset:0;width:var(--p,0%);background:linear-gradient(90deg,#9A9AA3,var(--accent-lo),var(--accent));border-radius:99px}
+@media(max-width:900px){.lv-mini-t{display:none}.tb-lvl{padding:0 6px}}
+@media(max-width:640px){.tb-brp{padding:0 8px;font-size:12px}.tb-brp .lv-bri{width:17px;height:17px}}
+
+/* avisos */
+#lvPops{position:fixed;top:68px;right:18px;z-index:9998;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:none}
+.lv-pop{padding:6px 12px;border-radius:99px;background:rgba(15,17,34,.92);border:1px solid var(--line-strong);color:#fff;font:700 13px 'IBM Plex Mono',monospace;box-shadow:0 6px 20px rgba(0,0,0,.45);animation:lvPopIn .28s ease-out;display:flex;gap:6px;align-items:center;transition:opacity .5s,transform .5s}
+.lv-pop.brp{border-color:rgba(var(--brp-rgb),.7);color:#d6e6ff;box-shadow:0 6px 24px rgba(var(--brp-rgb),.35)}
+.lv-pop.max{color:var(--gold)}
+.lv-pop.out{opacity:0;transform:translateY(-6px)}
+@keyframes lvPopIn{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+.lv-up{position:fixed;top:78px;left:50%;transform:translate(-50%,-30px);opacity:0;z-index:9999;display:flex;align-items:center;gap:14px;padding:12px 20px 12px 14px;border-radius:14px;background:linear-gradient(120deg,#15183a,#1b1f4a);border:1px solid rgba(var(--accent-rgb),.6);box-shadow:0 14px 44px rgba(0,0,0,.6),0 0 34px rgba(var(--accent-rgb),.3);cursor:pointer;transition:opacity .4s,transform .4s;max-width:min(560px,94vw)}
+.lv-up.in{opacity:1;transform:translate(-50%,0)}
+.lv-up-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.lv-up-t small{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:var(--accent-2)}
+.lv-up-t b{font:700 26px 'Rajdhani',sans-serif;letter-spacing:.04em;color:#fff;line-height:1}
+.lv-up-t span{font-size:12px;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+
+/* moldura / emblema / título / pill */
+.lv-fr{transition:box-shadow .2s}
+.lv-pill{display:inline-flex;align-items:center;gap:5px;margin-left:10px;padding:2px 9px 2px 3px;border-radius:99px;background:rgba(0,0,0,.35);border:1px solid var(--line);vertical-align:middle;font:700 12px 'Rajdhani',sans-serif;letter-spacing:.06em;color:var(--white);-webkit-text-fill-color:var(--white)}
+.lv-pill i{font-style:normal;color:var(--gold)}
+.lv-emb{display:inline-grid;place-items:center;width:26px;height:26px;margin-left:6px;border-radius:8px;font-size:15px;line-height:1;vertical-align:middle;background:rgba(0,0,0,.4);border:1px solid var(--ec,#888);box-shadow:0 0 10px color-mix(in srgb,var(--ec,#888) 45%,transparent);-webkit-text-fill-color:initial;color:var(--ec,#fff)}
+.lv-title{margin:4px 0 2px;font:600 12px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-2)}
+.lv-nc{-webkit-text-fill-color:initial}
+
+/* página Níveis */
+.lv-wrap{display:flex;flex-direction:column;gap:22px}
+.lv-hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:20px;border-radius:14px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.14),rgba(255,255,255,.02));border:1px solid rgba(var(--accent-rgb),.3)}
+.lv-hero-r{display:grid;place-items:center}
+.lv-hero-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lv-hero h2{margin:0;font:700 30px 'Rajdhani',sans-serif;letter-spacing:.05em;color:#fff}
+.lv-tier{padding:2px 10px;border-radius:99px;border:1px solid var(--line-strong);font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.lv-bar{margin-top:12px;height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.lv-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#9A9AA3,var(--accent-lo),var(--accent));box-shadow:0 0 12px rgba(var(--accent-rgb),.55);transition:width .6s}
+.lv-bar-l{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font:500 11px 'IBM Plex Mono',monospace;color:var(--muted);flex-wrap:wrap}
+.lv-stars{display:flex;gap:3px;margin-top:10px}
+.lv-stars i{font-style:normal;font-size:16px;color:rgba(255,255,255,.14)}
+.lv-stars i.on{color:var(--gold);text-shadow:0 0 8px rgba(255,213,74,.7)}
+.lv-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lv-chips span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;background:rgba(0,0,0,.3);border:1px solid var(--line);font:600 12px 'IBM Plex Mono',monospace;color:var(--white)}
+.lv-hero-a{display:flex;flex-direction:column;align-items:stretch;gap:6px;text-align:center;min-width:190px}
+.lv-hero-a small{color:var(--muted);font-size:11px}
+.lv-hero-a button:not(:disabled){background:linear-gradient(120deg,#b8860b,var(--gold));color:#2a1c00;box-shadow:0 0 22px rgba(255,213,74,.35)}
+.lv-sec h3{margin:0 0 6px;font:700 16px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fff;display:flex;align-items:center;gap:8px}
+.lv-sub{margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.5}
+.lv-cnt{color:var(--muted-2)}
+.lv-tbl td:first-child{white-space:nowrap}
+.lv-custom{display:flex;flex-direction:column;gap:16px}
+.lv-prevbox .pf-card{margin:0;max-width:640px}
+.lv-cat h4{margin:0 0 8px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lv-its{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.lv-it{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 6px;min-height:92px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--white);cursor:pointer;text-align:center;transition:border-color .15s,background .15s,transform .15s}
+.lv-it:hover:not(:disabled){border-color:var(--line-strong);background:var(--panel3);transform:translateY(-1px)}
+.lv-it.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.lv-it.lock{opacity:.5;cursor:not-allowed}
+.lv-it small{font:600 12px 'Rajdhani',sans-serif;letter-spacing:.04em}
+.lv-it em{font-style:normal;font:500 10px 'IBM Plex Mono',monospace;color:var(--muted)}
+.lv-it.on em{color:var(--accent-2)}
+.lv-ttp{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--accent-2);line-height:1.3}
+.lv-fpv{display:grid;place-items:center;width:38px;height:38px}
+.lv-fpv .lv-fr{display:block;width:30px;height:30px;border-radius:9px;background:var(--panel3)}
+.lv-ncp{font:700 24px 'Rajdhani',sans-serif}
+.lv-bnp{display:block;width:84px;height:30px;border-radius:7px}
+.lv-it .lv-emb{margin:0;width:34px;height:34px;font-size:19px}
+.lv-cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.lv-cell{padding:9px 10px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--lc);display:flex;flex-direction:column;gap:4px;min-height:74px}
+.lv-cell header{display:flex;justify-content:space-between;align-items:baseline}
+.lv-cell header b{font:700 20px 'Rajdhani',sans-serif;color:var(--lc)}
+.lv-cell header span{font:600 10px 'IBM Plex Mono',monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.lv-cell.done{opacity:.62}.lv-cell.done header span{color:#4ade80}
+.lv-cell.cur{border-color:var(--accent);background:rgba(var(--accent-rgb),.1);box-shadow:0 0 18px rgba(var(--accent-rgb),.25)}
+.lv-cr{display:flex;align-items:center;gap:5px;font:500 11.5px 'Inter',sans-serif;color:var(--white);line-height:1.3}
+.lv-cr.perk{color:#4ade80}
+.lv-prest ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted);line-height:1.5}
+.lv-prest li b{color:var(--white)}
+.lv-brgrid{display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:center;padding:16px;border-radius:12px;background:linear-gradient(120deg,rgba(var(--brp-rgb),.18),rgba(var(--brp-rgb),.04));border:1px solid rgba(var(--brp-rgb),.4)}
+.lv-brbig{display:flex;align-items:center;gap:14px}
+.lv-brbig .lv-bri{filter:drop-shadow(0 0 10px rgba(var(--brp-rgb),.8))}
+.lv-brbig b{display:block;font:700 34px 'Rajdhani',sans-serif;color:#d6e6ff;line-height:1}
+.lv-brbig span{display:block;font-size:12px;color:var(--muted)}
+.lv-brbig small{display:block;font-size:11px;color:var(--muted-2);margin-top:2px}
+.lv-brinfo p{margin:0 0 6px;font-size:13px;color:var(--muted)}
+.lv-brinfo p b{color:#fff}.lv-brinfo em{font-style:normal;color:#4ade80}
+.lv-brbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lv-brbtns .primary,.lv-brbtn{background:linear-gradient(120deg,#1553c7,var(--brp));box-shadow:0 0 18px rgba(var(--brp-rgb),.4)}
+.lv-brlog{margin-top:12px}
+.lv-brlog .in{color:#7ab4ff}.lv-brlog .out{color:var(--muted)}
+.lv-brsec .lv-bri{vertical-align:middle}
+
+/* crates BR */
+.lv-brintro{display:flex;align-items:center;gap:14px;margin:0 0 14px;padding:14px 16px;border-radius:12px;background:linear-gradient(120deg,rgba(var(--brp-rgb),.2),rgba(var(--brp-rgb),.05));border:1px solid rgba(var(--brp-rgb),.45);flex-wrap:wrap}
+.lv-brintro-i .lv-bri{filter:drop-shadow(0 0 10px rgba(var(--brp-rgb),.8))}
+.lv-brintro-t{flex:1;min-width:220px;display:flex;flex-direction:column;gap:3px}
+.lv-brintro-t b{font:700 18px 'Rajdhani',sans-serif;letter-spacing:.04em;color:#d6e6ff}
+.lv-brintro-t span{font-size:12.5px;color:var(--muted);line-height:1.5}
+.lv-brchip{display:inline-flex;align-items:center;gap:6px}
+.lv-brchip.on,.lv-brchip:hover{border-color:var(--brp-2)!important}
+.cr-card.lv-brcard{border-color:rgba(var(--brp-rgb),.35)}
+.cr-card.lv-brcard:hover{border-color:var(--brp-2);box-shadow:0 0 22px rgba(var(--brp-rgb),.3)}
+.cr-card.lv-brcard.lock{opacity:.6}
+.cr-card.lv-brcard .cr-pr{display:flex;align-items:center;justify-content:center;gap:5px}
+.cr-card.lv-brcard .cr-pr b{color:#d6e6ff}
+.lv-brtag{background:linear-gradient(120deg,#1553c7,var(--brp))!important;color:#fff!important}
+.lv-brbal{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;padding:8px 12px;border-radius:9px;background:rgba(var(--brp-rgb),.1);border:1px solid rgba(var(--brp-rgb),.35);font-size:12.5px;color:var(--muted)}
+.lv-brbal b{color:#d6e6ff}
+.cr-buyrow small a{color:var(--brp-2)}
+
+@media(max-width:820px){
+  .lv-hero{grid-template-columns:1fr;text-align:center}
+  .lv-hero-top,.lv-stars,.lv-chips{justify-content:center}
+  .lv-hero-a{min-width:0}
+  .lv-brgrid{grid-template-columns:1fr}
+  .lv-cells{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){.lv-fr,.lv-nc{animation:none!important}.lv-up,.lv-pop{transition:none;animation:none}}
+
+</style>
+<script id="lv-module">
+/* =====================================================================
+   BRCS2 · NÍVEIS DE SKINS · PRESTÍGIO · BR POINTS
+   - XP por tudo que você gasta/joga na área de skins (caixas, upgrader, contratos, case battle, coin flip...)
+   - 50 níveis com recompensas (BR Points + emblemas, títulos, molduras, cores de nome, banners, bônus)
+   - Prestígio no nível 50 (volta ao nível 1, mantém os cosméticos e ganha bônus permanentes)
+   - BR Points: ganhos em depósitos (R$ 10 = 100 BR Points) e gastos em caixas grátis (aba Crates)
+   Tudo fica em wallet.lv (salvo junto com a carteira) e o visual público em brcsgo:lvpub:<uid>.
+   ===================================================================== */
+(function(){
+'use strict';
+
+/* ---------- constantes ---------- */
+const LV_MAX = 50, LV_PMAX = 10, XP_CAP = 2500, XP_MIN = 3;
+const BR_PER_REAL = 10;                                   // R$ 10 depositados = 100 BR Points
+const lvNeed = n => 100 + 40 * (n - 1);                   // XP para sair do nível n
+const LV_CUM = [0]; for(let n = 1; n < LV_MAX; n++) LV_CUM[n] = LV_CUM[n - 1] + lvNeed(n);   // LV_CUM[n] = XP para completar o nível n
+const LV_XPMAX = LV_CUM[LV_MAX - 1];
+
+const LV_SRC = {
+  crate:   { n:'Abrir caixas',                 r:1,    t:'1 XP por R$ 1 gasto', i:'📦' },
+  battle:  { n:'Case Battle',                  r:1,    t:'1 XP por R$ 1 de entrada', i:'⚔️' },
+  upgrade: { n:'Upgrader',                     r:1,    t:'1 XP por R$ 1 em skins apostadas', i:'⬆️' },
+  contract:{ n:'Contratos',                    r:.8,   t:'80 XP a cada R$ 100 em skins usadas', i:'📜' },
+  market:  { n:'Comprar skins no Mercado',     r:.25,  t:'25 XP a cada R$ 100 gastos', i:'🛒' },
+  coin:    { n:'Coin Flip',                    r:.5,   t:'50 XP a cada R$ 100 apostados', i:'🪙' },
+  crash:   { n:'Crash',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'📈' },
+  roulette:{ n:'Roleta',                       r:.5,   t:'50 XP a cada R$ 100 apostados', i:'🎰' },
+  mines:   { n:'Mines',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'💣' },
+  brcrate: { n:'Caixas BR Points',             r:.05,  t:'5 XP a cada 100 BR Points gastos', i:'🔷' }
+};
+
+/* ---------- catálogo de recompensas ---------- */
+const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const LV_BD = [
+  { id:'b01', at:1,  n:'Recruta',               g:'🎯', c:'#9ca3af' },
+  { id:'b05', at:5,  n:'Colecionador',          g:'📦', c:'#60a5fa' },
+  { id:'b10', at:10, n:'Caçador de Raros',      g:'💠', c:'#22d3ee' },
+  { id:'b15', at:15, n:'Faca Afiada',           g:'🔪', c:'#e5e7eb' },
+  { id:'b20', at:20, n:'Rei do Upgrade',        g:'⬆️', c:'#4ade80' },
+  { id:'b25', at:25, n:'Contratista',           g:'📜', c:'#fbbf24' },
+  { id:'b30', at:30, n:'Mestre das Caixas',     g:'👑', c:'#ffd54a' },
+  { id:'b35', at:35, n:'Sortudo',               g:'🍀', c:'#34d399' },
+  { id:'b40', at:40, n:'Lenda do Case Battle',  g:'⚔️', c:'#fb923c' },
+  { id:'b45', at:45, n:'Midas',                 g:'🪙', c:'#ffd54a' },
+  { id:'b50', at:50, n:'Imperador',             g:'🏆', c:'#ff5a5f' },
+  { id:'p01', pr:1,  n:'Prestígio I',           g:'★',  c:'#ffd54a' },
+  { id:'p03', pr:3,  n:'Prestígio III',         g:'✪',  c:'#9be7ff' },
+  { id:'p05', pr:5,  n:'Prestígio V',           g:'✦',  c:'#ff5ad6' },
+  { id:'p07', pr:7,  n:'Prestígio VII',         g:'❖',  c:'#a78bfa' },
+  { id:'p10', pr:10, n:'Prestígio X · Lendário',g:'♛',  c:'#ffffff' }
+];
+const LV_TT = [
+  { id:'t02', at:2,  n:'Novato das Caixas' },    { id:'t07', at:7,  n:'Abridor de Caixas' },
+  { id:'t11', at:11, n:'Trader de Skins' },      { id:'t16', at:16, n:'Caçador de Raros' },
+  { id:'t21', at:21, n:'Mão de Ouro' },          { id:'t26', at:26, n:'Rei do Upgrade' },
+  { id:'t31', at:31, n:'Mestre dos Contratos' }, { id:'t36', at:36, n:'Lenda do Mercado' },
+  { id:'t41', at:41, n:'Colecionador Elite' },   { id:'t46', at:46, n:'Dono do Inventário' },
+  { id:'t50', at:50, n:'Imperador BRCS2' },
+  { id:'u01', pr:1,  n:'Veterano' },             { id:'u03', pr:3,  n:'Lenda Viva' },
+  { id:'u06', pr:6,  n:'Eterno' },               { id:'u10', pr:10, n:'Transcendido' }
+];
+const LV_FR = [
+  { id:'f03', at:3,  n:'Bronze',        c:'#cd7f32' },
+  { id:'f08', at:8,  n:'Prata',         c:'#c9ced6' },
+  { id:'f13', at:13, n:'Ouro',          c:'#ffd54a' },
+  { id:'f18', at:18, n:'Esmeralda',     c:'#34d399' },
+  { id:'f23', at:23, n:'Safira',        c:'#3b82f6' },
+  { id:'f28', at:28, n:'Rubi',          c:'#ef4444' },
+  { id:'f33', at:33, n:'Ametista',      c:'#a78bfa' },
+  { id:'f38', at:38, n:'Chamas',        c:'#ff7a18', a:'fire' },
+  { id:'f43', at:43, n:'Gelo Eterno',   c:'#67e8f9', a:'ice' },
+  { id:'f50', at:50, n:'Arco-íris',     c:'#ff5a5f', a:'hue', hs:'90% 60%' },
+  { id:'q01', pr:1,  n:'Coroa Dourada', c:'#ffd54a', a:'gold' },
+  { id:'q03', pr:3,  n:'Holográfica',   c:'#9be7ff', a:'hue', hs:'100% 78%' },
+  { id:'q05', pr:5,  n:'Supernova',     c:'#ff5ad6', a:'hue', hs:'100% 62%', big:1 },
+  { id:'q10', pr:10, n:'Lendária',      c:'#ffffff', a:'hue', hs:'100% 70%', big:2 }
+];
+const LV_NC = [
+  { id:'c06', at:6,  n:'Verde',     c:'#4ade80' },
+  { id:'c12', at:12, n:'Azul',      c:'#60a5fa' },
+  { id:'c17', at:17, n:'Laranja',   c:'#fb923c' },
+  { id:'c22', at:22, n:'Rosa',      c:'#f472b6' },
+  { id:'c27', at:27, n:'Ciano',     c:'#22d3ee' },
+  { id:'c32', at:32, n:'Ouro',      c:'#ffd54a' },
+  { id:'c37', at:37, n:'Brasa',     g:'linear-gradient(90deg,#ff5a5f,#ffb347)' },
+  { id:'c42', at:42, n:'Arco-íris', g:'linear-gradient(90deg,#ff5a5f,#ffd54a,#4ade80,#60a5fa,#a78bfa)' },
+  { id:'c48', at:48, n:'Holo',      g:'linear-gradient(90deg,#67e8f9,#f0abfc,#fde68a,#67e8f9)', an:1 },
+  { id:'d02', pr:2,  n:'Platina',   g:'linear-gradient(90deg,#e5e7eb,#ffffff,#9ca3af,#ffffff)' },
+  { id:'d07', pr:7,  n:'Lenda Viva',g:'linear-gradient(90deg,#ffd54a,#ff5a5f,#a78bfa,#22d3ee,#ffd54a)', an:1 }
+];
+const LV_BN = [
+  { id:'n04', at:4,  n:'Crimson',       bg:'linear-gradient(120deg,#3a050e,#e5262b)' },
+  { id:'n09', at:9,  n:'Meia-noite',    bg:'linear-gradient(120deg,#07060f,#3b2a7a)' },
+  { id:'n14', at:14, n:'Aurora',        bg:'linear-gradient(120deg,#0b3b2e,#34d399 55%,#60a5fa)' },
+  { id:'n19', at:19, n:'Pôr do sol',    bg:'linear-gradient(120deg,#ff5a5f,#ffb347 60%,#ffd54a)' },
+  { id:'n24', at:24, n:'Matrix',        bg:'linear-gradient(120deg,#020b05,#0f5132 60%,#34d399)' },
+  { id:'n29', at:29, n:'Vaporwave',     bg:'linear-gradient(120deg,#ff71ce,#b967ff 50%,#01cdfe)' },
+  { id:'n34', at:34, n:'Lava',          bg:'linear-gradient(120deg,#1a0500,#c2410c 55%,#fbbf24)' },
+  { id:'n39', at:39, n:'Galáxia',       bg:'radial-gradient(circle at 20% 30%,#7c3aed,transparent 45%),radial-gradient(circle at 80% 70%,#2563eb,transparent 50%),#050510' },
+  { id:'n44', at:44, n:'Ouro Maciço',   bg:'linear-gradient(120deg,#5c3d00,#ffd54a 50%,#fff3b0)' },
+  { id:'m01', pr:1,  n:'Prestígio',     bg:'linear-gradient(120deg,#05060c,#d4a017 50%,#05060c)' },
+  { id:'m04', pr:4,  n:'Lendário',      bg:'linear-gradient(120deg,#0a0a14,#22b8ff 40%,#a78bfa 70%,#ff5a5f)' }
+];
+const LV_CATS = { badge:LV_BD, title:LV_TT, frame:LV_FR, color:LV_NC, banner:LV_BN };
+const LV_CAT_N = { badge:'Emblema', title:'Título', frame:'Moldura do avatar', color:'Cor do nome', banner:'Banner do perfil' };
+const LV_CAT_I = { badge:'🏅', title:'🏷️', frame:'🖼️', color:'🎨', banner:'🌄' };
+const PUBK = { badge:'b', title:'t', frame:'f', color:'c', banner:'n' };
+
+/* ---------- caixas de BR Points (ficam na aba Crates) ---------- */
+// brp = custo em BR Points · cap = valor máximo de qualquer skin sorteada (R$) · odds = chance por raridade [Mil-Spec, Restricted, Classified, Covert]
+const LV_BR_DEFS = [
+ { id:'br_recruta', kind:'brp', tag:'BR PTS', n:'Caixa BR Recruta', s:'RECRUTA', sil:'crate', pat:'dots', em:'crosshair', c:['#07101f','#2f6fb5','#c4e6ff'],
+   brp:300, cap:30, odds:[95, 5, 0, 0],
+   d:'Caixa de entrada: só skins baratinhas, nada de pagar — você troca BR Points. Itens de até R$ 30.',
+   list:`AK-47|Safari Mesh:c;M4A4|Magnesium:m;MP9|Sand Dashed:c;MP7|Forest DDPAT:c;Glock-18|Candy Apple:m;P250|Sand Dune:c;Nova|Sand Dune:c;Sawed-Off|Forest DDPAT:c;UMP-45|Bone Pile:c;P90|Scorched:c;SCAR-20|Sand Mesh:c;G3SG1|Arctic Camo:c;M249|Gator Mesh:c;Five-SeveN|Orange Peel:c;P2000|Granite Marbleized:c;Galil AR|Orange DDPAT:m;XM1014|Blaze Orange:m;Negev|Terrain:m;Tec-9|Toxic:m;USP-S|Forest Leaves:c;FAMAS|Hexane:m;Five-SeveN|Kami:m;MP5-SD|Gauss:m;PP-Bizon|Blue Streak:m;Nova|Polar Mesh:m;P250|Whiteout:r;Dual Berettas|Black Limba:m` },
+ { id:'br_bronze', kind:'brp', tag:'BR PTS', n:'Caixa BR Bronze', s:'BRONZE', sil:'canister', pat:'camo', em:'shield', c:['#2a1608','#b0713a','#ffd9b0'],
+   brp:700, cap:100, odds:[78, 19, 3, 0],
+   d:'Skins de nível intermediário, ainda baratas. Itens de até R$ 100.',
+   list:`AK-47|Elite Build:m;M4A4|Zirka:m;M4A4|Radiation Hazard:r;M4A1-S|Dark Water:r;M4A1-S|Guardian:r;Glock-18|Steel Disruption:r;Glock-18|Catacombs:r;USP-S|Night Ops:m;USP-S|Stainless:r;P250|Muertos:r;P250|Cartel:r;Desert Eagle|Oxide Blaze:m;Desert Eagle|Night:m;Five-SeveN|Fowl Play:r;AWP|Redline:r;AWP|Man-o'-war:r;SSG 08|Abyss:r;SSG 08|Detour:r;MP9|Deadly Poison:r;MP7|Skulls:r;P90|Shallow Grave:r;P90|Module:r;Nova|Antique:r;XM1014|Red Python:r;UMP-45|Corporal:r;FAMAS|Djinn:r;Galil AR|Eco:r;AUG|Torque:r;SG 553|Ultraviolet:r;MAC-10|Tatter:r;CZ75-Auto|Xiphos:r;AWP|Elite Build:r;AK-47|Redline:l;M4A1-S|Cyrex:l;USP-S|Orion:l;Glock-18|Water Elemental:l;Desert Eagle|Blaze:l;P90|Asiimov:l` },
+ { id:'br_ouro', kind:'brp', tag:'BR PTS', n:'Caixa BR Ouro', s:'OURO', sil:'chest', pat:'diamonds', em:'crown', c:['#241c04','#d4a017','#fff3b0'],
+   brp:1000, cap:300, odds:[74, 18.2, 5.6, 2.2],
+   d:'A caixa de R$ 100 em depósitos: dá para tirar de Mil-Spec até Covert, mas nenhuma skin passa de R$ 300.',
+   list:`AK-47|Elite Build:m;M4A4|Zirka:m;Desert Eagle|Oxide Blaze:m;USP-S|Night Ops:m;P250|Muertos:r;M4A1-S|Guardian:r;Glock-18|Catacombs:r;AWP|Redline:r;AK-47|Jaguar:v;AK-47|Redline:l;M4A1-S|Cyrex:l;USP-S|Orion:l;Glock-18|Water Elemental:l;Desert Eagle|Blaze:l;P90|Asiimov:l;AK-47|Vulcan:v;AK-47|Asiimov:v;M4A4|Asiimov:v;M4A1-S|Hyper Beast:v;M4A1-S|Printstream:v;AWP|Asiimov:v;AWP|Hyper Beast:v;USP-S|Kill Confirmed:v;USP-S|Printstream:v;Desert Eagle|Printstream:v;Glock-18|Fully Tuned:v;AK-47|Neon Revolution:v;M4A1-S|Golden Coil:v` },
+ { id:'br_diamante', kind:'brp', tag:'BR PTS', minLv:20, n:'Caixa BR Diamante', s:'DIAMANTE', sil:'hex', pat:'rays', em:'prism', c:['#04182a','#22b8ff','#d6f4ff'],
+   brp:2500, cap:300, odds:[25, 35, 28, 12],
+   d:'Libera no nível 20: chances bem maiores de Classified e Covert. Continua valendo o teto de R$ 300 por skin.',
+   list:`M4A4|Radiation Hazard:r;M4A1-S|Dark Water:r;AWP|Redline:r;Glock-18|Catacombs:r;P250|Cartel:r;AK-47|Elite Build:m;USP-S|Night Ops:m;M4A4|Zirka:m;AK-47|Redline:l;M4A1-S|Cyrex:l;USP-S|Orion:l;Glock-18|Water Elemental:l;Desert Eagle|Blaze:l;P90|Asiimov:l;AK-47|Jaguar:v;AK-47|Vulcan:v;AK-47|Asiimov:v;M4A4|Asiimov:v;M4A1-S|Hyper Beast:v;M4A1-S|Printstream:v;AWP|Asiimov:v;AWP|Hyper Beast:v;USP-S|Kill Confirmed:v;USP-S|Printstream:v;Desert Eagle|Printstream:v;Glock-18|Fully Tuned:v;AK-47|Neon Revolution:v;M4A1-S|Golden Coil:v;AWP|Containment Breach:v` }
+];
+
+/* ---------- utilidades ---------- */
+const fmtN = n => (Math.round(+n || 0)).toLocaleString('pt-BR');
+const E = v => (typeof mkE === 'function' ? mkE(v) : String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c])));
+const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + a + ')'; };
+const lvCol = l => l >= 41 ? '#FE1F00' : l >= 31 ? '#FF6309' : l >= 21 ? '#FFC800' : l >= 11 ? '#1CE400' : '#EEEEEE';
+const lvTier = l => l >= 41 ? 'Elite' : l >= 31 ? 'Mestre' : l >= 21 ? 'Veterano' : l >= 11 ? 'Experiente' : 'Iniciante';
+function brIcon(s){
+  s = s || 18;
+  return '<svg class="lv-bri" viewBox="0 0 24 24" width="' + s + '" height="' + s + '" aria-label="BR Points"><polygon points="12,1.5 21.5,7 21.5,17 12,22.5 2.5,17 2.5,7" fill="#1f6fff"/><polygon points="12,3.6 19.7,8 19.7,16 12,20.4 4.3,16 4.3,8" fill="none" stroke="#9cc7ff" stroke-width="1.1"/><text x="12" y="15.2" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="800" font-size="8.6" fill="#fff">BR</text></svg>';
+}
+function lvRing(l, pr, size){
+  const r = 14, C = 2 * Math.PI * r, frac = (((l - 1) % 10) + 1) / 10, col = lvCol(l);
+  return '<svg viewBox="-20 -20 40 40" width="' + size + '" height="' + size + '" aria-label="Nível ' + l + '"><circle r="18" fill="#17171A"' + (pr ? ' stroke="#ffd54a" stroke-width="1.7"' : '') + '/><circle r="' + r + '" fill="none" stroke="#2A2A2F" stroke-width="3.4"/><circle r="' + r + '" fill="none" stroke="' + col + '" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '" transform="rotate(135)"/><text y="5.4" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="' + (l >= 10 ? 14 : 16) + '" fill="' + col + '">' + l + '</text></svg>';
+}
+
+/* ---------- estado ---------- */
+function lvS(){
+  let L = wallet.lv;
+  if(!L || typeof L !== 'object' || Array.isArray(L)) L = wallet.lv = {};
+  L.xp = Math.max(0, Math.min(LV_XPMAX, +L.xp || 0));
+  L.pr = Math.max(0, Math.min(LV_PMAX, Math.floor(+L.pr || 0)));
+  L.brp = Math.max(0, Math.floor(+L.brp || 0));
+  L.brpTot = Math.max(0, Math.floor(+L.brpTot || 0));
+  if(!L.eq || typeof L.eq !== 'object' || Array.isArray(L.eq)) L.eq = {};
+  if(!Array.isArray(L.log)) L.log = [];
+  if(!L.st || typeof L.st !== 'object' || Array.isArray(L.st)) L.st = {};
+  return L;
+}
+const lvFromXp = xp => { let l = 1; while(l < LV_MAX && xp >= LV_CUM[l]) l++; return l; };
+function lvProg(L){
+  const lvl = lvFromXp(L.xp);
+  if(lvl >= LV_MAX) return { lvl, cur:1, need:1, pct:100, max:true };
+  const base = LV_CUM[lvl - 1], need = lvNeed(lvl), cur = L.xp - base;
+  return { lvl, cur, need, pct:Math.min(100, cur / need * 100), max:false };
+}
+const lvXpBonus = L => 0.05 * L.pr;
+const lvBrBonus = L => 0.05 * Math.floor((L.pr >= 1 ? LV_MAX : lvFromXp(L.xp)) / 10) + 0.02 * L.pr;
+const lvUnlocked = (it, L) => { L = L || lvS(); return it.pr ? L.pr >= it.pr : (L.pr >= 1 || lvFromXp(L.xp) >= it.at); };
+const lvReq = it => it.pr ? 'Prestígio ' + ROMAN[it.pr] : 'Nv ' + it.at;
+function lvLog(k, v, extra){
+  const L = lvS(); L.log.unshift(Object.assign({ k, v, t:Date.now() }, extra || {}));
+  if(L.log.length > 15) L.log.length = 15;
+}
+function lvBrReward(l){ return l >= LV_MAX ? 1000 : l % 10 === 0 ? 300 : l % 5 === 0 ? 100 : 20; }
+function lvUnlocksAt(l){
+  const out = [];
+  Object.keys(LV_CATS).forEach(k => LV_CATS[k].forEach(it => { if(it.at === l) out.push({ k, it }); }));
+  if(l % 10 === 0) out.push({ k:'perk', it:{ n:'+5% de BR Points nos depósitos' } });
+  return out;
+}
+
+/* ---------- perfil público (visual) ---------- */
+const LVPUB = {}; let lvLastPub = '';
+function lvPubSelf(){
+  const L = lvS(), e = L.eq;
+  return { l:lvFromXp(L.xp), p:L.pr, b:e.badge || '', t:e.title || '', f:e.frame || '', c:e.color || '', n:e.banner || '' };
+}
+function lvPubClean(d){
+  if(!d || typeof d !== 'object' || Array.isArray(d)) return null;
+  const has = (arr, id) => id && arr.some(x => x.id === id) ? id : '';
+  return { l:Math.max(1, Math.min(LV_MAX, Math.floor(+d.l) || 1)), p:Math.max(0, Math.min(LV_PMAX, Math.floor(+d.p) || 0)),
+    b:has(LV_BD, d.b), t:has(LV_TT, d.t), f:has(LV_FR, d.f), c:has(LV_NC, d.c), n:has(LV_BN, d.n) };
+}
+async function lvPubLoad(uid){
+  if(!uid || (authUser && uid === authUser.uid)) return null;
+  if(LVPUB[uid] !== undefined) return LVPUB[uid];
+  try{ LVPUB[uid] = lvPubClean(await loadShared('brcsgo:lvpub:' + uid)); }catch(e){ LVPUB[uid] = null; }
+  return LVPUB[uid];
+}
+function lvPubFor(uid){ return authUser && uid === authUser.uid ? lvPubSelf() : (LVPUB[uid] || null); }
+function lvPublish(){
+  try{
+    if(!authUser) return;
+    const o = lvPubSelf(), s = JSON.stringify(o); if(s === lvLastPub) return;
+    lvLastPub = s; saveShared('brcsgo:lvpub:' + authUser.uid, o);
+  }catch(e){ console.error('lvPublish', e); }
+}
+function lvDecorate(h, P){
+  if(!P) return h;
+  const f = LV_FR.find(x => x.id === P.f), c = LV_NC.find(x => x.id === P.c), n = LV_BN.find(x => x.id === P.n),
+        t = LV_TT.find(x => x.id === P.t), b = LV_BD.find(x => x.id === P.b);
+  if(f) h = h.replace('<div class="pf-av">', '<div class="pf-av lv-fr lv-fr-' + f.id + '">');
+  if(n) h = h.replace('<div class="pf-ban"></div>', '<div class="pf-ban lv-bn lv-bn-' + n.id + '"></div>');
+  const pill = '<span class="lv-pill" title="Nível de skins' + (P.p ? ' · Prestígio ' + ROMAN[P.p] : '') + '">' + lvRing(P.l, P.p, 22) + '<b>Nv ' + P.l + '</b>' + (P.p ? '<i>★' + P.p + '</i>' : '') + '</span>' +
+    (b ? '<span class="lv-emb" style="--ec:' + b.c + '" title="' + E(b.n) + '">' + b.g + '</span>' : '');
+  h = h.replace(/(<div class="pf-nm"><b)([^>]*>[\s\S]*?<\/b>)/, (m, a, z) => a + (c ? ' class="lv-nc lv-nc-' + c.id + '"' : '') + z + pill);
+  if(t) h = h.replace('<div class="pf-bds">', '<div class="lv-title">' + E(t.n) + '</div><div class="pf-bds">');
+  return h;
+}
+
+/* ---------- avisos (XP, level up) ---------- */
+function lvPop(txt, cls){
+  let box = document.getElementById('lvPops');
+  if(!box){ box = document.createElement('div'); box.id = 'lvPops'; document.body.appendChild(box); }
+  const d = document.createElement('div'); d.className = 'lv-pop ' + (cls || ''); d.innerHTML = txt; box.appendChild(d);
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 500); }, 1900);
+  while(box.children.length > 4) box.firstChild.remove();
+}
+const lvQ = []; let lvQBusy = false;
+function lvBannerNext(){
+  if(lvQBusy || !lvQ.length) return;
+  lvQBusy = true; const q = lvQ.shift(), L = lvS();
+  const un = q.un.filter(u => u.k !== 'perk').map(u => LV_CAT_I[u.k] + ' ' + E(u.it.n)).concat(q.un.filter(u => u.k === 'perk').map(u => '⚡ ' + E(u.it.n)));
+  const el = document.createElement('div'); el.className = 'lv-up';
+  el.innerHTML = '<div class="lv-up-r">' + lvRing(q.l, L.pr, 54) + '</div><div class="lv-up-t"><small>SUBIU DE NÍVEL</small><b>Nível ' + q.l + '</b><span>' + brIcon(14) + ' +' + fmtN(q.br) + ' BR Points' + (un.length ? ' · ' + un.join(' · ') : '') + '</span></div>';
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  try{ if(window.SFX) window.SFX.play('upWin'); }catch(e){}
+  setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.remove(); lvQBusy = false; lvBannerNext(); }, 450); }, 4600);
+}
+
+/* ---------- XP ---------- */
+function lvGain(src, amt){
+  try{
+    if(!(amt > 0) || typeof authUser === 'undefined' || !authUser) return;
+    const S = LV_SRC[src]; if(!S) return;
+    const L = lvS(), before = lvFromXp(L.xp);
+    L.st[src] = (L.st[src] || 0) + 1;
+    if(before >= LV_MAX){ lvPop('Nível máximo · faça Prestígio', 'max'); return; }
+    let xp = Math.round(amt * S.r * (1 + lvXpBonus(L))); xp = Math.max(XP_MIN, Math.min(XP_CAP, xp));
+    L.xp = Math.min(LV_XPMAX, L.xp + xp);
+    const after = lvFromXp(L.xp);
+    lvPop('+' + fmtN(xp) + ' XP', '');
+    for(let l = before + 1; l <= after; l++){
+      const br = lvBrReward(l); L.brp += br; L.brpTot += br; lvLog('lvl', br, { l });
+      lvQ.push({ l, br, un:lvUnlocksAt(l) });
+    }
+    if(after !== before){ lvPublish(); setTimeout(lvBannerNext, 700); }
+  }catch(e){ console.error('lvGain', e); }
+}
+window.lvGain = lvGain;
+
+/* ---------- BR Points: depósito ---------- */
+function lvDeposit(q){
+  try{
+    if(!(q > 0)) return;
+    const L = lvS(), bonus = lvBrBonus(L), pts = Math.floor(q * BR_PER_REAL * (1 + bonus));
+    L.brp += pts; L.brpTot += pts; lvLog('dep', pts, { q });
+    lvPop(brIcon(16) + ' +' + fmtN(pts) + ' BR Points', 'brp');
+  }catch(e){ console.error('lvDeposit', e); }
+}
+window.lvDeposit = lvDeposit;
+
+/* ---------- prestígio ---------- */
+async function lvPrestige(){
+  const L = lvS();
+  if(lvFromXp(L.xp) < LV_MAX){ showToast('Chegue ao nível 50 para fazer Prestígio.'); return; }
+  if(L.pr >= LV_PMAX){ showToast('Você já está no Prestígio máximo.'); return; }
+  const np = L.pr + 1, reward = 500 * np;
+  if(!window.confirm('Fazer Prestígio ' + ROMAN[np] + '?\n\nVocê volta ao nível 1, mas MANTÉM todos os emblemas, títulos, molduras, cores e banners.\nGanha ' + fmtN(reward) + ' BR Points, +5% de XP e +2% de BR Points para sempre, e itens exclusivos de prestígio.')) return;
+  L.pr = np; L.xp = 0; L.brp += reward; L.brpTot += reward; lvLog('pr', reward, { p:np });
+  await mkSave(); lvPublish();
+  lvPop('★ Prestígio ' + ROMAN[np] + '!', 'brp'); try{ if(window.SFX) window.SFX.play('upWin'); }catch(e){}
+  showToast('Prestígio ' + ROMAN[np] + ' conquistado! +' + fmtN(reward) + ' BR Points.');
+  renderTab();
+}
+async function lvEquip(spec){
+  const i = spec.indexOf(':'), cat = spec.slice(0, i), id = spec.slice(i + 1), arr = LV_CATS[cat]; if(!arr) return;
+  const L = lvS();
+  if(id){ const it = arr.find(x => x.id === id); if(!it || !lvUnlocked(it, L)){ showToast('Ainda bloqueado.'); return; } }
+  L.eq[cat] = id || '';
+  await mkSave(); lvPublish(); renderTab();
+}
+
+/* ---------- caixas BR Points (aba Crates) ---------- */
+LV_BR_DEFS.forEach(d => CR_DEFS.push(d));
+try{ crCache = null; }catch(e){}
+CR_KIND.brp = 'Caixa BR Points'; CR_KIND_H.brp = 'Caixas BR Points · grátis com seus pontos';
+
+const _crBuild = crBuild;
+crBuild = function(d){
+  const r = _crBuild.apply(this, arguments);
+  if(d.kind !== 'brp') return r;
+  const act = r.tiers.map((a, i) => a.length ? d.odds[i] : 0), tot = act.reduce((a, b) => a + b, 0) || 1;
+  r.p = act.map(w => w / tot);
+  let ev = 0; r.tiers.forEach((a, i) => { if(a.length) ev += r.p[i] * a.reduce((s, it) => s + Math.min(crItemEV(it), d.cap), 0) / a.length; });
+  r.ev = ev; r.price = d.brp; r.rtp = 0;
+  return r;
+};
+function lvBrLocked(d){ const L = lvS(); return !!(d.minLv && !(L.pr >= 1 || lvFromXp(L.xp) >= d.minLv)); }
+function lvRollBR(d){
+  let last = null;
+  for(let k = 0; k < 60; k++){
+    const x = crRollOne(d); last = x;
+    if(mkPrice(x.it.s.base, x.it.name, x.f, x.sd, x.st, '') <= d.cap) return x;
+  }
+  last.f = last.it.s.max; last.st = false; return last;
+}
+const _crOpen = crOpen;
+crOpen = async function(){
+  const d = cr.sel ? crGet(cr.sel) : null;
+  if(d && d.kind === 'brp') return lvOpenBR(d);
+  return _crOpen.apply(this, arguments);
+};
+async function lvOpenBR(d){
+  if(cr.spin) return;
+  const L = lvS(), q = cr.qty || 1, tot = d.brp * q;
+  if(lvBrLocked(d)){ showToast('Essa caixa libera no nível ' + d.minLv + '.'); return; }
+  if(L.brp < tot){ showToast('BR Points insuficientes: faltam ' + fmtN(tot - L.brp) + '.'); return; }
+  const m0 = cr.mode, rs = []; let strips = null, best = null;
+  cr.mode = null;
+  try{
+    for(let i = 0; i < q; i++){
+      const r = lvRollBR(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st);
+      rs.push({ d, it:r.it, t:r.t, inv }); wallet.inv.push(inv);
+    }
+    L.brp -= tot; lvLog('crate', -tot, { n:d.n, q });
+    lvGain('brcrate', tot);
+    best = rs.reduce((a, b) => mkItemVal(b.inv) > mkItemVal(a.inv) ? b : a);
+    cr.res = null; cr.fx = null; cr.fxs = null; cr.strips = null; cr.multi = q > 1 ? { d, list:rs, cost:tot, br:true } : null;
+    if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
+    if(!cr.skip) strips = rs.map(r => crStrip(d, r));
+  } finally { cr.mode = m0; }
+  try{ await mkSave(); }catch(e){ console.error(e); }
+  if(cr.skip){
+    cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab();
+    if(window.SFX) window.SFX.play(best.t >= 2 ? 'upWin' : 'confirm'); return;
+  }
+  cr.spin = true; cr.cur = best; cr.strips = strips; cr.strip = strips[0]; renderTab();
+}
+function lvBrEV(d){
+  if(d._evSim) return d._evSim;
+  const m0 = cr.mode; cr.mode = null; let sum = 0; const N = 1500;
+  try{ for(let i = 0; i < N; i++){ const r = lvRollBR(d); sum += mkPrice(r.it.s.base, r.it.name, r.f, r.sd, r.st, ''); } } finally { cr.mode = m0; }
+  return (d._evSim = sum / N);
+}
+function lvBrRes(r){
+  const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), L = lvS(), can = L.brp >= d.brp * (cr.qty || 1) && !lvBrLocked(d);
+  return `<div class="cr-res" style="--rc:${E(crTC(d, r.t))}"><div class="cr-res-h">Você abriu: <b>${E(crTN(d, r.t))}</b></div>${mkItemCard(it, '', 'cr-res-item')}
+    ${p.m > 1.5 ? `<div class="cr-flag">✦ ${E(p.n)} — pattern valorizado!</div>` : ''}${it.st ? '<div class="cr-flag st">StatTrak™</div>' : ''}
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(d.brp * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+}
+function lvBrMulti(m){
+  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), L = lvS(), can = L.brp >= m.d.brp * (cr.qty || 1) && !lvBrLocked(m.d);
+  const rows = live.slice().sort((a, b) => mkItemVal(b.inv) - mkItemVal(a.inv)).map(r => mkItemCard(r.inv, '', '')).join('');
+  return `<div class="cr-res" style="--rc:#1f6fff"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)}</b> · custo ${brIcon(14)} <b>${fmtN(m.cost)}</b></div><div class="mk-grid">${rows}</div>
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(m.d.brp * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+}
+function lvBrDetailHTML(d){
+  const L = lvS(), q = cr.qty || 1, tot = d.brp * q, locked = lvBrLocked(d), can = !locked && L.brp >= tot, busy = cr.spin, P = d.p;
+  const pct = v => (v * 100).toFixed(v > 0 && v < .01 ? 3 : 2) + '%';
+  const odds = d.tiers.map((a, i) => a.length ? `<tr><td><i class="cr-dot" style="background:${crTC(d, i)}"></i>${crTN(d, i)}</td><td>${pct(P[i])}</td><td>${a.length}</td><td>${pct(P[i] / a.length)}</td></tr>` : '').join('');
+  const cont = [3, 2, 1, 0].filter(i => d.tiers[i].length).map(i => `<h4 class="mk-h" style="color:${crTC(d, i)}">${crTN(d, i)} · ${pct(P[i])} · ${pct(P[i] / d.tiers[i].length)} cada</h4><div class="mk-grid">${d.tiers[i].map(it => crItemCard(d, it, i)).join('')}</div>`).join('');
+  const stage = busy && cr.strip ? (cr.strips || [cr.strip]).map((st, k) => `<div class="cr-stage${cr.strips && cr.strips.length > 1 ? ' multi' : ''}" id="crView${k}"><div class="cr-mark"></div><div class="cr-track" id="crTrack${k}" style="${cr.fxs && cr.fxs[k] != null ? 'transform:translateX(-' + cr.fxs[k] + 'px)' : ''}">${st.map(x => crSc(d, x)).join('')}</div></div>`).join('') : '';
+  const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? lvBrMulti(cr.multi) : (cr.res && cr.res.d.id === d.id ? lvBrRes(cr.res) : ''));
+  const hist = cr.hist.length ? `<h4 class="mk-h">Últimas aberturas</h4><div class="cr-hist">${cr.hist.map(h => `<span style="--rc:${E(h.inv.col)}"><b>${E(h.inv.n)}</b> ${E(mkWearName(h.inv.f))} · ${mkFmt(mkItemVal(h.inv))}</span>`).join('')}</div>` : '';
+  const eqDep = d.brp / BR_PER_REAL;
+  return `<button class="secondary small" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
+  <div class="cr-hero"><div class="cr-hero-art">${crArt(d)}</div><div class="cr-hero-info"><span class="cr-kind">${CR_KIND.brp} · itens de até ${mkFmt(d.cap)}</span><h3>${E(d.n)}</h3><p class="mk-meta">${E(d.d)}</p>
+    <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th><th>Por item</th></tr>${odds}</table>
+    <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
+    <div class="lv-brbal">${brIcon(18)} Você tem <b>${fmtN(L.brp)}</b> BR Points · esta caixa custa <b>${fmtN(d.brp)}</b> (equivale a um depósito de ${mkFmt(eqDep)})</div>
+    <div class="cr-buyrow"><button class="primary lv-brbtn" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : locked ? '🔒 Libera no nível ' + d.minLv : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + fmtN(tot) + ' BR Points' : 'Faltam ' + fmtN(tot - L.brp) + ' BR Points')}</button>
+    <small>Valor médio ~${mkFmt(Math.round(lvBrEV(d)))} por caixa · nenhuma skin passa de ${mkFmt(d.cap)} · 10% de chance de StatTrak™ · desgaste e pattern sorteados${can || locked ? '' : ' · <a href="#" data-lvgo="economia">ganhe mais depositando</a>'}</small></div></div></div>
+  ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
+}
+const _crDetailHTML = crDetailHTML;
+crDetailHTML = function(d){ return d.kind === 'brp' ? lvBrDetailHTML(d) : _crDetailHTML.apply(this, arguments); };
+const _crCard = crCard;
+crCard = function(d){
+  if(d.kind !== 'brp') return _crCard.apply(this, arguments);
+  const lock = lvBrLocked(d);
+  return `<button type="button" class="cr-card lv-brcard ${lock ? 'lock' : ''}" data-crate="${E(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag lv-brtag">${E(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${E(d.n)}</span><span class="cr-kind">itens até ${mkFmt(d.cap)}${lock ? ' · 🔒 Nv ' + d.minLv : ''}</span><span class="cr-pr">${brIcon(15)} <b>${fmtN(d.brp)}</b> BR Pts · ${d.count} skins</span></button>`;
+};
+crListHTML = function(){
+  const all = crAll(), kinds = [['all', 'Todas'], ['brp', 'BR Points'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
+  const chips = `<div class="mk-chips">${kinds.map(k => `<button type="button" data-crf="${k[0]}" class="${cr.f === k[0] ? 'on' : ''} ${k[0] === 'brp' ? 'lv-brchip' : ''}">${k[0] === 'brp' ? brIcon(14) + ' ' : ''}${k[1]}</button>`).join('')}</div>`;
+  const L = lvS();
+  const intro = `<div class="lv-brintro"><div class="lv-brintro-i">${brIcon(40)}</div><div class="lv-brintro-t"><b>Você tem ${fmtN(L.brp)} BR Points</b><span>A cada R$ 10 depositados você ganha ${fmtN(10 * BR_PER_REAL)} BR Points${lvBrBonus(L) ? ' (+' + Math.round(lvBrBonus(L) * 100) + '% de bônus do seu nível)' : ''}. Use nas caixas abaixo: não gastam saldo e só dropam skins baratas.</span></div><button class="primary small" type="button" data-lvgo="economia">Depositar</button></div>`;
+  const groups = ['brp', 'classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4>${k === 'brp' ? intro : ''}<div class="cr-grid">${all.filter(d => d.kind === k).map(d => crCard(d)).join('')}</div>`).join('');
+  return `${chips}<div class="mk-count">${all.filter(d => d.kind !== 'vault' && d.kind !== 'brp').length} caixas de saldo + ${all.filter(d => d.kind === 'brp').length} caixas de BR Points · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
+};
+
+/* ---------- barra superior (BR Points + nível + moldura) ---------- */
+const _tbInner = brcTopbarInner;
+brcTopbarInner = function(){
+  let h = _tbInner.apply(this, arguments); if(!h) return h;
+  try{
+    const L = lvS(), pg = lvProg(L), eq = LV_FR.find(x => x.id === L.eq.frame);
+    const chips = '<button type="button" class="tb-brp" data-tb="crates" data-tbbrp title="BR Points · toque para abrir caixas grátis">' + brIcon(20) + '<b>' + fmtN(L.brp) + '</b></button>' +
+      '<button type="button" class="tb-lvl" data-tb="niveis" title="Nível de skins · ' + fmtN(pg.cur) + '/' + fmtN(pg.need) + ' XP"><span class="lv-mini">' + lvRing(pg.lvl, L.pr, 30) + '</span><span class="lv-mini-t"><b>Nv ' + pg.lvl + (L.pr ? ' <em>★' + L.pr + '</em>' : '') + '</b><i style="--p:' + pg.pct.toFixed(1) + '%"></i></span></button>';
+    h = h.replace('<button type="button" class="tb-av"', chips + '<button type="button" class="tb-av"');
+    if(eq) h = h.replace('<span class="pic">', '<span class="pic lv-fr lv-fr-' + eq.id + '">');
+  }catch(e){ console.error('topbar lv', e); }
+  return h;
+};
+document.addEventListener('click', function(e){
+  const b = e.target && e.target.closest && e.target.closest('[data-tbbrp]');
+  if(b){ cr.f = 'brp'; cr.sel = null; cr.res = null; cr.multi = null; }
+}, true);
+
+/* ---------- perfil: wrappers ---------- */
+const _pfHead = pfHeadHTML;
+pfHeadHTML = function(o){ return lvDecorate(_pfHead.apply(this, arguments), o && o.uid ? lvPubFor(o.uid) : null); };
+window.lvPubLoad = lvPubLoad;
+
+/* ---------- página NÍVEIS ---------- */
+ICONS.niveis = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 16.9 5.9 20.4l1.5-6.8L2.2 9l6.9-.7z"/></svg>';
+
+function lvItemChip(cat, it, L, active){
+  const ok = lvUnlocked(it, L);
+  let pv = '';
+  if(cat === 'badge') pv = '<span class="lv-emb" style="--ec:' + it.c + '">' + it.g + '</span>';
+  else if(cat === 'title') pv = '<span class="lv-ttp">' + E(it.n) + '</span>';
+  else if(cat === 'frame') pv = '<span class="lv-fpv"><span class="lv-fr lv-fr-' + it.id + '"></span></span>';
+  else if(cat === 'color') pv = '<span class="lv-ncp lv-nc lv-nc-' + it.id + '">Aa</span>';
+  else pv = '<span class="lv-bnp lv-bn lv-bn-' + it.id + '"></span>';
+  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '🔒 ' + lvReq(it)) + '</em></button>';
+}
+function lvPreviewHTML(){
+  const name = (userProfile && userProfile.playerName) || 'Jogador', pic = (window.PF && PF.cache && PF.cache[authUser.uid]) ? PF.cache[authUser.uid].avatar : '';
+  const av = (typeof pfImg === 'function' && pfImg(pic, name)) || (typeof pfInit === 'function' ? pfInit(name) : '');
+  return lvDecorate('<div class="pf-card lv-prev"><div class="pf-ban"></div><div class="pf-id"><div class="pf-av">' + av + '</div><div class="pf-nm"><b>' + E(name) + '</b><div class="pf-bds"><small style="color:var(--muted)">Prévia do seu perfil</small></div></div></div></div>', lvPubSelf());
+}
+function lvPageHTML(){
+  const L = lvS(), pg = lvProg(L), lvl = pg.lvl, eq = L.eq;
+  const canPr = pg.max && L.pr < LV_PMAX, eqT = LV_TT.find(x => x.id === eq.title);
+  const stars = Array.from({ length:LV_PMAX }, (_, i) => '<i class="' + (i < L.pr ? 'on' : '') + '">★</i>').join('');
+  const hero = `<div class="lv-hero"><div class="lv-hero-r">${lvRing(lvl, L.pr, 96)}</div>
+    <div class="lv-hero-i"><div class="lv-hero-top"><h2>Nível ${lvl}${L.pr ? ' · Prestígio ' + ROMAN[L.pr] : ''}</h2><span class="lv-tier">${lvTier(lvl)}</span></div>
+      ${eqT ? `<div class="lv-title">${E(eqT.n)}</div>` : ''}
+      <div class="lv-bar"><div class="lv-fill" style="width:${pg.pct.toFixed(1)}%"></div></div>
+      <div class="lv-bar-l"><span>${pg.max ? 'Nível máximo alcançado' : fmtN(pg.cur) + ' / ' + fmtN(pg.need) + ' XP para o nível ' + (lvl + 1)}</span><span>${fmtN(L.xp)} XP no ciclo</span></div>
+      <div class="lv-stars">${stars}</div>
+      <div class="lv-chips"><span>⚡ +${Math.round(lvXpBonus(L) * 100)}% XP</span><span>${brIcon(13)} +${Math.round(lvBrBonus(L) * 100)}% BR Points em depósitos</span><span>🏅 ${LV_BD.filter(x => lvUnlocked(x, L)).length}/${LV_BD.length} emblemas</span></div>
+    </div>
+    <div class="lv-hero-a"><button class="primary" type="button" data-lvprestige ${canPr ? '' : 'disabled'}>${L.pr >= LV_PMAX ? 'Prestígio máximo' : canPr ? '★ Fazer Prestígio ' + ROMAN[L.pr + 1] : 'Prestígio no nível 50'}</button><small>${L.pr >= LV_PMAX ? 'Você chegou ao topo.' : 'Volta ao nível 1 e mantém seus cosméticos.'}</small></div></div>`;
+
+  const custom = `<div class="lv-sec"><h3>Personalizar perfil</h3><p class="lv-sub">Equipe o que você desbloqueou. Aparece no seu perfil e na barra superior. Itens de prestígio ficam disponíveis para sempre.</p>
+    <div class="lv-custom"><div class="lv-prevbox">${lvPreviewHTML()}</div>
+    ${Object.keys(LV_CATS).map(cat => `<div class="lv-cat"><h4>${LV_CAT_I[cat]} ${LV_CAT_N[cat]}</h4><div class="lv-its"><button type="button" class="lv-it none ${eq[cat] ? '' : 'on'}" data-lveq="${cat}:"><span class="lv-ttp">—</span><small>Nenhum</small><em>${eq[cat] ? 'Remover' : 'Equipado'}</em></button>${LV_CATS[cat].map(it => lvItemChip(cat, it, L, eq[cat] === it.id)).join('')}</div></div>`).join('')}</div></div>`;
+
+  const bonusTxt = { 10:'+5%', 20:'+10%', 30:'+15%', 40:'+20%', 50:'+25%' };
+  const cells = Array.from({ length:LV_MAX }, (_, i) => {
+    const l = i + 1, done = pg.lvl > l || (pg.lvl === l && pg.max), cur = pg.lvl === l && !pg.max, un = lvUnlocksAt(l), br = lvBrReward(l);
+    return `<div class="lv-cell ${done ? 'done' : cur ? 'cur' : ''}" style="--lc:${lvCol(l)}"><header><b>${l}</b><span>${done ? '✓' : cur ? 'atual' : ''}</span></header>
+      <div class="lv-cr">${brIcon(13)} +${fmtN(br)}</div>${un.map(u => u.k === 'perk' ? `<div class="lv-cr perk">⚡ BR Pts ${bonusTxt[l]} total</div>` : `<div class="lv-cr">${LV_CAT_I[u.k]} ${E(u.it.n)}</div>`).join('')}</div>`;
+  }).join('');
+  const rewards = `<div class="lv-sec"><h3>Recompensas por nível</h3><p class="lv-sub">Todo nível dá BR Points (20 por nível, 100 a cada 5, 300 a cada 10 e 1.000 no nível 50). Nos níveis marcados você também libera cosméticos e bônus.</p><div class="lv-cells">${cells}</div></div>`;
+
+  const prest = `<div class="lv-sec"><h3>Prestígio</h3><div class="lv-prest"><ul>
+    <li><b>Quando:</b> ao completar o nível 50 você pode prestigiar (até ${LV_PMAX} vezes).</li>
+    <li><b>O que acontece:</b> volta para o nível 1 e começa a subir de novo, abrindo mais caixas e skins.</li>
+    <li><b>Você mantém:</b> todos os emblemas, títulos, molduras, cores e banners já desbloqueados e seus BR Points.</li>
+    <li><b>Você ganha:</b> ${brIcon(13)} 500 × nº do prestígio em BR Points, +5% de XP e +2% de BR Points por prestígio, e itens exclusivos (Prestígio I, III, V, VII e X).</li></ul></div></div>`;
+
+  const xpRows = Object.keys(LV_SRC).map(k => `<tr><td>${LV_SRC[k].i} ${LV_SRC[k].n}</td><td>${LV_SRC[k].t}${L.st[k] ? ' · <span class="lv-cnt">' + fmtN(L.st[k]) + 'x feito</span>' : ''}</td></tr>`).join('');
+  const how = `<div class="lv-sec"><h3>Como ganhar XP</h3><table class="mk-tbl lv-tbl">${xpRows}</table><p class="lv-sub">Mínimo de ${XP_MIN} XP por ação e máximo de ${fmtN(XP_CAP)} XP por ação. Prestígio aumenta o XP em +5% cada.</p></div>`;
+
+  const logRows = L.log.length ? L.log.map(g => {
+    const when = new Date(g.t).toLocaleString('pt-BR'), pos = g.v >= 0;
+    const txt = g.k === 'dep' ? 'Depósito de ' + mkFmt(g.q || 0) : g.k === 'lvl' ? 'Subiu para o nível ' + g.l : g.k === 'pr' ? 'Prestígio ' + ROMAN[g.p || 1] : 'Abriu ' + (g.q > 1 ? g.q + 'x ' : '') + E(g.n || 'caixa BR');
+    return `<div><span class="${pos ? 'in' : 'out'}">${pos ? '+' : '−'}${fmtN(Math.abs(g.v))} BR Pts · ${txt}</span><small>${when}</small></div>`;
+  }).join('') : '<p class="lv-sub">Nenhuma movimentação de BR Points ainda.</p>';
+  const brp = `<div class="lv-sec lv-brsec"><h3>${brIcon(22)} BR Points</h3><div class="lv-brgrid"><div class="lv-brbig">${brIcon(44)}<div><b>${fmtN(L.brp)}</b><span>BR Points disponíveis</span><small>${fmtN(L.brpTot)} ganhos no total</small></div></div>
+    <div class="lv-brinfo"><p>A cada <b>R$ 10</b> depositados: <b>${fmtN(10 * BR_PER_REAL)} BR Points</b>${lvBrBonus(L) ? ` <em>(+${Math.round(lvBrBonus(L) * 100)}% com seu nível/prestígio)</em>` : ''}.</p><p>Gaste nas caixas grátis da aba Crates (itens de até R$ 300).</p><div class="lv-brbtns"><button class="primary" type="button" data-lvgo="brp">Abrir caixas BR Points</button><button class="secondary" type="button" data-lvgo="economia">Depositar</button></div></div></div>
+    <div class="eco-hist lv-brlog"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Últimas movimentações</h3>${logRows}</div></div>`;
+
+  return `<div class="panel lv-wrap">${hero}${brp}${custom}${how}${rewards}${prest}</div>`;
+}
+
+/* ---------- eventos globais ---------- */
+document.addEventListener('click', function(e){
+  const t = e.target; if(!t || !t.closest) return;
+  const eq = t.closest('[data-lveq]'); if(eq){ if(!eq.disabled) lvEquip(eq.dataset.lveq); return; }
+  if(t.closest('[data-lvprestige]')){ lvPrestige(); return; }
+  const go = t.closest('[data-lvgo]');
+  if(go){
+    e.preventDefault();
+    if(go.dataset.lvgo === 'brp'){ cr.f = 'brp'; cr.sel = null; cr.res = null; cr.multi = null; activeTab = 'crates'; }
+    else { if(go.dataset.lvgo === 'economia') ecoMode = 'dep'; activeTab = go.dataset.lvgo; }
+    render(); window.scrollTo({ top:0, behavior:'smooth' }); return;
+  }
+  const up = t.closest('.lv-up'); if(up){ activeTab = 'niveis'; render(); }
+});
+
+const _rtr = renderTabRaw;
+renderTabRaw = function(){
+  if(activeTab === 'niveis'){
+    const el = document.getElementById('tabContent');
+    if(el) el.innerHTML = lvPageHTML();
+    if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh();
+    return;
+  }
+  return _rtr.apply(this, arguments);
+};
+
+/* ---------- CSS gerado (molduras, cores, banners) ---------- */
+(function(){
+  let css = '@property --lvh{syntax:"<number>";inherits:false;initial-value:0}@keyframes lvHue{to{--lvh:360}}';
+  css += '@keyframes lvFire{0%,100%{box-shadow:0 0 0 2px #ff7a18,0 0 12px rgba(255,122,24,.7)}50%{box-shadow:0 0 0 2px #ff3b1f,0 0 22px rgba(255,59,31,.9)}}';
+  css += '@keyframes lvIce{0%,100%{box-shadow:0 0 0 2px #67e8f9,0 0 12px rgba(103,232,249,.7)}50%{box-shadow:0 0 0 2px #bae6fd,0 0 22px rgba(56,189,248,.9)}}';
+  css += '@keyframes lvGold{0%,100%{box-shadow:0 0 0 2px #ffd54a,0 0 12px rgba(255,213,74,.7)}50%{box-shadow:0 0 0 3px #fff3b0,0 0 24px rgba(255,213,74,.95)}}';
+  css += '@keyframes lvTxt{to{background-position:200% 0}}';
+  LV_FR.forEach(f => {
+    const s = '.lv-fr-' + f.id;
+    if(f.a === 'fire') css += s + '{animation:lvFire 1.6s ease-in-out infinite!important}';
+    else if(f.a === 'ice') css += s + '{animation:lvIce 2s ease-in-out infinite!important}';
+    else if(f.a === 'gold') css += s + '{animation:lvGold 2s ease-in-out infinite!important}';
+    else if(f.a === 'hue'){
+      const g = f.big === 2 ? '0 0 0 3px hsl(var(--lvh) ' + f.hs + '),0 0 0 6px hsl(calc(var(--lvh) + 120) ' + f.hs + ' / .55),0 0 26px hsl(var(--lvh) ' + f.hs + ' / .85)' : f.big === 1 ? '0 0 0 3px hsl(var(--lvh) ' + f.hs + '),0 0 22px hsl(var(--lvh) ' + f.hs + ' / .85)' : '0 0 0 2px hsl(var(--lvh) ' + f.hs + '),0 0 14px hsl(var(--lvh) ' + f.hs + ' / .6)';
+      css += s + '{animation:lvHue 5s linear infinite!important;box-shadow:' + g + '!important}';
+    } else css += s + '{box-shadow:0 0 0 2px ' + f.c + ',0 0 12px ' + hexA(f.c, .55) + '!important}';
+  });
+  LV_NC.forEach(c => {
+    css += '.lv-nc-' + c.id + '{' + (c.g ? 'background:' + c.g + ';background-size:' + (c.an ? '200% 100%' : '100% 100%') + ';-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent!important' + (c.an ? ';animation:lvTxt 4s linear infinite' : '') : 'color:' + c.c + '!important') + '}';
+  });
+  LV_BN.forEach(b => { css += '.lv-bn-' + b.id + '{background:' + b.bg + '!important}'; });
+  const st = document.createElement('style'); st.id = 'lv-gen-style'; st.textContent = css; document.head.appendChild(st);
+})();
+
+/* ---------- API pública (usada também para testes) ---------- */
+window.BRCLevels = { lvS, lvFromXp, lvProg, lvRollBR, lvGain, lvDeposit, lvPrestige, lvBrReward, LV_CUM, LV_MAX };
+
+/* ---------- init ---------- */
+try{ if(typeof authUser !== 'undefined' && authUser && typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }catch(e){}
+})();
 
 </script>
 </body>
