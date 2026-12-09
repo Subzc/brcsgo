@@ -4184,22 +4184,21 @@ function historicoHTML(){
     let sq = '<span class="hx-sq cal" title="Sem nível registrado">–</span>';
     if(approved && cfg.hasPatente){
       if(approved.isPlacement) sq = '<span class="hx-sq cal" title="Calibragem">?</span>';
-      else { const t = getTier(approved.eloAfter); sq = t.challenger
-        ? `<span class="hx-sq ch" style="--c:${CHALLENGER_TIER.color}" title="Challenger">C</span>`
-        : `<span class="hx-sq" style="--c:${t.color}" title="Nível ${t.level} após esta partida">${t.level}</span>`; }
+      else { const t = getTier(approved.eloAfter); sq = `<span class="hx-lv" title="${t.challenger ? 'Challenger' : 'Nível '+t.level} após esta partida">${tierIconSVG(t,30)}</span>`; }
     }
+    const tm = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
+    const rlabel = m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate';
     const deltaCell = pts !== null
       ? `<span class="hx-pts ${pts>=0?'win':'loss'}" title="Pontos desta partida (4 por kill + 2 por assistência + 30 da vitória, máx. 150; derrota = -2x)">${pts>=0?'▲ +':'▼ −'}${Math.abs(pts)}<small>pts</small></span>`
       : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     return `
       <tr class="row-${rcls}">
-        <td><span class="date-main">${m.date}</span></td>
-        ${cfg.hasResultado ? `<td><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}" title="${m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span></td>` : ''}
-        <td class="hx-map">${m.map}</td>
+        <td><span class="date-main">${m.date}</span>${tm?`<span class="hx-time">${tm}</span>`:''}</td>
+        ${cfg.hasResultado ? `<td><span class="hx-res"><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span><b class="${rcls}">${rlabel}</b></span></td>` : ''}
+        <td><span class="hx-lvcell">${sq}${deltaCell}${m.correctedByAI ? '<span class="ai-tag">🤖</span>' : ''}</span></td>
         <td><span class="hx-score">${m.kills}<i>/</i>${m.deaths}${cfg.fields.includes('assists') ? '<i>/</i>'+(m.assists||0) : ''}</span></td>
         <td class="${kdv>=1?'kd-good':'kd-bad'}">${kdv.toFixed(2)}</td>
-        <td>${sq}</td>
-        <td>${deltaCell}${m.correctedByAI ? '<span class="ai-tag">🤖 ajustado</span>' : ''}</td>
+        <td class="hx-map"><span class="hx-mapico">${String(m.map||'?').trim().charAt(0).toUpperCase()}</span>${m.map}</td>
         ${cfg.fields.includes('mvps') ? `<td class="stars">${starString(m.mvps||0)}</td>` : ''}
         <td>${brcsSeasonTag(m, seL)}</td>
         ${isMod ? `<td>${m.status === 'aprovada' ? `<button class="danger small" data-remove-match="${m.id}" title="Remover partida do histórico">Remover</button>` : ''}</td>` : ''}
@@ -4215,9 +4214,9 @@ function historicoHTML(){
         <thead><tr>
           <th>Data</th>
           ${cfg.hasResultado ? '<th>Resultado</th>' : ''}
+          <th>Nível / Pontos</th>
+          <th>K/D${cfg.fields.includes('assists')?'/A':''}</th><th>K/D</th>
           <th>Mapa</th>
-          <th>Placar K/D${cfg.fields.includes('assists')?'/A':''}</th><th>K/D</th>
-          <th>Nível</th><th>Pontos</th>
           ${cfg.fields.includes('mvps') ? '<th>MVPs</th>' : ''}
           <th>Season</th>${isMod ? '<th>Ação</th>' : ''}
         </tr></thead>
@@ -9420,7 +9419,15 @@ init();
 .hx-pts{display:inline-flex;align-items:center;gap:4px;font:600 13px 'IBM Plex Mono',monospace;white-space:nowrap}
 .hx-pts.win{color:#1CE400}.hx-pts.loss{color:#ff4d4d}
 .hx-pts small{opacity:.55;font-size:10px}
-.hx-map{font-weight:600;letter-spacing:.02em}
+.hx-map{font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.hx-mapico{display:inline-grid;place-items:center;width:22px;height:22px;margin-right:8px;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);font:700 11px 'Rajdhani',sans-serif;color:var(--muted);vertical-align:middle}
+.hx-time{display:block;font:500 11px 'IBM Plex Mono',monospace;color:var(--muted);margin-top:1px}
+.hx-res{display:inline-flex;align-items:center;gap:8px}
+.hx-res b{font:700 13px 'Rajdhani',sans-serif;letter-spacing:.04em}
+.hx-res b.win{color:#1CE400}.hx-res b.loss{color:#ff4d4d}.hx-res b.draw{color:var(--muted)}
+.hx-lvcell{display:inline-flex;align-items:center;gap:10px}
+.hx-lv{display:inline-flex}
+.hx-sq.cal{width:30px;height:30px;border-radius:50%}
 </style>
 <div class="acc-w" id="accWidget">
   <button class="acc-btn" id="accBtn" type="button" aria-label="Personalizar cor de destaque" title="Cor de destaque"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H16a5 5 0 0 0 5-5c0-4-4-7.2-9-7.2z"/><circle cx="7.5" cy="11" r="1" fill="currentColor"/><circle cx="10.5" cy="7" r="1" fill="currentColor"/><circle cx="15" cy="7.5" r="1" fill="currentColor"/></svg></button>
