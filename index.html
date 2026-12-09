@@ -1671,6 +1671,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 .mk-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.mk-chips button{background:var(--panel2);border:1px solid var(--line);border-radius:999px;color:var(--muted);padding:6px 12px;font-size:12px;cursor:pointer}.mk-chips button.on{color:var(--white);border-color:var(--red);background:var(--panel3)}
 .mk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .mk-card,.mk-item{position:relative;display:flex;flex-direction:column;gap:4px;padding:10px;text-align:left;background:var(--panel2);border:1px solid var(--line);border-top:2px solid var(--rc,#555);border-radius:6px;color:var(--white);cursor:pointer}
+.inv-bulk{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.inv-bulk .inv-bulk-n{flex:1;min-width:120px;font-size:13px;color:var(--muted)}
 .mk-card:hover,.mk-item:hover,.mk-card.sel,.mk-item.sel{border-color:var(--rc,#888);background:var(--panel3)}
 .mk-card img,.mk-item img{width:100%;height:92px;object-fit:contain}
 .mk-n{font-size:12px;line-height:1.3}.mk-p{font-size:11px;color:var(--muted)}.mk-p b{color:var(--white);font-size:13px}
@@ -6665,7 +6667,7 @@ function mkPoints(){
 function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
-  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,50) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
+  wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,200) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {} } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
   mkWalletUid = authUser ? authUser.uid : null;
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
@@ -6803,12 +6805,17 @@ function mkItemCard(it, extra, cls){
   return `<div class="mk-item ${cls||''}" style="--rc:${mkE(it.col)}" ${extra||''}>${mkImgTag(it.img, it.n, it.cat, it.col)}<span class="mk-n">${mkE(it.n)}${it.st ? ' <em>ST™</em>' : ''}</span>
     <span class="mk-meta">${mkWearName(it.f)} · ${it.f.toFixed(4)}</span><span class="mk-meta">Pattern #${it.sd} · ${p.n}</span>${it.sv ? `<span class="mk-meta">Souvenir · ${mkE(it.sv)}</span>` : ''}<span class="mk-p"><b>${mkFmt(mkItemVal(it))}</b></span></div>`;
 }
+let invSel = [];
+function invSelClean(){ const have = new Set(wallet.inv.map(i => i.u)); invSel = invSel.filter(u => have.has(u)); return invSel; }
 function inventarioHTML(){
   const inv = wallet.inv.slice().sort((a,b) => mkItemVal(b) - mkItemVal(a));
+  const selSet = new Set(invSelClean()), selItems = inv.filter(i => selSet.has(i.u)), selN = selItems.length, selVal = selItems.reduce((t, i) => t + mkItemVal(i) * MK.SELL, 0);
+  const bulk = inv.length ? `<div class="inv-bulk"><button class="secondary small" id="invAll" type="button">Selecionar tudo</button><button class="secondary small" id="invClr" type="button" ${selN ? '' : 'disabled'}>Limpar</button><span class="inv-bulk-n">${selN} selecionada(s)${selN ? ' · ' + mkFmt(selVal) : ''}</span><button class="primary small" id="invSellSel" type="button" ${selN ? '' : 'disabled'}>Vender selecionadas</button><button class="primary small" id="invWdSel" type="button" ${selN ? '' : 'disabled'}>Retirar selecionadas</button></div>` : '';
   const total = inv.reduce((s,i) => s + mkItemVal(i), 0), groups = {};
   inv.forEach(i => { (groups[i.cat] = groups[i.cat] || []).push(i); });
   return `<div class="panel mk-wrap">${mkBar()}<div class="mk-count">${inv.length} skins · valor total ${mkFmt(total)}</div>
-    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', '') .replace('</div>', `<button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)}</button><button class="primary small" data-wdskin="${mkE(i.u)}" type="button">Retirar skin</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Deposite saldo e escolha skins na aba Mercado.</p>'}${wdListHTML()}</div>`;
+    ${bulk}
+    ${inv.length ? Object.keys(groups).sort().map(c => `<h4 class="mk-h">${mkE(c)}</h4><div class="mk-grid">${groups[c].map(i => mkItemCard(i, '', selSet.has(i.u) ? 'sel' : '') .replace('</div>', `<button class="${selSet.has(i.u) ? 'primary' : 'secondary'} small" data-invsel="${mkE(i.u)}" type="button">${selSet.has(i.u) ? '✓ Selecionada' : 'Selecionar'}</button><button class="secondary small" data-sell="${mkE(i.u)}" type="button">Vender por ${mkFmt(mkItemVal(i)*MK.SELL)}</button><button class="primary small" data-wdskin="${mkE(i.u)}" type="button">Retirar skin</button></div>`)).join('')}</div>`).join('') : '<p class="mk-empty">Seu inventário está vazio. Deposite saldo e escolha skins na aba Mercado.</p>'}${wdListHTML()}</div>`;
 }
 const MK_MAXT = 6;
 function mkBestWear(s){ const i = MK_WEARS.findIndex(w => s.max >= w[1] && s.min <= w[2]); return i < 0 ? 0 : i; }
@@ -7210,7 +7217,9 @@ function wdAuthErr(e){
   return map[c] || ('Não foi possível concluir (' + (c || (e && e.message) || 'erro') + ').');
 }
 function wdOpen(uid){
-  const it = wallet.inv.find(i => i.u === uid); if(!it) return;
+  const uids = Array.isArray(uid) ? uid : [uid], its = uids.map(u => wallet.inv.find(i => i.u === u)).filter(Boolean);
+  if(!its.length) return;
+  const it = its[0], multi = its.length > 1, wdLabel = multi ? its.length + ' skins' : it.n, wdVal = its.reduce((t, i) => t + mkItemVal(i), 0);
   const user = (typeof firebase !== 'undefined' && firebase.auth) ? firebase.auth().currentUser : null;
   if(!user){ showToast('Entre na sua conta para retirar skins.'); return; }
   const old = document.getElementById('wdModal'); if(old) old.remove();
@@ -7228,7 +7237,7 @@ function wdOpen(uid){
   const draw = () => {
     let h = '';
     if(st.step === 1){
-      h = `${head}${bar(1)}<h3>Retirar skin</h3><p><b>${mkE(it.n)}</b> · ${mkWearName(it.f)}<br>Informe o Steam ID (SteamID64) da conta que vai receber a skin.</p>
+      h = `${head}${bar(1)}<h3>${multi ? 'Retirar ' + its.length + ' skins' : 'Retirar skin'}</h3><p>${multi ? '<b>' + its.length + ' skins selecionadas</b> · valor ' + mkFmt(wdVal) : '<b>' + mkE(it.n) + '</b> · ' + mkWearName(it.f)}<br>Informe o Steam ID (SteamID64) da conta que vai receber a skin.</p>
         <input type="text" id="wdSid" inputmode="numeric" maxlength="17" placeholder="76561198000000000" value="${mkE(st.sid)}" aria-label="Steam ID">
         <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdCancel">Cancelar</button><button class="primary small" type="button" id="wdNext1">Confirmar</button></div>`;
     } else if(st.step === 2){
@@ -7240,7 +7249,7 @@ function wdOpen(uid){
         <input type="text" id="wdCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="Código de verificação">
         <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdResend">Alterar número</button><button class="primary small" type="button" id="wdOk" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Verificando…' : 'Confirmar retirada'}</button></div>`;
     } else {
-      h = `${head}<h3>✅ ${mkE(WD_STATUS)}</h3><p>Sua retirada de <b>${mkE(it.n)}</b> para a conta Steam <b>${mkE(st.sid)}</b> foi registrada. Acompanhe o status na lista "Retiradas" do seu inventário.</p>
+      h = `${head}<h3>✅ ${mkE(WD_STATUS)}</h3><p>Sua retirada de <b>${mkE(wdLabel)}</b> para a conta Steam <b>${mkE(st.sid)}</b> foi registrada. Acompanhe o status na lista "Retiradas" do seu inventário.</p>
         <div class="wd-act"><button class="primary small" type="button" id="wdDone">Fechar</button></div>`;
     }
     m.innerHTML = `<div class="mk-dlg wd-dlg">${h}</div>`;
@@ -7282,9 +7291,10 @@ function wdOpen(uid){
         if(c === 'auth/code-expired' || st.tries >= 3){ st.step = 2; st.conf = null; return fail(c === 'auth/code-expired' ? wdAuthErr(e) : 'Muitas tentativas incorretas. Solicite um novo código.'); }
         return fail(wdAuthErr(e) + ' Tentativas restantes: ' + (3 - st.tries) + '.');
       }
-      const cur = wallet.inv.find(i => i.u === uid); if(!cur){ close(); return renderTab(); }
-      wallet.inv = wallet.inv.filter(i => i.u !== uid);
-      wallet.wd = [{ n: cur.n, sid: st.sid, t: Date.now(), s: WD_STATUS }].concat(Array.isArray(wallet.wd) ? wallet.wd : []).slice(0, 50);
+      const curs = uids.map(u => wallet.inv.find(i => i.u === u)).filter(Boolean); if(!curs.length){ close(); return renderTab(); }
+      const gone = new Set(curs.map(c => c.u)), now = Date.now();
+      wallet.inv = wallet.inv.filter(i => !gone.has(i.u)); invSel = invSel.filter(u => !gone.has(u));
+      wallet.wd = curs.map(c => ({ n: c.n, sid: st.sid, t: now, s: WD_STATUS })).concat(Array.isArray(wallet.wd) ? wallet.wd : []).slice(0, 200);
       await mkSave(); st.step = 4; st.busy = false; draw();
     };
     const first = m.querySelector('input'); if(first) first.focus();
@@ -7306,6 +7316,19 @@ function attachMarketEvents(){
   on('#mkRar', 'change', e => { mk.rar = e.target.value; mk.n = 48; renderTab(); });
   on('#mkSort', 'change', e => { mk.sort = e.target.value; renderTab(); });
   on('[data-wdskin]', 'click', e => wdOpen(e.currentTarget.dataset.wdskin));
+  const invRe = () => { const y = window.scrollY; renderTab(); window.scrollTo(0, y); };
+  on('[data-invsel]', 'click', e => { const u = e.currentTarget.dataset.invsel, i = invSel.indexOf(u); if(i >= 0) invSel.splice(i, 1); else invSel.push(u); invRe(); });
+  on('#invAll', 'click', () => { invSel = wallet.inv.map(i => i.u); invRe(); });
+  on('#invClr', 'click', () => { invSel = []; invRe(); });
+  on('#invWdSel', 'click', () => { const l = invSelClean(); if(l.length) wdOpen(l.slice()); });
+  on('#invSellSel', 'click', async () => {
+    const l = new Set(invSelClean()); if(!l.size) return;
+    const its = wallet.inv.filter(i => l.has(i.u)), total = its.reduce((t, i) => t + mkItemVal(i) * MK.SELL, 0);
+    if(!confirm('Vender ' + its.length + ' skin(s) por ' + mkFmt(total) + '?')) return;
+    wallet.tokens = Math.round((wallet.tokens + total) * 100) / 100;
+    wallet.inv = wallet.inv.filter(i => !l.has(i.u)); invSel = [];
+    await mkSave(); showToast(its.length + ' skin(s) vendida(s) por ' + mkFmt(total) + '.'); renderTab();
+  });
   on('[data-sell]', 'click', async e => {
     const it = wallet.inv.find(i => i.u === e.currentTarget.dataset.sell); if(!it) return;
     wallet.tokens = Math.round((wallet.tokens + mkItemVal(it)*MK.SELL)*100)/100;
@@ -7357,7 +7380,7 @@ function attachMarketEvents(){
 // ====================================================================
 //  CRATES · caixas de skins abertas com Tokens (aba própria)
 // ====================================================================
-const CR_ODDS_W = [74, 18.2, 5.6, 2.2], CR_ODDS_K = [50, 29, 15, 6];
+const CR_ODDS_W = [74, 18.2, 5.6, 2.2], CR_ODDS_K = [50, 29, 15, 6], CR_ODDS_V = [8, 12, 35, 45];
 const CR_TN_W = ['Mil-Spec', 'Restricted', 'Classified', 'Covert'], CR_TC_W = ['#4b69ff', '#8847ff', '#d32ee6', '#eb4b4b'];
 const CR_TN_K = ['Básica', 'Clássica', 'Premium', 'Lendária'], CR_TC_K = ['#b9a46a', '#e4ae39', '#f5c24a', '#ffe08a'];
 const CR_KIND = { knife:'Somente facas', glove:'Somente luvas', weapon:'Somente armas', theme:'Temática', classic:'Clássica' };
@@ -7527,10 +7550,11 @@ const CR_PE = {};
 function crPatAvg(name){ if(CR_PE[name] != null) return CR_PE[name]; let a = 0, n = 0; for(let sd = 1; sd <= 1000; sd += 3){ a += mkPat(name, sd).m; n++; } return (CR_PE[name] = a / n); }
 function crItemEV(it){ const s = it.s; return s.base * crWearAvg(s) * crPatAvg(it.name) * (s.st ? 1 + CR_ST * 0.6 : 1); }
 function crBuild(d){
-  const knife = d.kind === 'knife' || d.kind === 'glove', tiers = [[], [], [], []];
-  if(knife) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()) tiers[i].push(crResolve(x, i)); }));
+  const knife = d.kind === 'knife' || d.kind === 'glove', vault = d.kind === 'vault', tiers = [[], [], [], []];
+  if(vault) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()){ const it = crResolve(x); it.tier = i; tiers[i].push(it); } }));
+  else if(knife) d.t.forEach((str, i) => str.split(';').forEach(x => { if(x.trim()) tiers[i].push(crResolve(x, i)); }));
   else d.list.split(';').forEach(x => { if(x.trim()){ const it = crResolve(x); if(mkEl(it.name, 0) <= 1) tiers[it.tier].push(it); } });
-  const W = knife ? CR_ODDS_K : CR_ODDS_W, act = tiers.map((a, i) => a.length ? W[i] : 0), tot = act.reduce((a, b) => a + b, 0), p = act.map(w => w / tot);
+  const W = vault ? CR_ODDS_V : knife ? CR_ODDS_K : CR_ODDS_W, act = tiers.map((a, i) => a.length ? W[i] : 0), tot = act.reduce((a, b) => a + b, 0), p = act.map(w => w / tot);
   let ev = 0; tiers.forEach((a, i) => { if(a.length) ev += p[i] * a.reduce((s, it) => s + crItemEV(it), 0) / a.length; });
   const price = Math.max(1, Math.round(ev * CR_EDGE));
   return Object.assign({}, d, { tiers, p, ev, price, rtp: ev / price, count: tiers.reduce((a, t) => a + t.length, 0) });
@@ -7538,8 +7562,8 @@ function crBuild(d){
 let crCache = null, crCacheDB = 0;
 function crAll(){ if(!crCache || crCacheDB !== (skinDB || 0)){ crCache = CR_DEFS.map(crBuild); crCacheDB = skinDB || 0; } return crCache; }
 function crGet(id){ return crAll().find(d => d.id === id) || null; }
-const crTC = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TC_K : CR_TC_W)[i];
-const crTN = (d, i) => ((d.kind === 'knife' || d.kind === 'glove') ? CR_TN_K : CR_TN_W)[i];
+const crTC = (d, i) => ((d.kind === 'knife' || d.kind === 'glove' || d.kind === 'vault') ? CR_TC_K : CR_TC_W)[i];
+const crTN = (d, i) => ((d.kind === 'knife' || d.kind === 'glove' || d.kind === 'vault') ? CR_TN_K : CR_TN_W)[i];
 
 // ---- modos de abertura: SLICK (chance dos itens raros x10, caixa x5) · JESTER (chances iguais) · MIDAS · ALL IN · TRIO ----
 const CR_SLICK_X = 10, CR_ALLIN_TOP = 0.2, CR_MIDAS_FLOAT = 0.1;
@@ -7698,7 +7722,7 @@ function crListHTML(){
   const all = crAll(), kinds = [['all', 'Todas'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
   const chips = `<div class="mk-chips">${kinds.map(k => `<button type="button" data-crf="${k[0]}" class="${cr.f === k[0] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>`;
   const groups = ['classic', 'theme', 'knife', 'glove', 'weapon'].filter(k => cr.f === 'all' || cr.f === k).map(k => `<h4 class="mk-h">${CR_KIND_H[k]}</h4><div class="cr-grid">${all.filter(d => d.kind === k).map(crCard).join('')}</div>`).join('');
-  return `${chips}<div class="mk-count">${all.length} caixas · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
+  return `${chips}<div class="mk-count">${all.filter(d => d.kind !== 'vault').length} caixas · o preço de cada caixa segue o valor das skins que ela pode dropar</div>${groups}`;
 }
 function crItemCard(d, it, i){
   const s = it.s;
@@ -7942,6 +7966,13 @@ Object.assign(CR_EMB, {
 
 // ---- catálogo v3 (preço calculado automaticamente pelo valor das skins; sem Dragon Lore/Gungnir/Medusa fora da Hall of Fame) ----
 const crN = (id, kind, n, s, sil, pat, em, c, d, data, tag) => Object.assign({ id, kind, tag:tag || 'NOVO', n, s, sil, pat, em, c, d }, Array.isArray(data) ? { t:data } : { list:data });
+// ----- caixa exclusiva do CASE BATTLE (kind 'vault': não aparece na aba Crates) -----
+CR_DEFS.push({ id:'imperialvault', kind:'vault', tag:'ELITE', n:'Imperial Vault Case', s:'IMPERIAL VAULT', sil:'chest', pat:'diamonds', em:'prism', c:['#1a1405','#d4a017','#fff3b0'],
+  d:'Exclusiva do Case Battle: caixa caríssima com skins de R$ 100 até mais de R$ 200 mil — Dragon Lore, Gungnir, Howl, Medusa e Fire Serpent.',
+  t:['AK-47|Vulcan;AK-47|Asiimov;M4A1-S|Printstream;AWP|Asiimov;Desert Eagle|Code Red;M4A4|Asiimov',
+     '★ Karambit|Fade;★ Butterfly Knife|Doppler;★ M9 Bayonet|Tiger Tooth;★ Talon Knife|Fade;★ Bayonet|Marble Fade;★ Karambit|Doppler',
+     'AK-47|Fire Serpent;AWP|Medusa',
+     'M4A4|Howl:x;AWP|Dragon Lore;AWP|Gungnir'] });
 CR_DEFS.push(
  // ----- armas -----
  crN('handcannon', 'weapon', 'Hand Cannon Case', 'HAND CANNON', 'shield', 'rays', 'pistol', ['#1d1308', '#b5651d', '#ffd9a0'], 'Só Desert Eagle: a pistola mais temida, de Urban Rubble a Printstream e Code Red.',
