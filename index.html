@@ -9589,7 +9589,7 @@ init();
     var when = function(t){ return t ? new Date(t).toLocaleString('pt-BR') : '—'; };
     var opts = Object.keys(CURS).map(function(k){ return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + CURS[k].name + '</option>'; }).join('');
     return '<div class="panel"><h2>⚙ Configurações</h2>' +
-      '<div class="field" style="margin-bottom:16px"><label>Modo Streamer</label><label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" id="cfgStreamer"' + (streamerOn() ? ' checked' : '') + '> Ocultar meu ELO atual</label><small style="color:var(--muted);display:block;margin-top:6px">Ativado: seu ELO some do seu perfil e do ranking. Desativado: o ELO aparece em Meu Perfil.</small>' +
+      '<div class="field" style="margin-bottom:16px"><label>Modo Streamer</label><button type="button" id="cfgStreamer" class="' + (streamerOn() ? 'primary' : 'secondary') + '" style="min-width:260px;padding:12px 18px;font-weight:700;letter-spacing:.06em">🎥 Modo Streamer: ' + (streamerOn() ? 'ATIVADO' : 'DESATIVADO') + '</button><small style="color:var(--muted);display:block;margin-top:6px">Ativado: seu ELO some do seu perfil e do ranking. Desativado: o ELO aparece em Meu Perfil.</small>' +
       '<button class="secondary small" id="cfgCs10" type="button" style="margin-top:10px">▶ Rever animação do Nível 10</button></div>' +
       '<div class="field"><label>Moeda de exibição</label><select id="cfgCur" style="max-width:280px">' + opts + '</select>' +
       '<small style="color:var(--muted);display:block;margin-top:8px">Só muda como os valores aparecem. Os saldos continuam guardados em R$ e são convertidos pelo câmbio do dia. ' +
@@ -9604,7 +9604,7 @@ init();
   window.attachConfigEvents = function(){
     var sel = document.getElementById('cfgCur'), btn = document.getElementById('cfgRefresh');
     var sm = document.getElementById('cfgStreamer'), cs = document.getElementById('cfgCs10');
-    if(sm) sm.addEventListener('change', function(){ window.__streamer = sm.checked; try{ localStorage.setItem('brcs2:streamer', sm.checked ? '1' : '0'); }catch(e){} showToast(sm.checked ? 'Modo Streamer ativado: seu ELO está oculto.' : 'Modo Streamer desativado.'); });
+    if(sm) sm.addEventListener('click', function(){ var on = !streamerOn(); window.__streamer = on; try{ localStorage.setItem('brcs2:streamer', on ? '1' : '0'); }catch(e){} showToast(on ? 'Modo Streamer ativado: seu ELO está oculto.' : 'Modo Streamer desativado.'); renderTab(); });
     if(cs) cs.addEventListener('click', function(){ if(window.playLevel10Cutscene) window.playLevel10Cutscene({mode:'Competitivo', name:(userProfile&&userProfile.playerName)||'Player', challenger:false}); });
     if(sel) sel.addEventListener('change', function(){ BRCMoney.set(sel.value); renderTab(); showToast('Moeda: ' + CURS[sel.value].name); });
     if(btn) btn.addEventListener('click', function(){ loadRates(); loadMarket(true).then(function(){ showToast(MKT && !mktErr ? 'Preços atualizados.' : 'Não consegui atualizar agora.'); }); renderTab(); });
@@ -11607,17 +11607,17 @@ Object.assign(LV_CAT_N, { bg:'Fundo do perfil', card:'Borda do cartão', shape:'
 Object.assign(LV_CAT_I, { bg:'🖼️', card:'🔲', shape:'⬭', fx:'✨', status:'💬' });
 function lvHex(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
 function lvHsl(hex){ const n = parseInt((hex || '#ff5a5f').slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0; if(d){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if(h < 0) h += 360; } return [h, Math.round(s * 100), Math.round(l * 100)]; }
-function lvPubSelf(){ const L = lvS(), e = L.eq; return { l:lvFromXp(L.xp), p:L.pr, b:e.badge || '', t:e.title || '', f:e.frame || '', c:e.color || '', n:e.banner || '', g:e.bg || '', d:e.card || '', s:e.shape || '', x:e.fx || '', u:e.status || '', cc:e.ccol || '', m:(e.motto || '').slice(0, 60) }; }
-function lvPubClean(d){
+function lvPubSelf_(){ const L = lvS(), e = L.eq; return { l:lvFromXp(L.xp), p:L.pr, b:e.badge || '', t:e.title || '', f:e.frame || '', c:e.color || '', n:e.banner || '', g:e.bg || '', d:e.card || '', s:e.shape || '', x:e.fx || '', u:e.status || '', cc:e.ccol || '', m:(e.motto || '').slice(0, 60) }; }
+function lvPubClean_(d){
   if(!d || typeof d !== 'object' || Array.isArray(d)) return null;
   const has = (a, id) => id && a.some(x => x.id === id) ? id : '';
   return { l:Math.max(1, Math.min(LV_MAX, Math.floor(+d.l) || 1)), p:Math.max(0, Math.min(LV_PMAX, Math.floor(+d.p) || 0)), b:has(LV_BD, d.b), t:has(LV_TT, d.t), f:has(LV_FR, d.f), c:has(LV_NC, d.c), n:has(LV_BN, d.n), g:has(LV_BG, d.g), d:has(LV_CD, d.d), s:has(LV_SH, d.s), x:has(LV_FX, d.x), u:has(LV_ST, d.u), cc:/^#[0-9a-f]{6}$/i.test(d.cc || '') ? d.cc : '', m:String(d.m || '').slice(0, 60) };
 }
-function lvDecorate(h, P){
+function lvDecorate_(h, P){
   if(!P) return h;
   const g = (a, id) => a.find(x => x.id === id), f = g(LV_FR, P.f), c = g(LV_NC, P.c), n = g(LV_BN, P.n), t = g(LV_TT, P.t), b = g(LV_BD, P.b), bg = g(LV_BG, P.g), cd = g(LV_CD, P.d), sh = g(LV_SH, P.s), fx = g(LV_FX, P.x), st = g(LV_ST, P.u);
   h = h.replace('<div class="pf-av">', '<div class="pf-av' + (f ? ' lv-fr lv-fr-' + f.id : '') + (sh ? ' lv-sh-' + sh.id : '') + '">');
-  if(n) h = h.replace('<div class="pf-ban"></div>', '<div class="pf-ban lv-bn lv-bn-' + n.id + '"></div>');
+  if(n) h = h.replace('<div class="pf-ban">', '<div class="pf-ban lv-bn lv-bn-' + n.id + '">');
   if(bg || cd) h = h.replace('<div class="pf-id">', '<i hidden class="' + (bg ? 'lv-bg-' + bg.id : '') + ' ' + (cd ? 'lv-cd-' + cd.id : '') + '"></i><div class="pf-id">');
   const pill = '<span class="lv-pill" title="Nível de skins' + (P.p ? ' · Prestígio ' + ROMAN[P.p] : '') + '">' + lvRing(P.l, P.p, 22) + '<b>Nv ' + P.l + '</b>' + (P.p ? '<i>★' + P.p + '</i>' : '') + '</span>' + (b ? '<span class="lv-emb" style="--ec:' + b.c + '" title="' + E(b.n) + '">' + b.g + '</span>' : '');
   const cls = [c ? 'lv-nc lv-nc-' + c.id : '', fx ? 'lv-fx-' + fx.id : ''].filter(Boolean).join(' '), cc = c && c.custom && P.cc ? ' style="--lvcc:' + P.cc + '"' : '';
@@ -11625,7 +11625,7 @@ function lvDecorate(h, P){
   const extra = (t ? '<div class="lv-title">' + E(t.n) + '</div>' : '') + (st ? '<div class="lv-stat" style="--sc:' + st.c + '">' + st.g + ' ' + E(st.n) + '</div>' : '') + (P.m ? '<div class="lv-motto">“' + E(P.m) + '”</div>' : '');
   return extra ? h.replace('<div class="pf-bds">', extra + '<div class="pf-bds">') : h;
 }
-function lvItemChip(cat, it, L, active){
+function lvItemChip_(cat, it, L, active){
   const ok = lvUnlocked(it, L); let pv;
   if(cat === 'badge') pv = '<span class="lv-emb" style="--ec:' + it.c + '">' + it.g + '</span>';
   else if(cat === 'title') pv = '<span class="lv-ttp">' + E(it.n) + '</span>';
@@ -12102,6 +12102,8 @@ renderTabRaw = function(){
   LV_BN.forEach(b => { css += '.lv-bn-' + b.id + '{background:' + b.bg + '!important}'; });
   css += lvExtraCss(); const st = document.createElement('style'); st.id = 'lv-gen-style'; st.textContent = css; document.head.appendChild(st);
 })();
+
+lvPubSelf = lvPubSelf_; lvPubClean = lvPubClean_; lvDecorate = lvDecorate_; lvItemChip = lvItemChip_;
 
 /* ---------- API pública (usada também para testes) ---------- */
 window.BRCLevels = { lvS, lvFromXp, lvProg, lvRollBR, lvGain, lvDeposit, lvPrestige, lvBrReward, LV_CUM, LV_MAX };
