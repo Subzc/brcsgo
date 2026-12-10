@@ -3472,25 +3472,46 @@ function renderNow(){
           <p>Counter-Strike 2 · Partidas &amp; Ranking</p>
         </div>
       </div>
-    <div class="tabs">
+    <div class="tabs nav-groups">
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('comp',['perfil','historico','ranking','eventos','mapchooser','matchmaking']):'open'}" data-grp="comp">
+        <button class="nav-grp-h" type="button" data-navgrp="comp"><span class="nav-grp-ic">🏁</span><span class="nav-grp-t">Competitivo</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='perfil'?'active':''}" data-tab="perfil">${ICONS.perfil}Meu Perfil</button>
       <button class="tab-btn ${activeTab==='historico'?'active':''}" data-tab="historico">${ICONS.historico}Histórico</button>
       <button class="tab-btn ${activeTab==='ranking'?'active':''}" data-tab="ranking">${ICONS.ranking}Ranking</button>
       <button class="tab-btn ${activeTab==='eventos'?'active':''}" data-tab="eventos">${ICONS.eventos}Eventos ${(function(){const n=events.filter(ev=>!seenEventIds.includes(ev.id)&&ev.status!=='finished').length;return n>0?`<span class="pill">${n}</span>`:'';})()}</button>
       <button class="tab-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}Map Chooser</button>
       <button class="tab-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}Matchmaking</button>
+        </div></div>
+      </div>
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('loja',['mercado','jogos','crates','inventario','trocas','economia','niveis']):'open'}" data-grp="loja">
+        <button class="nav-grp-h" type="button" data-navgrp="loja"><span class="nav-grp-ic">🛒</span><span class="nav-grp-t">Mercado &amp; Skins</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
+      <button class="tab-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}Arcade</button>
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
-      <button class="tab-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}Níveis</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
+      <button class="tab-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Trocas ${typeof trPillHTML === 'function' ? trPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
+      <button class="tab-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}Níveis</button>
+        </div></div>
+      </div>
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('soc',['chat','amigos','notificacoes']):'open'}" data-grp="soc">
+        <button class="nav-grp-h" type="button" data-navgrp="soc"><span class="nav-grp-ic">💬</span><span class="nav-grp-t">Comunidade</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
       <button class="tab-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Amigos</button>
-      <button class="tab-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Trocas ${typeof trPillHTML === 'function' ? trPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='notificacoes'?'active':''}" data-tab="notificacoes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg> Notificações ${typeof socPillHTML === 'function' ? socPillHTML() : ''}</button>
+        </div></div>
+      </div>
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('sys',['config','moderacao','emblemas']):'open'}" data-grp="sys">
+        <button class="nav-grp-h" type="button" data-navgrp="sys"><span class="nav-grp-ic">⚙️</span><span class="nav-grp-t">Sistema</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
       ${isMod ? `<button class="tab-btn ${activeTab==='emblemas'?'active':''}" data-tab="emblemas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Emblemas <span class="sub" style="margin-left:4px">staff</span></button>` : ''}
+        </div></div>
+      </div>
     </div>
       <div class="header-controls">
         <span class="mono" style="color:var(--white); font-size:13px; display:flex; align-items:center; gap:8px;">
@@ -3549,6 +3570,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}<span>Mapas</span></button>
       <button class="dock-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}<span>Jogar</span></button>
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
+      <button class="dock-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}<span>Arcade</span></button>
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
       <button class="dock-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}<span>Níveis</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
@@ -3614,6 +3636,7 @@ function renderTabRaw(){
   else if(activeTab === 'chat') el.innerHTML = chatHTML();
   else if(activeTab === 'mapchooser') el.innerHTML = mapChooserHTML();
   else if(activeTab === 'matchmaking') el.innerHTML = mmHTML();
+  else if(activeTab === 'jogos') el.innerHTML = jogosHTML();
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
@@ -3627,7 +3650,7 @@ function renderTabRaw(){
   if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
   if(activeTab === 'matchmaking') mmAttach();
-  if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
+  if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'economia'){ attachEconomiaEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
   document.querySelectorAll('[data-region]').forEach(chip =>
@@ -6674,6 +6697,8 @@ function mkAvail(){ return 0; } // sistema de pontos removido
 async function mkLoadWallet(){
   const w = await loadShared('brcsgo:wallet:' + authUser.uid);
   wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,200) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {}, lv:(w.lv && typeof w.lv === 'object' && !Array.isArray(w.lv)) ? w.lv : null } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
+  wallet.boxes = (w && Array.isArray(w.boxes)) ? w.boxes.filter(b => b && typeof b === 'object' && Array.isArray(b.items)).map(b => ({ u:String(b.u || ('b_' + Math.random().toString(36).slice(2))), name:String(b.name || 'Storage Unit').slice(0,20), items:b.items })) : [];
+  wallet.ntags = Math.max(0, Math.floor(+(w && w.ntags) || 0));
   mkWalletUid = authUser ? authUser.uid : null;
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
@@ -6714,7 +6739,7 @@ async function mkEnsureDB(){
     skinDB.forEach(s => { s.low = mkPrice(s.base, s.name, s.max, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); s.elite = mkEl(s.name, s.sp ? s.sp.seed : 0) > 1; skinMap[s.id] = s; });
   }catch(e){ console.error('Skins:', e); skinErr = true; }
   skinLoading = false;
-  if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates') renderTab();
+  if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates') renderTab();
 }
 
 // ---- preço em Tokens: desgaste + pattern + StatTrak ----
@@ -6801,14 +6826,15 @@ function mkSkinGrid(){
     ${list.length > mk.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" id="mkMore" type="button">Carregar mais</button></div>' : ''}`;
 }
 function mercadoHTML(){
-  const tabs = GM_TABS;
+  if(mk.tab !== 'loja' && mk.tab !== 'itens') mk.tab = 'loja';
+  const tabs = GM_MKT_TABS;
   return `<div class="panel mk-wrap">${mkBar()}
     <div class="mk-sub">${tabs.map(t => `<button class="${mk.tab===t[0]?'on':''}" data-mktab="${t[0]}" type="button">${t[1]}</button>`).join('')}</div>
     ${gmRoute()}</div>`;
 }
 function mkItemCard(it, extra, cls){
   const p = mkPat(it.n, it.sd);
-  return `<div class="mk-item ${cls||''}" style="--rc:${mkE(it.col)}" ${extra||''}>${mkImgTag(it.img, it.n, it.cat, it.col)}<span class="mk-n">${mkE(it.n)}${it.st ? ' <em>ST™</em>' : ''}</span>
+  return `<div class="mk-item ${cls||''}" style="--rc:${mkE(it.col)}" ${extra||''}>${mkImgTag(it.img, it.n, it.cat, it.col)}<span class="mk-n">${it.nt ? '<i class="brc-nt">“' + mkE(it.nt) + '”</i>' : ''}${mkE(it.n)}${it.st ? ' <em>ST™</em>' : ''}</span>
     <span class="mk-meta">${mkWearName(it.f)} · ${it.f.toFixed(4)}</span><span class="mk-meta">Pattern #${it.sd} · ${p.n}</span>${it.sv ? `<span class="mk-meta">Souvenir · ${mkE(it.sv)}</span>` : ''}<span class="mk-p"><b>${mkFmt(mkItemVal(it))}</b></span></div>`;
 }
 let invSel = [];
@@ -6993,7 +7019,7 @@ async function mkChange(){
   await mkSave();
   mk.ch = { u:null, tid:null, q:'', cat:'', n:36, res:n, mode:c.mode, add:null, desc:c.desc };
   showToast(it.n + ' foi trocada por ' + n.n + (r.pay ? ' (você pagou ' + mkFmt(r.pay) + ')' : '') + '!');
-  if(window.SFX) window.SFX.play('confirm');
+  if(window.SFX) window.SFX.play('confirm', undefined, 'jogos');
   renderTab();
 }
 function mkOpenSkin(id){
@@ -7029,7 +7055,7 @@ function mkSpinTicks(total){
   let last = 0, lastT = -1;
   for(let ms = 2; ms <= D*1000; ms += 2){
     const t = ms/1000, k = Math.floor(total * ez(t/D) / STEP);
-    if(k > last){ last = k; if(t - lastT >= 0.026){ window.SFX.play('upTick', t); lastT = t; } }
+    if(k > last){ last = k; if(t - lastT >= 0.026){ window.SFX.play('upTick', t, 'jogos'); lastT = t; } }
   }
 }
 async function mkUpgrade(){
@@ -7056,7 +7082,7 @@ async function mkUpgrade(){
   setTimeout(() => {
     mk.spin = false; mk.up = []; if(win) mk.tgs = [];
     mk.res = { win, won, lost }; mk.ang = roll*360; renderTab();
-    if(window.SFX) window.SFX.play(win ? 'upWin' : 'upLose');
+    if(window.SFX) window.SFX.play(win ? 'upWin' : 'upLose', undefined, 'jogos');
   }, 4500);
 }
 
@@ -7311,7 +7337,7 @@ function wdOpen(uid){
 }
 function attachMarketEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
-  if(activeTab === 'mercado' || activeTab === 'inventario' || activeTab === 'crates') mkEnsureDB();
+  if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates') mkEnsureDB();
   const on = (sel, ev, fn) => root.querySelectorAll(sel).forEach(el => el.addEventListener(ev, fn));
   on('#mkGoEco', 'click', () => { activeTab = 'economia'; render(); });
   on('[data-mktab]', 'click', e => { mk.tab = e.currentTarget.dataset.mktab; mk.res = null; renderTab(); });
@@ -7778,7 +7804,7 @@ function cratesHTML(){
 function crTicks(X, stride, half){
   if(!window.SFX || !window.SFX.enabled()) return;
   const ez = mkBezier(.12, .7, .1, 1); let last = Math.floor(half / stride), lastT = -1;
-  for(let ms = 4; ms <= CR_D * 1000; ms += 4){ const t = ms / 1000, k = Math.floor((X * ez(t / CR_D) + half) / stride); if(k > last){ last = k; if(t - lastT >= 0.03){ window.SFX.play('upTick', t); lastT = t; } } }
+  for(let ms = 4; ms <= CR_D * 1000; ms += 4){ const t = ms / 1000, k = Math.floor((X * ez(t / CR_D) + half) / stride); if(k > last){ last = k; if(t - lastT >= 0.03){ window.SFX.play('upTick', t, 'crates'); lastT = t; } } }
 }
 function crAnimate(){
   const n = (cr.strips || [cr.strip]).length, trs = [];
@@ -7796,7 +7822,7 @@ function crAnimate(){
 function crFinish(){
   if(!cr.spin || !cr.cur) return;
   const r = cr.cur; cr.spin = false; cr.fx = null; cr.fxs = null; cr.strips = null; cr.strip = null; cr.res = r; if(!cr.multi){ cr.hist.unshift(r); if(cr.hist.length > 10) cr.hist.pop(); }
-  if(activeTab === 'crates'){ renderTab(); if(window.SFX) window.SFX.play(r.d.kind === 'knife' || r.t >= 2 ? 'upWin' : 'confirm'); }
+  if(activeTab === 'crates'){ renderTab(); if(window.SFX) window.SFX.play(r.d.kind === 'knife' || r.t >= 2 ? 'upWin' : 'confirm', undefined, 'crates'); }
 }
 async function crOpen(){
   const d = cr.sel ? crGet(cr.sel) : null; if(!d || cr.spin) return;
@@ -7810,7 +7836,7 @@ async function crOpen(){
   cr.res = null; cr.fx = null; cr.fxs = null; cr.strips = null; cr.multi = q > 1 ? { d, list:rs, cost:tot } : null;
   if(q > 1 || cr.skip){ rs.forEach(r => cr.hist.unshift(r)); cr.hist.length = Math.min(cr.hist.length, 10); }
   try{ await mkSave(); }catch(e){ console.error(e); }
-  if(cr.skip){ cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab(); if(window.SFX) window.SFX.play(best.t >= 2 || d.kind === 'knife' ? 'upWin' : 'confirm'); return; }
+  if(cr.skip){ cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab(); if(window.SFX) window.SFX.play(best.t >= 2 || d.kind === 'knife' ? 'upWin' : 'confirm', undefined, 'crates'); return; }
   cr.spin = true; cr.cur = best; cr.strips = rs.map(r => crStrip(d, r)); cr.strip = cr.strips[0]; renderTab();
 }
 function crMultiHTML(m){
@@ -8091,9 +8117,11 @@ CR_DEFS.push(
 
 // ---- modos de jogo ----
 const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
+const GM_MKT_TABS = [['loja','Loja'],['itens','Itens']];
+const GM_ARC_TABS = GM_TABS.filter(t => t[0] !== 'loja');
 const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
-const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k); };
-function gmRoute(){ const t = mk.tab; return t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ battle:battleHTML, contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
+const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k, undefined, 'jogos'); };
+function gmRoute(){ const t = mk.tab; return t === 'itens' ? mkItensHTML() : t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ battle:battleHTML, contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
 function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (R$) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
 function gmBetVal(){ const el = document.getElementById('gmBet'), v = Math.floor(+(el ? el.value : gm.bet)); gm.bet = v >= 1 ? v : 1; return gm.bet; }
 function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Saldo insuficiente.'); return false; }
@@ -8106,7 +8134,7 @@ function coinHTML(){ const c = gm.coin, r = c.res;
 async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVal(); if(!gmCan(b)) return;
   const win = mkRand() < 0.485, o = win ? c.side : (c.side === 'h' ? 't' : 'h');
   lvGain('coin', b); wallet.tokens = gmR2(wallet.tokens - b + (win ? b * 2 : 0)); c.spin = true; c.res = { o, win, b }; await mkSave(); renderTab();
-  setTimeout(() => { c.spin = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 1300); }
+  setTimeout(() => { c.spin = false; if((activeTab === 'mercado' || activeTab === 'jogos')) renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 1300); }
 
 // Crash: o multiplicador sobe; retire antes de explodir
 function crashHTML(){ const s = gm.cs, live = s && s.on;
@@ -8119,7 +8147,7 @@ async function gmCrashGo(){ if(gm.cs && gm.cs.on) return; const b = gmBetVal(); 
     if(s.m >= s.at){ s.m = s.at; gmCrashEnd(false); return; } if(!el){ gmCrashEnd(true); return; } el.textContent = s.m.toFixed(2) + 'x'; }, 50); }
 async function gmCrashEnd(cash){ const s = gm.cs; if(!s || !s.on) return; clearInterval(s.iv); s.on = false; s.m = Math.floor(s.m * 100) / 100;
   if(cash){ s.win = gmR2(s.b * s.m); wallet.tokens = gmR2(wallet.tokens + s.win); await mkSave(); } else s.bust = true;
-  if(activeTab === 'mercado' && mk.tab === 'crash') renderTab(); gmSfx(cash ? 'upWin' : 'upLose'); }
+  if((activeTab === 'mercado' || activeTab === 'jogos') && mk.tab === 'crash') renderTab(); gmSfx(cash ? 'upWin' : 'upLose'); }
 
 // Roleta: vermelho/preto x2, verde x14 (15 casas)
 const GM_RC = n => n === 0 ? 'g' : n <= 7 ? 'r' : 'b';
@@ -8132,7 +8160,7 @@ async function gmRou(){ const s0 = gm.ro; if(s0 && s0.anim) return; const b = gm
   lvGain('roulette', b); wallet.tokens = gmR2(wallet.tokens - b + pay); await mkSave();
   gm.ro = { anim:true, n, win, b, pay, cells:Array.from({ length:50 }, (_, i) => i === 38 ? n : Math.floor(mkRand() * 15)) }; renderTab();
   const tr = document.getElementById('gmRt'); if(tr){ const half = tr.parentNode.clientWidth / 2; void tr.offsetWidth; tr.style.transition = 'transform 4.5s cubic-bezier(.12,.7,.1,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + (-(38 * 64 + 32 - half)) + 'px)'; })); }
-  setTimeout(() => { gm.ro.anim = false; if(activeTab === 'mercado') renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 4900); }
+  setTimeout(() => { gm.ro.anim = false; if((activeTab === 'mercado' || activeTab === 'jogos')) renderTab(); gmSfx(win ? 'upWin' : 'upLose'); }, 4900); }
 
 // Mines: 25 casas, ache diamantes e retire antes de pisar numa mina
 function mnMult(m, k){ let x = .97; for(let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return x; }
@@ -8175,7 +8203,7 @@ async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.s
   const it = mkNewItem(best, f, best.sp ? best.sp.seed : 1 + Math.floor(mkRand() * 1000), false);
   lvGain('contract', sv); wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
   try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
-  setTimeout(() => { gm.ct = { sel:[], res:{ it, sv, jp } }; cbTopbar(); gmSfx(mkItemVal(it) >= sv ? 'upWin' : 'upLose'); if(activeTab === 'mercado' && mk.tab === 'contrato') renderTab(); }, 2600); }
+  setTimeout(() => { gm.ct = { sel:[], res:{ it, sv, jp } }; cbTopbar(); gmSfx(mkItemVal(it) >= sv ? 'upWin' : 'upLose'); if((activeTab === 'mercado' || activeTab === 'jogos') && mk.tab === 'contrato') renderTab(); }, 2600); }
 function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   on('[data-gmb]', 'click', e => { const k = e.currentTarget.dataset.gmb; let v = gmBetVal(); v = k === 'half' ? Math.max(1, Math.floor(v / 2)) : k === 'dbl' ? v * 2 : k === 'max' ? Math.max(1, Math.floor(wallet.tokens)) : +k; gm.bet = v; const el = document.getElementById('gmBet'); if(el) el.value = v; });
   on('#gmBet', 'input', () => gmBetVal());
@@ -8219,7 +8247,7 @@ async function cbAddPlayers(){
   cbRender();
 }
 function cbTopbar(){ if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }
-function cbRender(){ if(activeTab === 'mercado' && mk.tab === 'battle') renderTab(); }
+function cbRender(){ if((activeTab === 'mercado' || activeTab === 'jogos') && mk.tab === 'battle') renderTab(); }
 function cbCost(){ return cb.cases.reduce((a, id) => a + crGet(id).price, 0); }
 function cbTeam(b, i){ return b.fmt === '2v2' ? Math.floor(i / 2) : i; }
 function cbCreate(){
@@ -8427,7 +8455,7 @@ function mergeChat(){
     updateChatPill();
   }
   const incoming = chatMsgs.length && chatMsgs[chatMsgs.length-1].ts > prevLast && chatMsgs[chatMsgs.length-1].uid !== mine;
-  if(chatLoaded && incoming && window.SFX) window.SFX.play('notify');
+  if(chatLoaded && incoming && window.SFX) window.SFX.play('notify', undefined, 'chat');
   if(Object.keys(chatDays).length >= 2) chatLoaded = true;
 }
 function updateChatPill(){
@@ -9087,8 +9115,18 @@ init();
 <script>
 // ====== SFX — efeitos sonoros mecânicos e graves do site inteiro ======
 (function(){
-  var on = true, ctx = null, master = null, wetS = null, wetL = null, noiseBuf = null, drone = null, bus = null, lastPlay = {}, lastUi = 0, lastHover = 0;
+  var on = true, ctx = null, master = null, wetS = null, wetL = null, noiseBuf = null, drone = null, bus = null, lastPlay = {}, lastUi = 0, lastHover = 0, cur = null, vgc = {};
   try{ on = localStorage.getItem('brcsgo:cs10sound') !== '0'; }catch(e){}
+  // ---- configuração de som (volume geral, por grupo e por som) ----
+  var CFG = { master:1, vib:true, cats:{}, snds:{} };
+  try{
+    var _c = JSON.parse(localStorage.getItem('brcsgo:sfxcfg2') || 'null');
+    if(_c && typeof _c === 'object'){
+      if(typeof _c.master === 'number') CFG.master = Math.max(0, Math.min(1.5, _c.master));
+      if(_c.vib === false) CFG.vib = false;
+      ['cats','snds'].forEach(function(k){ if(_c[k] && typeof _c[k] === 'object') Object.keys(_c[k]).forEach(function(n){ var e = _c[k][n]; if(e && typeof e === 'object') CFG[k][n] = { on:e.on !== false, vol:(typeof e.vol === 'number' ? Math.max(0, Math.min(1.5, e.vol)) : 1) }; }); });
+    }
+  }catch(e){}
   function ac(){
     if(!ctx){ try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
     if(ctx.state === 'suspended') ctx.resume();
@@ -9097,7 +9135,7 @@ init();
       var comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
       var shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 130; shelf.gain.value = 9;      // graves pesados
       var ws = c.createWaveShaper(), cv = new Float32Array(1024); for(var i=0;i<1024;i++){ var x = i/512-1; cv[i] = Math.tanh(1.6*x); } ws.curve = cv; // saturação leve = peso "analógico"
-      master = c.createGain(); master.gain.value = 0.85;
+      master = c.createGain(); master.gain.value = 0.85 * CFG.master;
       master.connect(ws); ws.connect(shelf); shelf.connect(comp); comp.connect(c.destination);
       var mk = function(sec,pow){ var len = Math.floor(c.sampleRate*sec), ir = c.createBuffer(2,len,c.sampleRate); for(var ch=0;ch<2;ch++){ var d = ir.getChannelData(ch); for(var j=0;j<len;j++) d[j] = (Math.random()*2-1)*Math.pow(1-j/len,pow); } var k = c.createConvolver(); k.buffer = ir; return k; };
       var cs = mk(0.7,3.2), cl = mk(2.8,2.4);                                   // sala de metal curta + hall longo
@@ -9109,7 +9147,7 @@ init();
   }
   function ok(){ return on && ac(); }
   function T(w){ return ctx.currentTime + (w||0); }
-  function out(g,sS,sL){ g.connect(bus||master); if(sS){ var a = ctx.createGain(); a.gain.value = sS; g.connect(a); a.connect(wetS); } if(sL){ var b = ctx.createGain(); b.gain.value = sL; g.connect(b); b.connect(wetL); } }
+  function out(g,sS,sL){ g.connect(bus||cur||master); if(sS){ var a = ctx.createGain(); a.gain.value = sS; g.connect(a); a.connect(wetS); } if(sL){ var b = ctx.createGain(); b.gain.value = sL; g.connect(b); b.connect(wetL); } }
   function env(g,t,a,d,pk){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
   // pancada grave com queda de tom (corpo de impacto)
   function body(f0,f1,d,pk,w,sL){ if(!ok()) return; var t = T(w), o = ctx.createOscillator(), g = ctx.createGain();
@@ -9164,9 +9202,9 @@ init();
     body(80,24,1.5,0.5*k,0.64,0.6);
     rumble(4.8,0.55*k,0.05,85);                                 // rumble de escombros
     if(big){ sub(38,12,5.4,0.9,0.5,'sine',0.6); blast(3.6,0.6,0.35,900,40); body(66,20,1.8,0.6,0.95,0.6); }
-    try{ if(navigator.vibrate) navigator.vibrate(big ? [260,70,420,90,300] : [220,60,360]); }catch(e){}
+    try{ if(CFG.vib && navigator.vibrate) navigator.vibrate(big ? [260,70,420,90,300] : [220,60,360]); }catch(e){}
   }
-  function startDrone(){ if(drone || !ok()) return; var bg = ctx.createGain(); bg.gain.value = 1; bg.connect(master); bus = bg;
+  function startDrone(){ if(drone || !ok()) return; var bg = ctx.createGain(); bg.gain.value = 1; bg.connect(cur||master); bus = bg;
     rumble(9,0.45,0,170,true);
     var t = 0; while(t < 8.3){ var k = t/8.3, pk = 0.32+0.58*k; body(78+k*30,32,0.3,pk,t); hit('lowpass',320,1,0.1,0.25+0.3*k,t); body(66,30,0.2,pk*0.6,t+0.13); t += 0.95-0.68*k; }
     ratchet(28,2.0,8.2,0.13,2600);
@@ -9226,11 +9264,54 @@ init();
       hit('lowpass',300,1,0.3,0.25,0.82);
     }
   };
+  // ---- grupos e sons (para a tela de Configurações) ----
+  var CATS = [
+    ['ui','Cliques e navegação','Botões, abas, menus e passar o mouse'],
+    ['modal','Janelas','Abrir e fechar janelas e pop-ups'],
+    ['alert','Avisos e notificações','Avisos, erros e alertas do site'],
+    ['chat','Chat','Mensagem nova no chat'],
+    ['crates','Abertura de caixas','Roleta, vitória e derrota nas Crates'],
+    ['jogos','Arcade','Upgrader, Skin Changer, Contratos, Battle, Coin Flip, Crash, Roleta e Mines'],
+    ['level','Níveis e cutscenes','Subida de nível, Nível 10 e Challenger']
+  ];
+  var SNDS = [
+    ['click','Clique','ui'], ['nav','Trocar de aba','ui'], ['confirm','Confirmar','ui'], ['ok','Aprovar','ui'], ['back','Voltar / fechar','ui'], ['hover','Passar o mouse','ui'], ['tick','Alterar opção','ui'],
+    ['open','Abrir janela','modal'], ['close','Fechar janela','modal'],
+    ['notify','Notificação','alert'], ['error','Erro','alert'], ['warn','Ação perigosa','alert'],
+    ['upTick','Tec da roleta','jogos'], ['upWin','Vitória','jogos'], ['upLose','Derrota','jogos'],
+    ['levelup','Subiu de nível','level'], ['intro','Cutscene: início','level'], ['step','Cutscene: degraus','level'], ['riser','Cutscene: tensão','level'], ['boom','Explosão','level'], ['slam','Cutscene: impacto','level'], ['reveal','Cutscene: revelação','level'], ['out','Cutscene: saída','level']
+  ];
+  var CAT_OF = {}; SNDS.forEach(function(x){ CAT_OF[x[0]] = x[2]; });
+  function factor(n,c){
+    var ce = CFG.cats[c] || {}, se = CFG.snds[n] || {};
+    if(ce.on === false || se.on === false) return 0;
+    return CFG.master * (typeof ce.vol === 'number' ? ce.vol : 1) * (typeof se.vol === 'number' ? se.vol : 1);
+  }
+  function vgFor(f){ var k = f.toFixed(3); if(!vgc[k]){ var g = ctx.createGain(); g.gain.value = f; g.connect(master); vgc[k] = g; } return vgc[k]; }
+  function saveCfg(){ try{ localStorage.setItem('brcsgo:sfxcfg2', JSON.stringify(CFG)); }catch(e){} }
   window.SFX = {
     enabled:function(){ return on; },
     toggle:function(){ on = !on; try{ localStorage.setItem('brcsgo:cs10sound', on?'1':'0'); }catch(e){} sync(); if(on) A.confirm(); return on; },
-    play:function(n,a){ if(!on || !A[n]) return; var now = Date.now(); if(n !== 'step' && n !== 'hover' && n !== 'upTick' && lastPlay[n] && now - lastPlay[n] < 70) return; lastPlay[n] = now; try{ A[n](a); }catch(e){} },
-    stopDrone:stopDrone
+    // c (opcional): força o grupo do som (ex.: 'upWin' dentro de Crates conta como 'crates')
+    play:function(n,a,c){
+      if(!on || !A[n]) return; var now = Date.now();
+      if(n !== 'step' && n !== 'hover' && n !== 'upTick' && lastPlay[n] && now - lastPlay[n] < 70) return;
+      var f = factor(n, c || CAT_OF[n] || 'ui'); if(f <= 0) return;
+      lastPlay[n] = now; var prev = cur;
+      try{ if(ac()) cur = vgFor(f); A[n](a); }catch(e){} cur = prev;
+    },
+    stopDrone:stopDrone,
+    cats:CATS, snds:SNDS,
+    cfg:function(){ return CFG; },
+    save:saveCfg,
+    setMaster:function(v){ CFG.master = Math.max(0, Math.min(1.5, v)); if(master) master.gain.value = 0.85 * CFG.master; saveCfg(); },
+    preview:function(n,c){
+      if(!on || !A[n]) return false; if(factor(n, c || CAT_OF[n] || 'ui') <= 0) return false;
+      lastPlay[n] = 0; window.SFX.play(n, undefined, c);
+      if(n === 'intro') setTimeout(function(){ stopDrone(0.6); }, 2600);
+      return true;
+    },
+    resetCfg:function(){ CFG.master = 1; CFG.vib = true; CFG.cats = {}; CFG.snds = {}; if(master) master.gain.value = 0.85; saveCfg(); }
   };
 
   // ---- botão de som ----
@@ -9604,7 +9685,7 @@ function mapIconHTML(name, size){
     try{
       if(skinDB) skinDB.forEach(function(s){ s.low = mkPrice(s.base, s.name, s.max, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); });
       crCache = null;
-      if(typeof activeTab !== 'undefined' && ['mercado', 'inventario', 'crates', 'config'].indexOf(activeTab) >= 0) renderTab();
+      if(typeof activeTab !== 'undefined' && ['mercado', 'jogos', 'inventario', 'crates', 'config'].indexOf(activeTab) >= 0) renderTab();
     }catch(e){ console.error(e); }
   }
   // tenta primeiro a rota /prices do seu Worker (sem bloqueio de CORS); se não existir, tenta direto no Skinport
@@ -9762,7 +9843,7 @@ function mapIconHTML(name, size){
 
   function say(t, c){ var d = document.createElement('div'); d.className = c || ''; d.textContent = t; log.appendChild(d); log.scrollTop = log.scrollHeight; }
   function fresh(){ return mkLoadWallet(); }
-  function refreshUI(){ if(typeof activeTab !== 'undefined' && ['mercado','inventario','crates'].indexOf(activeTab) >= 0) try{ renderTab(); }catch(e){} }
+  function refreshUI(){ if(typeof activeTab !== 'undefined' && ['mercado','jogos','inventario','crates'].indexOf(activeTab) >= 0) try{ renderTab(); }catch(e){} }
 
   function openCon(){ if(!isAdmin()){ console.info('[BRCS2 console] bloqueado: seu UID (' + (typeof authUser !== 'undefined' && authUser ? authUser.uid : 'não logado') + ') não está em ADMIN_UIDS.'); return; } con.classList.add('on'); if(!log.children.length) say('Digite "help" para ver os comandos.', 'in'); setTimeout(function(){ inp.focus(); }, 0); }
   function closeCon(){ con.classList.remove('on'); inp.blur(); }
@@ -11988,7 +12069,7 @@ async function lvOpenBR(d){
   try{ await mkSave(); }catch(e){ console.error(e); }
   if(cr.skip){
     cr.spin = false; cr.strip = null; cr.res = q === 1 ? rs[0] : null; renderTab();
-    if(window.SFX) window.SFX.play(best.t >= 2 ? 'upWin' : 'confirm'); return;
+    if(window.SFX) window.SFX.play(best.t >= 2 ? 'upWin' : 'confirm', undefined, 'crates'); return;
   }
   cr.spin = true; cr.cur = best; cr.strips = strips; cr.strip = strips[0]; renderTab();
 }
@@ -12543,6 +12624,464 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
   var bt=document.getElementById('accBtn');if(bt){bt.title='Personalizar cores e fundo';bt.setAttribute('aria-label','Personalizar cores e fundo');}
 })();
 </script>
+<!-- ===================== BRCS2 · v2: sons configuráveis, menu em grupos, Arcade, containers e name tags ===================== -->
+<style id="brc-v2-style">
+/* ---------- menu lateral em grupos ---------- */
+.side .nav-grp{border-bottom:1px solid rgba(255,255,255,.05)}
+.side .nav-grp-h{display:flex;align-items:center;gap:9px;width:100%;min-height:36px;padding:0 18px;border:0;border-left:3px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:left;cursor:pointer}
+.side .nav-grp-h:hover{color:#fff;background:rgba(255,255,255,.03)}
+.side .nav-grp-ic{font-size:13px;line-height:1;filter:grayscale(.35)}
+.side .nav-grp-t{flex:1}
+.side .nav-grp-n{min-width:18px;padding:1px 6px;border-radius:9px;background:var(--red,#e5262b);color:#fff;font-size:10px;letter-spacing:0;text-align:center}
+.side .nav-grp.open .nav-grp-n{display:none}
+.side .nav-grp-ch{width:12px;height:12px;opacity:.6;transition:transform .2s}
+.side .nav-grp.open .nav-grp-ch{transform:rotate(90deg)}
+.side .nav-grp.has-active .nav-grp-h{color:#fff}
+.side .nav-grp.has-active .nav-grp-h .nav-grp-ic{filter:none}
+.side .nav-grp-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease}
+.side .nav-grp.open .nav-grp-b{grid-template-rows:1fr}
+.side .nav-grp-i{overflow:hidden;min-height:0}
+.side .nav-grp:not(.open) .nav-grp-i{visibility:hidden}
+.side .nav-grp .tab-btn{min-height:40px!important}
+@media (prefers-reduced-motion:reduce){.side .nav-grp-b,.side .nav-grp-ch{transition:none}}
+
+/* ---------- Arcade ---------- */
+.arc-hero{display:flex;align-items:center;gap:14px;margin:4px 0 14px;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(var(--accent-rgb),.12),transparent 70%);border-radius:8px}
+.arc-hero b{display:block;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
+.arc-hero span{color:var(--muted);font-size:12.5px}
+.arc-hero .arc-ic{font-size:26px}
+.mk-sub.arc-sub{flex-wrap:wrap;gap:8px;border-bottom:0}
+.mk-sub.arc-sub button{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--muted)}
+.mk-sub.arc-sub button.on{color:#fff;border-color:var(--accent);background:linear-gradient(135deg,rgba(var(--accent-rgb),.22),rgba(var(--accent-rgb),.06))}
+.mk-sub.arc-sub button:hover{color:#fff;border-color:rgba(var(--accent-rgb),.5)}
+
+/* ---------- itens do mercado / containers / name tags ---------- */
+.brc-itens{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:6px}
+.brc-tool{display:flex;gap:14px;padding:16px;border:1px solid var(--line);border-top:2px solid var(--accent);border-radius:8px;background:var(--panel2)}
+.brc-tool-img{flex:0 0 120px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.07),transparent 70%);border-radius:8px}
+.brc-timg{width:110px;height:110px;object-fit:contain}
+.brc-tool-b h3{margin:0 0 4px;font-size:16px}
+.brc-tool-b p{margin:0 0 10px;color:var(--muted);font-size:12.5px;line-height:1.45}
+.brc-tool-p{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}
+.brc-tool-p b{font-size:18px}
+.brc-tool-p span{color:var(--muted);font-size:12px}
+.brc-tool-a{display:flex;flex-wrap:wrap;gap:8px}
+.brc-note{margin:14px 0 0;color:var(--muted);font-size:12px}
+.brc-boxes{margin:10px 0 4px}
+.brc-bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.brc-box{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.brc-box .brc-timg{width:64px;height:64px;flex:0 0 64px}
+.brc-box-b{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
+.brc-box-b b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brc-box-b small{color:var(--muted)}
+.brc-box-a{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.brc-act{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.brc-act button{flex:1 1 auto;margin-top:0!important}
+.brc-nt{display:block;color:#ffd24a;font-style:normal;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.brc-dlg{position:relative;width:min(920px,96vw);max-height:92vh;overflow:auto;text-align:left}
+.brc-dlg.small{width:min(420px,94vw)}
+.brc-bh{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-right:28px}
+.brc-bh .brc-timg{width:72px;height:72px}
+.brc-bh h3{margin:0}
+.brc-bh small{color:var(--muted)}
+.brc-bh .brc-bh-sp{flex:1}
+.brc-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:760px){.brc-cols{grid-template-columns:1fr}.brc-tool{flex-direction:column}.brc-tool-img{flex-basis:auto;padding:8px}}
+.brc-cols section{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--panel2)}
+.brc-cols h4{margin:0 0 8px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.brc-cols input[type=search],.brc-dlg input[type=text]{width:100%;margin-bottom:8px}
+.brc-list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.brc-row{display:flex;align-items:center;gap:8px;padding:5px 6px;border:1px solid transparent;border-left:2px solid var(--rc,#555);border-radius:5px;background:rgba(255,255,255,.025);cursor:pointer}
+.brc-row:hover{border-color:var(--rc,#888)}
+.brc-row img{width:44px;height:34px;object-fit:contain}
+.brc-row span{flex:1;min-width:0;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brc-row em{font-style:normal;color:var(--muted);font-size:11.5px}
+.brc-row-n{padding:12px;text-align:center;color:var(--muted);font-size:12.5px}
+.brc-tag-prev{margin:8px 0 12px;padding:10px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.brc-tag-prev i{display:block;color:#ffd24a;font-style:normal;min-height:1.3em}
+.brc-pick{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.brc-pick button{display:flex;align-items:center;gap:10px;text-align:left}
+.brc-pick .brc-timg{width:36px;height:36px}
+
+/* ---------- configurações de som ---------- */
+.snd-panel{margin-top:16px}
+.snd-hint{margin:0 0 12px;color:var(--muted);font-size:12.5px}
+.snd-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.snd-row .snd-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.snd-row .snd-l small{color:var(--muted);font-size:11.5px}
+.snd-row .snd-l i{font-style:normal;color:var(--muted);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase}
+.snd-rng{width:min(220px,34vw);accent-color:var(--accent)}
+.snd-v{width:44px;text-align:right;font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px}
+.snd-master{border-bottom:1px solid var(--line-strong,rgba(255,255,255,.14))}
+.snd-sw{position:relative;display:inline-block;width:40px;height:22px;flex:0 0 40px}
+.snd-sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+.snd-sw i{position:absolute;inset:0;border-radius:11px;background:#2a2a2f;border:1px solid var(--line);transition:background .15s}
+.snd-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#aaa;transition:transform .15s,background .15s}
+.snd-sw input:checked+i{background:rgba(var(--accent-rgb),.45);border-color:var(--accent)}
+.snd-sw input:checked+i::after{transform:translateX(18px);background:#fff}
+.snd-play{min-width:34px}
+.snd-det{margin-top:14px}
+.snd-det summary{cursor:pointer;color:var(--muted);font-size:12px;letter-spacing:.1em;text-transform:uppercase;padding:8px 0}
+.snd-actions{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:640px){.snd-row{flex-wrap:wrap}.snd-rng{width:100%;order:5}.snd-v{order:6}}
+</style>
+<script id="brc-v2">
+(function(){
+  /* =====================================================================
+     CONFIGURAÇÃO RÁPIDA — edite aqui se quiser mudar preços ou imagens
+     ===================================================================== */
+  var PRICE   = { storage: 20, nametag: 10 };   // em R$ (o site converte para a moeda escolhida)
+  var CAP     = 1000;                           // itens por container (igual ao CS2)
+  var NAME_MAX = 20;                            // limite de caracteres (igual ao CS2)
+  var IMG_BASE = 'https://raw.githubusercontent.com/ByMykel/counter-strike-image-tracker/main/static/panorama/images/';
+  var TOOLS_API = 'https://raw.githubusercontent.com/ByMykel/CSGO-API/main/public/api/en/tools.json';
+  var TOOLS = {
+    storage: { title:'Storage Unit', re:/storage unit|casket/i,  api:'', cands:[IMG_BASE + 'econ/tools/casket_png.png',  IMG_BASE + 'econ/tools/storage_unit_png.png'] },
+    nametag: { title:'Name Tag',     re:/name ?tag/i,             api:'', cands:[IMG_BASE + 'econ/tools/nametag_png.png', IMG_BASE + 'econ/tools/name_tag_png.png'] }
+  };
+
+  var E = function(v){ return typeof mkE === 'function' ? mkE(v) : String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var play = function(n, c){ try{ if(window.SFX) window.SFX.play(n, undefined, c); }catch(e){} };
+
+  /* =====================================================================
+     1) MENU LATERAL EM GRUPOS
+     ===================================================================== */
+  var NAV_KEY = 'brcs:navgrp';
+  function navState(){ try{ var s = JSON.parse(localStorage.getItem(NAV_KEY) || '{}'); return s && typeof s === 'object' ? s : {}; }catch(e){ return {}; } }
+  function navSave(s){ try{ localStorage.setItem(NAV_KEY, JSON.stringify(s)); }catch(e){} }
+  window.brcNavOpen = function(g, tabs){
+    var s = navState(); if(s[g] === true) return 'open'; if(s[g] === false) return (tabs.indexOf(activeTab) >= 0 ? 'has-active' : '');
+    return tabs.indexOf(activeTab) >= 0 ? 'open has-active' : '';
+  };
+  function navAfter(){
+    $$('.side .nav-grp').forEach(function(g){
+      var open = g.classList.contains('open'), act = !!$('.tab-btn.active', g);
+      g.classList.toggle('has-active', act);
+      var h = $('.nav-grp-h', g); if(h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
+      var n = 0; $$('.pill', g).forEach(function(p){ if(p.hidden || p.hasAttribute('hidden')) return; var v = parseInt(p.textContent, 10); if(v > 0) n += v; });
+      var b = $('.nav-grp-n', g); if(b){ b.textContent = n > 99 ? '99+' : String(n); b.hidden = !(n > 0); }
+    });
+  }
+  document.addEventListener('click', function(e){
+    var h = e.target.closest && e.target.closest('.nav-grp-h');
+    if(h){
+      var g = h.closest('.nav-grp'), id = g.dataset.grp, open = !g.classList.contains('open'), s = navState();
+      g.classList.toggle('open', open); s[id] = open; navSave(s); navAfter(); return;
+    }
+    var tb = e.target.closest && e.target.closest('.side .nav-grp .tab-btn');
+    if(tb){ var gg = tb.closest('.nav-grp'), st = navState(); if(gg && st[gg.dataset.grp] === false){ delete st[gg.dataset.grp]; navSave(st); } }
+  }, true);
+  var _rn = renderNow; renderNow = function(){ var r = _rn.apply(this, arguments); try{ navAfter(); }catch(e){} return r; };
+  setInterval(function(){ try{ navAfter(); }catch(e){} }, 1500);
+
+  ICONS.jogos = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.4" cy="13.5" r=".8"/></svg>';
+
+  /* =====================================================================
+     2) ARCADE (Upgrader, Skin Changer e demais modos saíram do Mercado)
+     ===================================================================== */
+  var ARC_ICON = { upgrader:'⬆️', changer:'🔄', contrato:'📜', battle:'⚔️', coin:'🪙', crash:'📈', roleta:'🎡', mines:'💣' };
+  window.jogosHTML = function(){
+    if(!GM_ARC_TABS.some(function(t){ return t[0] === mk.tab; })) mk.tab = 'upgrader';
+    var tabs = GM_ARC_TABS.map(function(t){ return '<button class="' + (mk.tab === t[0] ? 'on' : '') + '" data-mktab="' + t[0] + '" type="button"><span>' + (ARC_ICON[t[0]] || '🎮') + '</span>' + t[1] + '</button>'; }).join('');
+    return '<div class="panel mk-wrap arc-wrap">' + mkBar() +
+      '<div class="arc-hero"><span class="arc-ic">🎮</span><div><b>Arcade</b><span>Upgrader, Skin Changer, Contratos e os modos de aposta — tudo num lugar só.</span></div></div>' +
+      '<div class="mk-sub arc-sub">' + tabs + '</div>' + gmRoute() + '</div>';
+  };
+
+  /* =====================================================================
+     3) ITENS: STORAGE UNIT + NAME TAG
+     ===================================================================== */
+  function ensure(){
+    if(!Array.isArray(wallet.boxes)) wallet.boxes = [];
+    wallet.ntags = Math.max(0, Math.floor(+wallet.ntags || 0));
+  }
+  function cleanName(s){ return String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, NAME_MAX); }
+  function newBox(){ return { u:'b_' + Date.now() + '_' + Math.floor(Math.random() * 1e6), name:'Storage Unit', items:[] }; }
+  function r2(n){ return Math.round(n * 100) / 100; }
+  function findBox(id){ ensure(); return wallet.boxes.find(function(b){ return b.u === id; }); }
+  function boxValue(b){ return b.items.reduce(function(t, i){ return t + mkItemVal(i); }, 0); }
+
+  /* lógica pura (sem DOM) — fácil de testar */
+  var Items = {
+    buy: function(kind, qty){
+      ensure(); qty = Math.max(1, Math.min(50, (qty | 0) || 1));
+      if(!PRICE[kind]) return { ok:false, msg:'Item inválido.' };
+      var total = r2(PRICE[kind] * qty);
+      if(wallet.tokens < total) return { ok:false, msg:'Saldo insuficiente: faltam ' + mkFmt(total - wallet.tokens) + '.' };
+      wallet.tokens = r2(wallet.tokens - total);
+      if(kind === 'storage'){ for(var i = 0; i < qty; i++) wallet.boxes.push(newBox()); } else wallet.ntags += qty;
+      return { ok:true, total:total, qty:qty };
+    },
+    putIn: function(boxId, us){
+      var b = findBox(boxId); if(!b) return { ok:false, n:0, msg:'Container não encontrado.' };
+      var room = CAP - b.items.length; if(room <= 0) return { ok:false, n:0, msg:'Esse container está cheio (' + CAP + ' itens).' };
+      var set = {}; us.forEach(function(u){ set[u] = 1; });
+      var take = wallet.inv.filter(function(i){ return set[i.u]; }).slice(0, room);
+      if(!take.length) return { ok:false, n:0, msg:'Nenhuma skin selecionada.' };
+      var gone = {}; take.forEach(function(i){ gone[i.u] = 1; });
+      wallet.inv = wallet.inv.filter(function(i){ return !gone[i.u]; });
+      b.items = b.items.concat(take);
+      return { ok:true, n:take.length, cut: us.length > take.length };
+    },
+    takeOut: function(boxId, us){
+      var b = findBox(boxId); if(!b) return { ok:false, n:0, msg:'Container não encontrado.' };
+      var set = {}; us.forEach(function(u){ set[u] = 1; });
+      var out = b.items.filter(function(i){ return set[i.u]; });
+      if(!out.length) return { ok:false, n:0, msg:'Nenhuma skin selecionada.' };
+      b.items = b.items.filter(function(i){ return !set[i.u]; });
+      wallet.inv = wallet.inv.concat(out);
+      return { ok:true, n:out.length };
+    },
+    renameBox: function(boxId, name){
+      var b = findBox(boxId); if(!b) return { ok:false, msg:'Container não encontrado.' };
+      var n = cleanName(name); if(!n) return { ok:false, msg:'Digite um nome.' };
+      b.name = n; return { ok:true, name:n };
+    },
+    removeBox: function(boxId){
+      var b = findBox(boxId); if(!b) return { ok:false, msg:'Container não encontrado.' };
+      if(b.items.length) return { ok:false, msg:'Retire as skins antes de remover o container.' };
+      wallet.boxes = wallet.boxes.filter(function(x){ return x.u !== boxId; }); return { ok:true };
+    },
+    tag: function(u, name){
+      ensure(); var n = cleanName(name); if(!n) return { ok:false, msg:'Digite um nome.' };
+      if(wallet.ntags < 1) return { ok:false, msg:'Você não tem Name Tag. Compre em Mercado › Itens.' };
+      var it = wallet.inv.find(function(i){ return i.u === u; });
+      if(!it) return { ok:false, msg:'Skin não encontrada no inventário (se estiver num container, retire-a antes).' };
+      it.nt = n; wallet.ntags -= 1; return { ok:true, name:n };
+    }
+  };
+  window.BRCItems = Items; window.BRCItemsCfg = { PRICE:PRICE, CAP:CAP, NAME_MAX:NAME_MAX, cleanName:cleanName };
+
+  /* ---------- imagens (as mesmas do CS2: repositório ByMykel) ---------- */
+  function toolSrcs(k){ var t = TOOLS[k], a = []; if(t.api) a.push(t.api); return a.concat(t.cands); }
+  function svgFallback(k){
+    var body = k === 'storage'
+      ? '<rect x="14" y="30" width="72" height="46" rx="4" fill="#3a4350" stroke="#8aa0b8" stroke-width="3"/><rect x="14" y="30" width="72" height="14" rx="4" fill="#4b586a"/><rect x="42" y="50" width="16" height="12" rx="2" fill="#c9d4e0"/>'
+      : '<path d="M18 28h46l18 22-18 22H18z" fill="#3a4350" stroke="#8aa0b8" stroke-width="3"/><circle cx="30" cy="50" r="5" fill="#c9d4e0"/>';
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' + body + '</svg>');
+  }
+  function toolImg(k, cls){ var s = toolSrcs(k); return '<img class="brc-timg ' + (cls || '') + '" data-k="' + k + '" data-i="0" src="' + E(s[0]) + '" alt="' + E(TOOLS[k].title) + '" loading="lazy">'; }
+  document.addEventListener('error', function(e){
+    var t = e.target; if(!t || t.tagName !== 'IMG' || !t.classList || !t.classList.contains('brc-timg')) return;
+    var k = t.dataset.k, i = (+t.dataset.i || 0) + 1, s = toolSrcs(k);
+    if(i < s.length){ t.dataset.i = i; t.src = s[i]; } else if(!t.dataset.fb){ t.dataset.fb = '1'; t.src = svgFallback(k); }
+  }, true);
+  (function resolveImages(){
+    try{
+      fetch(TOOLS_API).then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(list){
+        if(!Array.isArray(list)) return; var changed = false;
+        Object.keys(TOOLS).forEach(function(k){
+          var f = list.find(function(x){ return x && TOOLS[k].re.test(x.name || '') && typeof x.image === 'string'; });
+          var u = f ? mkImg(f.image) : ''; if(u){ TOOLS[k].api = u; changed = true; }
+        });
+        if(changed && ['mercado', 'inventario'].indexOf(activeTab) >= 0) try{ renderTab(); }catch(e){}
+      }).catch(function(){});
+    }catch(e){}
+  })();
+
+  /* ---------- aba Mercado › Itens ---------- */
+  window.mkItensHTML = function(){
+    ensure();
+    var card = function(k, desc, btns, have){
+      return '<div class="brc-tool"><div class="brc-tool-img">' + toolImg(k) + '</div><div class="brc-tool-b"><h3>' + TOOLS[k].title + '</h3><p>' + desc + '</p>' +
+        '<div class="brc-tool-p"><b>' + mkFmt(PRICE[k]) + '</b><span>' + have + '</span></div><div class="brc-tool-a">' + btns + '</div></div></div>';
+    };
+    return '<div class="brc-itens">' +
+      card('storage', 'Container para guardar suas armas e facas fora do inventário (até ' + CAP + ' skins). Você pode renomear e abrir quando quiser, como no CS2.',
+        '<button class="primary small" type="button" data-brcbuy="storage" data-q="1">Comprar</button>', 'Você tem: ' + wallet.boxes.length) +
+      card('nametag', 'Dá um nome personalizado (até ' + NAME_MAX + ' caracteres) a uma skin do seu inventário. Cada Name Tag é usada uma vez.',
+        '<button class="primary small" type="button" data-brcbuy="nametag" data-q="1">Comprar</button><button class="secondary small" type="button" data-brcbuy="nametag" data-q="5">Comprar ×5</button>', 'Você tem: ' + wallet.ntags) +
+      '</div><p class="brc-note">Containers e Name Tags ficam em <b>Inventário</b>. Skins dentro de um container não entram em Upgrader, trocas ou vendas até serem retiradas.</p>';
+  };
+
+  /* ---------- Inventário: containers + botões por skin ---------- */
+  function boxesPanelHTML(){
+    ensure();
+    var head = '<h4 class="mk-h">📦 Containers de armazenamento · 🏷 Name Tags: <b>' + wallet.ntags + '</b></h4>';
+    if(!wallet.boxes.length) return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="mk-count">Você ainda não tem containers. <button class="secondary small" type="button" data-brcgo="itens">Comprar no Mercado</button></div></div>';
+    return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="brc-bgrid">' + wallet.boxes.map(function(b){
+      return '<div class="brc-box">' + toolImg('storage') + '<div class="brc-box-b"><b title="' + E(b.name) + '">' + E(b.name) + '</b><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small>' +
+        '<div class="brc-box-a"><button class="primary small" type="button" data-brcopen="' + E(b.u) + '">Abrir</button><button class="secondary small" type="button" data-brcren="' + E(b.u) + '">✏ Renomear</button>' +
+        (b.items.length ? '' : '<button class="secondary small" type="button" data-brcdel="' + E(b.u) + '">Remover</button>') + '</div></div></div>';
+    }).join('') + '</div></div>';
+  }
+  function invEnhance(){
+    var root = $('#tabContent .mk-wrap'); if(!root || $('#brcBoxes', root)) return;
+    var cnt = $('.mk-count', root), wrap = document.createElement('div'); wrap.innerHTML = boxesPanelHTML();
+    if(cnt && cnt.parentNode) cnt.parentNode.insertBefore(wrap.firstChild, cnt.nextSibling); else root.appendChild(wrap.firstChild);
+    $$('[data-invsel]', root).forEach(function(b){
+      var card = b.closest('.mk-item'); if(!card || $('.brc-act', card)) return;
+      var u = b.getAttribute('data-invsel'), a = document.createElement('div'); a.className = 'brc-act';
+      a.innerHTML = '<button class="secondary small" type="button" data-brcnt="' + E(u) + '">🏷 Name Tag</button><button class="secondary small" type="button" data-brcput="' + E(u) + '">📦 Guardar</button>';
+      card.appendChild(a);
+    });
+  }
+  var _ame = attachMarketEvents;
+  attachMarketEvents = function(){ var r = _ame.apply(this, arguments); try{ if(activeTab === 'inventario') invEnhance(); }catch(e){ console.error(e); } return r; };
+
+  /* ---------- modais ---------- */
+  function closeModal(){ var m = document.getElementById('brcModal'); if(m){ m.remove(); play('close'); } }
+  function openModal(html, cls){
+    var old = document.getElementById('brcModal'); if(old) old.remove();
+    var m = document.createElement('div'); m.id = 'brcModal'; m.className = 'mk-modal';
+    m.innerHTML = '<div class="mk-dlg brc-dlg ' + (cls || '') + '"><button class="mk-x" type="button" aria-label="Fechar">×</button>' + html + '</div>';
+    m.addEventListener('click', function(e){ if(e.target === m || e.target.closest('.mk-x')) closeModal(); });
+    document.body.appendChild(m); play('open'); return m;
+  }
+  async function commit(msg){ try{ await mkSave(); }catch(e){ console.error(e); showToast('Não consegui salvar agora. Tente de novo.'); return; } if(msg) showToast(msg); renderTab(); }
+
+  function renameModal(title, cur, done){
+    var m = openModal('<h3>' + E(title) + '</h3><input type="text" id="brcRenIn" maxlength="' + NAME_MAX + '" value="' + E(cur) + '" autocomplete="off"><div class="brc-tool-a"><button class="primary small" type="button" id="brcRenOk">Salvar</button><button class="secondary small" type="button" id="brcRenNo">Cancelar</button></div>', 'small');
+    var inp = $('#brcRenIn', m); inp.focus(); inp.select();
+    var go = function(){ var v = cleanName(inp.value); if(!v){ showToast('Digite um nome.'); return; } closeModal(); done(v); };
+    $('#brcRenOk', m).addEventListener('click', go); $('#brcRenNo', m).addEventListener('click', closeModal);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  }
+  function tagModal(u){
+    ensure(); var it = wallet.inv.find(function(i){ return i.u === u; }); if(!it) return;
+    if(wallet.ntags < 1){
+      var m0 = openModal('<h3>Você não tem Name Tag</h3><div class="brc-bh">' + toolImg('nametag') + '<div><small>Compre uma no Mercado e volte aqui para renomear sua skin.</small></div></div><div class="brc-tool-a"><button class="primary small" type="button" data-brcgo="itens">Ir para Mercado › Itens</button><button class="secondary small" type="button" id="brcNo">Agora não</button></div>', 'small');
+      $('#brcNo', m0).addEventListener('click', closeModal); return;
+    }
+    var m = openModal('<h3>Aplicar Name Tag</h3><div class="brc-bh">' + toolImg('nametag') + '<div><b>' + E(it.n) + '</b><br><small>Você tem ' + wallet.ntags + ' Name Tag(s). Será usada 1.</small></div></div>' +
+      '<input type="text" id="brcTagIn" maxlength="' + NAME_MAX + '" value="' + E(it.nt || '') + '" placeholder="Novo nome da skin" autocomplete="off"><div class="brc-tag-prev"><i id="brcTagPv"></i><span>' + E(it.n) + '</span></div>' +
+      '<div class="brc-tool-a"><button class="primary small" type="button" id="brcTagOk">Aplicar</button><button class="secondary small" type="button" id="brcTagNo">Cancelar</button></div>', 'small');
+    var inp = $('#brcTagIn', m), pv = $('#brcTagPv', m);
+    var upd = function(){ var v = cleanName(inp.value); pv.textContent = v ? '“' + v + '”' : ''; }; inp.addEventListener('input', upd); upd(); inp.focus();
+    var go = async function(){ var r = Items.tag(u, inp.value); if(!r.ok){ showToast(r.msg); return; } closeModal(); await commit('Name Tag aplicada: “' + r.name + '”.'); };
+    $('#brcTagOk', m).addEventListener('click', go); $('#brcTagNo', m).addEventListener('click', closeModal);
+    inp.addEventListener('keydown', function(e){ if(e.key === 'Enter') go(); });
+  }
+  function rowHTML(it){
+    return '<label class="brc-row" style="--rc:' + E(it.col) + '"><input type="checkbox" data-u="' + E(it.u) + '">' + mkImgTag(it.img, it.n, it.cat, it.col) +
+      '<span title="' + E(it.n) + '">' + (it.nt ? '“' + E(it.nt) + '” ' : '') + E(it.n) + (it.st ? ' · ST™' : '') + '</span><em>' + E(mkWearName(it.f)) + ' · ' + mkFmt(mkItemVal(it)) + '</em></label>';
+  }
+  var LIST_MAX = 200;
+  function listHTML(items, q){
+    q = (q || '').toLowerCase(); var f = q ? items.filter(function(i){ return (i.n + ' ' + (i.nt || '')).toLowerCase().indexOf(q) >= 0; }) : items;
+    if(!f.length) return '<div class="brc-row-n">Nada por aqui.</div>';
+    return f.slice(0, LIST_MAX).map(rowHTML).join('') + (f.length > LIST_MAX ? '<div class="brc-row-n">Mostrando ' + LIST_MAX + ' de ' + f.length + ' — use a busca.</div>' : '');
+  }
+  function boxModal(id){
+    var b = findBox(id); if(!b){ closeModal(); return; }
+    var qIn = '', qInv = '';
+    var m = openModal('', 'wide');
+    var dlg = $('.brc-dlg', m);
+    function draw(){
+      b = findBox(id); if(!b){ closeModal(); return; }
+      var inv = wallet.inv.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
+      var bi = b.items.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
+      dlg.innerHTML = '<button class="mk-x" type="button" aria-label="Fechar">×</button>' +
+        '<div class="brc-bh">' + toolImg('storage') + '<div><h3>' + E(b.name) + '</h3><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small></div><span class="brc-bh-sp"></span><button class="secondary small" type="button" id="brcBoxRen">✏ Renomear</button></div>' +
+        '<div class="brc-cols"><section><h4>Dentro do container (' + b.items.length + ')</h4><input type="search" id="brcFIn" placeholder="Buscar…" value="' + E(qIn) + '"><div class="brc-list" id="brcLIn">' + listHTML(bi, qIn) + '</div>' +
+        '<div class="brc-tool-a"><button class="secondary small" type="button" data-all="brcLIn">Marcar todas</button><button class="primary small" type="button" id="brcOut">Retirar selecionadas</button></div></section>' +
+        '<section><h4>Seu inventário (' + inv.length + ')</h4><input type="search" id="brcFInv" placeholder="Buscar…" value="' + E(qInv) + '"><div class="brc-list" id="brcLInv">' + listHTML(inv, qInv) + '</div>' +
+        '<div class="brc-tool-a"><button class="secondary small" type="button" data-all="brcLInv">Marcar todas</button><button class="primary small" type="button" id="brcIn">Guardar selecionadas</button></div></section></div>';
+      var sel = function(lid){ return $$('#' + lid + ' input[type=checkbox]:checked', dlg).map(function(c){ return c.getAttribute('data-u'); }); };
+      $('.mk-x', dlg).addEventListener('click', closeModal);
+      $('#brcBoxRen', dlg).addEventListener('click', function(){ renameModal('Renomear container', b.name, async function(v){ var r = Items.renameBox(id, v); if(!r.ok){ showToast(r.msg); boxModal(id); return; } await commit('Container renomeado para “' + r.name + '”.'); boxModal(id); }); });
+      $('#brcFIn', dlg).addEventListener('input', function(e){ qIn = e.target.value; $('#brcLIn', dlg).innerHTML = listHTML(bi, qIn); });
+      $('#brcFInv', dlg).addEventListener('input', function(e){ qInv = e.target.value; $('#brcLInv', dlg).innerHTML = listHTML(inv, qInv); });
+      $$('[data-all]', dlg).forEach(function(btn){ btn.addEventListener('click', function(){ var cs = $$('#' + btn.getAttribute('data-all') + ' input[type=checkbox]', dlg), all = cs.every(function(c){ return c.checked; }); cs.forEach(function(c){ c.checked = !all; }); }); });
+      $('#brcOut', dlg).addEventListener('click', async function(){ var r = Items.takeOut(id, sel('brcLIn')); if(!r.ok){ showToast(r.msg); return; } await commit(r.n + ' skin(s) retirada(s) do container.'); draw(); });
+      $('#brcIn', dlg).addEventListener('click', async function(){ var r = Items.putIn(id, sel('brcLInv')); if(!r.ok){ showToast(r.msg); return; } await commit(r.n + ' skin(s) guardada(s)' + (r.cut ? ' (container cheio, o resto ficou no inventário)' : '') + '.'); draw(); });
+    }
+    draw();
+  }
+  function pickBoxModal(u){
+    ensure();
+    if(!wallet.boxes.length){ showToast('Você não tem containers. Compre um Storage Unit em Mercado › Itens.'); return; }
+    var move = async function(boxId){ var r = Items.putIn(boxId, [u]); if(!r.ok){ showToast(r.msg); return; } var b = findBox(boxId); await commit('Skin guardada em “' + b.name + '”.'); };
+    if(wallet.boxes.length === 1){ move(wallet.boxes[0].u); return; }
+    var m = openModal('<h3>Guardar em qual container?</h3><div class="brc-pick">' + wallet.boxes.map(function(b){ return '<button class="secondary" type="button" data-pb="' + E(b.u) + '">' + toolImg('storage') + '<span><b>' + E(b.name) + '</b><br><small>' + b.items.length + '/' + CAP + ' skins</small></span></button>'; }).join('') + '</div>', 'small');
+    $$('[data-pb]', m).forEach(function(btn){ btn.addEventListener('click', function(){ closeModal(); move(btn.getAttribute('data-pb')); }); });
+  }
+
+  /* ---------- cliques (delegados: valem mesmo após re-render) ---------- */
+  document.addEventListener('click', async function(e){
+    var t = e.target.closest ? e.target.closest('[data-brcbuy],[data-brcnt],[data-brcput],[data-brcopen],[data-brcren],[data-brcdel],[data-brcgo]') : null; if(!t) return;
+    ensure();
+    if(t.hasAttribute('data-brcgo')){ closeModal(); activeTab = 'mercado'; mk.tab = t.getAttribute('data-brcgo'); render(); return; }
+    if(t.hasAttribute('data-brcbuy')){
+      var kind = t.getAttribute('data-brcbuy'), q = +t.getAttribute('data-q') || 1, r = Items.buy(kind, q);
+      if(!r.ok){ showToast(r.msg); return; }
+      try{ if(typeof lvGain === 'function') lvGain('market', r.total); }catch(x){}
+      await commit(q + '× ' + TOOLS[kind].title + ' comprado(s) por ' + mkFmt(r.total) + '.'); return;
+    }
+    if(t.hasAttribute('data-brcnt')){ tagModal(t.getAttribute('data-brcnt')); return; }
+    if(t.hasAttribute('data-brcput')){ pickBoxModal(t.getAttribute('data-brcput')); return; }
+    if(t.hasAttribute('data-brcopen')){ boxModal(t.getAttribute('data-brcopen')); return; }
+    if(t.hasAttribute('data-brcren')){
+      var id = t.getAttribute('data-brcren'), b = findBox(id); if(!b) return;
+      renameModal('Renomear container', b.name, async function(v){ var rr = Items.renameBox(id, v); if(!rr.ok){ showToast(rr.msg); return; } await commit('Container renomeado para “' + rr.name + '”.'); }); return;
+    }
+    if(t.hasAttribute('data-brcdel')){
+      var id2 = t.getAttribute('data-brcdel'), b2 = findBox(id2); if(!b2) return;
+      if(!confirm('Remover o container “' + b2.name + '”? Ele está vazio e não pode ser recuperado.')) return;
+      var rd = Items.removeBox(id2); if(!rd.ok){ showToast(rd.msg); return; } await commit('Container removido.');
+    }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeModal(); });
+
+  /* =====================================================================
+     4) CONFIGURAÇÕES › SONS
+     ===================================================================== */
+  var CAT_PREVIEW = { ui:'confirm', modal:'open', alert:'notify', chat:'notify', crates:'upWin', jogos:'upWin', level:'levelup' };
+  function pct(v){ return Math.round((v == null ? 1 : v) * 100); }
+  function sw(attr, on){ return '<label class="snd-sw"><input type="checkbox" ' + attr + (on ? ' checked' : '') + '><i></i></label>'; }
+  function rng(attr, v){ return '<input class="snd-rng" type="range" min="0" max="150" step="5" ' + attr + ' value="' + pct(v) + '" aria-label="Volume"><span class="snd-v">' + pct(v) + '%</span>'; }
+  function row(label, desc, attr, on, vol, prev, cat){
+    return '<div class="snd-row"><div class="snd-l"><b>' + E(label) + '</b><small>' + E(desc) + '</small></div>' + sw(attr, on) + rng(attr, vol) +
+      '<button class="secondary small sfx snd-play" type="button" data-sp="' + prev + '"' + (cat ? ' data-spc="' + cat + '"' : '') + ' title="Testar">▶</button></div>';
+  }
+  function soundHTML(){
+    var S = window.SFX; if(!S || !S.cfg) return '';
+    var C = S.cfg(), h = '<div class="panel snd-panel"><h2>🔊 Sons do site</h2><p class="snd-hint">Ligue, desligue e ajuste o volume de cada som do site. As configurações ficam salvas neste navegador. Dá para ir além de 100% se o som estiver baixo.</p>';
+    h += '<div class="snd-row snd-master"><div class="snd-l"><b>Som geral</b><small>Liga ou desliga todos os sons de uma vez</small></div>' + sw('data-sm="on"', S.enabled()) + rng('data-sm="vol"', C.master) +
+      '<button class="secondary small sfx snd-play" type="button" data-sp="confirm" title="Testar">▶</button></div>';
+    h += '<div class="snd-row"><div class="snd-l"><b>Vibração</b><small>Em celulares, vibra junto com a explosão do Nível 10</small></div>' + sw('data-sm="vib"', C.vib) + '</div>';
+    h += '<h4 class="mk-h">Por grupo</h4>';
+    S.cats.forEach(function(c){ var e = C.cats[c[0]] || {}; h += row(c[1], c[2], 'data-sc="' + c[0] + '"', e.on !== false, e.vol, CAT_PREVIEW[c[0]] || 'confirm', c[0]); });
+    h += '<details class="snd-det"><summary>Sons individuais (' + S.snds.length + ')</summary>';
+    var catName = {}; S.cats.forEach(function(c){ catName[c[0]] = c[1]; });
+    S.snds.forEach(function(s){ var e = C.snds[s[0]] || {}; h += row(s[1], catName[s[2]] || '', 'data-ss="' + s[0] + '"', e.on !== false, e.vol, s[0], ''); });
+    h += '</details><div class="snd-actions"><button class="secondary small" type="button" id="sndReset">Restaurar padrão</button></div></div>';
+    return h;
+  }
+  var saveT = 0;
+  function soundAttach(){
+    var p = $('.snd-panel'), S = window.SFX; if(!p || !S || !S.cfg) return;
+    var C = S.cfg();
+    var slot = function(t, kind, key){ var o = (C[kind][key] = C[kind][key] || { on:true, vol:1 }); return o; };
+    p.addEventListener('input', function(e){
+      var t = e.target; if(t.type !== 'range') return; var v = (+t.value) / 100, s = t.parentNode.querySelector('.snd-v'); if(s) s.textContent = t.value + '%';
+      if(t.hasAttribute('data-sm')) S.setMaster(v);
+      else if(t.hasAttribute('data-sc')) slot(t, 'cats', t.getAttribute('data-sc')).vol = v;
+      else if(t.hasAttribute('data-ss')) slot(t, 'snds', t.getAttribute('data-ss')).vol = v;
+      clearTimeout(saveT); saveT = setTimeout(S.save, 150);
+    });
+    p.addEventListener('change', function(e){
+      var t = e.target; if(t.type !== 'checkbox') return;
+      if(t.hasAttribute('data-sm')){ if(t.getAttribute('data-sm') === 'vib') C.vib = t.checked; else if(S.enabled() !== t.checked) S.toggle(); }
+      else if(t.hasAttribute('data-sc')) slot(t, 'cats', t.getAttribute('data-sc')).on = t.checked;
+      else if(t.hasAttribute('data-ss')) slot(t, 'snds', t.getAttribute('data-ss')).on = t.checked;
+      S.save();
+    });
+    p.addEventListener('click', function(e){
+      var b = e.target.closest('.snd-play'); if(b){ if(!S.enabled()){ showToast('O som geral está desligado.'); return; } if(!S.preview(b.getAttribute('data-sp'), b.getAttribute('data-spc') || undefined)) showToast('Esse som está desligado ou com volume 0%.'); return; }
+      if(e.target.closest('#sndReset')){ S.resetCfg(); renderTab(); showToast('Sons restaurados para o padrão.'); }
+    });
+  }
+  (function chainConfig(){
+    var oh = window.configHTML, oa = window.attachConfigEvents;
+    window.configHTML = function(){ return (oh ? oh() : '') + soundHTML(); };
+    window.attachConfigEvents = function(){ if(oa) oa.apply(this, arguments); soundAttach(); };
+  })();
+})();
+</script>
+
 </body>
 </html>
 
