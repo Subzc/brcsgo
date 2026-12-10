@@ -13082,6 +13082,240 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
 })();
 </script>
 
+<!-- ===================== BRCS2 · v3: navegação no topo (abas fixadas + recentes + lançador com busca) ===================== -->
+<style id="brc-v3-style">
+:root{--tnh:60px}
+/* o menu lateral some; a barra do topo assume */
+body .shell{display:block!important}
+body .shell>.side{position:sticky!important;top:0;z-index:70;height:auto!important;flex-direction:row!important;align-items:center!important;gap:14px!important;padding:0 18px!important;margin:0 -2px 10px;min-height:var(--tnh);border-right:0!important;border-bottom:1px solid var(--line)!important;background:rgba(12,12,14,.94)!important;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+body .shell>.side .tabs{display:none!important}
+body .shell>.side .brand{padding:0!important;flex:0 0 auto;gap:10px}
+body .shell>.side .brand p{display:none}
+body .shell>.side .brand h1{font-size:17px;margin:0}
+body .shell>.side .header-controls{margin:0 0 0 auto!important;padding:0!important;flex-direction:row!important;align-items:center;gap:8px;flex:0 0 auto}
+body .shell>.side .header-controls .mono{max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .shell .tb{top:var(--tnh)}
+.main{min-width:0}
+
+/* ---- barra de abas ---- */
+.tn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px}
+.tn-chips{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow:hidden;white-space:nowrap}
+.tn-chip{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--muted);font-size:12.5px;font-weight:600;letter-spacing:.04em;cursor:pointer;transition:background .15s,color .15s,border-color .15s,transform .12s}
+.tn-chip svg{width:16px;height:16px;opacity:.8;flex:0 0 auto}
+.tn-chip:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tn-chip.rec{opacity:.72;border-style:dashed;border-color:rgba(255,255,255,.14)}
+.tn-chip.on{color:#fff;opacity:1;border-style:solid;border-color:rgba(var(--accent-rgb),.55);background:linear-gradient(135deg,rgba(var(--accent-rgb),.28),rgba(var(--accent-rgb),.08));box-shadow:0 6px 18px rgba(var(--accent-rgb),.18)}
+.tn-chip.on svg{color:var(--orange-2,var(--accent));opacity:1}
+.tn-chip .tn-b{min-width:17px;padding:1px 5px;border-radius:9px;background:var(--red,#e5262b);color:#fff;font-size:10px;line-height:15px;text-align:center}
+.tn-chip:active{transform:scale(.96)}
+.tn-all{flex:0 0 auto;display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 12px 0 13px;border:1px solid var(--line-strong,rgba(255,255,255,.18));border-radius:10px;background:var(--panel2,#16161a);color:#fff;font-size:12.5px;font-weight:700;letter-spacing:.06em;cursor:pointer}
+.tn-all:hover{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--accent-rgb),.14)}
+.tn-all svg{width:17px;height:17px}
+.tn-all kbd{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border-radius:5px;border:1px solid var(--line);color:var(--muted)}
+.tn-all .tn-b{min-width:17px;padding:1px 5px;border-radius:9px;background:var(--red,#e5262b);color:#fff;font-size:10px;line-height:15px;text-align:center}
+@media (max-width:1100px){body .shell>.side .header-controls .mono{display:none}}
+@media (max-width:820px){
+  body .shell>.side{padding:0 12px!important;gap:10px!important}
+  .tn-chips{display:none}.tn{justify-content:flex-end}.tn-all kbd{display:none}
+}
+
+/* ---- lançador ---- */
+.tnl{position:fixed;inset:0;z-index:500;display:flex;align-items:flex-start;justify-content:center;padding:7vh 16px 16px;background:rgba(4,4,8,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:tnlIn .16s ease-out}
+.tnl[hidden]{display:none}
+@keyframes tnlIn{from{opacity:0}to{opacity:1}}
+@keyframes tnlBox{from{opacity:0;transform:translateY(-10px) scale(.985)}to{opacity:1;transform:none}}
+.tnl-box{width:min(980px,100%);max-height:86vh;display:flex;flex-direction:column;border:1px solid var(--line-strong,rgba(255,255,255,.16));border-radius:16px;background:var(--panel,#111114);box-shadow:0 30px 90px rgba(0,0,0,.65);animation:tnlBox .2s cubic-bezier(.2,.8,.2,1)}
+.tnl-top{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.tnl-top svg{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.tnl-top input{flex:1;min-width:0;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:#fff;font-size:17px;padding:4px 0!important}
+.tnl-top kbd{font:600 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:4px 7px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.tnl-body{overflow:auto;padding:6px 16px 18px}
+.tnl-h{margin:16px 2px 8px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.tnl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.tnl-t{position:relative;display:flex;align-items:flex-start;gap:12px;padding:13px 14px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel2,#16161a);color:#fff;cursor:pointer;transition:transform .14s,border-color .14s,background .14s,box-shadow .14s}
+.tnl-t:hover,.tnl-t:focus-visible,.tnl-t.sel{transform:translateY(-2px);border-color:rgba(var(--accent-rgb),.6);background:linear-gradient(135deg,rgba(var(--accent-rgb),.16),rgba(var(--accent-rgb),.04));box-shadow:0 10px 26px rgba(0,0,0,.35);outline:0}
+.tnl-t.cur{border-color:var(--accent)}
+.tnl-ic{flex:0 0 40px;height:40px;display:grid;place-items:center;border-radius:10px;background:rgba(var(--accent-rgb),.14);color:var(--orange-2,var(--accent))}
+.tnl-ic svg{width:20px;height:20px}
+.tnl-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.tnl-tx b{font-size:13.5px;letter-spacing:.02em}
+.tnl-tx small{color:var(--muted);font-size:11.5px;line-height:1.35}
+.tnl-pin{position:absolute;top:7px;right:7px;width:26px;height:26px;display:grid;place-items:center;padding:0;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:15px;line-height:1;opacity:0;transition:opacity .12s,color .12s,background .12s}
+.tnl-t:hover .tnl-pin,.tnl-t:focus-within .tnl-pin,.tnl-pin.on{opacity:1}
+.tnl-pin.on{color:#ffd24a}
+.tnl-pin:hover{background:rgba(255,255,255,.08);color:#ffd24a}
+.tnl-bd{position:absolute;bottom:9px;right:10px;min-width:17px;padding:1px 6px;border-radius:9px;background:var(--red,#e5262b);color:#fff;font-size:10px;line-height:15px;text-align:center}
+.tnl-empty{padding:34px 10px;text-align:center;color:var(--muted)}
+.tnl-foot{display:flex;flex-wrap:wrap;gap:14px;padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:11.5px}
+.tnl-foot kbd{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border-radius:5px;border:1px solid var(--line);margin-right:4px}
+@media (max-width:640px){.tnl{padding:0}.tnl-box{max-height:100vh;height:100vh;border-radius:0}.tnl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tnl-pin{opacity:1}.tnl-foot{display:none}}
+@media (prefers-reduced-motion:reduce){.tnl,.tnl-box{animation:none}.tnl-t,.tn-chip{transition:none}}
+</style>
+<script id="brc-v3">
+(function(){
+  var KEY_PIN = 'brcs:pins', KEY_USE = 'brcs:use', KEY_REC = 'brcs:recent';
+  var DEF_PINS = ['perfil','ranking','mercado','jogos','crates','inventario','chat'];
+  var DESC = {
+    perfil:'Seu nível, ELO e estatísticas', historico:'Partidas que você já jogou', ranking:'Classificação geral e TOPs', eventos:'Campeonatos e prêmios',
+    mapchooser:'Veto e escolha de mapas', matchmaking:'Entrar numa partida', mercado:'Skins, containers e name tags', jogos:'Upgrader, Skin Changer e modos de aposta',
+    crates:'Abrir caixas e ganhar skins', niveis:'XP, prestígio e recompensas', inventario:'Suas skins, containers e name tags', economia:'Depósito, saques e histórico',
+    chat:'Conversa com a comunidade', amigos:'Membros e pedidos de amizade', trocas:'Trocar skins com outros jogadores', notificacoes:'Avisos e pedidos',
+    config:'Sons, moeda, modo streamer e mais', moderacao:'Revisar partidas (staff)', emblemas:'Gerenciar emblemas (staff)'
+  };
+  var KW = {
+    jogos:'arcade upgrader skin changer contrato contratos battle case coin flip crash roleta mines aposta',
+    mercado:'loja comprar itens storage unit container name tag skins',
+    inventario:'inventario skins container guardar name tag renomear',
+    config:'configuracoes som sons volume moeda cambio streamer dolar euro',
+    economia:'deposito saque saldo tokens dinheiro',
+    matchmaking:'jogar partida servidor bots fila', crates:'caixas cases abrir', ranking:'rank elo top challenger'
+  };
+  var GENERIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="2"/></svg>';
+  var SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+  var GRID = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+
+  function curTab(){ return typeof activeTab !== 'undefined' ? activeTab : ''; }
+  var $ = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var esc = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var norm = function(v){ return String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
+  function jset(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+  /* ---------- as abas vêm do próprio menu escondido: nova aba no site = aparece aqui sozinha ---------- */
+  function readTabs(){
+    return $$('.side .tabs [data-tab]').map(function(b){
+      var c = b.cloneNode(true); $$('.pill', c).forEach(function(p){ p.remove(); }); var sv = c.querySelector('svg'), ic = sv ? sv.outerHTML : ''; if(sv) sv.remove();
+      var id = b.getAttribute('data-tab'), pill = b.querySelector('.pill'), n = pill && !pill.hidden ? parseInt(pill.textContent, 10) || 0 : 0;
+      return { id:id, label:(c.textContent || id).replace(/\s+/g, ' ').trim(), icon:ic || GENERIC, desc:DESC[id] || '', n:n };
+    });
+  }
+  function pins(){ var p = jget(KEY_PIN, null); return Array.isArray(p) ? p : DEF_PINS.slice(); }
+  function track(){
+    var cur = curTab(); if(!cur || cur === track.last) return; track.last = cur;
+    var u = jget(KEY_USE, {}); u[cur] = (u[cur] || 0) + 1; jset(KEY_USE, u);
+    var r = jget(KEY_REC, []).filter(function(x){ return x !== cur; }); r.unshift(cur); jset(KEY_REC, r.slice(0, 8));
+  }
+
+  /* ---------- busca ---------- */
+  function rank(q, tabs){
+    q = norm(q).trim(); if(!q) return tabs.slice();
+    var parts = q.split(/\s+/), use = jget(KEY_USE, {});
+    return tabs.map(function(t){
+      var l = norm(t.label), d = norm(t.desc), k = norm(KW[t.id] || '') + ' ' + norm(t.id), sc = 0, all = true;
+      parts.forEach(function(p){
+        var s = 0; if(l.indexOf(p) === 0) s = 100; else if(l.indexOf(p) > 0) s = 70; else if(k.indexOf(p) >= 0) s = 45; else if(d.indexOf(p) >= 0) s = 25;
+        if(!s) all = false; sc += s;
+      });
+      return { t:t, s:all ? sc + Math.min(10, (use[t.id] || 0)) : 0 };
+    }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s; }).map(function(x){ return x.t; });
+  }
+  window.BRCNav = { rank:rank, norm:norm };
+
+  /* ---------- barra do topo ---------- */
+  function build(){
+    var side = $('.shell > .side'); if(!side) return;
+    track();
+    var tabs = readTabs(); if(!tabs.length) return;
+    var byId = {}; tabs.forEach(function(t){ byId[t.id] = t; });
+    var pinned = pins().filter(function(id){ return byId[id]; });
+    var rec = jget(KEY_REC, []).filter(function(id){ return byId[id] && pinned.indexOf(id) < 0; }).slice(0, 2);
+    var act = curTab();
+    var list = pinned.map(function(id){ return { t:byId[id], rec:false }; }).concat(rec.map(function(id){ return { t:byId[id], rec:true }; }));
+    if(act && byId[act] && !list.some(function(x){ return x.t.id === act; })) list.push({ t:byId[act], rec:true });
+    var tot = tabs.reduce(function(s, t){ return s + t.n; }, 0);
+    var nav = document.createElement('nav'); nav.className = 'tn'; nav.setAttribute('aria-label', 'Navegação principal');
+    nav.innerHTML = '<div class="tn-chips">' + list.map(function(x){
+      var t = x.t; return '<button type="button" class="tn-chip ' + (t.id === act ? 'on ' : '') + (x.rec ? 'rec' : '') + '" data-tn="' + esc(t.id) + '" title="' + esc(t.desc) + '">' + t.icon + '<span>' + esc(t.label) + '</span>' + (t.n ? '<span class="tn-b">' + t.n + '</span>' : '') + '</button>';
+    }).join('') + '</div><button type="button" class="tn-all" id="tnAll" aria-haspopup="dialog">' + GRID + '<span>Todas as abas</span><span class="tn-b" ' + (tot ? '' : 'hidden') + '>' + tot + '</span><kbd>Ctrl K</kbd></button>';
+    var old = $('.tn', side); if(old) old.remove();
+    var hc = $('.header-controls', side); side.insertBefore(nav, hc || null);
+    fit();
+  }
+  function fit(){
+    var box = $('.tn-chips'); if(!box) return; var chips = $$('.tn-chip', box); chips.forEach(function(c){ c.style.display = ''; });
+    for(var i = chips.length - 1; i >= 0 && box.scrollWidth > box.clientWidth + 1; i--){ if(!chips[i].classList.contains('on')) chips[i].style.display = 'none'; }
+  }
+  window.addEventListener('resize', function(){ fit(); });
+
+  /* ---------- lançador ---------- */
+  var L = null, sel = 0, items = [];
+  function ensureL(){
+    if(L) return L;
+    L = document.createElement('div'); L.className = 'tnl'; L.id = 'tnl'; L.hidden = true; L.setAttribute('role', 'dialog'); L.setAttribute('aria-modal', 'true'); L.setAttribute('aria-label', 'Ir para uma aba');
+    L.innerHTML = '<div class="tnl-box"><div class="tnl-top">' + SEARCH + '<input id="tnlQ" type="text" placeholder="Ir para…  (ex.: mercado, arcade, som, inventário)" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></div><div class="tnl-body" id="tnlB"></div>' +
+      '<div class="tnl-foot"><span><kbd>↑↓←→</kbd>navegar</span><span><kbd>Enter</kbd>abrir</span><span><kbd>★</kbd>fixar no topo</span><span><kbd>Ctrl K</kbd>abrir/fechar</span></div></div>';
+    document.body.appendChild(L);
+    L.addEventListener('mousedown', function(e){ if(e.target === L) closeL(); });
+    $('#tnlQ', L).addEventListener('input', function(){ sel = 0; paint(); });
+    $('#tnlQ', L).addEventListener('keydown', function(e){ if(e.key === 'ArrowDown'){ e.preventDefault(); focusTile(0); } else if(e.key === 'Enter'){ e.preventDefault(); go(items[0] && items[0].id); } });
+    L.addEventListener('click', function(e){
+      var p = e.target.closest('[data-pin]'); if(p){ e.stopPropagation(); togglePin(p.getAttribute('data-pin')); return; }
+      var t = e.target.closest('[data-go]'); if(t) go(t.getAttribute('data-go'));
+    });
+    L.addEventListener('keydown', function(e){
+      var tiles = $$('.tnl-t', L), i = tiles.indexOf(document.activeElement); if(i < 0) return;
+      var cols = Math.max(1, Math.round(tiles[0].parentNode.clientWidth / tiles[0].offsetWidth)), ni = i;
+      if(e.key === 'ArrowRight') ni = i + 1; else if(e.key === 'ArrowLeft') ni = i - 1; else if(e.key === 'ArrowDown') ni = i + cols; else if(e.key === 'ArrowUp') ni = i - cols; else return;
+      e.preventDefault(); if(ni < 0){ $('#tnlQ', L).focus(); return; } if(ni < tiles.length) tiles[ni].focus();
+    });
+    return L;
+  }
+  function focusTile(i){ var t = $$('.tnl-t', L)[i]; if(t) t.focus(); }
+  function tile(t, pinned, cur){
+    return '<div class="tnl-t' + (cur ? ' cur' : '') + '" tabindex="0" role="button" data-go="' + esc(t.id) + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.click()}">' +
+      '<span class="tnl-ic">' + t.icon + '</span><span class="tnl-tx"><b>' + esc(t.label) + '</b><small>' + esc(t.desc) + '</small></span>' +
+      '<button type="button" class="tnl-pin' + (pinned ? ' on' : '') + '" data-pin="' + esc(t.id) + '" title="' + (pinned ? 'Desafixar do topo' : 'Fixar no topo') + '" aria-label="' + (pinned ? 'Desafixar' : 'Fixar') + '" tabindex="-1">' + (pinned ? '★' : '☆') + '</button>' +
+      (t.n ? '<span class="tnl-bd">' + t.n + '</span>' : '') + '</div>';
+  }
+  function paint(){
+    var q = $('#tnlQ', L).value, tabs = readTabs(), pinSet = pins(), use = jget(KEY_USE, {}), cur = curTab(), html = '';
+    if(q.trim()){
+      items = rank(q, tabs);
+      html = items.length ? '<div class="tnl-h">Resultados</div><div class="tnl-grid">' + items.map(function(t){ return tile(t, pinSet.indexOf(t.id) >= 0, t.id === cur); }).join('') + '</div>' : '<div class="tnl-empty">Nenhuma aba encontrada para “' + esc(q) + '”.</div>';
+    } else {
+      var fav = pinSet.map(function(id){ return tabs.filter(function(t){ return t.id === id; })[0]; }).filter(Boolean);
+      var top = tabs.filter(function(t){ return (use[t.id] || 0) > 0 && pinSet.indexOf(t.id) < 0; }).sort(function(a, b){ return (use[b.id] || 0) - (use[a.id] || 0); }).slice(0, 4);
+      var rest = tabs.filter(function(t){ return pinSet.indexOf(t.id) < 0 && top.indexOf(t) < 0; });
+      var sec = function(h, a){ return a.length ? '<div class="tnl-h">' + h + '</div><div class="tnl-grid">' + a.map(function(t){ return tile(t, pinSet.indexOf(t.id) >= 0, t.id === cur); }).join('') + '</div>' : ''; };
+      html = sec('Fixadas no topo', fav) + sec('Mais usadas por você', top) + sec(fav.length || top.length ? 'Outras abas' : 'Todas as abas', rest);
+      items = fav.concat(top, rest);
+    }
+    $('#tnlB', L).innerHTML = html;
+  }
+  function openL(){ ensureL(); if(!L.hidden) return; L.hidden = false; $('#tnlQ', L).value = ''; sel = 0; paint(); try{ if(window.SFX) window.SFX.play('open'); }catch(e){} setTimeout(function(){ $('#tnlQ', L).focus(); }, 30); document.documentElement.style.overflow = 'hidden'; }
+  function closeL(){ if(!L || L.hidden) return; L.hidden = true; document.documentElement.style.overflow = ''; try{ if(window.SFX) window.SFX.play('close'); }catch(e){} }
+  function go(id){
+    if(!id) return; closeL();
+    var b = $('.side .tabs [data-tab="' + id + '"]'); if(b){ b.click(); return; }
+    activeTab = id; if(typeof render === 'function') render();
+  }
+  function togglePin(id){
+    var p = pins(), i = p.indexOf(id); if(i >= 0) p.splice(i, 1); else p.push(id); jset(KEY_PIN, p);
+    var y = $('#tnlB', L).scrollTop, q = $('#tnlQ', L); paint(); $('#tnlB', L).scrollTop = y; build();
+    if(typeof showToast === 'function') showToast(i >= 0 ? 'Aba removida do topo.' : 'Aba fixada no topo.');
+  }
+
+  document.addEventListener('click', function(e){
+    var c = e.target.closest && e.target.closest('.tn-chip'); if(c){ go(c.getAttribute('data-tn')); return; }
+    if(e.target.closest && e.target.closest('#tnAll')) openL();
+  });
+  document.addEventListener('keydown', function(e){
+    var typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+    if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')){ e.preventDefault(); if(L && !L.hidden) closeL(); else if($('.shell > .side')) openL(); return; }
+    if(e.key === 'Escape' && L && !L.hidden){ e.preventDefault(); closeL(); return; }
+    if(e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && $('.shell > .side')){ e.preventDefault(); openL(); }
+  });
+
+  var _rn = renderNow; renderNow = function(){ var r = _rn.apply(this, arguments); try{ build(); }catch(e){ console.error('[nav]', e); } return r; };
+  setInterval(function(){ try{
+    var tabs = readTabs(), byId = {}; tabs.forEach(function(t){ byId[t.id] = t; });
+    $$('.tn-chip').forEach(function(c){ var t = byId[c.getAttribute('data-tn')]; if(!t) return; var b = c.querySelector('.tn-b'); if(t.n){ if(!b){ b = document.createElement('span'); b.className = 'tn-b'; c.appendChild(b); } b.textContent = t.n; } else if(b) b.remove(); });
+    var tot = tabs.reduce(function(s, t){ return s + t.n; }, 0), a = $('#tnAll .tn-b'); if(a){ a.textContent = tot; a.hidden = !tot; }
+  }catch(e){} }, 1500);
+})();
+</script>
+
 </body>
 </html>
 
