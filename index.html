@@ -11246,15 +11246,21 @@ document.addEventListener('click', function(e){
 /* ===== BRCS2 MATCHMAKING (site) =====
    Lê em tempo real os documentos mm:* do Firestore (escritos SÓ pelo Worker, a partir do que o plugin vê no CS2).
    Nenhum nick de bot é gerado aqui: tudo vem de match.roster. */
-const MM_SERVER = 'treino-bots';
 const MM_MAP_LABEL = { de_dust2:'Dust II', de_mirage:'Mirage', de_inferno:'Inferno', de_nuke:'Nuke', de_overpass:'Overpass', de_ancient:'Ancient', de_anubis:'Anubis', de_vertigo:'Vertigo', de_train:'Train' };
 const MM_STEPS = [['found','Encontrada'],['queued','Confirmada'],['preparing','Preparando'],['creating_bots','Criando bots'],['syncing','Sincronizando'],['ready','Pronta'],['started','Iniciada']];
 const MM_HEAD = { found:'Aguardando confirmação', queued:'Partida confirmada', preparing:'Preparando servidor', creating_bots:'Criando bots', syncing:'Sincronizando jogadores', ready:'Partida pronta', started:'Partida iniciada', finished:'Partida finalizada', cancelled:'Partida cancelada', error:'Erro na inicialização' };
 const MM_DIFF_LABEL = { easy:'Fácil', normal:'Normal', hard:'Difícil', expert:'Expert' };
-const mm = { uid:null, match:null, matchId:null, hb:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random', difficulty:'normal' }, seen:new Set(), logOpen:false };
+const mm = { uid:null, serverId:null, ptrLoaded:false, codeDraft:'', match:null, matchId:null, hb:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random', difficulty:'normal' }, seen:new Set(), logOpen:false };
 
 function mmParse(snap){ if(!snap.exists) return null; const v = snap.data().value; try{ return typeof v === 'string' ? JSON.parse(v) : v; }catch(e){ return null; } }
-function mmStop(){ mm.unsubs.forEach(u => { try{ u(); }catch(e){} }); mm.unsubs = []; mm.match = null; mm.matchId = null; mm.hb = null; }
+function mmStop(){ mm.unsubs.forEach(u => { try{ u(); }catch(e){} }); mm.unsubs = []; if(mm.unsubSrv){ try{ mm.unsubSrv(); }catch(e){} mm.unsubSrv = null; } mm.match = null; mm.matchId = null; mm.hb = null; mm.serverId = null; mm.ptrLoaded = false; }
+function mmWatchServer(id){
+  if(mm.serverId === id) return;
+  if(mm.unsubSrv){ try{ mm.unsubSrv(); }catch(e){} mm.unsubSrv = null; }
+  mm.serverId = id; mm.hb = null;
+  if(!id){ mmRefresh(); return; }
+  mm.unsubSrv = db.collection('brcsgo').doc('mm:h:' + id).onSnapshot(s => { mm.hb = mmParse(s); mmRefresh(); }, e => console.error('[MM] servidor', e));
+}
 function mmWatchMatch(id){
   if(mm.matchId === id) return;
   if(mm.unsubMatch){ try{ mm.unsubMatch(); }catch(e){} mm.unsubMatch = null; }
@@ -11266,7 +11272,7 @@ function mmStart(){
   if(!db || !authUser){ return; }
   if(mm.uid === authUser.uid) return;
   mmStop(); mm.uid = authUser.uid;
-  mm.unsubs.push(db.collection('brcsgo').doc('mm:h:' + MM_SERVER).onSnapshot(s => { mm.hb = mmParse(s); mmRefresh(); }, e => console.error('[MM] servidor', e)));
+  mm.unsubs.push(db.collection('brcsgo').doc('mm:o:' + authUser.uid).onSnapshot(s => { const p = mmParse(s); mm.ptrLoaded = true; mmWatchServer(p && p.serverId || null); mmRefresh(); }, e => console.error('[MM] vínculo', e)));
   mm.unsubs.push(db.collection('brcsgo').doc('mm:u:' + authUser.uid).onSnapshot(s => { const p = mmParse(s); mmWatchMatch(p && p.matchId || null); }, e => console.error('[MM] ponteiro', e)));
   mm.unsubs.push(() => { if(mm.unsubMatch){ mm.unsubMatch(); mm.unsubMatch = null; } });
 }
@@ -11327,6 +11333,13 @@ function mmTeam(m, side){
   return `<div class="mm-team ${side === 'CT' ? 'ct' : 't'}"><div class="mm-team-h"><span>${side === 'CT' ? 'Time 1 — CT' : 'Time 2 — TR'}</span>${sc != null && ['started','finished'].includes(m.phase) ? `<span class="mm-score">${sc}</span>` : `<span class="mm-note">${real.filter(r => r.connected).length}/${n}</span>`}</div><div class="mm-list">${cards.join('')}</div></div>`;
 }
 
+function mmLinkView(){
+  return `<div class="mm-panel"><h3 style="margin:0 0 6px;font-size:16px;letter-spacing:.06em;text-transform:uppercase">Vincule o seu servidor CS2</h3>
+    <div class="mm-note" style="line-height:1.6;margin-bottom:14px">Cada jogador usa o <b>próprio</b> servidor. 1) Instale o plugin <b>BRCS2 Matchmaking</b> (CounterStrikeSharp) no seu CS2. 2) Ao iniciar, ele gera uma chave só no seu PC e mostra um <b>código de pareamento</b> no console do servidor. 3) Digite o código aqui.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="mmCode" placeholder="ABCDE-FGH23" maxlength="11" autocomplete="off" value="${mmE(mm.codeDraft)}" style="flex:1;min-width:180px;letter-spacing:.2em;text-transform:uppercase;font-weight:700">
+    <button class="mm-cta" style="margin:0;width:auto" data-mm="claim" ${mm.busy ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Vinculando…' : 'Vincular'}</button></div>
+    ${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>`;
+}
 function mmFindView(){
   const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
   const chip = (k, v, label) => `<button type="button" class="mm-chip ${o[k] === v ? 'on' : ''}" data-mm="opt" data-k="${k}" data-v="${v}">${label}</button>`;
@@ -11341,7 +11354,8 @@ function mmFindView(){
     <div><h4>Dificuldade dos bots</h4><div class="mm-chips">${Object.keys(MM_DIFF_LABEL).map(k => chip('difficulty', k, MM_DIFF_LABEL[k])).join('')}</div></div></div>
     ${mm.err ? `<div class="mm-err" style="margin-top:14px">${mmE(mm.err)}</div>` : ''}
     <button class="mm-cta" data-mm="find" ${mm.busy || !on ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Procurando…' : 'Encontrar partida'}</button>
-    ${on ? '' : '<div class="mm-note" style="margin-top:10px">O servidor CS2 está offline. Abra o servidor com o plugin BRCS2 Matchmaking.</div>'}</div>`;
+    ${on ? '' : '<div class="mm-note" style="margin-top:10px">O seu servidor CS2 está offline. Abra o servidor com o plugin BRCS2 Matchmaking.</div>'}
+    <div style="margin-top:12px;text-align:right"><button type="button" class="mm-note" style="background:none;border:none;cursor:pointer;text-decoration:underline" data-mm="unlink">Desvincular servidor</button></div></div>`;
 }
 
 function mmMatchView(m){
@@ -11370,9 +11384,11 @@ function mmView(){
   const on = mmOnline(), m = mm.match;
   let body;
   if(!authUser) body = '<div class="mm-panel">Faça login para jogar.</div>';
+  else if(!mm.ptrLoaded) body = '<div class="mm-panel mm-note"><span class="mm-spin"></span>Carregando…</div>';
+  else if(!mm.serverId) body = mmLinkView();
   else if(m && !(mmTerminal(m) && mm.dismissed === m.id)) body = mmMatchView(m);   // partida encerrada fica visível até "Nova partida"
   else body = mmFindView();
-  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : 'Servidor offline'}</div></div>${body}</div>`;
+  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${body}</div>`;
 }
 const mmHTML = () => { mmStart(); return mmView(); };
 function mmRefresh(){
@@ -11382,7 +11398,7 @@ function mmRefresh(){
 function mmTickDom(){
   if(activeTab !== 'matchmaking') return;
   const s = document.getElementById('mmSrv');
-  if(s){ const on = mmOnline(); s.innerHTML = `<span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : 'Servidor offline'}`; }
+  if(s){ const on = mmOnline(); s.innerHTML = `<span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}`; }
   const e = document.getElementById('mmExp');
   if(e && mm.match && mm.match.phase === 'found'){ const left = Math.max(0, 600 - Math.floor((Date.now() - mm.match.createdAt) / 1000)); e.textContent = 'Expira em ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); }
 }
@@ -11393,8 +11409,11 @@ async function mmAction(a, el){
   if(mm.busy && a !== 'opt') return;
   try{
     if(a === 'opt'){ mm.opts[el.dataset.k] = el.dataset.k === 'teamSize' ? +el.dataset.v : el.dataset.v; mm.err = ''; mmRefresh(); return; }
+    if(a === 'claim'){ const v = (document.getElementById('mmCode') || {}).value || mm.codeDraft; mm.codeDraft = v; }
     mm.busy = true; mm.err = ''; mmRefresh();
-    if(a === 'find'){ const d = await mmCall('find', mm.opts); mmWatchMatch(d.matchId); }
+    if(a === 'claim'){ await mmCall('claim', { code: mm.codeDraft }); mm.codeDraft = ''; }
+    else if(a === 'unlink'){ if(!confirm('Desvincular este servidor da sua conta?')) { return; } await mmCall('unlink', {}); }
+    else if(a === 'find'){ const d = await mmCall('find', mm.opts); mmWatchMatch(d.matchId); }
     else if(a === 'confirm') await mmCall('confirm', { matchId: mm.matchId });
     else if(a === 'cancel') await mmCall('cancel', { matchId: mm.matchId });
     else if(a === 'again'){ if(mm.match) mm.dismissed = mm.match.id; }
@@ -11402,6 +11421,7 @@ async function mmAction(a, el){
   finally{ mm.busy = false; mmRefresh(); }
 }
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mm]'); if(b && b.closest('#mmRoot')) mmAction(b.dataset.mm, b); });
+document.addEventListener('input', e => { if(e.target && e.target.id === 'mmCode') mm.codeDraft = e.target.value; });
 document.addEventListener('change', e => { if(e.target && e.target.id === 'mmMap') mm.opts.map = e.target.value; });
 ICONS.matchmaking = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>';
 
