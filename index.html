@@ -9133,9 +9133,11 @@ init();
     if(!master){
       var c = ctx;
       var comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.12;
-      var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140; hp.Q.value = 0.5;   // corta o grave pesado: som leve e "plástico"
+      var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 55; hp.Q.value = 0.5;
+      var ls = c.createBiquadFilter(); ls.type = 'lowshelf'; ls.frequency.value = 220; ls.gain.value = 5;     // corpo grave leve
+      var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3200; lp.Q.value = 0.4;      // tira os agudos
       master = c.createGain(); master.gain.value = 0.85 * CFG.master;
-      master.connect(hp); hp.connect(comp); comp.connect(c.destination);                                    // sinal 100% seco: sem reverb / eco
+      master.connect(hp); hp.connect(ls); ls.connect(lp); lp.connect(comp); comp.connect(c.destination);   // 100% seco: sem reverb / eco
       var nb = c.createBuffer(1,c.sampleRate*2,c.sampleRate), nd = nb.getChannelData(0); for(var k2=0;k2<nd.length;k2++) nd[k2] = Math.random()*2-1; noiseBuf = nb;
     }
     return ctx;
@@ -9218,38 +9220,35 @@ init();
     fl.type = 'lowpass'; fl.frequency.value = lp||600; env(g,t,0.02,d,pk); o.connect(fl); fl.connect(g); out(g,0.05,sL||0.3); o.start(t); o.stop(t+d+0.1); }
 
   // ---- primitivas "plásticas": tok curtinho com queda rápida de tom, clique de ruído agudo e blip limpo ----
-  function tok(f,d,pk,w){ body(f,f*0.55,d,pk,w); }
+  function tok(f,d,pk,w){ body(f,f*0.6,d,pk,w); }
   function clk(f,q,d,pk,w){ hit('bandpass',f,q,d,pk,w); }
-  function blip(f,d,pk,w){ tone(f,w||0,d,pk,'triangle',3800); }
+  function blip(f,d,pk,w){ tone(f,w||0,d,pk,'triangle',1500); }
 
   var A = {
-    click:function(){ clk(3200,3,0.012,0.16,0); tok(900,0.035,0.18,0); },
-    nav:function(){ tok(1100,0.045,0.2,0); clk(3600,3,0.01,0.12,0); tok(1500,0.04,0.12,0.045); },
-    confirm:function(){ tok(1000,0.05,0.2,0); clk(3000,3,0.01,0.12,0); blip(1500,0.07,0.12,0.05); },
-    ok:function(){ tok(1100,0.05,0.2,0); blip(1650,0.06,0.12,0.045); blip(2200,0.09,0.1,0.09); },
-    back:function(){ tok(850,0.045,0.18,0); tok(600,0.05,0.14,0.045); },
-    hover:function(){ clk(5000,4,0.006,0.035,0); },
-    tick:function(){ clk(3400,4,0.008,0.1,0); tok(1300,0.02,0.08,0); },
-    open:function(){ blip(900,0.04,0.12,0); blip(1350,0.055,0.12,0.04); },
-    close:function(){ blip(1350,0.04,0.1,0); blip(900,0.055,0.1,0.04); },
-    notify:function(){ blip(1568,0.07,0.14,0); blip(2093,0.11,0.12,0.075); },
-    error:function(){ tok(300,0.08,0.28,0); clk(1200,1,0.03,0.12,0); tok(240,0.1,0.25,0.09); },
-    warn:function(){ tok(420,0.08,0.24,0); blip(330,0.1,0.12,0.05); },
-    levelup:function(){ [880,1175,1480,1760].forEach(function(f,i){ blip(f,i===3?0.22:0.09,0.14,i*0.065); }); clk(4200,3,0.01,0.1,0.2); },
-    // ---- cutscenes: mesmo estilo, mais curtos e sem drone/reverb ----
-    intro:function(){ tok(500,0.08,0.2,0); blip(440,0.12,0.12,0.05); blip(660,0.14,0.12,0.15); blip(880,0.18,0.1,0.25); },
-    step:function(i){ i = i||0; tok(700+i*70,0.06,0.22,0); clk(3000+i*120,3,0.01,0.12,0); blip(1000+i*90,0.05,0.08,0.025); },
-    riser:function(){ var n = 14; for(var i=0;i<n;i++){ var x = i/n, t = 0.9*(1-Math.pow(1-x,1.7)); tok(600+x*1400,0.03,0.1+0.1*x,t); clk(3200,3,0.008,0.06+0.06*x,t); } },
-    boom:function(b){ tok(220,0.18,0.5,0); clk(900,1,0.05,0.3,0); tok(140,0.25,0.4,0.02); if(b) tok(110,0.3,0.35,0.12);
+    click:function(){ clk(1500,2,0.012,0.16,0); tok(300,0.05,0.34,0); },
+    nav:function(){ tok(340,0.06,0.36,0); clk(1700,2,0.01,0.12,0); tok(440,0.05,0.24,0.05); },
+    confirm:function(){ tok(320,0.06,0.36,0); clk(1500,2,0.01,0.12,0); blip(520,0.08,0.2,0.055); },
+    ok:function(){ tok(340,0.06,0.36,0); blip(520,0.07,0.2,0.05); blip(700,0.1,0.18,0.1); },
+    back:function(){ tok(280,0.05,0.32,0); tok(200,0.06,0.26,0.05); },
+    hover:function(){ clk(2200,3,0.006,0.03,0); },
+    tick:function(){ clk(1600,3,0.008,0.1,0); tok(380,0.025,0.16,0); },
+    open:function(){ blip(300,0.05,0.2,0); blip(450,0.07,0.2,0.045); },
+    close:function(){ blip(450,0.05,0.18,0); blip(300,0.07,0.18,0.045); },
+    notify:function(){ blip(520,0.08,0.22,0); blip(700,0.12,0.2,0.08); },
+    error:function(){ tok(130,0.1,0.5,0); clk(600,1,0.03,0.14,0); tok(100,0.12,0.45,0.1); },
+    warn:function(){ tok(180,0.09,0.42,0); blip(150,0.11,0.2,0.05); },
+    levelup:function(){ [330,440,554,660].forEach(function(f,i){ blip(f,i===3?0.24:0.1,0.22,i*0.07); }); clk(1800,2,0.01,0.08,0.22); },
+    intro:function(){ tok(220,0.1,0.38,0); blip(220,0.14,0.2,0.06); blip(330,0.16,0.2,0.16); blip(440,0.2,0.18,0.26); },
+    step:function(i){ i = i||0; tok(240+i*30,0.07,0.38,0); clk(1500+i*60,2,0.01,0.12,0); blip(380+i*40,0.06,0.14,0.03); },
+    riser:function(){ var n = 14; for(var i=0;i<n;i++){ var x = i/n, t = 0.9*(1-Math.pow(1-x,1.7)); tok(220+x*500,0.035,0.16+0.18*x,t); clk(1600,2,0.008,0.05+0.05*x,t); } },
+    boom:function(b){ tok(110,0.2,0.7,0); clk(500,1,0.05,0.3,0); tok(75,0.28,0.6,0.02); if(b) tok(60,0.32,0.5,0.12);
       try{ if(CFG.vib && navigator.vibrate) navigator.vibrate(b ? [120,50,160] : [90]); }catch(e){} },
-    slam:function(big){ A.boom(big); stopDrone(0.3); blip(523,0.2,0.12,0.1); blip(784,0.22,0.12,0.1); blip(1047,0.3,0.1,0.1); clk(4200,2,0.04,0.1,0.02); },
-    reveal:function(){ tok(700,0.05,0.18,0); blip(1047,0.1,0.14,0.02); blip(1568,0.18,0.12,0.1); },
-    out:function(){ blip(1175,0.06,0.1,0); blip(784,0.1,0.1,0.05); },
-    // ---- Upgrader ----
-    // "tec" da roleta: w = atraso em segundos (agendado no relógio de áudio, sincronizado com a animação)
-    upTick:function(w){ w = w||0; var alt = Math.round(w*1000) & 1; clk(3400+alt*400,5,0.008,0.12,w); tok(1400+alt*150,0.012,0.07,w); },
-    upWin:function(){ [1318.5,1568,1976,2637].forEach(function(f,i){ blip(f,i===3?0.2:0.09,0.13,i*0.06); }); clk(5200,3,0.01,0.08,0.24); },
-    upLose:function(){ tone(392,0,0.12,0.16,'triangle',1400); tone(311,0.1,0.12,0.16,'triangle',1400); tone(247,0.2,0.2,0.16,'triangle',1200); }
+    slam:function(big){ A.boom(big); stopDrone(0.3); blip(262,0.22,0.2,0.1); blip(392,0.24,0.2,0.1); blip(523,0.3,0.18,0.1); },
+    reveal:function(){ tok(300,0.06,0.3,0); blip(523,0.1,0.22,0.02); blip(784,0.2,0.2,0.1); },
+    out:function(){ blip(600,0.07,0.18,0); blip(400,0.1,0.18,0.05); },
+    upTick:function(w){ w = w||0; var alt = Math.round(w*1000) & 1; clk(1600+alt*250,3,0.008,0.12,w); tok(420+alt*60,0.015,0.14,w); },
+    upWin:function(){ [523,659,784,1047].forEach(function(f,i){ blip(f,i===3?0.22:0.1,0.22,i*0.065); }); },
+    upLose:function(){ tone(262,0,0.13,0.26,'triangle',1000); tone(208,0.11,0.13,0.26,'triangle',900); tone(165,0.22,0.22,0.28,'triangle',800); }
   };
   // ---- grupos e sons (para a tela de Configurações) ----
   var CATS = [
