@@ -7077,11 +7077,11 @@ async function mkUpgrade(){
   if(ptr){
     ptr.style.transition = 'none'; ptr.style.transform = 'rotate(0deg)'; void ptr.getBoundingClientRect();
     ptr.style.transition = 'transform 4.2s cubic-bezier(.12,.7,.1,1)';
-    requestAnimationFrame(() => requestAnimationFrame(() => { ptr.style.transform = 'rotate(' + (360*6 + roll*360) + 'deg)'; mkSpinTicks(360*6 + roll*360); }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { ptr.style.transform = 'rotate(' + (360*6 + (mk.flip ? 1 - roll : roll)*360) + 'deg)'; mkSpinTicks(360*6 + (mk.flip ? 1 - roll : roll)*360); }));
   }
   setTimeout(() => {
     mk.spin = false; mk.up = []; if(win) mk.tgs = [];
-    mk.res = { win, won, lost }; mk.ang = roll*360; renderTab();
+    mk.res = { win, won, lost }; mk.ang = (mk.flip ? 1 - roll : roll)*360; renderTab();
     if(window.SFX) window.SFX.play(win ? 'upWin' : 'upLose', undefined, 'jogos');
   }, 4500);
 }
@@ -13499,6 +13499,14 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
 .csc-open{display:block;width:100%;background:linear-gradient(180deg,var(--accent-hi),var(--accent-lo))!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:16px!important;font:700 20px Rajdhani,sans-serif!important;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.csc-open:disabled{background:var(--panel3)!important;color:var(--muted)!important}
 .csu-mult{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:640px){.cs-lb{flex-basis:100%}.cs-modehint{padding-left:0}}
+
+/* resultados no topo da tela */
+.csu .up2-over{position:fixed!important;inset:0!important;z-index:9999!important;display:flex!important;align-items:flex-start;justify-content:center;padding:14px;background:rgba(0,0,0,.75);overflow:auto;border-radius:0}
+.csu .up2-ov-card{width:min(760px,100%);margin:0 auto;background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:20px;animation:csDrop .35s cubic-bezier(.2,.8,.2,1)}
+.cr-wrap .cr-res{position:fixed!important;top:12px;left:50%;translate:-50% 0;z-index:9999;width:min(780px,94vw);max-height:88vh;overflow:auto;margin:0!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 24px 60px rgba(0,0,0,.8);animation:csDrop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes csDrop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+.cs-x{position:sticky;float:right;top:0;z-index:2;width:34px;height:34px;border-radius:8px;border:1px solid var(--line-strong);background:var(--panel2);color:#fff;font:700 20px/1 Inter;cursor:pointer}.cs-x:hover{background:var(--accent)}
+.csu-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 4px 0}
 </style>
 <script id="csgoskins-js">
 (function(){
@@ -13581,14 +13589,14 @@ window.upgraderHTML = function(){
   const ticks = Array.from({length:60}, (_, i) => `<line x1="100" y1="3" x2="100" y2="${i % 5 ? 7 : 10}" stroke="#3a3a42" stroke-width="1.2" transform="rotate(${i*6} 100 100)"/>`).join('');
   const ring = `<div class="up2-wheel ${spinCls}"><svg viewBox="0 0 200 200" class="up-ring up2-ring ${cls}"><defs><linearGradient id="upg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--accent-hi)"/><stop offset="1" stop-color="var(--accent-lo)"/></linearGradient></defs>
     <circle cx="100" cy="100" r="88" fill="none" stroke="#0e2a57" stroke-width="9"/><circle cx="100" cy="100" r="88" fill="none" stroke="var(--accent)" stroke-opacity=".25" stroke-width="1"/>
-    <circle class="up-arc" cx="100" cy="100" r="88" fill="none" stroke="${mk.res && !mk.res.win ? '#ff5a63' : 'url(#upg)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${u.chance*circ} ${circ}" style="--circ:${circ}" transform="rotate(-90 100 100)"/>
+    <circle class="up-arc" cx="100" cy="100" r="88" fill="none" stroke="${mk.res && !mk.res.win ? '#ff5a63' : 'url(#upg)'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${u.chance*circ} ${circ}" style="--circ:${circ}" transform="${mk.flip ? 'translate(200 0) scale(-1 1) ' : ''}rotate(-90 100 100)"/>
     <g id="upPtr" style="transform-origin:100px 100px;transform:rotate(${mk.ang||0}deg)"><polygon points="100,0 94,12 106,12" fill="var(--accent)"/></g></svg>
     <div class="up2-center"><div class="up2-pct">${(u.chance*100).toFixed(2)}<small>%</small></div><div class="up2-lbl">Chance de sucesso</div></div></div>`;
   const chip = (attr, val, cur, lab) => `<button type="button" ${attr}="${val}" class="${String(cur) === String(val) ? 'on' : ''}">${lab}</button>`;
   const mx = `<div class="csu-mult">${[[0,'Todos'],[2,'x2'],[3,'x3'],[5,'x5'],[10,'x10'],[25,'x25']].map(m => `<button type="button" data-upm="${m[0]}" class="cs-chip ${String(mk.tm) === String(m[0]) ? 'on' : ''}">${m[1]}</button>`).join('')}</div>`;
   const tgs = u.tgs.length ? `<div class="up-tgs">${u.tgs.map((t, i) => `<div class="up-tg" style="--rc:${mkE(t.s.col)}">${mkImgTag(t.s.img, t.s.name, t.s.cat, t.s.col)}<div class="grow"><b>${mkE(t.s.name)}</b><br><select data-tgw="${i}">${MK_WEARS.map((w, j) => (t.s.max >= w[1] && t.s.min <= w[2]) ? `<option value="${j}" ${t.w === j ? 'selected' : ''}>${w[0]}</option>` : '').join('')}</select> · <b>${mkFmt(t.v)}</b></div><button class="secondary small" data-tgx="${i}" type="button" aria-label="Remover">×</button></div>`).join('')}</div>` : '';
   return `<div class="csu"><div class="csu-stage">${L}<div>${ring}</div>${Rr}</div>
-    <div style="display:flex;justify-content:flex-end;margin:12px 4px 0">${mx}</div>
+    <div class="csu-tools"><button type="button" class="cs-chip ${mk.flip ? 'on' : ''}" data-upflip title="Inverte o lado da barra de vitória na roleta" ${mk.spin ? 'disabled' : ''}>⇄ Inverter lado</button>${mx}</div>
     <div class="csu-go"><div class="csu-chev l"></div><button class="up2-go" id="upGo" type="button" ${u.chance && !mk.spin ? '' : 'disabled'}>${mk.spin ? 'Girando…' : 'Aprimorar'}</button><div class="csu-chev"></div></div>
     <div class="csu-hint">${u.tgs.length && u.sv ? (u.tv > u.sv ? 'Aposta ' + mkFmt(u.sv) + ' → ' + mkFmt(u.tv) : 'Os alvos precisam valer mais que a aposta') : 'Escolha suas skins à esquerda e o alvo à direita'}${streak ? ` · <span style="color:#ffb86b">bônus +${(u.pity*100).toFixed(1)}%</span>` : ''}</div>
     ${ecoIsStaff() ? `<div class="up2-promo"><label for="upPromoCode">Códigos bônus</label><div class="eco-row"><input type="text" id="upPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40"><button class="secondary small" id="upPromoBtn" type="button">Aplicar</button></div>${upPromoOn() ? `<small>Código aplicado: <b>${mkE(wallet.upPromo)}</b> · <a href="#" id="upPromoOff">remover</a></small>` : ''}</div>` : ''}
@@ -13602,6 +13610,19 @@ window.upgraderHTML = function(){
     </div>
     ${tot ? `<div class="up2-hist"><div class="up2-hh">${wins}/${tot} vitórias recentes</div>${wallet.hist.slice(0,5).map(h => `<div><b class="${h.win ? 'w' : 'l'}">${h.win ? '✓' : '✗'}</b> ${mkFmt(h.sv)} → ${mkFmt(h.tv)} <span>${(h.ch*100).toFixed(1)}%</span></div>`).join('')}</div>` : ''}${over}</div>`;
 };
+
+try{ mk.flip = localStorage.getItem('upFlip') === '1'; }catch(e){}
+document.addEventListener('click', e => {
+  const fl = e.target.closest && e.target.closest('[data-upflip]');
+  if(fl){ if(mk.spin) return; mk.flip = !mk.flip; mk.ang = 0; try{ localStorage.setItem('upFlip', mk.flip ? '1' : '0'); }catch(x){} renderTab(); return; }
+  const cx = e.target.closest && e.target.closest('[data-crclose]');
+  if(cx){ cr.res = null; cr.multi = null; renderTab(); }
+});
+let _raf = 0;
+new MutationObserver(() => { if(_raf) return; _raf = requestAnimationFrame(() => { _raf = 0;
+  document.querySelectorAll('.cr-res:not([data-cx])').forEach(el => { el.dataset.cx = '1'; const b = document.createElement('button'); b.type = 'button'; b.className = 'cs-x'; b.setAttribute('data-crclose', ''); b.setAttribute('aria-label', 'Fechar'); b.textContent = '×'; el.prepend(b); });
+  document.querySelectorAll('.up2-over:not([data-sc]), .cr-res:not([data-sc])').forEach(el => { el.dataset.sc = '1'; const r = el.getBoundingClientRect(); if(r.top < 0 || r.top > innerHeight * .4){ el.scrollIntoView({ block:'start' }); } });
+}); }).observe(document.body, { childList:true, subtree:true });
 try{ if(typeof renderTab === 'function' && (activeTab === 'crates' || activeTab === 'upgrader' || activeTab === 'jogos')) renderTab(); }catch(e){}
 })();
 </script>
