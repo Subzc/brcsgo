@@ -11373,7 +11373,7 @@ function mmElo(playerId){
   try{
     const row = getModeRanking('competitivo').find(r => r.p.id === playerId);
     if(!row || row.s.calibrating) return null;
-    const hidden = streamerOn() && typeof myProfileIds === 'function' && myProfileIds().includes(playerId);
+    const hidden = isEloHidden(row.s.elo) && !canSeeHiddenElo();
     return { elo: row.s.elo, hidden, tier: getTier(row.s.elo) };
   }catch(e){ return null; }
 }
@@ -11389,13 +11389,14 @@ function mmCard(m, r){
   const isNew = !mm.seen.has(key); mm.seen.add(key);
   const human = r.kind === 'human';
   const own = human ? m.owner : null;
-  const av = own && own.avatar ? `style="background-image:url('${mmE(own.avatar)}')"` : '';
+  const avUrl = r.avatar || (own && own.avatar) || '';
+  const av = avUrl ? `style="background-image:url('${mmE(avUrl)}')"` : '';
   const ini = mmE((r.name || '?').trim().charAt(0).toUpperCase() || '?');
   const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
   const sub = human
     ? `${mmEloHTML(own.playerId)}${own.name && own.name !== r.name ? `<span>BRCS2: ${mmE(own.name)}</span>` : ''}`
     : `<span>BOT · ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
-  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : 'BOT')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
+  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : '🤖')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
 }
 function mmOwnerPending(m){
   const o = m.owner, confirmed = m.confirm && m.confirm.user;
@@ -11404,7 +11405,7 @@ function mmOwnerPending(m){
 }
 function mmEmpty(m){
   const t = m.phase === 'found' ? 'Definido pelo servidor ao confirmar' : 'Aguardando o servidor…';
-  return `<div class="mm-pl bot mm-empty"><div class="mm-av">BOT</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
+  return `<div class="mm-pl bot mm-empty"><div class="mm-av">🤖</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
 }
 function mmTeam(m, side){
   const n = m.expected[side], real = (m.roster || []).filter(r => r.team === side);
@@ -11470,7 +11471,7 @@ function mmView(){
   else if(!mm.serverId) body = mmLinkView();
   else if(m && !(mmTerminal(m) && mm.dismissed === m.id)) body = mmMatchView(m);   // partida encerrada fica visível até "Nova partida"
   else body = mmFindView();
-  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title">BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${body}</div>`;
+  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${body}</div>`;
 }
 const mmHTML = () => { mmStart(); return mmView(); };
 function mmRefresh(){
