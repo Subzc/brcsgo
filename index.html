@@ -3083,7 +3083,7 @@ function playerTier(p, s, mode, posMap){
 // quanto falta pra subir de degrau (TOP 1000 → 500 → 250 → ... → 1)
 function topProgress(pos, total){
   if(!pos) return {pct:0, label:''};
-  if(pos === 1) return {pct:100, label:'Você é o TOP 1 do BRCS2 👑'};
+  if(pos === 1) return {pct:100, label:'Você é o TOP 1 do BRCS2'};
   const steps = TOP_STEPS.slice().sort((a,b) => a - b);
   const cur = steps.find(n => n >= pos);
   const idx = cur ? steps.indexOf(cur) : steps.length;
@@ -3462,7 +3462,7 @@ function renderNow(){
   const isMod = userProfile.role === 'moderator';
   const pendingCount = matches.filter(m => m.status === 'pendente').length;
   app.innerHTML = `
-    ${!storageAvailable ? `<div class="storage-warning">⚠ O banco de dados (Firebase) ainda não está configurado ou não conseguiu conectar. Procure "FIREBASE_CONFIG" no código-fonte e cole a configuração do seu projeto Firebase — sem isso, os dados não vão persistir entre recarregamentos.</div>` : ''}
+    ${!storageAvailable ? `<div class="storage-warning">O banco de dados (Firebase) ainda não está configurado ou não conseguiu conectar. Procure "FIREBASE_CONFIG" no código-fonte e cole a configuração do seu projeto Firebase — sem isso, os dados não vão persistir entre recarregamentos.</div>` : ''}
     ${typeof seasonBannerHTML === 'function' ? seasonBannerHTML() : ''}
     <div class="shell"><aside class="side">
       <div class="brand">
@@ -3474,7 +3474,7 @@ function renderNow(){
       </div>
     <div class="tabs nav-groups">
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('comp',['perfil','historico','ranking','eventos','mapchooser','matchmaking']):'open'}" data-grp="comp">
-        <button class="nav-grp-h" type="button" data-navgrp="comp"><span class="nav-grp-ic">🏁</span><span class="nav-grp-t">Competitivo</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <button class="nav-grp-h" type="button" data-navgrp="comp"><span class="nav-grp-ic"></span><span class="nav-grp-t">Competitivo</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='perfil'?'active':''}" data-tab="perfil">${ICONS.perfil}Meu Perfil</button>
       <button class="tab-btn ${activeTab==='historico'?'active':''}" data-tab="historico">${ICONS.historico}Histórico</button>
@@ -3485,7 +3485,7 @@ function renderNow(){
         </div></div>
       </div>
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('loja',['mercado','jogos','crates','inventario','trocas','economia','niveis']):'open'}" data-grp="loja">
-        <button class="nav-grp-h" type="button" data-navgrp="loja"><span class="nav-grp-ic">🛒</span><span class="nav-grp-t">Mercado &amp; Skins</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <button class="nav-grp-h" type="button" data-navgrp="loja"><span class="nav-grp-ic"></span><span class="nav-grp-t">Mercado &amp; Skins</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
       <button class="tab-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}Arcade</button>
@@ -3497,7 +3497,7 @@ function renderNow(){
         </div></div>
       </div>
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('soc',['chat','amigos','notificacoes']):'open'}" data-grp="soc">
-        <button class="nav-grp-h" type="button" data-navgrp="soc"><span class="nav-grp-ic">💬</span><span class="nav-grp-t">Comunidade</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <button class="nav-grp-h" type="button" data-navgrp="soc"><span class="nav-grp-ic"></span><span class="nav-grp-t">Comunidade</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}Chat <span class="pill chat-pill" ${chatUnread>0?'':'hidden'}>${chatUnread>0?chatUnread:''}</span></button>
       <button class="tab-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Amigos</button>
@@ -3505,7 +3505,7 @@ function renderNow(){
         </div></div>
       </div>
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('sys',['config','moderacao','emblemas']):'open'}" data-grp="sys">
-        <button class="nav-grp-h" type="button" data-navgrp="sys"><span class="nav-grp-ic">⚙️</span><span class="nav-grp-t">Sistema</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
+        <button class="nav-grp-h" type="button" data-navgrp="sys"><span class="nav-grp-ic"></span><span class="nav-grp-t">Sistema</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='config'?'active':''}" data-tab="config"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Configurações</button>
       ${isMod ? `<button class="tab-btn ${activeTab==='moderacao'?'active':''}" data-tab="moderacao">${ICONS.moderacao}Moderação ${pendingCount>0?`<span class="pill">${pendingCount}</span>`:''}</button>` : ''}
@@ -4113,7 +4113,7 @@ function perfilHTML(){
       } else {
         const t0 = getTier(s.elo), nt = LEVELS[t0.index + 1], nx = nt ? nt.min : CHALLENGER_ELO, pctE = Math.max(0, Math.min(100, (s.elo - t0.min) / (nx - t0.min) * 100));
         nameTxt = tier.name;
-        if(streamerOn()){ eloTxt = `Nível ${tier.level} · ELO oculto (Modo Streamer)`; barHTML = `<div class="secret-bar" title="Modo Streamer ativo"><span>🔒 ???</span></div>`; labelTxt = 'Modo Streamer ativo — desative em Configurações para ver seu ELO.'; }
+        if(streamerOn()){ eloTxt = `Nível ${tier.level} · ELO oculto (Modo Streamer)`; barHTML = `<div class="secret-bar" title="Modo Streamer ativo"><span>???</span></div>`; labelTxt = 'Modo Streamer ativo — desative em Configurações para ver seu ELO.'; }
         else { eloTxt = `${Math.round(s.elo).toLocaleString('pt-BR')} ELO · Nível ${tier.level}`; barHTML = `<div class="progress-bar"><div class="progress-fill" data-target="${pctE.toFixed(0)}"></div></div>`; labelTxt = `${Math.round(pctE)}% até ${nt ? 'Nível ' + nt.level : 'Challenger'}`; }
       }
       rankBlock = `
@@ -4218,7 +4218,7 @@ function historicoHTML(){
       <tr class="row-${rcls}">
         <td><span class="date-main">${m.date}</span>${tm?`<span class="hx-time">${tm}</span>`:''}</td>
         ${cfg.hasResultado ? `<td><span class="hx-res"><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span><b class="${rcls}">${rlabel}</b></span></td>` : ''}
-        <td><span class="hx-lvcell">${sq}${deltaCell}${m.correctedByAI ? '<span class="ai-tag">🤖</span>' : ''}</span></td>
+        <td><span class="hx-lvcell">${sq}${deltaCell}${m.correctedByAI ? '<span class="ai-tag">IA</span>' : ''}</span></td>
         <td><span class="hx-score">${m.kills}<i>/</i>${m.deaths}${cfg.fields.includes('assists') ? '<i>/</i>'+(m.assists||0) : ''}</span></td>
         <td class="${kdv>=1?'kd-good':'kd-bad'}">${kdv.toFixed(2)}</td>
         <td class="hx-map">${mapIconHTML(m.map,28)}<span>${m.map}</span></td>
@@ -4609,8 +4609,8 @@ function moderacaoHTML(){
             ${cfg.hasResultado ? `Resultado: <b class="${m.result==='vitoria'?'win':m.result==='derrota'?'loss':'draw'}">${m.result}</b> — ` : ''}
             K/D${cfg.fields.includes('assists')?'/A':''} ${m.kills}/${m.deaths}${cfg.fields.includes('assists') ? '/'+(m.assists||0) : ''} — Pontos ${m.pontos||0}${cfg.fields.includes('mvps') ? ' — MVPs '+(m.mvps||0) : ''}
           </div>
-          ${m.aiNote ? `<div class="mod-ai">🤖 ${m.aiNote}</div>` : ''}
-          ${flags.length ? `<div class="mod-flags">⚠ ${flags.join(' · ')}</div>` : ''}
+          ${m.aiNote ? `<div class="mod-ai">IA · ${m.aiNote}</div>` : ''}
+          ${flags.length ? `<div class="mod-flags">${flags.join(' · ')}</div>` : ''}
         </div>
         <div class="mod-actions">
           <button class="ok small" data-approve="${m.id}">Aprovar</button>
@@ -4896,7 +4896,7 @@ function eventsListHTML(){
           ${ev.startDate ? `<span>Início: <b>${ev.startDate}</b></span>` : ''}
           ${ev.winner ? `<span>Campeão: <b>${teamName(ev, ev.winner)}</b></span>` : ''}
         </div>
-        ${evTokenPrizeOn(ev) ? `<div class="ev-reward">🪙 Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></div>` : ''}
+        ${evTokenPrizeOn(ev) ? `<div class="ev-reward">Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></div>` : ''}
         ${ev.reward ? `<div class="ev-reward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4z"/></svg>Premiação: ${ev.reward}</div>` : ''}
       </div>
     `;
@@ -4967,12 +4967,12 @@ function eventDetailHTML(ev){
           <div class="hero-sub">${ev.description || 'Campeonato oficial BRCS2.'}</div>
           <div class="hero-meta">
             <span class="ev-status ${ev.status}">${eventStatusLabel(ev)}</span>
-            <span>👥 <b>${(ev.teams||[]).length}</b> times</span>
-            <span>🎯 <b>${stages.length}</b> fases</span>
-            ${ev.startDate ? `<span>📅 <b>${ev.startDate}</b></span>` : ''}
-            ${ev.reward ? `<span>🏆 ${ev.reward}</span>` : ''}
-            ${evTokenPrizeOn(ev) ? `<span>🪙 Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></span>` : ''}
-            ${ev.winner ? `<span>👑 Campeão: <b>${teamName(ev, ev.winner)}</b></span>` : ''}
+            <span><b>${(ev.teams||[]).length}</b> times</span>
+            <span><b>${stages.length}</b> fases</span>
+            ${ev.startDate ? `<span><b>${ev.startDate}</b></span>` : ''}
+            ${ev.reward ? `<span>${ev.reward}</span>` : ''}
+            ${evTokenPrizeOn(ev) ? `<span>Prêmio ao campeão: <b>${mkFmt(ev.tokenPrize.amount)}</b></span>` : ''}
+            ${ev.winner ? `<span>Campeão: <b>${teamName(ev, ev.winner)}</b></span>` : ''}
           </div>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -4983,10 +4983,10 @@ function eventDetailHTML(ev){
     </div>
     <div class="panel">
       <div class="stage-nav">${stageNav}</div>
-      ${isMod ? `<div class="auto-bar"><label class="auto-toggle"><input type="checkbox" id="evAutoToggle" ${evAutoOn(ev) ? 'checked' : ''}><span>⚡ Deixar o sistema definir quem pontuou — só digite os pontos de cada time</span></label><span style="display:flex;gap:8px;flex-wrap:wrap">${evAutoOn(ev) && stage ? '<button class="secondary small" id="btnAutoAll" type="button">Calcular todos pelos pontos</button>' : ''}${stage && !stage.completed ? '<button class="primary small" id="btnSimAll" type="button">🎲 Sistema calcula todos os times</button>' : ''}</span></div>` : ''}
+      ${isMod ? `<div class="auto-bar"><label class="auto-toggle"><input type="checkbox" id="evAutoToggle" ${evAutoOn(ev) ? 'checked' : ''}><span>Deixar o sistema definir quem pontuou — só digite os pontos de cada time</span></label><span style="display:flex;gap:8px;flex-wrap:wrap">${evAutoOn(ev) && stage ? '<button class="secondary small" id="btnAutoAll" type="button">Calcular todos pelos pontos</button>' : ''}${stage && !stage.completed ? '<button class="primary small" id="btnSimAll" type="button">Sistema calcula todos os times</button>' : ''}</span></div>` : ''}
       ${stageBody}
       ${isMod && stage && stageComplete && !isLastStage ? `<div style="margin-top:16px;"><button class="primary" id="btnAdvanceStage" data-stage-idx="${eventDetailStage}">Avançar para ${stages[eventDetailStage+1].label} →</button></div>` : ''}
-      ${isMod && stage && stageComplete && isLastStage && ev.status !== 'finished' ? `<div style="margin-top:16px;"><button class="primary" id="btnFinishEvent">Encerrar campeonato 🏆</button></div>` : ''}
+      ${isMod && stage && stageComplete && isLastStage && ev.status !== 'finished' ? `<div style="margin-top:16px;"><button class="primary" id="btnFinishEvent">Encerrar campeonato</button></div>` : ''}
     </div>
     ${podium}
     ${tokenPrizePanelHTML(ev)}
@@ -5016,7 +5016,7 @@ function renderElimMatch(ev, stage, m, isMod){
         const manual = !auto || tie;
         return `
         <div class="bm-actions">
-          ${auto && !tie ? `<span class="auto-hint">⚡ ${m.winner ? 'Definido pelos pontos' : 'Digite os pontos dos dois times'}</span>` : ''}
+          ${auto && !tie ? `<span class="auto-hint">${m.winner ? 'Definido pelos pontos' : 'Digite os pontos dos dois times'}</span>` : ''}
           ${auto && tie ? `<span class="auto-hint warn">Empate — escolha quem avança:</span>` : ''}
           ${manual ? `<button class="ok small" data-set-winner="${m.id}" data-side="a">Vence A</button>
           <button class="ok small" data-set-winner="${m.id}" data-side="b">Vence B</button>` : ''}
@@ -5041,7 +5041,7 @@ function renderGroupMatch(ev, stage, m, isMod){
           <span class="mid">×</span>
           <input class="score-inp" data-mid="${m.id}" data-side="b" type="number" min="0" value="${m.scoreB??''}" placeholder="B">
           ${evAutoOn(ev)
-            ? `<span class="auto-hint">${m.winner ? (m.winner==='d' ? '⚡ Empate' : '⚡ Vence ' + (m.winner==='a' ? 'A' : 'B')) : '⚡ automático'}</span>`
+            ? `<span class="auto-hint">${m.winner ? (m.winner==='d' ? 'Empate' : 'Vence ' + (m.winner==='a' ? 'A' : 'B')) : 'automático'}</span>`
             : `<button class="ok small" data-set-winner="${m.id}" data-side="a">A</button>
           <button class="ok small" data-set-winner="${m.id}" data-side="b">B</button>
           <button class="secondary small" data-set-winner="${m.id}" data-side="d">Empate</button>`}
@@ -5066,7 +5066,7 @@ function renderPodium(ev){
   }
   return `
     <div class="panel accent-blue">
-      <h2>Pódio 🏆</h2>
+      <h2>Pódio</h2>
       <div class="podium">
         <div class="pd second"><div class="pos">2º</div><div class="nm">${teamName(ev, second)}</div></div>
         <div class="pd first"><div class="pos">1º</div><div class="nm">${teamName(ev, first)}</div></div>
@@ -5095,7 +5095,7 @@ function eventModalHTML(){
         <div class="field" style="margin-top:14px;">
           <label class="fmt-chip ${d.tokenOn?'on':''}" id="ev_tokenChip" style="display:flex;align-items:center;gap:8px;cursor:pointer;">
             <input type="checkbox" id="ev_tokenOn" ${d.tokenOn?'checked':''}>
-            🪙 Dar prêmio em dinheiro ao vencedor do campeonato
+            Dar prêmio em dinheiro ao vencedor do campeonato
           </label>
           <div id="ev_tokenBox" style="display:${d.tokenOn?'block':'none'};margin-top:10px;">
             <label>Valor em R$ por jogador vencedor</label>
@@ -5419,7 +5419,7 @@ async function tnClaim(t) {
   if (!Array.isArray(wallet.claimed)) wallet.claimed = [];
   if (wallet.claimed.includes(t.id)) return;
   wallet.tokens = Math.round((wallet.tokens + tk.amount) * 100) / 100; wallet.claimed.push(t.id);
-  await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(tk.amount) + ' de campeonato!');
+  await mkSave(); showToast('Você ganhou ' + mkFmt(tk.amount) + ' de campeonato!');
   if (typeof activeTab !== 'undefined' && activeTab === 'eventos') renderTab();
 }
 async function tnClaimAll() {
@@ -5440,7 +5440,7 @@ async function tnTokenDeliver(t, uids, auto) {
   await tnpLoad(); const tk = tnTok(t);
   TNP.data[t.id] = { ...(TNP.data[t.id] || {}), enabled: true, amount: tk.amount, winners: Array.from(new Set(uids)), released: true, releasedAt: Date.now(), releasedBy: userProfile ? userProfile.playerName : '' };
   await saveShared('brcsgo:tnprizes', TNP.data);
-  showToast(auto ? '🪙 ' + mkFmt(tk.amount) + ' entregues à equipe campeã.' : 'Prêmio entregue!');
+  showToast(auto ? '' + mkFmt(tk.amount) + ' entregues à equipe campeã.' : 'Prêmio entregue!');
   await tnClaim(t); tnRefresh(); if (TN.sel) renderTab();
 }
 async function tnTokenRelease(t) {
@@ -5457,12 +5457,12 @@ function tnTokenPanel(t) {
   if (t.status !== 'finished') return '';
   const tk = tnTok(t), mod = tnMod(), uid = authUser && authUser.uid, ct = tnChampTeam(t);
   const nameOf = u => { const x = (users || []).find(y => y.uid === u); return x ? tnEsc(x.playerName) : '(jogador removido)'; };
-  if (!tk.enabled) return mod ? `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0 0 10px">Este campeonato não tem prêmio em dinheiro definido. Defina agora para entregar à equipe campeã:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="tn_tkdef" min="1" step="1" placeholder="R$ por jogador" style="width:160px"><button class="primary" data-tn="tkdefine" type="button">Definir prêmio</button></div></div>` : '';
-  if (tk.released) return `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0 0 6px"><b>${mkFmt(tk.amount)}</b> por jogador entregues a: <b>${tk.winners.map(nameOf).join(', ')}</b>.</p>${uid && tk.winners.includes(uid) ? `<p style="margin:0;color:var(--orange-2)">Você ganhou ${mkFmt(tk.amount)}! Confira no Mercado.</p>` : ''}</div>`;
-  if (!mod) return `<div class="panel"><h2>🪙 Prêmio do campeão</h2><p style="margin:0">A equipe campeã ganha <b>${mkFmt(tk.amount)}</b> por jogador. A staff vai entregar em breve.</p></div>`;
+  if (!tk.enabled) return mod ? `<div class="panel"><h2>Prêmio do campeão</h2><p style="margin:0 0 10px">Este campeonato não tem prêmio em dinheiro definido. Defina agora para entregar à equipe campeã:</p><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="number" id="tn_tkdef" min="1" step="1" placeholder="R$ por jogador" style="width:160px"><button class="primary" data-tn="tkdefine" type="button">Definir prêmio</button></div></div>` : '';
+  if (tk.released) return `<div class="panel"><h2>Prêmio do campeão</h2><p style="margin:0 0 6px"><b>${mkFmt(tk.amount)}</b> por jogador entregues a: <b>${tk.winners.map(nameOf).join(', ')}</b>.</p>${uid && tk.winners.includes(uid) ? `<p style="margin:0;color:var(--orange-2)">Você ganhou ${mkFmt(tk.amount)}! Confira no Mercado.</p>` : ''}</div>`;
+  if (!mod) return `<div class="panel"><h2>Prêmio do campeão</h2><p style="margin:0">A equipe campeã ganha <b>${mkFmt(tk.amount)}</b> por jogador. A staff vai entregar em breve.</p></div>`;
   const sug = tnMemberUsers(t).uids;
   const rows = (users || []).slice().sort((a, b) => String(a.playerName).localeCompare(String(b.playerName))).map(u => `<label class="tn-tk-row" data-name="${tnEsc(tnNorm(u.playerName))}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer"><input type="checkbox" class="tn-tk-cb" value="${tnEsc(u.uid)}" ${sug.includes(u.uid) ? 'checked' : ''}> ${tnEsc(u.playerName)}</label>`).join('');
-  return `<div class="panel"><h2>🪙 Entregar prêmio à equipe campeã</h2><p style="margin:0 0 10px">Campeã: <b>${tnEsc(ct ? ct.name : '—')}</b>${ct && (ct.members || []).length ? ' (' + (ct.members || []).map(m => tnEsc(m.nick)).join(', ') + ')' : ''} · cada jogador marcado recebe <b>${mkFmt(tk.amount)}</b>.</p>
+  return `<div class="panel"><h2>Entregar prêmio à equipe campeã</h2><p style="margin:0 0 10px">Campeã: <b>${tnEsc(ct ? ct.name : '—')}</b>${ct && (ct.members || []).length ? ' (' + (ct.members || []).map(m => tnEsc(m.nick)).join(', ') + ')' : ''} · cada jogador marcado recebe <b>${mkFmt(tk.amount)}</b>.</p>
     <input id="tnTkSearch" placeholder="Buscar jogador..." style="margin-bottom:8px"><div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px">${rows || '<p class="empty-note">Nenhum jogador cadastrado.</p>'}</div>
     <div style="margin-top:12px"><button class="primary" data-tn="tkrelease" type="button">Entregar prêmio</button></div></div>`;
 }
@@ -5531,14 +5531,14 @@ function tnCard(s) {
     <div class="tn-cardimg">${(s.image || (tnImgEnsure(s.id), tnImgGet(s.id))) ? `<img src="${tnEsc(s.image || tnImgGet(s.id))}" alt="">` : ''}<div class="tn-cardtag">${tnEsc(s.tag || '')}</div>${tnStatusPill(s)}</div>
     <div class="tn-cardb"><div class="tn-ct">${tnEsc(s.name)}</div>
     <div class="ev-meta"><span>Formato <b>${tnEsc((s.format || '').split(' → ').map(f => TN_FMT[f] || f).join(' → '))}</b></span><span>Equipes <b>${s.teams}/${s.max}</b></span>${s.start ? `<span>Início <b>${tnEsc(s.start)}</b></span>` : ''}</div>
-    ${s.prize ? `<div class="ev-reward">🏆 ${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">🪙 Prêmio ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
-    ${s.champion ? `<div class="ev-reward">👑 Campeão: <b>${tnEsc(s.champion)}</b></div>` : ''}</div></div>`;
+    ${s.prize ? `<div class="ev-reward">${tnEsc(s.prize)}</div>` : ''}${(s.tokens || (TNP.data[s.id] && TNP.data[s.id].enabled && TNP.data[s.id].amount)) ? `<div class="ev-reward">Prêmio ao campeão: <b>${mkFmt(s.tokens || TNP.data[s.id].amount)}</b></div>` : ''}
+    ${s.champion ? `<div class="ev-reward">Campeão: <b>${tnEsc(s.champion)}</b></div>` : ''}</div></div>`;
 }
 function tnListHTML() {
   const L = TN.list, sec = (title, arr) => arr.length ? `<h3 class="tn-h">${title} <span>${arr.length}</span></h3><div class="tn-grid">${arr.map(tnCard).join('')}</div>` : '';
   const up = L.filter(s => s.status === 'upcoming');
   const body = !TN.loaded ? '<p class="empty-note">Carregando campeonatos…</p>' : TN.err ? `<p class="empty-note">${tnEsc(TN.err)}</p>` : !L.length ? '<p class="empty-note">Nenhum campeonato publicado ainda.</p>' :
-    sec('⭐ Em destaque', L.filter(s => s.featured && s.status !== 'finished')) + sec('Em andamento', L.filter(s => s.status === 'live')) + sec('Inscrições abertas', up.filter(s => s.regOpen)) +
+    sec('Em destaque', L.filter(s => s.featured && s.status !== 'finished')) + sec('Em andamento', L.filter(s => s.status === 'live')) + sec('Inscrições abertas', up.filter(s => s.regOpen)) +
     sec('Próximos campeonatos', up.filter(s => !s.regOpen)) + sec('Encerrados', L.filter(s => s.status === 'finished').sort((a, b) => b.createdAt - a.createdAt));
   return `<div class="panel"><h2>Campeonatos CS2 <span class="sub">Chaves, Swiss e playoffs oficiais do BRCS2</span></h2>
     <div class="events-toolbar"><div class="toolbar-info"><b>${L.length}</b> campeonato(s)</div>${tnMod() ? '<button class="primary" data-tn="new">+ Novo campeonato</button>' : ''}</div>${body}</div>`;
@@ -5558,7 +5558,7 @@ function tnDetailHTML(id) {
   return `<div class="event-detail-hero"><div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap">
     <div style="display:flex;gap:16px;align-items:center">${(t.image || (tnImgEnsure(t.id), tnImgGet(t.id))) ? `<img class="tn-hero-img" src="${tnEsc(t.image || tnImgGet(t.id))}" alt="">` : ''}<div>
       ${t.tag ? `<div class="ev-sigla" style="display:inline-block;margin-bottom:8px">${tnEsc(t.tag)}</div>` : ''}<h1>${tnEsc(t.name)}</h1><div class="hero-sub">${tnEsc(t.description || '')}</div>
-      <div class="hero-meta">${tnStatusPill(t)}<span>👥 <b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span>🎯 <b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span>📅 <b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>🏆 ${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>🪙 Prêmio ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span>👑 <b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
+      <div class="hero-meta">${tnStatusPill(t)}<span><b>${t.teams.filter(x => x.status === 'approved').length}/${t.teamCount}</b> equipes</span><span><b>${tnEsc(t.stagesCfg.map(s => TN_FMT[s.type]).join(' → '))}</b></span>${t.start ? `<span><b>${tnEsc(t.start)}</b>${t.end ? ' → <b>' + tnEsc(t.end) + '</b>' : ''}</span>` : ''}${t.prize ? `<span>${tnEsc(t.prize)}</span>` : ''}${tnTok(t).enabled ? `<span>Prêmio ao campeão: <b>${mkFmt(tnTok(t).amount)}</b></span>` : ''}${t.champion ? `<span><b>${tnEsc((tnTeam(t, t.champion) || {}).name || '')}</b></span>` : ''}</div></div></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start">${acts.join('')}</div></div></div>
     <div class="panel"><div class="stage-nav">${tabs.map(([k, l]) => `<button class="st-btn ${TN.tab === k ? 'active' : ''}" data-tn="tab" data-a="${k}">${l}</button>`).join('')}</div>
     ${TN.tab === 'chave' ? tnTabChave(t, stIdx) : TN.tab === 'partidas' ? tnTabPartidas(t, stIdx) : TN.tab === 'class' ? tnTabClass(t, stIdx) : TN.tab === 'equipes' ? tnTabEquipes(t, mod) : tnTabInfo(t)}</div>
@@ -5591,7 +5591,7 @@ function tnTabClass(t, i) {
 function tnLogoBtn(t, x, mod){
   const mine = typeof authUser !== 'undefined' && authUser && x.captainUid && x.captainUid === authUser.uid;
   if(!mod && !mine) return '';
-  return `<button class="secondary small" type="button" data-tn="teamlogo" data-b="${tnEsc(x.id)}">📷 ${tnImgOk(x.logo) ? 'Trocar foto' : 'Foto'}</button>`;
+  return `<button class="secondary small" type="button" data-tn="teamlogo" data-b="${tnEsc(x.id)}">${tnImgOk(x.logo) ? 'Trocar foto' : 'Foto'}</button>`;
 }
 function tnTeamLogoModal(t, teamId){
   const team = (t.teams || []).find(x => x.id === teamId); if(!team) return;
@@ -5613,7 +5613,7 @@ function tnTabEquipes(t, mod) {
 }
 function tnTabInfo(t) {
   return `<h4 class="tn-h4">Regras</h4><p style="white-space:pre-wrap">${tnEsc(t.rules || 'Sem regras específicas informadas.')}</p>
-    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${tnTok(t).enabled ? `<br>🪙 ${mkFmt(tnTok(t).amount)} por jogador da equipe campeã${tnTok(t).released ? ' — já liberados.' : '.'}` : ''}</p>
+    <h4 class="tn-h4">Premiação</h4><p>${tnEsc(t.prize || '—')}${tnTok(t).enabled ? `<br>${mkFmt(tnTok(t).amount)} por jogador da equipe campeã${tnTok(t).released ? ' — já liberados.' : '.'}` : ''}</p>
     <h4 class="tn-h4">Formato</h4><p>${t.stagesCfg.map((s, k) => `Fase ${k + 1}: ${TN_FMT[s.type]} (série padrão MD${s.bo.default}${s.bo.semi ? ', semi/decisivas MD' + s.bo.semi : ''}${s.bo.decider ? ', decisivas MD' + s.bo.decider : ''}${s.bo.final ? ', final MD' + s.bo.final : ''})${s.advance ? ' — ' + s.advance + ' avançam' : ''}`).join('<br>')}</p>`;
 }
 
@@ -5651,7 +5651,7 @@ function tnFormModal(t) {
   <div class="field"><label>Descrição</label><textarea id="tf_desc" rows="2">${tnEsc(f.description || '')}</textarea></div><div class="field"><label>Regras</label><textarea id="tf_rules" rows="4">${tnEsc(f.rules || '')}</textarea></div>
   ${locked ? '' : `<div class="field"><label>${t ? 'Adicionar mais equipes' : 'Equipes participantes'} (uma por linha)</label><textarea id="tf_teams" rows="5" placeholder="Nome da equipe&#10;Outra equipe: nick1, nick2, nick3"></textarea><small style="color:var(--muted)">Opcional. Depois dos dois pontos você pode listar os jogadores (usado para entregar os Prêmio ao campeão). Também dá pra adicionar na aba Equipes.</small></div>`}
   <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px"><label><input type="checkbox" id="tf_reg" ${f.regOpen !== false ? 'checked' : ''}> Inscrições abertas</label><label><input type="checkbox" id="tf_auto" ${f.autoApprove ? 'checked' : ''}> Aprovar inscrições automaticamente</label><label><input type="checkbox" id="tf_feat" ${f.featured ? 'checked' : ''}> Destacar</label><label><input type="checkbox" id="tf_reset" ${c0 && c0[0].reset ? 'checked' : ''}> Grand Final com reset (Double)</label></div>
-  <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> 🪙 Dar prêmio em dinheiro ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="R$ por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
+  <div class="tn-tkbox ${tk.enabled ? 'on' : ''}" id="tf_tkbox"><label><input type="checkbox" id="tf_tk" ${tk.enabled ? 'checked' : ''}> Dar prêmio em dinheiro ao vencedor do campeonato</label><input type="number" id="tf_tka" min="1" step="1" value="${tk.amount || ''}" placeholder="R$ por jogador" ${tk.enabled ? '' : 'disabled'}><small style="color:var(--muted)">Cada jogador da equipe campeã recebe essa quantidade ao fim do campeonato (${mkFmt(1)} = ${MK.TOKEN_POINTS} pontos no Mercado).</small></div>
   <div class="tn-err" id="tf_err" role="alert"></div>
   <div class="modal-actions"><button class="secondary" data-tn="close" type="button">Cancelar</button><button class="primary" data-tn="saveform" data-a="${t ? t.id : ''}" type="button">${t ? 'Salvar' : 'Criar campeonato'}</button></div>`, 'tn-form');
   tnImgPrev();
@@ -5738,7 +5738,7 @@ function tnMatchModal(t, mid) {
     const ml = typeof MAPS !== 'undefined' ? MAPS : [];
     const dr = tnDraftLoad(m.id) || [];
     form = `<div class="tn-draft" data-mid="${tnEsc(m.id)}"><h4 class="tn-h4">Registrar resultado (MD${m.bo})</h4>${Array.from({ length: m.bo }, (_, k) => { const d0 = dr[k] || {}; return `<div class="tn-mapin">Mapa ${k + 1}<select class="tn-mp"><option value="">—</option>${ml.map(x => `<option${d0.m === x ? ' selected' : ''}>${tnEsc(x)}</option>`).join('')}</select><input type="number" min="0" class="tn-sa" placeholder="A" value="${tnEsc(d0.a == null ? '' : d0.a)}"><span>×</span><input type="number" min="0" class="tn-sb" placeholder="B" value="${tnEsc(d0.b == null ? '' : d0.b)}"></div>`; }).join('')}
-      ${dr.some(x => x.m || x.a !== '' || x.b !== '') ? '<p class="empty-note">💾 Rascunho salvo automaticamente neste navegador — pode fechar ou atualizar a página e continuar depois.</p>' : '<p class="empty-note">💾 O que você digitar aqui é salvo automaticamente neste navegador.</p>'}
+      ${dr.some(x => x.m || x.a !== '' || x.b !== '') ? '<p class="empty-note">Rascunho salvo automaticamente neste navegador — pode fechar ou atualizar a página e continuar depois.</p>' : '<p class="empty-note">O que você digitar aqui é salvo automaticamente neste navegador.</p>'}
       <button class="primary" data-tn="report" data-a="${m.id}" data-b="${m.v}">Enviar resultado</button><p class="empty-note">Deixe em branco os mapas que não foram jogados. O moderador valida antes de a chave avançar.</p></div>`;
   }
   const adm = mod ? `<div class="tn-adm">${ready && ['waiting', 'scheduled'].includes(m.status) ? `<input type="datetime-local" id="tm_when"><button class="secondary small" data-tn="schedule" data-a="${m.id}">Agendar</button><button class="secondary small" data-tn="live" data-a="${m.id}">Iniciar</button>` : ''}
@@ -6006,17 +6006,17 @@ function tokenPrizePanelHTML(ev){
   if(tp.released){
     const names = (tp.winners||[]).map(uid => escapeUntrustedText(evUserName(uid))).join(', ') || '—';
     const mine = authUser && (tp.winners||[]).includes(authUser.uid);
-    return `<div class="panel"><h2>🪙 Prêmio do campeonato</h2>
+    return `<div class="panel"><h2>Prêmio do campeonato</h2>
       <p style="margin:0 0 6px;"><b>${amt}</b> por jogador entregues a: <b>${names}</b>.</p>
       ${mine ? '<p style="margin:0;color:var(--orange-2);">Você ganhou ' + amt + '! Confira no Mercado.</p>' : ''}</div>`;
   }
-  if(!isMod) return `<div class="panel"><h2>🪙 Prêmio do campeonato</h2><p style="margin:0;">O campeão ganha <b>${amt}</b>. A staff vai entregar em breve.</p></div>`;
+  if(!isMod) return `<div class="panel"><h2>Prêmio do campeonato</h2><p style="margin:0;">O campeão ganha <b>${amt}</b>. A staff vai entregar em breve.</p></div>`;
   const sug = evSuggestedWinners(ev);
   const rows = (users||[]).slice().sort((a,b) => String(a.playerName).localeCompare(String(b.playerName))).map(u => `
     <label class="ev-tk-row" data-name="${escapeUntrustedText(evNorm(u.playerName))}" style="display:flex;align-items:center;gap:8px;padding:6px 4px;cursor:pointer;">
       <input type="checkbox" class="ev-tk-cb" value="${escapeUntrustedText(u.uid)}" ${sug.includes(u.uid)?'checked':''}> ${escapeUntrustedText(u.playerName)}
     </label>`).join('');
-  return `<div class="panel"><h2>🪙 Entregar Prêmio ao campeão</h2>
+  return `<div class="panel"><h2>Entregar Prêmio ao campeão</h2>
     <p style="margin:0 0 10px;">Campeão: <b>${escapeUntrustedText(teamName(ev, ev.winner))}</b> · cada jogador marcado recebe <b>${amt}</b>.</p>
     <input id="evTkSearch" placeholder="Buscar jogador..." style="margin-bottom:8px;">
     <div style="max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:6px;">${rows || '<p class="empty-note">Nenhum jogador cadastrado.</p>'}</div>
@@ -6037,7 +6037,7 @@ async function claimEventTokens(list){
     wallet.claimed.push(ev.id);
     total += amt;
   });
-  if(total > 0){ await mkSave(); showToast('🪙 Você ganhou ' + mkFmt(total) + ' de campeonato!'); }
+  if(total > 0){ await mkSave(); showToast('Você ganhou ' + mkFmt(total) + ' de campeonato!'); }
   return total;
 }
 let mkPrizeSyncAt = 0;
@@ -6099,8 +6099,8 @@ function attachEventosEvents(){
     let autoMsg = '';
     if(evTokenPrizeOn(ev) && ev.status === 'finished' && ev.winner){
       const exact = evExactWinners(ev);
-      if(exact.length){ releaseEventTokens(ev, exact); autoMsg = ' 🪙 ' + mkFmt(ev.tokenPrize.amount) + ' entregues ao campeão.'; }
-      else autoMsg = ' 🪙 Escolha quem recebe o prêmio no painel abaixo.';
+      if(exact.length){ releaseEventTokens(ev, exact); autoMsg = ' ' + mkFmt(ev.tokenPrize.amount) + ' entregues ao campeão.'; }
+      else autoMsg = ' Escolha quem recebe o prêmio no painel abaixo.';
     }
     await saveShared('brcsgo:events', events);
     showToast('Campeonato encerrado!' + autoMsg);
@@ -6378,7 +6378,7 @@ async function verifyMatchInBackground(matchId, playerName, modeKey, file){
       match.correctedByAI = diffs.length > 0;
       const notes = [];
       if(diffs.length) notes.push('IA ajustou valores divergentes do print: ' + diffs.map(d => FIELD_LABELS[d.field] + ' ' + d.from + ' → ' + d.to).join(', '));
-      if(modeWarning) notes.push('⚠ ' + modeWarning);
+      if(modeWarning) notes.push('' + modeWarning);
       match.aiNote = notes.join(' ');
     }
   }
@@ -6485,7 +6485,7 @@ function mkSq(s, q){ return (s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.ra
 function mkKindOk(s, k){ return !k || (k === 'rare' && !!s.rare) || (k === 'sv' && !!s.svEv) || (k === 'st' && s.st && !s.svEv) || (k === 'elite' && !!s.elite); }
 function mkTagHTML(s){
   if(s.sp) return `<span class="mk-tag" style="--tc:${mkE(s.col)}">${mkE(s.sp.tag)} #${s.sp.seed}</span>`;
-  const el = s.elite ? '<span class="mk-tag" style="--tc:#ffd86b">💎 ULTRA RARO</span>' : '';
+  const el = s.elite ? '<span class="mk-tag" style="--tc:#ffd86b">ULTRA RARO</span>' : '';
   if(s.svEv) return el + `<span class="mk-tag">Souvenir · ${mkE(s.svEv)}</span>`;
   return el;
 }
@@ -6816,7 +6816,7 @@ function mkSkinGrid(){
   const opt = (arr, cur, lab) => arr.map(v => `<option value="${mkE(v)}" ${cur === v ? 'selected' : ''}>${mkE(lab ? lab(v) : v)}</option>`).join('');
   const known = MK_CATS.map(c => c[0]).filter(c => cats.indexOf(c) >= 0), chipCats = known.concat(cats.filter(c => known.indexOf(c) < 0));
   const chips = `<div class="mk-chips"><button type="button" data-mkchip="" class="${!mk.cat ? 'on' : ''}">Todas</button>${chipCats.map(c => `<button type="button" data-mkchip="${mkE(c)}" class="${mk.cat === c ? 'on' : ''}">${mkE(mkCatLabel(c))}</button>`).join('')}</div>`;
-  const kinds = `<div class="mk-chips">${[['','Tudo'],['rare','Raros'],['sv','Souvenir'],['st','StatTrak™'],['elite','💎 Ultra raros']].map(k => `<button type="button" data-mkkind="${k[0]}" class="${mk.kind === k[0] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>`;
+  const kinds = `<div class="mk-chips">${[['','Tudo'],['rare','Raros'],['sv','Souvenir'],['st','StatTrak™'],['elite','Ultra raros']].map(k => `<button type="button" data-mkkind="${k[0]}" class="${mk.kind === k[0] ? 'on' : ''}">${k[1]}</button>`).join('')}</div>`;
   return `${mkOffline ? '<div class="mk-count">Catálogo online indisponível — exibindo o catálogo offline (sem fotos oficiais).</div>' : ''}${chips}${kinds}<div class="mk-filters"><input id="mkQ" placeholder="Buscar skin (ex: AK-47 Vulcan, Blue Gem, Karambit)" value="${mkE(mk.q)}">
     <select id="mkCat"><option value="">Todas as armas</option>${opt(cats, mk.cat, mkCatLabel)}</select>
     <select id="mkRar"><option value="">Toda raridade</option>${opt(rars, mk.rar)}</select>
@@ -6920,7 +6920,7 @@ function upgraderHTML(){
       <header class="up2-h"><div><h3>2 · Alvos</h3><span>Até ${MK_MAXT} — ganhando, você leva todos</span></div></header>
       ${u.tgs.length ? `<div class="up-tgs">${u.tgs.map((t, i) => `<div class="up-tg" style="--rc:${mkE(t.s.col)}">${mkImgTag(t.s.img, t.s.name, t.s.cat, t.s.col)}<div class="grow"><div class="mk-n">${mkE(t.s.name)}</div>${mkTagHTML(t.s)}<div class="mk-meta"><select data-tgw="${i}">${MK_WEARS.map((w, j) => (t.s.max >= w[1] && t.s.min <= w[2]) ? `<option value="${j}" ${t.w === j ? 'selected' : ''}>${w[0]}</option>` : '').join('')}</select> · <b>${mkFmt(t.v)}</b></div></div><button class="secondary small" data-tgx="${i}" type="button" aria-label="Remover">×</button></div>`).join('')}</div>` : ''}
       <div class="mk-chips">${[[0,'Todos'],[2,'x2'],[3,'x3'],[5,'x5'],[10,'x10'],[25,'x25'],[100,'x100']].map(m => chip('data-upm', m[0], mk.tm, m[1])).join('')}</div>
-      <div class="mk-chips">${[['','Tudo'],['rare','Raros'],['sv','Souvenir'],['st','StatTrak™'],['elite','💎 Ultra raros']].map(k => chip('data-upk', k[0], mk.tk, k[1])).join('')}</div>
+      <div class="mk-chips">${[['','Tudo'],['rare','Raros'],['sv','Souvenir'],['st','StatTrak™'],['elite','Ultra raros']].map(k => chip('data-upk', k[0], mk.tk, k[1])).join('')}</div>
       <div class="mk-filters"><input id="upQ" placeholder="Buscar alvo (ex: Blue Gem, Karambit)" value="${mkE(mk.tq)}">
         <select id="upC"><option value="">Todas</option>${cats.map(c => `<option value="${mkE(c)}" ${mk.tcat === c ? 'selected' : ''}>${mkE(mkCatLabel(c))}</option>`).join('')}</select>
         <select id="upS"><option value="asc" ${mk.ts==='asc'?'selected':''}>Menor valor</option><option value="desc" ${mk.ts==='desc'?'selected':''}>Maior valor</option></select></div>
@@ -7099,9 +7099,9 @@ function ecoLog(kind, v, m){ wallet.eco = [{ k: kind, v: v, m: m || '', t: Date.
 // Pagamentos reais: troque para true SOMENTE depois de integrar um gateway (Mercado Pago, Stripe, etc.) em ecoProcessPayment().
 const ECO_PAYMENTS_LIVE = false;
 const ECO_METHODS = {
-  pix:    { name: 'Pix',                icon: '⚡', desc: 'Aprovação imediata' },
-  cartao: { name: 'Cartão de crédito',  icon: '💳', desc: 'Até 12x' },
-  boleto: { name: 'Boleto bancário',    icon: '🧾', desc: 'Compensa em até 3 dias úteis' }
+  pix:    { name: 'Pix',                icon: '◆', desc: 'Aprovação imediata' },
+  cartao: { name: 'Cartão de crédito',  icon: '▭', desc: 'Até 12x' },
+  boleto: { name: 'Boleto bancário',    icon: '▤', desc: 'Compensa em até 3 dias úteis' }
 };
 const ECO_WD_METHODS = { pix: 'Pix', ted: 'Transferência bancária' };
 let ecoMethod = 'pix', ecoWdMethod = 'pix';
@@ -7283,7 +7283,7 @@ function wdOpen(uid){
         <input type="text" id="wdCode" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" aria-label="Código de verificação">
         <div class="wd-err">${mkE(st.err)}</div><div class="wd-act"><button class="secondary small" type="button" id="wdResend">Alterar número</button><button class="primary small" type="button" id="wdOk" ${st.busy ? 'disabled' : ''}>${st.busy ? 'Verificando…' : 'Confirmar retirada'}</button></div>`;
     } else {
-      h = `${head}<h3>✅ ${mkE(WD_STATUS)}</h3><p>Sua retirada de <b>${mkE(wdLabel)}</b> para a conta Steam <b>${mkE(st.sid)}</b> foi registrada. Acompanhe o status na lista "Retiradas" do seu inventário.</p>
+      h = `${head}<h3>${mkE(WD_STATUS)}</h3><p>Sua retirada de <b>${mkE(wdLabel)}</b> para a conta Steam <b>${mkE(st.sid)}</b> foi registrada. Acompanhe o status na lista "Retiradas" do seu inventário.</p>
         <div class="wd-act"><button class="primary small" type="button" id="wdDone">Fechar</button></div>`;
     }
     m.innerHTML = `<div class="mk-dlg wd-dlg">${h}</div>`;
@@ -8138,7 +8138,7 @@ async function gmCoin(){ const c = gm.coin; if(c.spin) return; const b = gmBetVa
 
 // Crash: o multiplicador sobe; retire antes de explodir
 function crashHTML(){ const s = gm.cs, live = s && s.on;
-  return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? '💥 Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b)) : 'Aposte e retire antes que exploda'}</small></div>
+  return `${gmBetBox(live)}<div class="gm-crash ${s && !s.on && s.bust ? 'bust' : ''}"><b id="gmCm">${s ? s.m.toFixed(2) : '1.00'}x</b><small>${live ? 'Retire antes de explodir…' : s ? (s.bust ? 'Explodiu em ' + s.at.toFixed(2) + 'x — perdeu ' + mkFmt(s.b) : '✓ Retirou em ' + s.m.toFixed(2) + 'x · +' + mkFmt(s.win - s.b)) : 'Aposte e retire antes que exploda'}</small></div>
   ${live ? '<button class="primary" id="gmCashout" type="button">Retirar agora</button>' : '<button class="primary" id="gmCrashGo" type="button">Apostar</button>'}`; }
 async function gmCrashGo(){ if(gm.cs && gm.cs.on) return; const b = gmBetVal(); if(!gmCan(b)) return;
   lvGain('crash', b); wallet.tokens = gmR2(wallet.tokens - b); await mkSave();
@@ -8165,14 +8165,14 @@ async function gmRou(){ const s0 = gm.ro; if(s0 && s0.anim) return; const b = gm
 // Mines: 25 casas, ache diamantes e retire antes de pisar numa mina
 function mnMult(m, k){ let x = .97; for(let i = 0; i < k; i++) x *= (25 - i) / (25 - m - i); return x; }
 function minesHTML(){ const s = gm.mn, live = s && s.on, k = s ? s.open.length : 0;
-  const cells = [...Array(25).keys()].map(i => { const o = s && s.open.includes(i), bm = s && !s.on && s.mines.includes(i); return `<button type="button" class="mn ${o ? 'ok' : ''} ${bm ? 'bm' : ''}" data-mn="${i}" ${live && !o ? '' : 'disabled'}>${o ? '💎' : bm ? '💣' : ''}</button>`; }).join('');
+  const cells = [...Array(25).keys()].map(i => { const o = s && s.open.includes(i), bm = s && !s.on && s.mines.includes(i); return `<button type="button" class="mn ${o ? 'ok' : ''} ${bm ? 'bm' : ''}" data-mn="${i}" ${live && !o ? '' : 'disabled'}>${o ? '◆' : bm ? '✕' : ''}</button>`; }).join('');
   return `${gmBetBox(live)}${live ? '' : `<div class="mk-chips"><span class="mk-meta">Minas:</span>${[1,3,5,10,20].map(v => `<button type="button" data-gmm="${v}" class="${gm.mc === v ? 'on' : ''}">${v}</button>`).join('')}</div>`}<div class="mn-grid">${cells}</div>
-  ${live ? `<div class="mk-meta" style="text-align:center">${k} 💎 · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)}</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
+  ${live ? `<div class="mk-meta" style="text-align:center">${k} gemas · x${mnMult(s.m, k).toFixed(2)} · próximo x${mnMult(s.m, k + 1).toFixed(2)}</div><button class="primary" id="gmMnCash" type="button" ${k ? '' : 'disabled'}>Retirar ${mkFmt(Math.floor(s.b * mnMult(s.m, k) * 100) / 100)}</button>` : `<button class="primary" id="gmMnGo" type="button">Começar</button>${s && s.msg ? `<div class="gm-res ${s.won ? 'w' : 'l'}">${s.msg}</div>` : ''}`}`; }
 async function gmMnGo(){ if(gm.mn && gm.mn.on) return; const b = gmBetVal(); if(!gmCan(b)) return; const m = gm.mc || 3, idx = [...Array(25).keys()];
   for(let i = 24; i > 0; i--){ const j = Math.floor(mkRand() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
   lvGain('mines', b); wallet.tokens = gmR2(wallet.tokens - b); await mkSave(); gm.mn = { on:true, b, m, mines:idx.slice(0, m), open:[], msg:'', won:false }; renderTab(); }
 function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) return;
-  if(s.mines.includes(i)){ s.on = false; s.msg = '💥 Mina! Perdeu ' + mkFmt(s.b); gmSfx('upLose'); renderTab(); return; }
+  if(s.mines.includes(i)){ s.on = false; s.msg = 'Mina! Perdeu ' + mkFmt(s.b); gmSfx('upLose'); renderTab(); return; }
   s.open.push(i); if(s.open.length >= 25 - s.m){ gmMnCash(); return; } gmSfx('confirm'); renderTab(); }
 async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) return; const win = Math.floor(s.b * mnMult(s.m, s.open.length) * 100) / 100;
   s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
@@ -8185,7 +8185,7 @@ function contratoHTML(){
   const inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(sel.length, sv);
   const slots = [...Array(10).keys()].map(n => { const x = sel[n]; return x ? `<button type="button" class="ct-slot full" data-ctitem="${mkE(x.u)}" style="--rc:${mkE(x.col)}" title="Remover ${mkE(x.n)}">${mkImgTag(x.img, x.n, x.cat, x.col)}<small>${mkFmt(mkItemVal(x))}</small></button>` : `<span class="ct-slot">${n < 3 ? 'obrigatória' : '+'}</span>`; }).join('');
   const mult = c.res ? mkItemVal(c.res.it) / c.res.sv : 0;
-  return `${c.res ? `<div class="ct-res ${mult >= 1 ? 'w' : 'l'}" style="--rc:${mkE(c.res.it.col)}"><b>${c.res.jp ? '💎 Jackpot! ' : ''}x${mult.toFixed(2)}</b><span>${mkFmt(c.res.sv)} viraram ${mkFmt(mkItemVal(c.res.it))}</span>${mkItemCard(c.res.it, '', '')}</div>` : ''}
+  return `${c.res ? `<div class="ct-res ${mult >= 1 ? 'w' : 'l'}" style="--rc:${mkE(c.res.it.col)}"><b>${c.res.jp ? 'Jackpot! ' : ''}x${mult.toFixed(2)}</b><span>${mkFmt(c.res.sv)} viraram ${mkFmt(mkItemVal(c.res.it))}</span>${mkItemCard(c.res.it, '', '')}</div>` : ''}
   <div class="ct-paper"><div class="ct-slots">${slots}</div>
     <div class="ct-bar"><i style="width:${sel.length * 10}%"></i></div>
     <div class="ct-info"><span>${sel.length}/10 skins</span><span>Entrada <b>${mkFmt(sv)}</b></span><span>Retorno comum <b>${mkFmt(Math.round(sv * .2))} a ${mkFmt(Math.round(sv * 1.6))}</b></span></div>
@@ -8349,7 +8349,7 @@ async function init(){
   let auth = null;
   try{ if(typeof firebase !== 'undefined') auth = firebase.auth(); }catch(e){}
   if(!auth){
-    document.getElementById('app').innerHTML = '<div class="storage-warning">⚠ O sistema de login (Firebase Authentication) não pôde ser iniciado. Confira se ele está ativado no seu projeto Firebase (Build → Authentication → Sign-in method → Email/Senha).</div>';
+    document.getElementById('app').innerHTML = '<div class="storage-warning">O sistema de login (Firebase Authentication) não pôde ser iniciado. Confira se ele está ativado no seu projeto Firebase (Build → Authentication → Sign-in method → Email/Senha).</div>';
     return;
   }
 
@@ -9032,7 +9032,7 @@ init();
 <script>
 // ====== Idiomas (PT / EN / ES) — traduz a interface em tempo real, sem mexer na lógica ======
 (function(){
-  var DICT = {"en": {"Trocar usuário":"Switch user","Perfil ativo":"Active profile","Vincular outra Steam":"Link another Steam","Chat":"Chat","Compartilhar":"Share","Baixar imagem":"Download image","Copiar texto":"Copy text","Fechar":"Close","Enviar":"Send","Escreva uma mensagem…":"Write a message…","Comunidade BRCS2 · ao vivo":"BRCS2 community · live","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"No messages yet — be the first to talk to the community!","ELO oculto · Nível 10":"Hidden ELO · Level 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"On the road to Challenger — your progress is secret. Keep winning.","Challenger alcançado":"Challenger reached","Você agora disputa o TOP do BRCS2":"You now compete for the BRCS2 TOP","Subiu no ranking!":"Ranking up!","Você é o TOP 1 do BRCS2 👑":"You are the BRCS2 TOP 1 👑","Compartilhar meu rank":"Share my rank","Calma! Espere um instante antes de enviar outra mensagem.":"Easy! Wait a moment before sending another message.","Não foi possível enviar a mensagem.":"Could not send the message.","Texto copiado!":"Text copied!","MD5 · Calibração":"MD5 · Calibration","As 5 partidas juntas definem seu ELO inicial.":"The 5 matches together set your starting ELO.","Remover":"Remove","Ação":"Action","Ver histórico de":"View history of","Registrar": "Log match", "Meu Perfil": "My Profile", "Histórico": "History", "Ranking": "Ranking", "Eventos": "Events", "Moderação": "Moderation", "Sair": "Log out", "Perfil": "Profile", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Matches & Ranking", "Rede BRCS2 online": "BRCS2 network online", "Partidas, ranks e": "Matches, ranks and", "níveis.": "levels.", "Operadores": "Players", "Partidas": "Matches", "Eventos ativos": "Active events", "Em revisão": "Under review", "Modo": "Mode", "Staff autorizado": "Authorized staff", "Operador ativo": "Active player", "Todas as regiões": "All regions", "Região": "Region", "Região em que você joga": "Region you play in", "Selecionar região…": "Select region…", "Selecionar…": "Select…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Set your region to join the regional ranking and compete for Challenger.", "Escolha a região em que você joga.": "Choose the region you play in.", "Challenger": "Challenger", "Nível": "Level", "Elo": "Elo", "Jogador": "Player", "Vitória %%": "Win %%", "Jogadores Ranqueados": "Ranked Players", "Partidas Aprovadas": "Approved Matches", "Em Análise": "Under Review", "Líder Atual": "Current Leader", "Nenhum jogador com partidas aprovadas neste modo ainda.": "No players with approved matches in this mode yet.", "Os melhores de cada região · Nível 10 + Top 1000": "The best of each region · Level 10 + Top 1000", "Em calibragem — MD5": "Calibrating — MD5", "Taxa Vitória": "Win Rate", "Vitórias": "Wins", "Derrotas": "Losses", "Kills Totais": "Total Kills", "Pontos Totais": "Total Points", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Points", "Estrelas MVP": "MVP Stars", "Mapa": "Map", "Resultado": "Result", "Vitória": "Win", "Derrota": "Loss", "Empate": "Draw", "Modo de Jogo": "Game Mode", "Competitivo": "Competitive", "Casual": "Casual", "Mata-Mata": "Deathmatch", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Log Match", "Print do placar final": "Final scoreboard screenshot", "Enviar para Análise": "Submit for Review", "Partida enviada! Verificando em segundo plano...": "Match submitted! Verifying in the background...", "Anexe um print do placar final da partida.": "Attach a screenshot of the final scoreboard.", "Envie o print em PNG, JPEG ou WebP.": "Upload the screenshot as PNG, JPEG or WebP.", "O print deve ter no máximo 5 MB.": "The screenshot must be at most 5 MB.", "Selecione um jogador para ver o histórico.": "Select a player to see their history.", "Nenhuma partida registrada neste modo ainda.": "No matches logged in this mode yet.", "Data": "Date", "Status / Δ Elo": "Status / Δ Elo", "🤖 ajustado": "🤖 adjusted", "Aprovar": "Approve", "Rejeitar": "Reject", "Rejeitar esta partida?": "Reject this match?", "Baixar imagem": "Download image", "Nenhuma partida aguardando análise.": "No matches awaiting review.", "Acesso restrito à equipe do BRCS2.": "Access restricted to the BRCS2 staff.", "Eventos & Campeonatos": "Events & Championships", "Copas, torneios e disputas oficiais do BRCS2": "Official BRCS2 cups, tournaments and contests", "+ Novo campeonato": "+ New championship", "Novo Campeonato": "New Championship", "Criar campeonato": "Create championship", "Cancelar": "Cancel", "Nome do campeonato": "Championship name", "Sigla / abreviação": "Acronym / abbreviation", "Descrição": "Description", "Premiação": "Prize", "Data de início": "Start date", "Fases do campeonato": "Championship stages", "Times convocados (um por linha ou separados por vírgula)": "Invited teams (one per line or comma-separated)", "Qualificatórias": "Qualifiers", "16 avos": "Round of 32", "8 avos": "Round of 16", "Quartas de Final": "Quarterfinals", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podium 🏆", "Campeão:": "Champion:", "👑 Campeão:": "👑 Champion:", "Encerrar campeonato 🏆": "End championship 🏆", "Excluir": "Delete", "Campeonato encerrado!": "Championship finished!", "Campeonato excluído.": "Championship deleted.", "Fase avançada!": "Stage advanced!", "Excluir este campeonato? Não dá pra desfazer.": "Delete this championship? This can't be undone.", "Informe o nome do campeonato.": "Enter the championship name.", "Informe pelo menos 2 times.": "Enter at least 2 teams.", "Selecione ao menos uma fase.": "Select at least one stage.", "Sem descrição.": "No description.", "Sem fases configuradas.": "No stages configured.", "← Voltar": "← Back", "Time": "Team", "Times:": "Teams:", "Fases:": "Stages:", "Início:": "Start:", "Acesso autorizado": "Authorized access", "Seu squad.": "Your squad.", "Seu legado.": "Your legacy.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Log every match, track your progress and earn your place in the BRCS2 ranking.", "Complete seu perfil": "Complete your profile", "Falta só escolher seu nick pra entrar.": "Just pick your nickname to get in.", "Seu nick": "Your nickname", "Seu nick (nome de jogador)": "Your nickname (player name)", "Código de moderador": "Moderator code", "Código de moderador (opcional)": "Moderator code (optional)", "(opcional)": "(optional)", "Somente equipe": "Staff only", "Concluir": "Finish", "Email": "Email", "Senha": "Password", "ou continue com": "or continue with", "Acesse seu perfil para registrar a próxima missão.": "Access your profile to log your next match.", "Crie seu perfil e comece sua trajetória no ranking.": "Create your profile and start your ranking journey.", "Entrar no comando": "Sign in", "Criar conta": "Create account", "Já tenho acesso": "I already have an account", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "You can play, log, compete, evolve and lead on BRCS2", "JOGAR.": "PLAY.", "REGISTRAR.": "LOG.", "COMPETIR.": "COMPETE.", "EVOLUIR.": "EVOLVE.", "LIDERAR.": "LEAD.", "VOCÊ PODE": "YOU CAN", "Carregando painel...": "Loading dashboard...", "Reivindicar Jogador Antigo": "Claim Old Player", "Jogador antigo": "Old player", "Transferir histórico pra minha conta": "Transfer history to my account", "Histórico antigo transferido com sucesso!": "Old history transferred successfully!", "Digite um nick.": "Enter a nickname.", "E-mail inválido.": "Invalid email.", "E-mail ou senha incorretos.": "Wrong email or password.", "Senha incorreta.": "Wrong password.", "Não existe conta com esse e-mail.": "No account with this email.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "This email already has an account. Try signing in instead.", "Use um nick entre 3 e 24 caracteres.": "Use a nickname between 3 and 24 characters.", "Use uma senha com pelo menos 12 caracteres.": "Use a password with at least 12 characters.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Include uppercase, lowercase letters and numbers in the password.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Too many attempts — wait a bit and try again.", "Não foi possível concluir. Tente novamente.": "Could not complete. Please try again.", "IA confirmou todas as estatísticas do print.": "AI confirmed all stats in the screenshot.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "The AI couldn't confirm the screenshot data — manual review needed.", "Sincronizado": "Synced", "Sistema": "System", "Objetivo": "Goal", "Registrar resultado": "Log a result", "Subir no ranking": "Climb the ranking", "Ver →": "View →", "Operação selecionada": "Selected mode", "Salvando…": "Saving…", "NA · América do Norte": "NA · North America", "CAM · América Central e Caribe": "CAM · Central America & Caribbean", "SA · América do Sul": "SA · South America", "EU · Europa": "EU · Europe", "CIS · Rússia e CEI": "CIS · Russia & CIS", "ME · Oriente Médio": "ME · Middle East", "AF · África": "AF · Africa", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceania"}, "es": {"Trocar usuário":"Cambiar usuario","Perfil ativo":"Perfil activo","Vincular outra Steam":"Vincular otra Steam","Chat":"Chat","Compartilhar meu rank":"Compartir mi rango","Compartilhar":"Compartir","Baixar imagem":"Descargar imagen","Copiar texto":"Copiar texto","Fechar":"Cerrar","Enviar":"Enviar","Escreva uma mensagem…":"Escribe un mensaje…","Comunidade BRCS2 · ao vivo":"Comunidad BRCS2 · en vivo","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"Aún no hay mensajes — ¡sé el primero en hablar con la comunidad!","ELO oculto · Nível 10":"ELO oculto · Nivel 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"Rumbo a Challenger — tu progreso es secreto. Sigue ganando.","Challenger alcançado":"Challenger alcanzado","Você agora disputa o TOP do BRCS2":"Ahora compites por el TOP de BRCS2","Subiu no ranking!":"¡Subiste en el ranking!","Você é o TOP 1 do BRCS2 👑":"Eres el TOP 1 de BRCS2 👑","Calma! Espere um instante antes de enviar outra mensagem.":"¡Calma! Espera un momento antes de enviar otro mensaje.","Não foi possível enviar a mensagem.":"No se pudo enviar el mensaje.","Texto copiado!":"¡Texto copiado!","MD5 · Calibração":"MD5 · Calibración","As 5 partidas juntas definem seu ELO inicial.":"Las 5 partidas juntas definen tu ELO inicial.","Remover":"Eliminar","Ação":"Acción","Ver histórico de":"Ver historial de","Registrar": "Registrar", "Meu Perfil": "Mi perfil", "Histórico": "Historial", "Ranking": "Ranking", "Eventos": "Eventos", "Moderação": "Moderación", "Sair": "Salir", "Perfil": "Perfil", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Partidas y Ranking", "Rede BRCS2 online": "Red BRCS2 en línea", "Partidas, ranks e": "Partidas, rangos y", "níveis.": "niveles.", "Operadores": "Jugadores", "Partidas": "Partidas", "Eventos ativos": "Eventos activos", "Em revisão": "En revisión", "Modo": "Modo", "Staff autorizado": "Staff autorizado", "Operador ativo": "Jugador activo", "Todas as regiões": "Todas las regiones", "Região": "Región", "Região em que você joga": "Región en la que juegas", "Selecionar região…": "Seleccionar región…", "Selecionar…": "Seleccionar…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Define tu región para entrar al ranking regional y competir por Challenger.", "Escolha a região em que você joga.": "Elige la región en la que juegas.", "Challenger": "Challenger", "Nível": "Nivel", "Elo": "Elo", "Jogador": "Jugador", "Vitória %%": "Victoria %%", "Jogadores Ranqueados": "Jugadores clasificados", "Partidas Aprovadas": "Partidas aprobadas", "Em Análise": "En análisis", "Líder Atual": "Líder actual", "Nenhum jogador com partidas aprovadas neste modo ainda.": "Aún no hay jugadores con partidas aprobadas en este modo.", "Os melhores de cada região · Nível 10 + Top 1000": "Los mejores de cada región · Nivel 10 + Top 1000", "Em calibragem — MD5": "En calibración — MD5", "Taxa Vitória": "Tasa de victorias", "Vitórias": "Victorias", "Derrotas": "Derrotas", "Kills Totais": "Kills totales", "Pontos Totais": "Puntos totales", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Puntos", "Estrelas MVP": "Estrellas MVP", "Mapa": "Mapa", "Resultado": "Resultado", "Vitória": "Victoria", "Derrota": "Derrota", "Empate": "Empate", "Modo de Jogo": "Modo de juego", "Competitivo": "Competitivo", "Casual": "Casual", "Mata-Mata": "Duelo a muerte", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Registrar partida", "Print do placar final": "Captura del marcador final", "Enviar para Análise": "Enviar a revisión", "Partida enviada! Verificando em segundo plano...": "¡Partida enviada! Verificando en segundo plano...", "Anexe um print do placar final da partida.": "Adjunta una captura del marcador final.", "Envie o print em PNG, JPEG ou WebP.": "Sube la captura en PNG, JPEG o WebP.", "O print deve ter no máximo 5 MB.": "La captura debe pesar como máximo 5 MB.", "Selecione um jogador para ver o histórico.": "Selecciona un jugador para ver su historial.", "Nenhuma partida registrada neste modo ainda.": "Aún no hay partidas registradas en este modo.", "Data": "Fecha", "Status / Δ Elo": "Estado / Δ Elo", "🤖 ajustado": "🤖 ajustado", "Aprovar": "Aprobar", "Rejeitar": "Rechazar", "Rejeitar esta partida?": "¿Rechazar esta partida?", "Baixar imagem": "Descargar imagen", "Nenhuma partida aguardando análise.": "Ninguna partida en espera de revisión.", "Acesso restrito à equipe do BRCS2.": "Acceso restringido al equipo de BRCS2.", "Eventos & Campeonatos": "Eventos y campeonatos", "Copas, torneios e disputas oficiais do BRCS2": "Copas, torneos y competiciones oficiales de BRCS2", "+ Novo campeonato": "+ Nuevo campeonato", "Novo Campeonato": "Nuevo campeonato", "Criar campeonato": "Crear campeonato", "Cancelar": "Cancelar", "Nome do campeonato": "Nombre del campeonato", "Sigla / abreviação": "Sigla / abreviatura", "Descrição": "Descripción", "Premiação": "Premio", "Data de início": "Fecha de inicio", "Fases do campeonato": "Fases del campeonato", "Times convocados (um por linha ou separados por vírgula)": "Equipos convocados (uno por línea o separados por coma)", "Qualificatórias": "Clasificatorias", "16 avos": "Dieciseisavos", "8 avos": "Octavos", "Quartas de Final": "Cuartos de final", "Semifinal": "Semifinal", "Final": "Final", "Pódio 🏆": "Podio 🏆", "Campeão:": "Campeón:", "👑 Campeão:": "👑 Campeón:", "Encerrar campeonato 🏆": "Finalizar campeonato 🏆", "Excluir": "Eliminar", "Campeonato encerrado!": "¡Campeonato finalizado!", "Campeonato excluído.": "Campeonato eliminado.", "Fase avançada!": "¡Fase avanzada!", "Excluir este campeonato? Não dá pra desfazer.": "¿Eliminar este campeonato? No se puede deshacer.", "Informe o nome do campeonato.": "Indica el nombre del campeonato.", "Informe pelo menos 2 times.": "Indica al menos 2 equipos.", "Selecione ao menos uma fase.": "Selecciona al menos una fase.", "Sem descrição.": "Sin descripción.", "Sem fases configuradas.": "Sin fases configuradas.", "← Voltar": "← Volver", "Time": "Equipo", "Times:": "Equipos:", "Fases:": "Fases:", "Início:": "Inicio:", "Acesso autorizado": "Acceso autorizado", "Seu squad.": "Tu equipo.", "Seu legado.": "Tu legado.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Registra cada partida, sigue tu evolución y conquista tu lugar en el ranking BRCS2.", "Complete seu perfil": "Completa tu perfil", "Falta só escolher seu nick pra entrar.": "Solo falta elegir tu nick para entrar.", "Seu nick": "Tu nick", "Seu nick (nome de jogador)": "Tu nick (nombre de jugador)", "Código de moderador": "Código de moderador", "Código de moderador (opcional)": "Código de moderador (opcional)", "(opcional)": "(opcional)", "Somente equipe": "Solo equipo", "Concluir": "Finalizar", "Email": "Correo", "Senha": "Contraseña", "ou continue com": "o continúa con", "Acesse seu perfil para registrar a próxima missão.": "Accede a tu perfil para registrar tu próxima partida.", "Crie seu perfil e comece sua trajetória no ranking.": "Crea tu perfil y empieza tu trayectoria en el ranking.", "Entrar no comando": "Iniciar sesión", "Criar conta": "Crear cuenta", "Já tenho acesso": "Ya tengo cuenta", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "Puedes jugar, registrar, competir, evolucionar y liderar en BRCS2", "JOGAR.": "JUGAR.", "REGISTRAR.": "REGISTRAR.", "COMPETIR.": "COMPETIR.", "EVOLUIR.": "EVOLUCIONAR.", "LIDERAR.": "LIDERAR.", "VOCÊ PODE": "PUEDES", "Carregando painel...": "Cargando panel...", "Reivindicar Jogador Antigo": "Reclamar jugador antiguo", "Jogador antigo": "Jugador antiguo", "Transferir histórico pra minha conta": "Transferir historial a mi cuenta", "Histórico antigo transferido com sucesso!": "¡Historial antiguo transferido con éxito!", "Digite um nick.": "Escribe un nick.", "E-mail inválido.": "Correo inválido.", "E-mail ou senha incorretos.": "Correo o contraseña incorrectos.", "Senha incorreta.": "Contraseña incorrecta.", "Não existe conta com esse e-mail.": "No existe una cuenta con este correo.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "Este correo ya tiene una cuenta. Intenta iniciar sesión.", "Use um nick entre 3 e 24 caracteres.": "Usa un nick de entre 3 y 24 caracteres.", "Use uma senha com pelo menos 12 caracteres.": "Usa una contraseña de al menos 12 caracteres.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Incluye mayúsculas, minúsculas y números en la contraseña.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Demasiados intentos seguidos — espera un poco e inténtalo de nuevo.", "Não foi possível concluir. Tente novamente.": "No se pudo completar. Inténtalo de nuevo.", "IA confirmou todas as estatísticas do print.": "La IA confirmó todas las estadísticas de la captura.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "La IA no pudo confirmar los datos de la captura — se requiere revisión manual.", "Sincronizado": "Sincronizado", "Sistema": "Sistema", "Objetivo": "Objetivo", "Registrar resultado": "Registrar resultado", "Subir no ranking": "Subir en el ranking", "Ver →": "Ver →", "Operação selecionada": "Modo seleccionado", "Salvando…": "Guardando…", "NA · América do Norte": "NA · Norteamérica", "CAM · América Central e Caribe": "CAM · Centroamérica y Caribe", "SA · América do Sul": "SA · Sudamérica", "EU · Europa": "EU · Europa", "CIS · Rússia e CEI": "CIS · Rusia y CEI", "ME · Oriente Médio": "ME · Oriente Medio", "AF · África": "AF · África", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceanía"}};
+  var DICT = {"en": {"Trocar usuário":"Switch user","Perfil ativo":"Active profile","Vincular outra Steam":"Link another Steam","Chat":"Chat","Compartilhar":"Share","Baixar imagem":"Download image","Copiar texto":"Copy text","Fechar":"Close","Enviar":"Send","Escreva uma mensagem…":"Write a message…","Comunidade BRCS2 · ao vivo":"BRCS2 community · live","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"No messages yet — be the first to talk to the community!","ELO oculto · Nível 10":"Hidden ELO · Level 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"On the road to Challenger — your progress is secret. Keep winning.","Challenger alcançado":"Challenger reached","Você agora disputa o TOP do BRCS2":"You now compete for the BRCS2 TOP","Subiu no ranking!":"Ranking up!","Você é o TOP 1 do BRCS2":"You are the BRCS2 TOP 1","Compartilhar meu rank":"Share my rank","Calma! Espere um instante antes de enviar outra mensagem.":"Easy! Wait a moment before sending another message.","Não foi possível enviar a mensagem.":"Could not send the message.","Texto copiado!":"Text copied!","MD5 · Calibração":"MD5 · Calibration","As 5 partidas juntas definem seu ELO inicial.":"The 5 matches together set your starting ELO.","Remover":"Remove","Ação":"Action","Ver histórico de":"View history of","Registrar": "Log match", "Meu Perfil": "My Profile", "Histórico": "History", "Ranking": "Ranking", "Eventos": "Events", "Moderação": "Moderation", "Sair": "Log out", "Perfil": "Profile", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Matches & Ranking", "Rede BRCS2 online": "BRCS2 network online", "Partidas, ranks e": "Matches, ranks and", "níveis.": "levels.", "Operadores": "Players", "Partidas": "Matches", "Eventos ativos": "Active events", "Em revisão": "Under review", "Modo": "Mode", "Staff autorizado": "Authorized staff", "Operador ativo": "Active player", "Todas as regiões": "All regions", "Região": "Region", "Região em que você joga": "Region you play in", "Selecionar região…": "Select region…", "Selecionar…": "Select…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Set your region to join the regional ranking and compete for Challenger.", "Escolha a região em que você joga.": "Choose the region you play in.", "Challenger": "Challenger", "Nível": "Level", "Elo": "Elo", "Jogador": "Player", "Vitória %%": "Win %%", "Jogadores Ranqueados": "Ranked Players", "Partidas Aprovadas": "Approved Matches", "Em Análise": "Under Review", "Líder Atual": "Current Leader", "Nenhum jogador com partidas aprovadas neste modo ainda.": "No players with approved matches in this mode yet.", "Os melhores de cada região · Nível 10 + Top 1000": "The best of each region · Level 10 + Top 1000", "Em calibragem — MD5": "Calibrating — MD5", "Taxa Vitória": "Win Rate", "Vitórias": "Wins", "Derrotas": "Losses", "Kills Totais": "Total Kills", "Pontos Totais": "Total Points", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Points", "Estrelas MVP": "MVP Stars", "Mapa": "Map", "Resultado": "Result", "Vitória": "Win", "Derrota": "Loss", "Empate": "Draw", "Modo de Jogo": "Game Mode", "Competitivo": "Competitive", "Casual": "Casual", "Mata-Mata": "Deathmatch", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Log Match", "Print do placar final": "Final scoreboard screenshot", "Enviar para Análise": "Submit for Review", "Partida enviada! Verificando em segundo plano...": "Match submitted! Verifying in the background...", "Anexe um print do placar final da partida.": "Attach a screenshot of the final scoreboard.", "Envie o print em PNG, JPEG ou WebP.": "Upload the screenshot as PNG, JPEG or WebP.", "O print deve ter no máximo 5 MB.": "The screenshot must be at most 5 MB.", "Selecione um jogador para ver o histórico.": "Select a player to see their history.", "Nenhuma partida registrada neste modo ainda.": "No matches logged in this mode yet.", "Data": "Date", "Status / Δ Elo": "Status / Δ Elo", "ajustado": "adjusted", "Aprovar": "Approve", "Rejeitar": "Reject", "Rejeitar esta partida?": "Reject this match?", "Baixar imagem": "Download image", "Nenhuma partida aguardando análise.": "No matches awaiting review.", "Acesso restrito à equipe do BRCS2.": "Access restricted to the BRCS2 staff.", "Eventos & Campeonatos": "Events & Championships", "Copas, torneios e disputas oficiais do BRCS2": "Official BRCS2 cups, tournaments and contests", "+ Novo campeonato": "+ New championship", "Novo Campeonato": "New Championship", "Criar campeonato": "Create championship", "Cancelar": "Cancel", "Nome do campeonato": "Championship name", "Sigla / abreviação": "Acronym / abbreviation", "Descrição": "Description", "Premiação": "Prize", "Data de início": "Start date", "Fases do campeonato": "Championship stages", "Times convocados (um por linha ou separados por vírgula)": "Invited teams (one per line or comma-separated)", "Qualificatórias": "Qualifiers", "16 avos": "Round of 32", "8 avos": "Round of 16", "Quartas de Final": "Quarterfinals", "Semifinal": "Semifinal", "Final": "Final", "Pódio": "Podium", "Campeão:": "Champion:", "Campeão:": "Champion:", "Encerrar campeonato": "End championship", "Excluir": "Delete", "Campeonato encerrado!": "Championship finished!", "Campeonato excluído.": "Championship deleted.", "Fase avançada!": "Stage advanced!", "Excluir este campeonato? Não dá pra desfazer.": "Delete this championship? This can't be undone.", "Informe o nome do campeonato.": "Enter the championship name.", "Informe pelo menos 2 times.": "Enter at least 2 teams.", "Selecione ao menos uma fase.": "Select at least one stage.", "Sem descrição.": "No description.", "Sem fases configuradas.": "No stages configured.", "← Voltar": "← Back", "Time": "Team", "Times:": "Teams:", "Fases:": "Stages:", "Início:": "Start:", "Acesso autorizado": "Authorized access", "Seu squad.": "Your squad.", "Seu legado.": "Your legacy.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Log every match, track your progress and earn your place in the BRCS2 ranking.", "Complete seu perfil": "Complete your profile", "Falta só escolher seu nick pra entrar.": "Just pick your nickname to get in.", "Seu nick": "Your nickname", "Seu nick (nome de jogador)": "Your nickname (player name)", "Código de moderador": "Moderator code", "Código de moderador (opcional)": "Moderator code (optional)", "(opcional)": "(optional)", "Somente equipe": "Staff only", "Concluir": "Finish", "Email": "Email", "Senha": "Password", "ou continue com": "or continue with", "Acesse seu perfil para registrar a próxima missão.": "Access your profile to log your next match.", "Crie seu perfil e comece sua trajetória no ranking.": "Create your profile and start your ranking journey.", "Entrar no comando": "Sign in", "Criar conta": "Create account", "Já tenho acesso": "I already have an account", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "You can play, log, compete, evolve and lead on BRCS2", "JOGAR.": "PLAY.", "REGISTRAR.": "LOG.", "COMPETIR.": "COMPETE.", "EVOLUIR.": "EVOLVE.", "LIDERAR.": "LEAD.", "VOCÊ PODE": "YOU CAN", "Carregando painel...": "Loading dashboard...", "Reivindicar Jogador Antigo": "Claim Old Player", "Jogador antigo": "Old player", "Transferir histórico pra minha conta": "Transfer history to my account", "Histórico antigo transferido com sucesso!": "Old history transferred successfully!", "Digite um nick.": "Enter a nickname.", "E-mail inválido.": "Invalid email.", "E-mail ou senha incorretos.": "Wrong email or password.", "Senha incorreta.": "Wrong password.", "Não existe conta com esse e-mail.": "No account with this email.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "This email already has an account. Try signing in instead.", "Use um nick entre 3 e 24 caracteres.": "Use a nickname between 3 and 24 characters.", "Use uma senha com pelo menos 12 caracteres.": "Use a password with at least 12 characters.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Include uppercase, lowercase letters and numbers in the password.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Too many attempts — wait a bit and try again.", "Não foi possível concluir. Tente novamente.": "Could not complete. Please try again.", "IA confirmou todas as estatísticas do print.": "AI confirmed all stats in the screenshot.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "The AI couldn't confirm the screenshot data — manual review needed.", "Sincronizado": "Synced", "Sistema": "System", "Objetivo": "Goal", "Registrar resultado": "Log a result", "Subir no ranking": "Climb the ranking", "Ver →": "View →", "Operação selecionada": "Selected mode", "Salvando…": "Saving…", "NA · América do Norte": "NA · North America", "CAM · América Central e Caribe": "CAM · Central America & Caribbean", "SA · América do Sul": "SA · South America", "EU · Europa": "EU · Europe", "CIS · Rússia e CEI": "CIS · Russia & CIS", "ME · Oriente Médio": "ME · Middle East", "AF · África": "AF · Africa", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceania"}, "es": {"Trocar usuário":"Cambiar usuario","Perfil ativo":"Perfil activo","Vincular outra Steam":"Vincular otra Steam","Chat":"Chat","Compartilhar meu rank":"Compartir mi rango","Compartilhar":"Compartir","Baixar imagem":"Descargar imagen","Copiar texto":"Copiar texto","Fechar":"Cerrar","Enviar":"Enviar","Escreva uma mensagem…":"Escribe un mensaje…","Comunidade BRCS2 · ao vivo":"Comunidad BRCS2 · en vivo","Nenhuma mensagem ainda — seja o primeiro a falar com a comunidade!":"Aún no hay mensajes — ¡sé el primero en hablar con la comunidad!","ELO oculto · Nível 10":"ELO oculto · Nivel 10","Rumo ao Challenger — seu progresso é secreto. Continue vencendo.":"Rumbo a Challenger — tu progreso es secreto. Sigue ganando.","Challenger alcançado":"Challenger alcanzado","Você agora disputa o TOP do BRCS2":"Ahora compites por el TOP de BRCS2","Subiu no ranking!":"¡Subiste en el ranking!","Você é o TOP 1 do BRCS2":"Eres el TOP 1 de BRCS2","Calma! Espere um instante antes de enviar outra mensagem.":"¡Calma! Espera un momento antes de enviar otro mensaje.","Não foi possível enviar a mensagem.":"No se pudo enviar el mensaje.","Texto copiado!":"¡Texto copiado!","MD5 · Calibração":"MD5 · Calibración","As 5 partidas juntas definem seu ELO inicial.":"Las 5 partidas juntas definen tu ELO inicial.","Remover":"Eliminar","Ação":"Acción","Ver histórico de":"Ver historial de","Registrar": "Registrar", "Meu Perfil": "Mi perfil", "Histórico": "Historial", "Ranking": "Ranking", "Eventos": "Eventos", "Moderação": "Moderación", "Sair": "Salir", "Perfil": "Perfil", "Counter-Strike 2 · Partidas & Ranking": "Counter-Strike 2 · Partidas y Ranking", "Rede BRCS2 online": "Red BRCS2 en línea", "Partidas, ranks e": "Partidas, rangos y", "níveis.": "niveles.", "Operadores": "Jugadores", "Partidas": "Partidas", "Eventos ativos": "Eventos activos", "Em revisão": "En revisión", "Modo": "Modo", "Staff autorizado": "Staff autorizado", "Operador ativo": "Jugador activo", "Todas as regiões": "Todas las regiones", "Região": "Región", "Região em que você joga": "Región en la que juegas", "Selecionar região…": "Seleccionar región…", "Selecionar…": "Seleccionar…", "Defina sua região para entrar no ranking regional e disputar o Challenger.": "Define tu región para entrar al ranking regional y competir por Challenger.", "Escolha a região em que você joga.": "Elige la región en la que juegas.", "Challenger": "Challenger", "Nível": "Nivel", "Elo": "Elo", "Jogador": "Jugador", "Vitória %%": "Victoria %%", "Jogadores Ranqueados": "Jugadores clasificados", "Partidas Aprovadas": "Partidas aprobadas", "Em Análise": "En análisis", "Líder Atual": "Líder actual", "Nenhum jogador com partidas aprovadas neste modo ainda.": "Aún no hay jugadores con partidas aprobadas en este modo.", "Os melhores de cada região · Nível 10 + Top 1000": "Los mejores de cada región · Nivel 10 + Top 1000", "Em calibragem — MD5": "En calibración — MD5", "Taxa Vitória": "Tasa de victorias", "Vitórias": "Victorias", "Derrotas": "Derrotas", "Kills Totais": "Kills totales", "Pontos Totais": "Puntos totales", "Kills": "Kills", "Deaths": "Deaths", "Assists": "Assists", "MVPs": "MVPs", "Pontos": "Puntos", "Estrelas MVP": "Estrellas MVP", "Mapa": "Mapa", "Resultado": "Resultado", "Vitória": "Victoria", "Derrota": "Derrota", "Empate": "Empate", "Modo de Jogo": "Modo de juego", "Competitivo": "Competitivo", "Casual": "Casual", "Mata-Mata": "Duelo a muerte", "Gun Game": "Gun Game", "4Fun": "4Fun", "Registrar Partida": "Registrar partida", "Print do placar final": "Captura del marcador final", "Enviar para Análise": "Enviar a revisión", "Partida enviada! Verificando em segundo plano...": "¡Partida enviada! Verificando en segundo plano...", "Anexe um print do placar final da partida.": "Adjunta una captura del marcador final.", "Envie o print em PNG, JPEG ou WebP.": "Sube la captura en PNG, JPEG o WebP.", "O print deve ter no máximo 5 MB.": "La captura debe pesar como máximo 5 MB.", "Selecione um jogador para ver o histórico.": "Selecciona un jugador para ver su historial.", "Nenhuma partida registrada neste modo ainda.": "Aún no hay partidas registradas en este modo.", "Data": "Fecha", "Status / Δ Elo": "Estado / Δ Elo", "ajustado": "ajustado", "Aprovar": "Aprobar", "Rejeitar": "Rechazar", "Rejeitar esta partida?": "¿Rechazar esta partida?", "Baixar imagem": "Descargar imagen", "Nenhuma partida aguardando análise.": "Ninguna partida en espera de revisión.", "Acesso restrito à equipe do BRCS2.": "Acceso restringido al equipo de BRCS2.", "Eventos & Campeonatos": "Eventos y campeonatos", "Copas, torneios e disputas oficiais do BRCS2": "Copas, torneos y competiciones oficiales de BRCS2", "+ Novo campeonato": "+ Nuevo campeonato", "Novo Campeonato": "Nuevo campeonato", "Criar campeonato": "Crear campeonato", "Cancelar": "Cancelar", "Nome do campeonato": "Nombre del campeonato", "Sigla / abreviação": "Sigla / abreviatura", "Descrição": "Descripción", "Premiação": "Premio", "Data de início": "Fecha de inicio", "Fases do campeonato": "Fases del campeonato", "Times convocados (um por linha ou separados por vírgula)": "Equipos convocados (uno por línea o separados por coma)", "Qualificatórias": "Clasificatorias", "16 avos": "Dieciseisavos", "8 avos": "Octavos", "Quartas de Final": "Cuartos de final", "Semifinal": "Semifinal", "Final": "Final", "Pódio": "Podio", "Campeão:": "Campeón:", "Campeão:": "Campeón:", "Encerrar campeonato": "Finalizar campeonato", "Excluir": "Eliminar", "Campeonato encerrado!": "¡Campeonato finalizado!", "Campeonato excluído.": "Campeonato eliminado.", "Fase avançada!": "¡Fase avanzada!", "Excluir este campeonato? Não dá pra desfazer.": "¿Eliminar este campeonato? No se puede deshacer.", "Informe o nome do campeonato.": "Indica el nombre del campeonato.", "Informe pelo menos 2 times.": "Indica al menos 2 equipos.", "Selecione ao menos uma fase.": "Selecciona al menos una fase.", "Sem descrição.": "Sin descripción.", "Sem fases configuradas.": "Sin fases configuradas.", "← Voltar": "← Volver", "Time": "Equipo", "Times:": "Equipos:", "Fases:": "Fases:", "Início:": "Inicio:", "Acesso autorizado": "Acceso autorizado", "Seu squad.": "Tu equipo.", "Seu legado.": "Tu legado.", "Registre cada partida, acompanhe sua evolução e conquiste espaço no ranking BRCS2.": "Registra cada partida, sigue tu evolución y conquista tu lugar en el ranking BRCS2.", "Complete seu perfil": "Completa tu perfil", "Falta só escolher seu nick pra entrar.": "Solo falta elegir tu nick para entrar.", "Seu nick": "Tu nick", "Seu nick (nome de jogador)": "Tu nick (nombre de jugador)", "Código de moderador": "Código de moderador", "Código de moderador (opcional)": "Código de moderador (opcional)", "(opcional)": "(opcional)", "Somente equipe": "Solo equipo", "Concluir": "Finalizar", "Email": "Correo", "Senha": "Contraseña", "ou continue com": "o continúa con", "Acesse seu perfil para registrar a próxima missão.": "Accede a tu perfil para registrar tu próxima partida.", "Crie seu perfil e comece sua trajetória no ranking.": "Crea tu perfil y empieza tu trayectoria en el ranking.", "Entrar no comando": "Iniciar sesión", "Criar conta": "Crear cuenta", "Já tenho acesso": "Ya tengo cuenta", "Você pode jogar, registrar, competir, evoluir e liderar na BRCS2": "Puedes jugar, registrar, competir, evolucionar y liderar en BRCS2", "JOGAR.": "JUGAR.", "REGISTRAR.": "REGISTRAR.", "COMPETIR.": "COMPETIR.", "EVOLUIR.": "EVOLUCIONAR.", "LIDERAR.": "LIDERAR.", "VOCÊ PODE": "PUEDES", "Carregando painel...": "Cargando panel...", "Reivindicar Jogador Antigo": "Reclamar jugador antiguo", "Jogador antigo": "Jugador antiguo", "Transferir histórico pra minha conta": "Transferir historial a mi cuenta", "Histórico antigo transferido com sucesso!": "¡Historial antiguo transferido con éxito!", "Digite um nick.": "Escribe un nick.", "E-mail inválido.": "Correo inválido.", "E-mail ou senha incorretos.": "Correo o contraseña incorrectos.", "Senha incorreta.": "Contraseña incorrecta.", "Não existe conta com esse e-mail.": "No existe una cuenta con este correo.", "Esse e-mail já tem uma conta. Tente entrar em vez de criar uma nova.": "Este correo ya tiene una cuenta. Intenta iniciar sesión.", "Use um nick entre 3 e 24 caracteres.": "Usa un nick de entre 3 y 24 caracteres.", "Use uma senha com pelo menos 12 caracteres.": "Usa una contraseña de al menos 12 caracteres.", "Inclua letras maiúsculas, minúsculas e números na senha.": "Incluye mayúsculas, minúsculas y números en la contraseña.", "Muitas tentativas seguidas — espere um pouco e tente de novo.": "Demasiados intentos seguidos — espera un poco e inténtalo de nuevo.", "Não foi possível concluir. Tente novamente.": "No se pudo completar. Inténtalo de nuevo.", "IA confirmou todas as estatísticas do print.": "La IA confirmó todas las estadísticas de la captura.", "A IA não conseguiu confirmar os dados no print — revisão manual necessária.": "La IA no pudo confirmar los datos de la captura — se requiere revisión manual.", "Sincronizado": "Sincronizado", "Sistema": "Sistema", "Objetivo": "Objetivo", "Registrar resultado": "Registrar resultado", "Subir no ranking": "Subir en el ranking", "Ver →": "Ver →", "Operação selecionada": "Modo seleccionado", "Salvando…": "Guardando…", "NA · América do Norte": "NA · Norteamérica", "CAM · América Central e Caribe": "CAM · Centroamérica y Caribe", "SA · América do Sul": "SA · Sudamérica", "EU · Europa": "EU · Europa", "CIS · Rússia e CEI": "CIS · Rusia y CEI", "ME · Oriente Médio": "ME · Oriente Medio", "AF · África": "AF · África", "AS · Ásia": "AS · Asia", "OCE · Oceania": "OCE · Oceanía"}};
   var PATTERNS = {
     en: [[/^(\d+) partidas? para revelar seu nível$/,function(m,n){return n+(n==='1'?' match':' matches')+' to reveal your level';}],[/^Nível (\d+)$/,'Level $1'],[/^(\d+) ELO · Nível (\d+)$/,'$1 ELO · Level $2'],[/^(\d+) de 10 partidas aprovadas$/,'$1 of 10 approved matches'],[/^Calibrando \((\d+)\/10\)$/,'Calibrating ($1/10)'],[/^(\d+)% até (.+)$/,function(m,a,b,t){return a+'% to '+t(b);}],[/^Região atualizada: (.+)$/,'Region updated: $1'],[/^Challenger · Top (\d+) (.*)$/,'Challenger · Top $1 $2'],[/^(\d+) ativo\(s\)$/,'$1 active']],
     es: [[/^(\d+) partidas? para revelar seu nível$/,function(m,n){return n+(n==='1'?' partida':' partidas')+' para revelar tu nivel';}],[/^Nível (\d+)$/,'Nivel $1'],[/^(\d+) ELO · Nível (\d+)$/,'$1 ELO · Nivel $2'],[/^(\d+) de 10 partidas aprovadas$/,'$1 de 10 partidas aprobadas'],[/^Calibrando \((\d+)\/10\)$/,'Calibrando ($1/10)'],[/^(\d+)% até (.+)$/,function(m,a,b,t){return a+'% hasta '+t(b);}],[/^Região atualizada: (.+)$/,'Región actualizada: $1'],[/^Challenger · Top (\d+) (.*)$/,'Challenger · Top $1 $2'],[/^(\d+) ativo\(s\)$/,'$1 activos']]
@@ -9316,7 +9316,8 @@ init();
 
   // ---- botão de som ----
   var tgl = document.createElement('button'); tgl.type = 'button'; tgl.className = 'sfx'; tgl.setAttribute('aria-label','Som'); tgl.title = 'Som / Sound';
-  function sync(){ tgl.textContent = on ? '🔊' : '🔇'; var b = document.querySelector('.cs10-snd'); if(b) b.textContent = on ? '🔊' : '🔇'; }
+  var SND_ON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>', SND_OFF = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l5 6M21 9l-5 6"/></svg>';
+  function sync(){ tgl.innerHTML = on ? SND_ON : SND_OFF; var b = document.querySelector('.cs10-snd'); if(b) b.innerHTML = on ? SND_ON : SND_OFF; }
   tgl.addEventListener('click', function(e){ e.stopPropagation(); window.SFX.toggle(); });
   (document.querySelector('.lang-switch') || document.body).appendChild(tgl); sync();
 
@@ -9730,8 +9731,8 @@ function mapIconHTML(name, size){
     var n = MKT ? Object.keys(MKT).length : 0;
     var when = function(t){ return t ? new Date(t).toLocaleString('pt-BR') : '—'; };
     var opts = Object.keys(CURS).map(function(k){ return '<option value="' + k + '"' + (k === cur ? ' selected' : '') + '>' + CURS[k].name + '</option>'; }).join('');
-    return '<div class="panel"><h2>⚙ Configurações</h2>' +
-      '<div class="field" style="margin-bottom:16px"><label>Modo Streamer</label><button type="button" id="cfgStreamer" class="' + (streamerOn() ? 'primary' : 'secondary') + '" style="min-width:260px;padding:12px 18px;font-weight:700;letter-spacing:.06em">🎥 Modo Streamer: ' + (streamerOn() ? 'ATIVADO' : 'DESATIVADO') + '</button><small style="color:var(--muted);display:block;margin-top:6px">Ativado: seu ELO some do seu perfil e do ranking. Desativado: o ELO aparece em Meu Perfil.</small>' +
+    return '<div class="panel"><h2>Configurações</h2>' +
+      '<div class="field" style="margin-bottom:16px"><label>Modo Streamer</label><button type="button" id="cfgStreamer" class="' + (streamerOn() ? 'primary' : 'secondary') + '" style="min-width:260px;padding:12px 18px;font-weight:700;letter-spacing:.06em">Modo Streamer: ' + (streamerOn() ? 'ATIVADO' : 'DESATIVADO') + '</button><small style="color:var(--muted);display:block;margin-top:6px">Ativado: seu ELO some do seu perfil e do ranking. Desativado: o ELO aparece em Meu Perfil.</small>' +
       '<button class="secondary small" id="cfgCs10" type="button" style="margin-top:10px">▶ Rever animação do Nível 10</button></div>' +
       '<div class="field"><label>Moeda de exibição</label><select id="cfgCur" style="max-width:280px">' + opts + '</select>' +
       '<small style="color:var(--muted);display:block;margin-top:8px">Só muda como os valores aparecem. Os saldos continuam guardados em R$ e são convertidos pelo câmbio do dia. ' +
@@ -10081,7 +10082,7 @@ function seasonBannerHTML(){
   var esc = escapeUntrustedText;
   return '<div class="season-banner" id="seasonBanner" role="banner" aria-label="Season atual"><span class="sb-title">Season <b>' + esc(SEASON.num) + '</b></span>' +
     (SEASON.name ? '<span class="sb-name">' + esc(SEASON.name) + '</span>' : '') + '</div>' +
-    (SEASON.notice ? '<div class="season-notice" id="seasonNotice" role="status"><span class="sn-ico">📢</span><span class="sn-txt">' + esc(SEASON.notice) + '</span></div>' : '');
+    (SEASON.notice ? '<div class="season-notice" id="seasonNotice" role="status"><span class="sn-ico"></span><span class="sn-txt">' + esc(SEASON.notice) + '</span></div>' : '');
 }
 async function seasonNoticeSave(text){
   if(!brcsIsStaff()) throw new Error('Somente staff.');
@@ -10117,7 +10118,7 @@ function seasonAdminHTML(){
   if(!brcsIsStaff()) return '';
   var esc = escapeUntrustedText;
   var hist = (SEASON.history || []).slice(-6).reverse().map(function(h){ return 'Season ' + esc(h.num) + (h.name ? ' — ' + esc(h.name) : '') + ' · encerrada em ' + new Date(h.endedAt).toLocaleDateString('pt-BR'); }).join('<br>');
-  return '<div class="panel" id="seasonAdmin"><h2>👑 Season <span class="sub">somente staff</span></h2>' +
+  return '<div class="panel" id="seasonAdmin"><h2>Season <span class="sub">somente staff</span></h2>' +
     '<p class="empty-note">Agora: <b>Season ' + esc(SEASON.num) + '</b>' + (SEASON.name ? ' — ' + esc(SEASON.name) : '') + (SEASON.startedAt ? ' · iniciada em ' + new Date(SEASON.startedAt).toLocaleString('pt-BR') : '') + '</p>' +
     '<div class="sa-grid"><div class="field"><label for="saNum">Número</label><input id="saNum" type="number" min="1" step="1" value="' + esc(SEASON.num) + '"></div>' +
     '<div class="field"><label for="saName">Nome da season</label><input id="saName" maxlength="40" placeholder="Ex.: Origins" value="' + esc(SEASON.name) + '"></div></div>' +
@@ -10125,7 +10126,7 @@ function seasonAdminHTML(){
     '<button class="danger" id="saReset" type="button">Iniciar nova season e resetar níveis</button></div>' +
     '<small style="display:block;margin-top:10px;color:var(--muted)">O reset zera nível/ELO e estatísticas dos jogadores <b>reais</b> — eles refazem a MD5. Jogadores fictícios não são afetados e nenhuma partida é apagada do histórico. Quem concluiu a MD5 nesta season ganha o emblema dela no perfil (e o emblema Challenger / TOP, se estiver nele).</small>' +
     (hist ? '<div class="sa-hist">' + hist + '</div>' : '') + '</div>' +
-    '<div class="panel sa-notice" id="seasonNoticeAdmin"><h2>📢 Aviso de atualização <span class="sub">somente staff</span></h2>' +
+    '<div class="panel sa-notice" id="seasonNoticeAdmin"><h2>Aviso de atualização <span class="sub">somente staff</span></h2>' +
     '<p class="empty-note">Aparece para todos os jogadores logo abaixo da faixa da Season. Ex.: "Rebalanceamento dos BR Points: agora R$ 10 depositados = 1 BR Point."</p>' +
     '<div class="field"><label for="snText">Texto do aviso <span id="snCount" style="text-transform:none;letter-spacing:0">(' + SEASON.notice.length + '/200)</span></label><textarea id="snText" maxlength="200" placeholder="Ex.: Rebalanceamento nos pontos de depósito e novas caixas.">' + esc(SEASON.notice) + '</textarea></div>' +
     '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="primary" id="snSave" type="button">Publicar aviso</button>' +
@@ -10240,11 +10241,11 @@ function notificacoesHTML(){
     var n = nt[k], cls = 'soc-item' + (n.read ? '' : ' unread'), t, b = '';
     if(n.type === 'friend_req'){ t = '<b>' + esc(n.name) + '</b> quer ser seu amigo'; b = '<button class="primary small" type="button" data-fr-accept="' + esc(n.from) + '" data-name="' + esc(n.name) + '">Aceitar</button><button class="secondary small" type="button" data-fr-decline="' + esc(n.from) + '">Recusar</button>'; }
     else if(n.type === 'friend_ok') t = '<b>' + esc(n.name) + '</b> aceitou seu pedido de amizade';
-    else if(n.type === 'trade_req'){ t = '🔁 <b>' + esc(n.name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver troca</button>'; }
-    else if(n.type === 'trade_ok'){ t = '🔁 <b>' + esc(n.name) + '</b> aceitou sua troca'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Abrir troca</button>'; }
-    else if(n.type === 'trade_no') t = '🔁 A troca com <b>' + esc(n.name) + '</b> foi recusada ou cancelada';
-    else if(n.type === 'trade_done'){ t = '🔁 Troca com <b>' + esc(n.name) + '</b> concluída'; b = '<button class="secondary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver trocas</button>'; }
-    else if(n.type === 'staff_granted') t = '👑 <b>' + esc(n.name) + '</b> deu o cargo de <b>STAFF</b> para você';
+    else if(n.type === 'trade_req'){ t = '<b>' + esc(n.name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver troca</button>'; }
+    else if(n.type === 'trade_ok'){ t = '<b>' + esc(n.name) + '</b> aceitou sua troca'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Abrir troca</button>'; }
+    else if(n.type === 'trade_no') t = 'A troca com <b>' + esc(n.name) + '</b> foi recusada ou cancelada';
+    else if(n.type === 'trade_done'){ t = 'Troca com <b>' + esc(n.name) + '</b> concluída'; b = '<button class="secondary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver trocas</button>'; }
+    else if(n.type === 'staff_granted') t = '<b>' + esc(n.name) + '</b> deu o cargo de <b>STAFF</b> para você';
     else if(n.type === 'staff_revoked') t = 'Seu cargo de staff foi removido por <b>' + esc(n.name) + '</b>';
     else t = esc(n.type || 'Notificação');
     return '<div class="' + cls + '">' + socAv(n.name) + '<div class="soc-t">' + t + '<small>' + socAgo(n.at || Date.now()) + '</small></div><div class="soc-b">' + b + '</div></div>';
@@ -10261,7 +10262,7 @@ function brcsSocialRowActions(e){
   else if(SOC.d.out[e.uid]) out += '<span class="soc-tag wait">Pedido enviado</span>';
   else if(SOC.d.nt['fr_' + e.uid]) out += '<button type="button" class="primary small" data-fr-accept="' + uid + '" data-name="' + nm + '">Aceitar pedido</button>';
   else out += '<button type="button" class="secondary small" data-fr-add="' + uid + '" data-name="' + nm + '">+ Adicionar amigo</button>';
-  if(brcsIsStaff() && e.role !== 'moderator') out += '<button type="button" class="secondary small" data-staff-give="' + uid + '" data-name="' + nm + '">👑 Dar staff</button>';
+  if(brcsIsStaff() && e.role !== 'moderator') out += '<button type="button" class="secondary small" data-staff-give="' + uid + '" data-name="' + nm + '">Dar staff</button>';
   else if(brcsIsStaff() && e.role === 'moderator' && STAFF_UIDS.indexOf(e.uid) < 0) out += '<button type="button" class="danger small" data-staff-take="' + uid + '" data-name="' + nm + '">Remover staff</button>';
   return '<div class="soc-act">' + out + '</div>';
 }
@@ -10484,7 +10485,7 @@ async function pfEnsure(uid){
 function pfSelfInner(){
   var uid = authUser.uid, p = PF.cache[uid] || { avatar: '', bio: '' }, bn = PF.bn[uid] || '';
   var o = { uid: uid, name: (userProfile && userProfile.playerName) || 'Jogador', avatar: p.avatar, banner: bn, staff: brcsIsStaff(), badges: (PF.bdg[uid] && PF.bdg[uid].l) || [] };
-  return '<div class="pf-card"><button class="secondary small pf-top" type="button" data-pf-edit>✏️ Editar perfil</button>' + pfHeadHTML(o) +
+  return '<div class="pf-card"><button class="secondary small pf-top" type="button" data-pf-edit>Editar perfil</button>' + pfHeadHTML(o) +
     '<div class="pf-body">' + (p.bio ? '<p class="pf-bio">' + escapeUntrustedText(p.bio) + '</p>' : '') + '</div></div>';
 }
 /* --- modal de edição --- */
@@ -10502,8 +10503,8 @@ function pfEditOpen(){
   var m = document.createElement('div'); m.className = 'mk-modal'; m.id = 'pfEditModal';
   m.innerHTML = '<div class="pfe-box" role="dialog" aria-modal="true"><div class="pfe-hd"><h3>Editar perfil</h3><button class="pfe-x" type="button" data-pf-cancel aria-label="Fechar">✕</button></div>' +
     '<div class="pfe-prev" id="pfePrev"></div><div class="pfe-bd"><div class="pfe-acts">' +
-    '<div><label class="pfe-up"><input id="pfAvF" type="file" accept="image/*" hidden><span class="ic">📷</span><span><b>Foto de perfil</b><small>Quadrada · GIF até 1 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
-    '<div><label class="pfe-up"><input id="pfBnF" type="file" accept="image/*" hidden><span class="ic">🖼️</span><span><b>Banner</b><small>Qualquer proporção · GIF até 5 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="banner">Remover banner</button></div></div>' +
+    '<div><label class="pfe-up"><input id="pfAvF" type="file" accept="image/*" hidden><span class="ic">↑</span><span><b>Foto de perfil</b><small>Quadrada · GIF até 1 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="avatar">Remover foto</button></div>' +
+    '<div><label class="pfe-up"><input id="pfBnF" type="file" accept="image/*" hidden><span class="ic">↑</span><span><b>Banner</b><small>Qualquer proporção · GIF até 5 MB</small></span></label><button class="pfe-rm" type="button" data-pf-rm="banner">Remover banner</button></div></div>' +
     '<div><textarea id="pfBio" class="pfe-bio" maxlength="160" placeholder="Sua bio (até 160 caracteres)">' + escapeUntrustedText(PF.draft.bio) + '</textarea><div class="pfe-cnt" id="pfeCnt">' + PF.draft.bio.length + '/160</div></div></div>' +
     '<div class="pfe-ft"><button class="secondary" type="button" data-pf-cancel>Cancelar</button><button class="primary" type="button" data-pf-save>Salvar perfil</button></div></div>';
   document.body.appendChild(m);
@@ -10750,7 +10751,7 @@ function perfPastHTML(p){
   return (typeof activeProfileBannerHTML === 'function' ? activeProfileBannerHTML() : '') +
     '<div class="panel accent-blue"><h2>Meu Perfil <span class="sub">' + esc(p.name) + ' · ' + esc(cfg.label) + ' · ' + esc(brcsSeasonLabel(se)) + '</span></h2>' +
     perfSeasonBarHTML() +
-    '<div class="sp-note">📜 Você está vendo seu perfil como ficou na <b>' + esc(brcsSeasonLabel(se)) + '</b>' + (isFinite(se.end) ? ' (encerrada em ' + new Date(se.end).toLocaleDateString('pt-BR') + ')' : '') + '. É só consulta — nada aqui muda seu nível atual.</div>' +
+    '<div class="sp-note">Você está vendo seu perfil como ficou na <b>' + esc(brcsSeasonLabel(se)) + '</b>' + (isFinite(se.end) ? ' (encerrada em ' + new Date(se.end).toLocaleDateString('pt-BR') + ')' : '') + '. É só consulta — nada aqui muda seu nível atual.</div>' +
     rank + '<div class="stat-cards">' + cards.join('') + '</div>' +
     '<div class="sp-actions"><button type="button" class="secondary" data-hist-season="' + se.key + '">Ver partidas desta season</button><button type="button" class="secondary" data-perf-season="cur">Voltar para a season atual</button></div>' +
     perfSeasonSummaryHTML(p) + '</div>';
@@ -11394,7 +11395,7 @@ function mmCard(m, r){
   const sub = human
     ? `${mmEloHTML(own.playerId)}${own.name && own.name !== r.name ? `<span>BRCS2: ${mmE(own.name)}</span>` : ''}`
     : `<span>BOT · ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
-  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : '🤖')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
+  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : 'BOT')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
 }
 function mmOwnerPending(m){
   const o = m.owner, confirmed = m.confirm && m.confirm.user;
@@ -11403,7 +11404,7 @@ function mmOwnerPending(m){
 }
 function mmEmpty(m){
   const t = m.phase === 'found' ? 'Definido pelo servidor ao confirmar' : 'Aguardando o servidor…';
-  return `<div class="mm-pl bot mm-empty"><div class="mm-av">🤖</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
+  return `<div class="mm-pl bot mm-empty"><div class="mm-av">BOT</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
 }
 function mmTeam(m, side){
   const n = m.expected[side], real = (m.roster || []).filter(r => r.team === side);
@@ -11469,7 +11470,7 @@ function mmView(){
   else if(!mm.serverId) body = mmLinkView();
   else if(m && !(mmTerminal(m) && mm.dismissed === m.id)) body = mmMatchView(m);   // partida encerrada fica visível até "Nova partida"
   else body = mmFindView();
-  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${body}</div>`;
+  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title">BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${body}</div>`;
 }
 const mmHTML = () => { mmStart(); return mmView(); };
 function mmRefresh(){
@@ -11661,32 +11662,32 @@ const LV_CUM = [0]; for(let n = 1; n < LV_MAX; n++) LV_CUM[n] = LV_CUM[n - 1] + 
 const LV_XPMAX = LV_CUM[LV_MAX - 1];
 
 const LV_SRC = {
-  crate:   { n:'Abrir caixas',                 r:1,    t:'1 XP por R$ 1 gasto', i:'📦' },
-  battle:  { n:'Case Battle',                  r:1,    t:'1 XP por R$ 1 de entrada', i:'⚔️' },
-  upgrade: { n:'Upgrader',                     r:1,    t:'1 XP por R$ 1 em skins apostadas', i:'⬆️' },
-  contract:{ n:'Contratos',                    r:.8,   t:'80 XP a cada R$ 100 em skins usadas', i:'📜' },
-  market:  { n:'Comprar skins no Mercado',     r:.25,  t:'25 XP a cada R$ 100 gastos', i:'🛒' },
-  coin:    { n:'Coin Flip',                    r:.5,   t:'50 XP a cada R$ 100 apostados', i:'🪙' },
-  crash:   { n:'Crash',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'📈' },
-  roulette:{ n:'Roleta',                       r:.5,   t:'50 XP a cada R$ 100 apostados', i:'🎰' },
-  mines:   { n:'Mines',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'💣' },
-  brcrate: { n:'Caixas BR Points',             r:.05,  t:'5 XP a cada 100 BR Points gastos', i:'🔷' }
+  crate:   { n:'Abrir caixas',                 r:1,    t:'1 XP por R$ 1 gasto', i:'◆' },
+  battle:  { n:'Case Battle',                  r:1,    t:'1 XP por R$ 1 de entrada', i:'●' },
+  upgrade: { n:'Upgrader',                     r:1,    t:'1 XP por R$ 1 em skins apostadas', i:'▲' },
+  contract:{ n:'Contratos',                    r:.8,   t:'80 XP a cada R$ 100 em skins usadas', i:'■' },
+  market:  { n:'Comprar skins no Mercado',     r:.25,  t:'25 XP a cada R$ 100 gastos', i:'◈' },
+  coin:    { n:'Coin Flip',                    r:.5,   t:'50 XP a cada R$ 100 apostados', i:'✚' },
+  crash:   { n:'Crash',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'◉' },
+  roulette:{ n:'Roleta',                       r:.5,   t:'50 XP a cada R$ 100 apostados', i:'▼' },
+  mines:   { n:'Mines',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'◇' },
+  brcrate: { n:'Caixas BR Points',             r:.05,  t:'5 XP a cada 100 BR Points gastos', i:'○' }
 };
 
 /* ---------- catálogo de recompensas ---------- */
 const ROMAN = Array.from({length:26}, (_, n) => { let o = ''; [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v, r]) => { while(n >= v){ o += r; n -= v; } }); return o; });
 const LV_BD = [
-  { id:'b01', at:1,  n:'Recruta',               g:'🎯', c:'#9ca3af' },
-  { id:'b05', at:5,  n:'Colecionador',          g:'📦', c:'#60a5fa' },
-  { id:'b10', at:10, n:'Caçador de Raros',      g:'💠', c:'#22d3ee' },
-  { id:'b15', at:15, n:'Faca Afiada',           g:'🔪', c:'#e5e7eb' },
-  { id:'b20', at:20, n:'Rei do Upgrade',        g:'⬆️', c:'#4ade80' },
-  { id:'b25', at:25, n:'Contratista',           g:'📜', c:'#fbbf24' },
-  { id:'b30', at:30, n:'Mestre das Caixas',     g:'👑', c:'#ffd54a' },
-  { id:'b35', at:35, n:'Sortudo',               g:'🍀', c:'#34d399' },
-  { id:'b40', at:40, n:'Lenda do Case Battle',  g:'⚔️', c:'#fb923c' },
-  { id:'b45', at:45, n:'Midas',                 g:'🪙', c:'#ffd54a' },
-  { id:'b50', at:50, n:'Imperador',             g:'🏆', c:'#ff5a5f' },
+  { id:'b01', at:1,  n:'Recruta',               g:'◆', c:'#9ca3af' },
+  { id:'b05', at:5,  n:'Colecionador',          g:'●', c:'#60a5fa' },
+  { id:'b10', at:10, n:'Caçador de Raros',      g:'▲', c:'#22d3ee' },
+  { id:'b15', at:15, n:'Faca Afiada',           g:'■', c:'#e5e7eb' },
+  { id:'b20', at:20, n:'Rei do Upgrade',        g:'◈', c:'#4ade80' },
+  { id:'b25', at:25, n:'Contratista',           g:'✚', c:'#fbbf24' },
+  { id:'b30', at:30, n:'Mestre das Caixas',     g:'◉', c:'#ffd54a' },
+  { id:'b35', at:35, n:'Sortudo',               g:'▼', c:'#34d399' },
+  { id:'b40', at:40, n:'Lenda do Case Battle',  g:'◇', c:'#fb923c' },
+  { id:'b45', at:45, n:'Midas',                 g:'○', c:'#ffd54a' },
+  { id:'b50', at:50, n:'Imperador',             g:'◆', c:'#ff5a5f' },
   { id:'p01', pr:1,  n:'Prestígio I',           g:'★',  c:'#ffd54a' },
   { id:'p03', pr:3,  n:'Prestígio III',         g:'✪',  c:'#9be7ff' },
   { id:'p05', pr:5,  n:'Prestígio V',           g:'✦',  c:'#ff5ad6' },
@@ -11747,12 +11748,12 @@ const LV_BN = [
 ];
 const LV_CATS = { badge:LV_BD, title:LV_TT, frame:LV_FR, color:LV_NC, banner:LV_BN };
 const LV_CAT_N = { badge:'Emblema', title:'Título', frame:'Moldura do avatar', color:'Cor do nome', banner:'Banner do perfil' };
-const LV_CAT_I = { badge:'🏅', title:'🏷️', frame:'🖼️', color:'🎨', banner:'🌄' };
+const LV_CAT_I = { badge:'◆', title:'❖', frame:'▢', color:'◐', banner:'▭' };
 const PUBK = { badge:'b', title:'t', frame:'f', color:'c', banner:'n' };
 
 /* ---------- MAIS PERSONALIZAÇÃO (v2) ---------- */
 const lvMk = (p, rows, f) => rows.map((r, i) => Object.assign({ id:p + i, n:r[0] }, r[1] > 100 ? { pr:r[1] - 100 } : { at:r[1] }, f(r)));
-LV_BD.push(...lvMk('xb', [['Primeiro Passo',3,'🚀','#60a5fa'],['Olho de Águia',8,'🦅','#fbbf24'],['Fantasma',13,'👻','#e5e7eb'],['Raio',18,'⚡','#facc15'],['Tubarão',23,'🦈','#22d3ee'],['Dragão',28,'🐉','#ef4444'],['Diamante',33,'💎','#67e8f9'],['Fênix',38,'🔥','#fb923c'],['Cérebro',43,'🧠','#f0abfc'],['Rei',48,'🤴','#ffd54a'],['Lua',102,'🌙','#c7d2fe'],['Cometa',104,'☄️','#93c5fd'],['Estrela',106,'🌟','#fde047'],['Tridente',108,'🔱','#22d3ee'],['Planeta',109,'🪐','#fbbf24'],['Flor-de-lis',112,'⚜️','#ffd54a'],['Olho Místico',115,'🧿','#60a5fa'],['Galáxia',120,'🌌','#a78bfa'],['Yin-Yang',122,'☯️','#ffffff'],['Onisciente',125,'👁️','#ff5ad6']], r => ({ g:r[2], c:r[3] })));
+LV_BD.push(...lvMk('xb', [['Primeiro Passo',3,'●','#60a5fa'],['Olho de Águia',8,'▲','#fbbf24'],['Fantasma',13,'■','#e5e7eb'],['Raio',18,'◈','#facc15'],['Tubarão',23,'✚','#22d3ee'],['Dragão',28,'◉','#ef4444'],['Diamante',33,'▼','#67e8f9'],['Fênix',38,'◇','#fb923c'],['Cérebro',43,'○','#f0abfc'],['Rei',48,'◆','#ffd54a'],['Lua',102,'●','#c7d2fe'],['Cometa',104,'▲','#93c5fd'],['Estrela',106,'■','#fde047'],['Tridente',108,'◈','#22d3ee'],['Planeta',109,'✚','#fbbf24'],['Flor-de-lis',112,'◉','#ffd54a'],['Olho Místico',115,'▼','#60a5fa'],['Galáxia',120,'◇','#a78bfa'],['Yin-Yang',122,'○','#ffffff'],['Onisciente',125,'◆','#ff5ad6']], r => ({ g:r[2], c:r[3] })));
 LV_TT.push(...lvMk('xt', [['Aprendiz',4],['Colecionador de Facas',9],['Apostador Nato',14],['Caçador de Lendas',19],['Mestre do Risco',24],['Barão das Skins',29],['Olho Clínico',34],['Magnata',39],['Rei do Mercado',44],['Quase Imperador',49],['Persistente',102],['Imparável',104],['Cinco Estrelas',105],['Imortal',108],['Mito',112],['Soberano',115],['Divindade',118],['Lenda Absoluta',120],['Além do Fim',122],['O Último Prestígio',125]], () => ({})));
 LV_FR.push(...lvMk('xf', [['Neon Verde',5,'#39ff14'],['Neon Rosa',10,'#ff2bd6'],['Titânio',15,'#8b95a5'],['Cobre',20,'#b87333'],['Coral',25,'#ff7f7f'],['Violeta',30,'#8b5cf6'],['Radioativo',35,'#a3e635','gold'],['Plasma',40,'#22d3ee','hue','100% 60%'],['Eclipse',45,'#f59e0b','fire'],['Aura Dourada',102,'#ffd54a','gold'],['Relâmpago',104,'#facc15','hue','100% 55%',1],['Cristal',106,'#bae6fd','ice'],['Inferno',108,'#ff3b1f','fire'],['Cósmica',110,'#a78bfa','hue','100% 65%',1],['Nebulosa',115,'#ff5ad6','hue','90% 60%',2],['Ouro Real',120,'#ffd54a','gold'],['Divina',125,'#ffffff','hue','100% 75%',2]], r => ({ c:r[2], a:r[3], hs:r[4], big:r[5] })));
 const LV_GR = ['linear-gradient(90deg,#b8860b,#ffd54a,#fff3b0,#ffd54a,#b8860b)','linear-gradient(90deg,#bae6fd,#fff,#a5f3fc,#fff,#bae6fd)','linear-gradient(90deg,#7f1d1d,#ef4444,#7f1d1d)','linear-gradient(90deg,#4c1d95,#a78bfa,#22d3ee,#a78bfa,#4c1d95)','linear-gradient(90deg,#fde047,#fff,#38bdf8,#fff,#fde047)','linear-gradient(90deg,#ff3b1f,#ff9a3c,#fff3b0,#ff9a3c,#ff3b1f)','linear-gradient(90deg,#f87171,#fbbf24,#4ade80,#22d3ee,#a78bfa,#f472b6,#f87171)','linear-gradient(90deg,#fff,#ff5ad6,#22d3ee,#ffd54a,#fff)'];
@@ -11763,10 +11764,10 @@ const LV_BG = lvMk('bg', [['Grade',2,'linear-gradient(rgba(255,255,255,.04) 1px,
 const LV_CD = lvMk('cd', [['Fino Branco',2,'#e5e7eb'],['Azul',9,'#3b82f6'],['Verde',14,'#22c55e'],['Dourado',19,'#ffd54a'],['Rubi',24,'#ef4444'],['Violeta',29,'#8b5cf6'],['Neon Ciano',34,'#22d3ee'],['Brasa',39,'#ff7a18','fire'],['Gelo',44,'#67e8f9','ice'],['Ouro Pulsante',101,'#ffd54a','gold'],['Arco-íris',104,'#ff5a5f','hue'],['Lendário',115,'#ffffff','hue']], r => ({ c:r[2], a:r[3] }));
 const LV_SH = lvMk('sh', [['Círculo',6,'50%'],['Squircle',16,'32%'],['Pílula',21,'50%/36%'],['Folha',26,'50% 0 50% 0'],['Gota',31,'50% 50% 50% 0'],['Ovo',36,'50% 50% 50% 50%/60% 60% 40% 40%'],['Reto',41,'3px'],['Orgânico',103,'42% 58% 70% 30%/45% 30% 70% 55%']], r => ({ r:r[2] }));
 const LV_FX = lvMk('fx', [['Brilho',7,'text-shadow:0 0 12px currentColor'],['Sombra',12,'text-shadow:2px 2px 0 rgba(0,0,0,.85)'],['Neon',23,'text-shadow:0 0 4px #fff,0 0 12px currentColor,0 0 26px currentColor'],['Glitch',32,'text-shadow:2px 0 #f0f,-2px 0 #0ff'],['Pulsar',37,'animation:lvPulse 1.6s ease-in-out infinite'],['Fogo',43,'text-shadow:0 -2px 6px #ff7a18,0 -7px 16px #ff3b1f'],['Gelo',48,'text-shadow:0 0 8px #67e8f9,0 0 20px #38bdf8'],['Ouro Real',102,'text-shadow:0 0 10px #ffd54a,0 0 24px #b8860b'],['Tremor',106,'animation:lvShake .5s linear infinite'],['Supernova',112,'text-shadow:0 0 6px #fff,0 0 18px #ff5ad6,0 0 36px #22d3ee;animation:lvPulse 2s ease-in-out infinite']], r => ({ css:r[2] }));
-const LV_ST = lvMk('st', [['Jogando agora',1,'🟢','#4ade80'],['Procurando time',5,'🔍','#60a5fa'],['Treinando',10,'🎯','#fbbf24'],['Em campeonato',15,'🏆','#ffd54a'],['Streamando',20,'📺','#a78bfa'],['No clutch',25,'😤','#fb923c'],['Dominando',30,'😎','#22d3ee'],['Ocupado',35,'⛔','#ef4444'],['Descansando',40,'💤','#94a3b8'],['Lendário',101,'👑','#ffd54a'],['Desafiando Challenger',105,'🔥','#ff5a5f'],['Além dos limites',115,'🌌','#c084fc']], r => ({ g:r[2], c:r[3] }));
+const LV_ST = lvMk('st', [['Jogando agora',1,'●','#4ade80'],['Procurando time',5,'●','#60a5fa'],['Treinando',10,'●','#fbbf24'],['Em campeonato',15,'●','#ffd54a'],['Streamando',20,'●','#a78bfa'],['No clutch',25,'●','#fb923c'],['Dominando',30,'●','#22d3ee'],['Ocupado',35,'●','#ef4444'],['Descansando',40,'●','#94a3b8'],['Lendário',101,'●','#ffd54a'],['Desafiando Challenger',105,'●','#ff5a5f'],['Além dos limites',115,'●','#c084fc']], r => ({ g:r[2], c:r[3] }));
 Object.assign(LV_CATS, { bg:LV_BG, card:LV_CD, shape:LV_SH, fx:LV_FX, status:LV_ST });
 Object.assign(LV_CAT_N, { bg:'Fundo do perfil', card:'Borda do cartão', shape:'Formato do avatar', fx:'Efeito do nome', status:'Status (como no Steam)' });
-Object.assign(LV_CAT_I, { bg:'🖼️', card:'🔲', shape:'⬭', fx:'✨', status:'💬' });
+Object.assign(LV_CAT_I, { bg:'▤', card:'▣', shape:'⬭', fx:'✦', status:'●' });
 function lvHex(h, s, l){ s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(x * 255).toString(16).padStart(2, '0')).join(''); }
 function lvHsl(hex){ const n = parseInt((hex || '#ff5a5f').slice(1), 16), r = (n >> 16 & 255) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, s = 0; if(d){ s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = Math.round(h * 60); if(h < 0) h += 360; } return [h, Math.round(s * 100), Math.round(l * 100)]; }
 function lvPubSelf_(){ const L = lvS(), e = L.eq; return { l:lvFromXp(L.xp), p:L.pr, b:e.badge || '', t:e.title || '', f:e.frame || '', c:e.color || '', n:e.banner || '', g:e.bg || '', d:e.card || '', s:e.shape || '', x:e.fx || '', u:e.status || '', cc:e.ccol || '', m:(e.motto || '').slice(0, 60) }; }
@@ -11799,13 +11800,13 @@ function lvItemChip_(cat, it, L, active){
   else if(cat === 'shape') pv = '<span class="lv-fpv"><span class="lv-fr lv-shp lv-sh-' + it.id + '"></span></span>';
   else if(cat === 'fx') pv = '<span class="lv-ncp lv-fx-' + it.id + '">Aa</span>';
   else pv = '<span class="lv-ttp">' + it.g + ' ' + E(it.n) + '</span>';
-  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '🔒 ' + lvReq(it)) + '</em></button>';
+  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '' + lvReq(it)) + '</em></button>';
 }
 function lvCustomPanel(L){
   const ok = L.pr >= 25, cc = L.eq.ccol || '#ff5a5f', hs = lvHsl(cc), name = E((userProfile && userProfile.playerName) || 'Jogador'), mOk = L.pr >= 1 || lvFromXp(L.xp) >= 15;
-  const hue = ok ? '<div class="lv-hue"><div class="lv-hue-prev lv-nc lv-nc-cx25" id="lvHuePrev" style="--lvcc:' + cc + '">' + name + '</div><label>Matiz (HUE)<input type="range" id="lvHue" min="0" max="360" value="' + hs[0] + '"></label><label>Saturação<input type="range" id="lvSat" min="0" max="100" value="' + hs[1] + '"></label><label>Brilho<input type="range" id="lvLit" min="10" max="95" value="' + hs[2] + '"></label><label>Cor exata<input type="color" id="lvCc" value="' + cc + '"></label><small class="lv-sub">Ao mexer, a cor já é equipada no seu nome.</small></div>' : '<p class="lv-sub">🔒 Libera no Prestígio XXV: escolha qualquer cor para o seu nome em um seletor HUE.</p>';
-  const mot = mOk ? '<input id="lvMotto" maxlength="60" placeholder="Ex.: Só mais uma partida…" value="' + E(L.eq.motto || '') + '" style="max-width:420px">' : '<p class="lv-sub">🔒 Libera no nível 15.</p>';
-  return '<div class="lv-cat"><h4>🌈 Cor do nome totalmente personalizada</h4>' + hue + '</div><div class="lv-cat"><h4>📝 Frase de destaque (aparece sob o seu nome)</h4>' + mot + '</div>';
+  const hue = ok ? '<div class="lv-hue"><div class="lv-hue-prev lv-nc lv-nc-cx25" id="lvHuePrev" style="--lvcc:' + cc + '">' + name + '</div><label>Matiz (HUE)<input type="range" id="lvHue" min="0" max="360" value="' + hs[0] + '"></label><label>Saturação<input type="range" id="lvSat" min="0" max="100" value="' + hs[1] + '"></label><label>Brilho<input type="range" id="lvLit" min="10" max="95" value="' + hs[2] + '"></label><label>Cor exata<input type="color" id="lvCc" value="' + cc + '"></label><small class="lv-sub">Ao mexer, a cor já é equipada no seu nome.</small></div>' : '<p class="lv-sub">Libera no Prestígio XXV: escolha qualquer cor para o seu nome em um seletor HUE.</p>';
+  const mot = mOk ? '<input id="lvMotto" maxlength="60" placeholder="Ex.: Só mais uma partida…" value="' + E(L.eq.motto || '') + '" style="max-width:420px">' : '<p class="lv-sub">Libera no nível 15.</p>';
+  return '<div class="lv-cat"><h4>Cor do nome totalmente personalizada</h4>' + hue + '</div><div class="lv-cat"><h4>Frase de destaque (aparece sob o seu nome)</h4>' + mot + '</div>';
 }
 function lvExtraCss(){
   let c = '@keyframes lvPulse{50%{opacity:.55}}@keyframes lvShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-1px)}75%{transform:translateX(1px)}}';
@@ -11956,7 +11957,7 @@ const lvQ = []; let lvQBusy = false;
 function lvBannerNext(){
   if(lvQBusy || !lvQ.length) return;
   lvQBusy = true; const q = lvQ.shift(), L = lvS();
-  const un = q.un.filter(u => u.k !== 'perk').map(u => LV_CAT_I[u.k] + ' ' + E(u.it.n)).concat(q.un.filter(u => u.k === 'perk').map(u => '⚡ ' + E(u.it.n)));
+  const un = q.un.filter(u => u.k !== 'perk').map(u => LV_CAT_I[u.k] + ' ' + E(u.it.n)).concat(q.un.filter(u => u.k === 'perk').map(u => '' + E(u.it.n)));
   const el = document.createElement('div'); el.className = 'lv-up';
   el.innerHTML = '<div class="lv-up-r">' + lvRing(q.l, L.pr, 54) + '</div><div class="lv-up-t"><small>SUBIU DE NÍVEL</small><b>Nível ' + q.l + '</b><span>' + brIcon(14) + ' +' + fmtN(q.br) + ' BR Points' + (un.length ? ' · ' + un.join(' · ') : '') + '</span></div>';
   document.body.appendChild(el);
@@ -12105,7 +12106,7 @@ function lvBrDetailHTML(d){
     <table class="mk-tbl cr-odds"><tr><th>Raridade</th><th>Chance</th><th>Skins</th><th>Por item</th></tr>${odds}</table>
     <div class="mk-chips cr-qty">${[1, 2, 3, 5, 10].map(n => `<button type="button" data-crq="${n}" class="${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}<label class="cr-skip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div>
     <div class="lv-brbal">${brIcon(18)} Você tem <b>${fmtN(L.brp)}</b> BR Points · esta caixa custa <b>${fmtN(d.brp)}</b> (equivale a um depósito de ${mkFmt(eqDep)})</div>
-    <div class="cr-buyrow"><button class="primary lv-brbtn" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : locked ? '🔒 Libera no nível ' + d.minLv : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + fmtN(tot) + ' BR Points' : 'Faltam ' + fmtN(tot - L.brp) + ' BR Points')}</button>
+    <div class="cr-buyrow"><button class="primary lv-brbtn" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : locked ? 'Libera no nível ' + d.minLv : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + fmtN(tot) + ' BR Points' : 'Faltam ' + fmtN(tot - L.brp) + ' BR Points')}</button>
     <small>Valor médio ~${mkFmt(Math.round(lvBrEV(d)))} por caixa · nenhuma skin passa de ${mkFmt(d.cap)} · 10% de chance de StatTrak™ · desgaste e pattern sorteados${can || locked ? '' : ' · <a href="#" data-lvgo="economia">ganhe mais depositando</a>'}</small></div></div></div>
   ${stage}${res}${hist}<h4 class="mk-h">Conteúdo da caixa (${d.count} skins)</h4>${cont}`;
 }
@@ -12115,7 +12116,7 @@ const _crCard = crCard;
 crCard = function(d){
   if(d.kind !== 'brp') return _crCard.apply(this, arguments);
   const lock = lvBrLocked(d);
-  return `<button type="button" class="cr-card lv-brcard ${lock ? 'lock' : ''}" data-crate="${E(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag lv-brtag">${E(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${E(d.n)}</span><span class="cr-kind">itens até ${mkFmt(d.cap)}${lock ? ' · 🔒 Nv ' + d.minLv : ''}</span><span class="cr-pr">${brIcon(15)} <b>${fmtN(d.brp)}</b> BR Pts · ${d.count} skins</span></button>`;
+  return `<button type="button" class="cr-card lv-brcard ${lock ? 'lock' : ''}" data-crate="${E(d.id)}" style="--c1:${d.c[1]};--c2:${d.c[2]}">${d.tag ? `<span class="cr-tag lv-brtag">${E(d.tag)}</span>` : ''}${crArt(d)}<span class="cr-nm">${E(d.n)}</span><span class="cr-kind">itens até ${mkFmt(d.cap)}${lock ? ' · Nv ' + d.minLv : ''}</span><span class="cr-pr">${brIcon(15)} <b>${fmtN(d.brp)}</b> BR Pts · ${d.count} skins</span></button>`;
 };
 crListHTML = function(){
   const all = crAll(), kinds = [['all', 'Todas'], ['brp', 'BR Points'], ['vault', 'Elite'], ['classic', 'Clássicas'], ['theme', 'Temáticas'], ['knife', 'Facas'], ['glove', 'Luvas'], ['weapon', 'Armas']];
@@ -12160,7 +12161,7 @@ function lvItemChip(cat, it, L, active){
   else if(cat === 'frame') pv = '<span class="lv-fpv"><span class="lv-fr lv-fr-' + it.id + '"></span></span>';
   else if(cat === 'color') pv = '<span class="lv-ncp lv-nc lv-nc-' + it.id + '">Aa</span>';
   else pv = '<span class="lv-bnp lv-bn lv-bn-' + it.id + '"></span>';
-  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '🔒 ' + lvReq(it)) + '</em></button>';
+  return '<button type="button" class="lv-it ' + (ok ? '' : 'lock ') + (active ? 'on' : '') + '" data-lveq="' + cat + ':' + it.id + '" ' + (ok ? '' : 'disabled') + ' title="' + E(it.n) + ' · ' + lvReq(it) + '">' + pv + '<small>' + E(it.n) + '</small><em>' + (ok ? (active ? 'Equipado' : 'Equipar') : '' + lvReq(it)) + '</em></button>';
 }
 function lvPreviewHTML(){
   const name = (userProfile && userProfile.playerName) || 'Jogador', pic = (window.PF && PF.cache && PF.cache[authUser.uid]) ? PF.cache[authUser.uid].avatar : '';
@@ -12177,7 +12178,7 @@ function lvPageHTML(){
       <div class="lv-bar"><div class="lv-fill" style="width:${pg.pct.toFixed(1)}%"></div></div>
       <div class="lv-bar-l"><span>${pg.max ? 'Nível máximo alcançado' : fmtN(pg.cur) + ' / ' + fmtN(pg.need) + ' XP para o nível ' + (lvl + 1)}</span><span>${fmtN(L.xp)} XP no ciclo</span></div>
       <div class="lv-stars">${stars}</div>
-      <div class="lv-chips"><span>⚡ +${Math.round(lvXpBonus(L) * 100)}% XP</span><span>${brIcon(13)} +${Math.round(lvBrBonus(L) * 100)}% BR Points em depósitos</span><span>🏅 ${LV_BD.filter(x => lvUnlocked(x, L)).length}/${LV_BD.length} emblemas</span></div>
+      <div class="lv-chips"><span>+${Math.round(lvXpBonus(L) * 100)}% XP</span><span>${brIcon(13)} +${Math.round(lvBrBonus(L) * 100)}% BR Points em depósitos</span><span>${LV_BD.filter(x => lvUnlocked(x, L)).length}/${LV_BD.length} emblemas</span></div>
     </div>
     <div class="lv-hero-a"><button class="primary" type="button" data-lvprestige ${canPr ? '' : 'disabled'}>${L.pr >= LV_PMAX ? 'Prestígio máximo' : canPr ? '★ Fazer Prestígio ' + ROMAN[L.pr + 1] : 'Prestígio no nível 50'}</button><small>${L.pr >= LV_PMAX ? 'Você chegou ao topo.' : 'Volta ao nível 1 e mantém seus cosméticos.'}</small></div></div>`;
 
@@ -12189,7 +12190,7 @@ function lvPageHTML(){
   const cells = Array.from({ length:LV_MAX }, (_, i) => {
     const l = i + 1, done = pg.lvl > l || (pg.lvl === l && pg.max), cur = pg.lvl === l && !pg.max, un = lvUnlocksAt(l), br = lvBrReward(l);
     return `<div class="lv-cell ${done ? 'done' : cur ? 'cur' : ''}" style="--lc:${lvCol(l)}"><header><b>${l}</b><span>${done ? '✓' : cur ? 'atual' : ''}</span></header>
-      <div class="lv-cr">${brIcon(13)} +${fmtN(br)}</div>${un.map(u => u.k === 'perk' ? `<div class="lv-cr perk">⚡ BR Pts ${bonusTxt[l]} total</div>` : `<div class="lv-cr">${LV_CAT_I[u.k]} ${E(u.it.n)}</div>`).join('')}</div>`;
+      <div class="lv-cr">${brIcon(13)} +${fmtN(br)}</div>${un.map(u => u.k === 'perk' ? `<div class="lv-cr perk">BR Pts ${bonusTxt[l]} total</div>` : `<div class="lv-cr">${LV_CAT_I[u.k]} ${E(u.it.n)}</div>`).join('')}</div>`;
   }).join('');
   const rewards = `<div class="lv-sec"><h3>Recompensas por nível</h3><p class="lv-sub">Todo nível dá BR Points (20 por nível, 100 a cada 5, 300 a cada 10 e 1.000 no nível 50). Nos níveis marcados você também libera cosméticos e bônus.</p><div class="lv-cells">${cells}</div></div>`;
 
@@ -12348,7 +12349,7 @@ function bdgRefreshProfiles(uid){
 }
 /* --- aba (somente staff) --- */
 function bdgPageHTML(){
-  return '<div class="panel accent-blue"><h2>🏅 Emblemas <span class="sub">somente staff</span></h2>' +
+  return '<div class="panel accent-blue"><h2>Emblemas <span class="sub">somente staff</span></h2>' +
     '<p class="empty-note" style="margin:0">Crie emblemas como os de Season (S1, TOP 250) e entregue para qualquer jogador. Os emblemas ficam salvos <b>permanentemente</b> no perfil e aparecem para todos.</p></div>' +
     '<div class="bdg-grid">' +
     '<div class="panel"><h2 id="bdgFormTitle">Criar emblema</h2><div class="bdg-form">' +
@@ -12781,12 +12782,12 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
   /* =====================================================================
      2) ARCADE (Upgrader, Skin Changer e demais modos saíram do Mercado)
      ===================================================================== */
-  var ARC_ICON = { upgrader:'⬆️', changer:'🔄', contrato:'📜', battle:'⚔️', coin:'🪙', crash:'📈', roleta:'🎡', mines:'💣' };
+  var ARC_ICON = {};
   window.jogosHTML = function(){
     if(!GM_ARC_TABS.some(function(t){ return t[0] === mk.tab; })) mk.tab = 'upgrader';
-    var tabs = GM_ARC_TABS.map(function(t){ return '<button class="' + (mk.tab === t[0] ? 'on' : '') + '" data-mktab="' + t[0] + '" type="button"><span>' + (ARC_ICON[t[0]] || '🎮') + '</span>' + t[1] + '</button>'; }).join('');
+    var tabs = GM_ARC_TABS.map(function(t){ return '<button class="' + (mk.tab === t[0] ? 'on' : '') + '" data-mktab="' + t[0] + '" type="button">' + t[1] + '</button>'; }).join('');
     return '<div class="panel mk-wrap arc-wrap">' + mkBar() +
-      '<div class="arc-hero"><span class="arc-ic">🎮</span><div><b>Arcade</b><span>Upgrader, Skin Changer, Contratos e os modos de aposta — tudo num lugar só.</span></div></div>' +
+      '<div class="arc-hero"><span class="arc-ic">' + ICONS.jogos + '</span><div><b>Arcade</b><span>Upgrader, Skin Changer, Contratos e os modos de aposta — tudo num lugar só.</span></div></div>' +
       '<div class="mk-sub arc-sub">' + tabs + '</div>' + gmRoute() + '</div>';
   };
 
@@ -12899,11 +12900,11 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
   /* ---------- Inventário: containers + botões por skin ---------- */
   function boxesPanelHTML(){
     ensure();
-    var head = '<h4 class="mk-h">📦 Containers de armazenamento · 🏷 Name Tags: <b>' + wallet.ntags + '</b></h4>';
+    var head = '<h4 class="mk-h">Containers de armazenamento · Name Tags: <b>' + wallet.ntags + '</b></h4>';
     if(!wallet.boxes.length) return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="mk-count">Você ainda não tem containers. <button class="secondary small" type="button" data-brcgo="itens">Comprar no Mercado</button></div></div>';
     return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="brc-bgrid">' + wallet.boxes.map(function(b){
       return '<div class="brc-box">' + toolImg('storage') + '<div class="brc-box-b"><b title="' + E(b.name) + '">' + E(b.name) + '</b><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small>' +
-        '<div class="brc-box-a"><button class="primary small" type="button" data-brcopen="' + E(b.u) + '">Abrir</button><button class="secondary small" type="button" data-brcren="' + E(b.u) + '">✏ Renomear</button>' +
+        '<div class="brc-box-a"><button class="primary small" type="button" data-brcopen="' + E(b.u) + '">Abrir</button><button class="secondary small" type="button" data-brcren="' + E(b.u) + '">Renomear</button>' +
         (b.items.length ? '' : '<button class="secondary small" type="button" data-brcdel="' + E(b.u) + '">Remover</button>') + '</div></div></div>';
     }).join('') + '</div></div>';
   }
@@ -12914,7 +12915,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
     $$('[data-invsel]', root).forEach(function(b){
       var card = b.closest('.mk-item'); if(!card || $('.brc-act', card)) return;
       var u = b.getAttribute('data-invsel'), a = document.createElement('div'); a.className = 'brc-act';
-      a.innerHTML = '<button class="secondary small" type="button" data-brcnt="' + E(u) + '">🏷 Name Tag</button><button class="secondary small" type="button" data-brcput="' + E(u) + '">📦 Guardar</button>';
+      a.innerHTML = '<button class="secondary small" type="button" data-brcnt="' + E(u) + '">Name Tag</button><button class="secondary small" type="button" data-brcput="' + E(u) + '">Guardar</button>';
       card.appendChild(a);
     });
   }
@@ -12974,7 +12975,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
       var inv = wallet.inv.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
       var bi = b.items.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
       dlg.innerHTML = '<button class="mk-x" type="button" aria-label="Fechar">×</button>' +
-        '<div class="brc-bh">' + toolImg('storage') + '<div><h3>' + E(b.name) + '</h3><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small></div><span class="brc-bh-sp"></span><button class="secondary small" type="button" id="brcBoxRen">✏ Renomear</button></div>' +
+        '<div class="brc-bh">' + toolImg('storage') + '<div><h3>' + E(b.name) + '</h3><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small></div><span class="brc-bh-sp"></span><button class="secondary small" type="button" id="brcBoxRen">Renomear</button></div>' +
         '<div class="brc-cols"><section><h4>Dentro do container (' + b.items.length + ')</h4><input type="search" id="brcFIn" placeholder="Buscar…" value="' + E(qIn) + '"><div class="brc-list" id="brcLIn">' + listHTML(bi, qIn) + '</div>' +
         '<div class="brc-tool-a"><button class="secondary small" type="button" data-all="brcLIn">Marcar todas</button><button class="primary small" type="button" id="brcOut">Retirar selecionadas</button></div></section>' +
         '<section><h4>Seu inventário (' + inv.length + ')</h4><input type="search" id="brcFInv" placeholder="Buscar…" value="' + E(qInv) + '"><div class="brc-list" id="brcLInv">' + listHTML(inv, qInv) + '</div>' +
@@ -13038,7 +13039,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
   }
   function soundHTML(){
     var S = window.SFX; if(!S || !S.cfg) return '';
-    var C = S.cfg(), h = '<div class="panel snd-panel"><h2>🔊 Sons do site</h2><p class="snd-hint">Ligue, desligue e ajuste o volume de cada som do site. As configurações ficam salvas neste navegador. Dá para ir além de 100% se o som estiver baixo.</p>';
+    var C = S.cfg(), h = '<div class="panel snd-panel"><h2>Sons do site</h2><p class="snd-hint">Ligue, desligue e ajuste o volume de cada som do site. As configurações ficam salvas neste navegador. Dá para ir além de 100% se o som estiver baixo.</p>';
     h += '<div class="snd-row snd-master"><div class="snd-l"><b>Som geral</b><small>Liga ou desliga todos os sons de uma vez</small></div>' + sw('data-sm="on"', S.enabled()) + rng('data-sm="vol"', C.master) +
       '<button class="secondary small sfx snd-play" type="button" data-sp="confirm" title="Testar">▶</button></div>';
     h += '<div class="snd-row"><div class="snd-l"><b>Vibração</b><small>Em celulares, vibra junto com a explosão do Nível 10</small></div>' + sw('data-sm="vib"', C.vib) + '</div>';
@@ -13172,6 +13173,7 @@ body .shell .tb{top:var(--tnh);transition:top .3s cubic-bezier(.2,.8,.2,1)}
   .tn-cap{display:none}
 }
 @media (prefers-reduced-motion:reduce){.tn-ind,.tn-ind2,.tn-hov,.tns,body .shell>.side,#tabContent.tn-in-r,#tabContent.tn-in-l,.tn-sub.swap .tn-page,.tn-sub.swap .tn-cap,.tn-b{animation:none!important;transition:none!important}}
+.arc-hero .arc-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(var(--accent-rgb),.16);color:var(--orange-2,var(--accent))}.arc-hero .arc-ic svg{width:24px;height:24px}
 </style>
 <script id="brc-v5">
 (function(){
