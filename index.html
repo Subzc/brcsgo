@@ -9113,7 +9113,7 @@ init();
 </script>
 
 <script>
-// ====== SFX — efeitos sonoros mecânicos e graves do site inteiro ======
+// ====== SFX — efeitos sonoros plásticos, minimalistas e secos (sem eco) ======
 (function(){
   var on = true, ctx = null, master = null, wetS = null, wetL = null, noiseBuf = null, drone = null, bus = null, lastPlay = {}, lastUi = 0, lastHover = 0, cur = null, vgc = {};
   try{ on = localStorage.getItem('brcsgo:cs10sound') !== '0'; }catch(e){}
@@ -9132,22 +9132,17 @@ init();
     if(ctx.state === 'suspended') ctx.resume();
     if(!master){
       var c = ctx;
-      var comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 10; comp.ratio.value = 6; comp.attack.value = 0.003; comp.release.value = 0.2;
-      var shelf = c.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 130; shelf.gain.value = 9;      // graves pesados
-      var ws = c.createWaveShaper(), cv = new Float32Array(1024); for(var i=0;i<1024;i++){ var x = i/512-1; cv[i] = Math.tanh(1.6*x); } ws.curve = cv; // saturação leve = peso "analógico"
+      var comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = 0.002; comp.release.value = 0.12;
+      var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 140; hp.Q.value = 0.5;   // corta o grave pesado: som leve e "plástico"
       master = c.createGain(); master.gain.value = 0.85 * CFG.master;
-      master.connect(ws); ws.connect(shelf); shelf.connect(comp); comp.connect(c.destination);
-      var mk = function(sec,pow){ var len = Math.floor(c.sampleRate*sec), ir = c.createBuffer(2,len,c.sampleRate); for(var ch=0;ch<2;ch++){ var d = ir.getChannelData(ch); for(var j=0;j<len;j++) d[j] = (Math.random()*2-1)*Math.pow(1-j/len,pow); } var k = c.createConvolver(); k.buffer = ir; return k; };
-      var cs = mk(0.7,3.2), cl = mk(2.8,2.4);                                   // sala de metal curta + hall longo
-      wetS = c.createGain(); wetS.gain.value = 0.22; wetS.connect(cs); cs.connect(master);
-      wetL = c.createGain(); wetL.gain.value = 0.4; wetL.connect(cl); cl.connect(master);
+      master.connect(hp); hp.connect(comp); comp.connect(c.destination);                                    // sinal 100% seco: sem reverb / eco
       var nb = c.createBuffer(1,c.sampleRate*2,c.sampleRate), nd = nb.getChannelData(0); for(var k2=0;k2<nd.length;k2++) nd[k2] = Math.random()*2-1; noiseBuf = nb;
     }
     return ctx;
   }
   function ok(){ return on && ac(); }
   function T(w){ return ctx.currentTime + (w||0); }
-  function out(g,sS,sL){ g.connect(bus||cur||master); if(sS){ var a = ctx.createGain(); a.gain.value = sS; g.connect(a); a.connect(wetS); } if(sL){ var b = ctx.createGain(); b.gain.value = sL; g.connect(b); b.connect(wetL); } }
+  function out(g){ g.connect(bus||cur||master); }   // seco: sem envio para reverb
   function env(g,t,a,d,pk){ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(pk,t+a); g.gain.exponentialRampToValueAtTime(0.0001,t+a+d); }
   // pancada grave com queda de tom (corpo de impacto)
   function body(f0,f1,d,pk,w,sL){ if(!ok()) return; var t = T(w), o = ctx.createOscillator(), g = ctx.createGain();
@@ -9222,47 +9217,39 @@ init();
     o.type = type||'sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+d);
     fl.type = 'lowpass'; fl.frequency.value = lp||600; env(g,t,0.02,d,pk); o.connect(fl); fl.connect(g); out(g,0.05,sL||0.3); o.start(t); o.stop(t+d+0.1); }
 
+  // ---- primitivas "plásticas": tok curtinho com queda rápida de tom, clique de ruído agudo e blip limpo ----
+  function tok(f,d,pk,w){ body(f,f*0.55,d,pk,w); }
+  function clk(f,q,d,pk,w){ hit('bandpass',f,q,d,pk,w); }
+  function blip(f,d,pk,w){ tone(f,w||0,d,pk,'triangle',3800); }
+
   var A = {
-    click:function(){ hit('bandpass',2800,2.5,0.022,0.2,0); body(170,75,0.09,0.32,0); },
-    nav:function(){ body(145,58,0.12,0.42,0); hit('bandpass',1900,2,0.03,0.22,0); hit('bandpass',3600,3,0.018,0.14,0.05); whoosh(160,900,0.22,0.05,0.02,0.8); },
-    confirm:function(){ body(118,44,0.2,0.6,0); hit('bandpass',2200,2,0.035,0.28,0); ring(300,0.3,0.1,0.01,0.25,[1,2.76,5.4]); hit('bandpass',3800,3,0.02,0.18,0.07); body(160,70,0.08,0.25,0.07); },
-    ok:function(){ A.confirm(); ring(210,0.5,0.1,0.05,0.4,[1,2.76,5.4]); },
-    back:function(){ body(100,48,0.14,0.38,0); hit('bandpass',1500,2,0.03,0.2,0); },
-    hover:function(){ hit('bandpass',4200,4,0.012,0.05,0); },
-    tick:function(){ hit('bandpass',3000,3,0.016,0.16,0); hit('bandpass',2400,3,0.016,0.14,0.04); body(190,100,0.05,0.18,0); },
-    open:function(){ whoosh(140,1100,0.32,0.18,0,0.9); body(92,40,0.28,0.55,0.05); ring(230,0.35,0.07,0.06,0.3); },
-    close:function(){ whoosh(1000,120,0.28,0.14,0); body(110,50,0.16,0.35,0.18); },
-    notify:function(){ ring(440,0.38,0.12,0,0.35,[1,2.76,5.4]); body(115,50,0.16,0.4,0); hit('bandpass',2600,2,0.02,0.15,0); },
-    error:function(){ body(72,30,0.4,0.75,0); hit('lowpass',520,1,0.22,0.5,0); body(68,30,0.34,0.6,0.13); ratchet(5,0.02,0.2,0.1,1800); },
-    warn:function(){ body(82,36,0.3,0.65,0); hit('lowpass',600,1,0.14,0.4,0); ring(150,0.3,0.06,0,0.2,[1,2.4]); },
-    levelup:function(){ body(112,40,0.34,0.85,0); hit('bandpass',2100,2,0.04,0.3,0); ring(262,0.8,0.18,0,0.5); body(150,60,0.12,0.4,0.11); hit('bandpass',3400,3,0.025,0.25,0.11); ring(392,0.6,0.14,0.11,0.5); whoosh(120,1400,0.4,0.12,0.02,0.8); rumble(0.7,0.22,0,110); },
-    intro:function(){ whoosh(70,1200,1.4,0.4,0,0.7); body(70,28,1.7,0.85,0.04,0.4); hit('lowpass',260,1,1.0,0.5,0.04,0.4); hiss(0.5,0.25,0.3); chunk(0.7,1.0); chunk(0.5,1.06); startDrone(); },
-    step:function(i){ i = i||0; body(170-i*5,38,0.4,0.9,0); hit('lowpass',400,1,0.14,0.45,0); ring(150+i*26,0.65,0.16+i*0.01,0.01,0.45,[1,2.76,5.4,8.93]); pop(260,0.42,0.06); hiss(0.2,0.12+i*0.012,0.02); whoosh(120,900+i*220,0.34,0.14+i*0.012,0,0.9); ratchet(3,0.02,0.1,0.14,2400); if(i>=4) splash(0.16+i*0.02,0.05); if(i>=8) body(60,26,0.6,0.5,0.08,0.3); },
-    riser:function(){ ratchet(16,0,0.95,0.2,2200); whoosh(100,6500,0.95,0.5,0,0.7); rumble(0.95,0.55,0,260,true); body(80,34,0.3,0.5,0.35); body(84,34,0.3,0.6,0.6); body(90,34,0.3,0.75,0.8); hiss(0.9,0.18,0.05); },
-    boom:function(b){ boom(b); },
-    slam:function(big){ boom(big); stopDrone(0.8); body(120,20,3.0,1.0,0,0.5); body(70,18,3.2,0.9,0.03,0.5); hit('lowpass',600,1,1.8,0.9,0,0.6); ring(98,2.8,0.3,0,0.8,[1,2.76,5.4,8.93,11.3]); ring(49,3.4,0.3,0,0.9,[1,2.1,3.7,5.2]); ring(196,2.2,0.2,0.01,0.8); chunk(0.9,0); chunk(0.7,0.09); splash(0.7,0.02); hit('highpass',3000,1,0.2,0.4,0); hiss(1.2,0.35,0.05); whoosh(7000,140,1.2,0.4,0.02,0.7); rumble(3,0.65,0,100); body(90,30,0.5,0.45,0.55,0.3); body(80,28,0.5,0.35,0.9,0.3); ring(320,0.4,0.1,0.35,0.5); ring(240,0.5,0.08,0.7,0.5); },
-    reveal:function(){ chunk(0.6,0); ring(330,1.6,0.14,0.02,0.9,[1,2.76,5.4]); pop(300,0.4,0.1); hiss(0.4,0.15,0.1); whoosh(150,1800,0.6,0.1,0,0.8); body(100,45,0.4,0.5,0.05,0.3); },
-    out:function(){ whoosh(1800,100,0.7,0.2,0); body(100,45,0.2,0.4,0.25); hiss(0.4,0.12,0.1); },
+    click:function(){ clk(3200,3,0.012,0.16,0); tok(900,0.035,0.18,0); },
+    nav:function(){ tok(1100,0.045,0.2,0); clk(3600,3,0.01,0.12,0); tok(1500,0.04,0.12,0.045); },
+    confirm:function(){ tok(1000,0.05,0.2,0); clk(3000,3,0.01,0.12,0); blip(1500,0.07,0.12,0.05); },
+    ok:function(){ tok(1100,0.05,0.2,0); blip(1650,0.06,0.12,0.045); blip(2200,0.09,0.1,0.09); },
+    back:function(){ tok(850,0.045,0.18,0); tok(600,0.05,0.14,0.045); },
+    hover:function(){ clk(5000,4,0.006,0.035,0); },
+    tick:function(){ clk(3400,4,0.008,0.1,0); tok(1300,0.02,0.08,0); },
+    open:function(){ blip(900,0.04,0.12,0); blip(1350,0.055,0.12,0.04); },
+    close:function(){ blip(1350,0.04,0.1,0); blip(900,0.055,0.1,0.04); },
+    notify:function(){ blip(1568,0.07,0.14,0); blip(2093,0.11,0.12,0.075); },
+    error:function(){ tok(300,0.08,0.28,0); clk(1200,1,0.03,0.12,0); tok(240,0.1,0.25,0.09); },
+    warn:function(){ tok(420,0.08,0.24,0); blip(330,0.1,0.12,0.05); },
+    levelup:function(){ [880,1175,1480,1760].forEach(function(f,i){ blip(f,i===3?0.22:0.09,0.14,i*0.065); }); clk(4200,3,0.01,0.1,0.2); },
+    // ---- cutscenes: mesmo estilo, mais curtos e sem drone/reverb ----
+    intro:function(){ tok(500,0.08,0.2,0); blip(440,0.12,0.12,0.05); blip(660,0.14,0.12,0.15); blip(880,0.18,0.1,0.25); },
+    step:function(i){ i = i||0; tok(700+i*70,0.06,0.22,0); clk(3000+i*120,3,0.01,0.12,0); blip(1000+i*90,0.05,0.08,0.025); },
+    riser:function(){ var n = 14; for(var i=0;i<n;i++){ var x = i/n, t = 0.9*(1-Math.pow(1-x,1.7)); tok(600+x*1400,0.03,0.1+0.1*x,t); clk(3200,3,0.008,0.06+0.06*x,t); } },
+    boom:function(b){ tok(220,0.18,0.5,0); clk(900,1,0.05,0.3,0); tok(140,0.25,0.4,0.02); if(b) tok(110,0.3,0.35,0.12);
+      try{ if(CFG.vib && navigator.vibrate) navigator.vibrate(b ? [120,50,160] : [90]); }catch(e){} },
+    slam:function(big){ A.boom(big); stopDrone(0.3); blip(523,0.2,0.12,0.1); blip(784,0.22,0.12,0.1); blip(1047,0.3,0.1,0.1); clk(4200,2,0.04,0.1,0.02); },
+    reveal:function(){ tok(700,0.05,0.18,0); blip(1047,0.1,0.14,0.02); blip(1568,0.18,0.12,0.1); },
+    out:function(){ blip(1175,0.06,0.1,0); blip(784,0.1,0.1,0.05); },
     // ---- Upgrader ----
-    // "tec" da roleta: a = atraso em segundos (agendado no relógio de áudio, sincronizado com a animação)
-    upTick:function(w){ w = w||0; var alt = Math.round(w*1000) & 1; hit('bandpass',3000+alt*500,5,0.014,0.2,w); body(900+alt*120,380,0.012,0.09,w); },
-    // GANHOU: arpejo agudo ascendente + acorde brilhante + faíscas
-    upWin:function(){
-      [1046.5,1318.5,1568,2093].forEach(function(f,i){ var w = i*0.075; tone(f,w,0.38,0.2,'triangle',null,0.2,0.4); tone(f*2,w,0.28,0.07,'sine',null,0.2,0.5); });
-      [2093,2637,3136,4186].forEach(function(f,i){ tone(f,0.3,1.1,0.13-i*0.015,'sine',null,0.25,0.6); });
-      tone(1046.5,0.3,1.0,0.12,'triangle',null,0.2,0.5);
-      for(var i=0;i<7;i++) tone(3200+Math.random()*2800,0.34+i*0.05,0.12,0.05,'sine',null,0.3,0.6);
-      hit('highpass',6500,0.7,0.25,0.06,0.3);
-    },
-    // PERDEU: três notas graves descendo (menor) + deslize final pro sub
-    upLose:function(){
-      tone(220,0,0.34,0.4,'triangle',700,0.05,0.4);
-      tone(185,0.26,0.34,0.4,'triangle',650,0.05,0.4);
-      tone(146.8,0.52,0.42,0.42,'triangle',600,0.05,0.4);
-      glide(130.8,52,0.82,1.1,0.5,'sawtooth',420,0.4);
-      sub(70,28,1.6,0.8,0.82,'sine',0.4);
-      hit('lowpass',300,1,0.3,0.25,0.82);
-    }
+    // "tec" da roleta: w = atraso em segundos (agendado no relógio de áudio, sincronizado com a animação)
+    upTick:function(w){ w = w||0; var alt = Math.round(w*1000) & 1; clk(3400+alt*400,5,0.008,0.12,w); tok(1400+alt*150,0.012,0.07,w); },
+    upWin:function(){ [1318.5,1568,1976,2637].forEach(function(f,i){ blip(f,i===3?0.2:0.09,0.13,i*0.06); }); clk(5200,3,0.01,0.08,0.24); },
+    upLose:function(){ tone(392,0,0.12,0.16,'triangle',1400); tone(311,0.1,0.12,0.16,'triangle',1400); tone(247,0.2,0.2,0.16,'triangle',1200); }
   };
   // ---- grupos e sons (para a tela de Configurações) ----
   var CATS = [
@@ -13175,6 +13162,22 @@ body .shell .tb{top:var(--tnh);transition:top .3s cubic-bezier(.2,.8,.2,1)}
 @media (prefers-reduced-motion:reduce){.tn-ind,.tn-ind2,.tn-hov,.tns,body .shell>.side,#tabContent.tn-in-r,#tabContent.tn-in-l,.tn-sub.swap .tn-page,.tn-sub.swap .tn-cap,.tn-b{animation:none!important;transition:none!important}}
 .arc-hero .arc-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:rgba(var(--accent-rgb),.16);color:var(--orange-2,var(--accent))}.arc-hero .arc-ic svg{width:24px;height:24px}
 </style>
+<style id="brcs-flat-buttons">
+/* Botões minimalistas: cantos quase retos, flat, sem brilho/sombra/pulo */
+button,.tab-btn,.dock-btn,.mode-chip,.eco-chip,.lang-switch,.lang-switch button,
+.mk-chips button,.mk-sub button,.ch-tabs button,.ch-quick button,.cb-cases button,.cb-picked button,
+.eco2-tabs button,.eco2-quick button,.eco2-code button,.tb-menu button,.acc-tabs button,.acc-fit button,
+.cs10-go,.cs10-skip,.cs10-snd,.modal-close,.inv-bulk,select,input,textarea,
+input[type=button],input[type=submit],.pk-chip button{ border-radius:2px!important; }
+.brc-dock{ border-radius:4px!important; }
+button{ box-shadow:none!important; font-weight:600; letter-spacing:.05em!important; }
+button:hover:not(:disabled){ transform:none!important; box-shadow:none!important; }
+button:active:not(:disabled), .tab-btn:active, .mode-chip:active, .dock-btn:active{ transform:none!important; opacity:.82; }
+button.secondary{ background:transparent!important; border:1px solid var(--line-strong)!important; }
+button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!important; border-color:rgba(255,255,255,.28)!important; }
+.snd-sw i{ border-radius:3px!important; } .snd-sw i::after{ border-radius:2px!important; }
+</style>
+
 <script id="brc-v5">
 (function(){
   var KEY_REC = 'brcs:recent', KEY_HL = 'brcs:hublast';
