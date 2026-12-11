@@ -11331,8 +11331,7 @@ document.addEventListener('click', function(e){
 const MM_MAP_LABEL = { de_dust2:'Dust II', de_mirage:'Mirage', de_inferno:'Inferno', de_nuke:'Nuke', de_overpass:'Overpass', de_ancient:'Ancient', de_anubis:'Anubis', de_vertigo:'Vertigo', de_train:'Train' };
 const MM_STEPS = [['found','Encontrada'],['queued','Confirmada'],['preparing','Preparando'],['creating_bots','Criando bots'],['syncing','Sincronizando'],['ready','Pronta'],['started','Iniciada']];
 const MM_HEAD = { found:'Aguardando confirmação', queued:'Partida confirmada', preparing:'Preparando servidor', creating_bots:'Criando bots', syncing:'Sincronizando jogadores', ready:'Partida pronta', started:'Partida iniciada', finished:'Partida finalizada', cancelled:'Partida cancelada', error:'Erro na inicialização' };
-const MM_DIFF_LABEL = { easy:'Fácil', normal:'Normal', hard:'Difícil', expert:'Expert' };
-const mm = { uid:null, serverId:null, ptrLoaded:false, codeDraft:'', match:null, matchId:null, hb:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random', difficulty:'normal' }, seen:new Set(), logOpen:false };
+const mm = { uid:null, serverId:null, ptrLoaded:false, codeDraft:'', match:null, matchId:null, hb:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random' }, seen:new Set(), logOpen:false };
 
 function mmParse(snap){ if(!snap.exists) return null; const v = snap.data().value; try{ return typeof v === 'string' ? JSON.parse(v) : v; }catch(e){ return null; } }
 function mmStop(){ mm.unsubs.forEach(u => { try{ u(); }catch(e){} }); mm.unsubs = []; if(mm.unsubSrv){ try{ mm.unsubSrv(); }catch(e){} mm.unsubSrv = null; } mm.match = null; mm.matchId = null; mm.hb = null; mm.serverId = null; mm.ptrLoaded = false; }
@@ -11395,7 +11394,7 @@ function mmCard(m, r){
   const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
   const sub = human
     ? `${mmEloHTML(own.playerId)}${own.name && own.name !== r.name ? `<span>BRCS2: ${mmE(own.name)}</span>` : ''}`
-    : `<span>BOT · ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
+    : `<span>BOT</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
   return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : '🤖')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
 }
 function mmOwnerPending(m){
@@ -11434,7 +11433,7 @@ function mmFindView(){
   return `${banner}<div class="mm-panel"><div class="mm-opts">
     <div><h4>Jogadores por time</h4><div class="mm-chips">${[1,2,3,4,5].map(n => chip('teamSize', n, n + ' x ' + n)).join('')}</div></div>
     <div><h4>Mapa</h4><select id="mmMap">${maps}</select></div>
-    <div><h4>Dificuldade dos bots</h4><div class="mm-chips">${Object.keys(MM_DIFF_LABEL).map(k => chip('difficulty', k, MM_DIFF_LABEL[k])).join('')}</div></div></div>
+    </div>
     ${mm.err ? `<div class="mm-err" style="margin-top:14px">${mmE(mm.err)}</div>` : ''}
     <button class="mm-cta" data-mm="find" ${mm.busy || !on ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Procurando…' : 'Encontrar partida'}</button>
     ${on ? '' : '<div class="mm-note" style="margin-top:10px">O seu servidor CS2 está offline. Abra o servidor com o plugin BRCS2 Matchmaking.</div>'}
@@ -11455,7 +11454,7 @@ function mmMatchView(m){
   const connect = addr && ['preparing','creating_bots','syncing','ready','started'].includes(m.phase)
     ? `<a class="mm-chip on" style="text-decoration:none" href="steam://connect/${mmE(addr)}">Entrar no servidor (${mmE(addr)})</a>` : '';
   const log = (m.log || []).slice(-8).reverse().map(l => `<div>${new Date(l.t).toLocaleTimeString('pt-BR')} — ${mmE(l.m)}</div>`).join('');
-  return `<div class="mm-panel"><div class="mm-status"><h3 class="${cls}">${MM_HEAD[m.phase] || m.phase}</h3><div class="mm-meta"><span class="mm-tag">${mmE(MM_MAP_LABEL[m.config.map] || m.config.map)}</span><span class="mm-tag">${m.config.teamSize} x ${m.config.teamSize}</span><span class="mm-tag">Bots: ${mmE(MM_DIFF_LABEL[m.config.difficulty] || '')}</span>${m.round ? `<span class="mm-tag">Round ${m.round}</span>` : ''}</div></div>
+  return `<div class="mm-panel"><div class="mm-status"><h3 class="${cls}">${MM_HEAD[m.phase] || m.phase}</h3><div class="mm-meta"><span class="mm-tag">${mmE(MM_MAP_LABEL[m.config.map] || m.config.map)}</span><span class="mm-tag">${m.config.teamSize} x ${m.config.teamSize}</span>${m.round ? `<span class="mm-tag">Round ${m.round}</span>` : ''}</div></div>
     <div class="mm-steps" style="margin-top:14px">${steps}</div>
     ${m.error && failed ? `<div class="mm-err" style="margin-top:12px">${mmE(m.error)}</div>` : ''}${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>
     <div class="mm-vs">${mmTeam(m, 'CT')}<div class="mm-vsmid">VS</div>${mmTeam(m, 'T')}</div>
