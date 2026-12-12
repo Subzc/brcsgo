@@ -13002,11 +13002,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
     await commit(r.n + (r.n === 1 ? ' skin voltou' : ' skins voltaram') + ' para o inventário.');
     xpRepaint();
   }
-  function folderSVG(n){
-    return '<svg class="xp-fsvg" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c9951a"/>' +
-      (n ? '<rect x="10" y="12" width="44" height="26" rx="2" fill="#f1f1f1"/><rect x="14" y="16" width="30" height="3" fill="#bdbdbd"/><rect x="14" y="22" width="36" height="3" fill="#d0d0d0"/>' : '') +
-      '<path d="M4 20a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6c443"/><path d="M4 20a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v2H4z" fill="#ffd966"/></svg>';
-  }
+  function folderSVG(n){ return toolImg('storage', 'xp-fsvg'); }
   function xpTile(it, sel, src){
     return '<div class="xp-it' + (sel ? ' sel' : '') + '" draggable="true" data-u="' + E(it.u) + '" data-src="' + src + '" style="--rc:' + E(it.col) + '" title="' + E((it.nt ? '“' + it.nt + '” ' : '') + it.n) + '">' +
       '<div class="xp-img">' + mkImgTag(it.img, it.n, it.cat, it.col) + '</div><span class="xp-n">' + (it.nt ? '“' + E(it.nt) + '” ' : '') + E(it.n) + (it.st ? ' · ST™' : '') + '</span>' +
@@ -13979,7 +13975,8 @@ select,input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=
 .xp-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .xp-folder{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;text-align:center;outline:none;transition:background .12s,border-color .12s}
 .xp-folder:hover,.xp-folder:focus-visible{background:rgba(255,255,255,.06);border-color:var(--line-strong)}
-.xp-folder .xp-fsvg{width:72px;height:60px}
+.xp-fsvg{object-fit:contain}
+.xp-folder .xp-fsvg{width:84px;height:72px}
 .xp-folder b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 .xp-folder small{color:var(--muted);font-size:11.5px}
 .xp-fa{display:flex;gap:5px;margin-top:6px;opacity:.0;transition:opacity .12s}
@@ -13992,7 +13989,7 @@ select,input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=
 .brc-dlg.xp{width:min(1120px,97vw);max-width:none;padding:0;overflow:hidden;text-align:left;border-radius:10px}
 .xp-win{display:flex;flex-direction:column;height:min(780px,90vh);background:var(--panel)}
 .xp-title{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel3);border-bottom:1px solid var(--line)}
-.xp-ti .xp-fsvg{width:24px;height:20px;display:block}
+.xp-ti .xp-fsvg{width:28px;height:24px;display:block}
 .xp-title b{font-size:13.5px}
 .xp-sp{flex:1}
 .xp-title .xp-close{position:static;width:30px;height:28px;border-radius:6px;font-size:20px;line-height:1}
