@@ -3496,6 +3496,7 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Trocas ${typeof trPillHTML === 'function' ? trPillHTML() : ''}</button>
       <button class="tab-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}Economia</button>
       <button class="tab-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}Níveis</button>
+      <button class="tab-btn ${activeTab==='sorteios'?'active':''}" data-tab="sorteios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>Sorteios ${typeof gwPillHTML === 'function' ? gwPillHTML() : ''}</button>
         </div></div>
       </div>
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('soc',['chat','amigos','notificacoes']):'open'}" data-grp="soc">
@@ -3578,6 +3579,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}<span>Níveis</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
       <button class="dock-btn ${activeTab==='economia'?'active':''}" data-tab="economia">${ICONS.economia}<span>Economia</span></button>
+      <button class="dock-btn ${activeTab==='sorteios'?'active':''}" data-tab="sorteios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><rect x="3" y="8" width="18" height="4"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg><span>Sorteios</span></button>
       <button class="dock-btn ${activeTab==='chat'?'active':''}" data-tab="chat">${ICONS.chat}<span>Chat</span></button>
       <button class="dock-btn ${activeTab==='amigos'?'active':''}" data-tab="amigos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Amigos</span></button>
       <button class="dock-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span>Trocas</span></button>
@@ -3645,6 +3647,7 @@ function renderTabRaw(){
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
   else if(activeTab === 'economia') el.innerHTML = economiaHTML();
+  else if(activeTab === 'sorteios') el.innerHTML = (typeof gwHTML === 'function' ? gwHTML() : '');
   else if(activeTab === 'config') el.innerHTML = configHTML();
   attachTabEvents();
   attachShareEvents();
@@ -6704,6 +6707,7 @@ async function mkLoadWallet(){
   wallet = (w && !Array.isArray(w) && typeof w === 'object') ? { tokens:+w.tokens||0, spent:+w.spent||0, inv:Array.isArray(w.inv) ? w.inv : [], claimed:Array.isArray(w.claimed) ? w.claimed : [], lossStreak:+w.lossStreak||0, hist:Array.isArray(w.hist) ? w.hist.slice(0,20) : [], eco:Array.isArray(w.eco) ? w.eco.slice(0,30) : [], promo:(typeof w.promo === 'string' ? w.promo : ''), upPromo:(typeof w.upPromo === 'string' ? w.upPromo : ''), cbPromo:(typeof w.cbPromo === 'string' ? w.cbPromo : ''), wd:Array.isArray(w.wd) ? w.wd.slice(0,200) : [], trd:(w.trd && typeof w.trd === 'object' && !Array.isArray(w.trd)) ? w.trd : {}, lv:(w.lv && typeof w.lv === 'object' && !Array.isArray(w.lv)) ? w.lv : null } : { tokens:0, spent:0, inv:[], claimed:[], lossStreak:0, hist:[], eco:[], promo:'', upPromo:'', cbPromo:'', wd:[], trd:{} };
   wallet.boxes = (w && Array.isArray(w.boxes)) ? w.boxes.filter(b => b && typeof b === 'object' && Array.isArray(b.items)).map(b => ({ u:String(b.u || ('b_' + Math.random().toString(36).slice(2))), name:String(b.name || 'Storage Unit').slice(0,20), items:b.items })) : [];
   wallet.ntags = Math.max(0, Math.floor(+(w && w.ntags) || 0));
+  wallet.gwd = (w && w.gwd && typeof w.gwd === 'object' && !Array.isArray(w.gwd)) ? w.gwd : {};
   mkWalletUid = authUser ? authUser.uid : null;
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
@@ -11552,6 +11556,11 @@ function mmLinkView(){
     <button class="mm-cta" style="margin:0;width:auto" data-mm="claim" ${mm.busy ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Vinculando…' : 'Vincular'}</button></div>
     ${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>`;
 }
+function mmUnassigned(m){
+  const un = (m.roster || []).filter(r => r.team !== 'CT' && r.team !== 'T');
+  if(!un.length) return '';
+  return `<div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Entrando no servidor — ainda sem time (${un.length})</div>${un.map(r => `<div class="mm-tag" style="display:inline-block;margin:0 6px 6px 0">${r.kind === 'bot' ? '🤖 ' : ''}${mmE(r.name || '(sem nome)')}${r.team === 'SPEC' ? ' · espectador' : ''}</div>`).join('')}</div>`;
+}
 function mmFindView(){
   const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
   const chip = (k, v, label) => `<button type="button" class="mm-chip ${o[k] === v ? 'on' : ''}" data-mm="opt" data-k="${k}" data-v="${v}">${label}</button>`;
@@ -11588,6 +11597,7 @@ function mmMatchView(m){
     <div class="mm-steps" style="margin-top:14px">${steps}</div>
     ${m.error && failed ? `<div class="mm-err" style="margin-top:12px">${mmE(m.error)}</div>` : ''}${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>
     <div class="mm-vs">${mmTeam(m, 'CT')}<div class="mm-vsmid">VS</div>${mmTeam(m, 'T')}</div>
+    ${mmUnassigned(m)}
     <div class="mm-panel"><div class="mm-actions">${actions}${connect}</div></div>
     <div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Registro da partida</div><div class="mm-log">${log}</div></div>`;
 }
@@ -13464,16 +13474,17 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
   var HUBS = [
     { id:'perfil',  label:'Perfil',   icon:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),                                   tabs:['perfil','historico','niveis'] },
     { id:'competir',label:'Competir', icon:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'), tabs:['matchmaking','mapchooser','eventos','ranking'] },
-    { id:'mercado', label:'Mercado',  icon:svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),                                                   tabs:['mercado','changer','inventario','trocas','economia'] },
-    { id:'arcade',  label:'Arcade',   icon:svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.4" cy="13.5" r=".8"/>'), tabs:['jogos','crates'] },
+    { id:'mercado', label:'Mercado',  icon:svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),                                                   tabs:['mercado','inventario','trocas','sorteios','economia'] },
+    { id:'arcade',  label:'Arcade',   icon:svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.4" cy="13.5" r=".8"/>'), tabs:['crates','jogos','changer'] },
     { id:'social',  label:'Social',   icon:svg('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),                                        tabs:['chat','amigos','notificacoes'] },
     { id:'conta',   label:'Conta',    icon:svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'), tabs:['config','moderacao','emblemas'] }
   ];
+  var LBL = { mercado:'Loja', economia:'Saldo', crates:'Caixas', jogos:'Upgrader e apostas', changer:'Skin Changer', matchmaking:'Jogar', mapchooser:'Mapas', sorteios:'Sorteios' };
   var DESC = { perfil:'Seu nível, ELO e estatísticas', historico:'Partidas jogadas', niveis:'XP, prestígio e recompensas', matchmaking:'Entrar numa partida', mapchooser:'Escolha de mapas', eventos:'Campeonatos e prêmios', ranking:'Classificação geral',
     mercado:'Comprar skins, containers e name tags', inventario:'Suas skins e containers', trocas:'Trocar com jogadores', economia:'Depósito, saque e histórico', jogos:'Upgrader e apostas', changer:'Trocar suas skins por outras', crates:'Abrir caixas',
-    chat:'Conversa da comunidade', amigos:'Membros e amigos', notificacoes:'Avisos e pedidos', config:'Sons, moeda e mais', moderacao:'Revisar partidas', emblemas:'Gerenciar emblemas' };
+    chat:'Conversa da comunidade', amigos:'Membros e amigos', notificacoes:'Avisos e pedidos', config:'Sons, moeda e mais', moderacao:'Revisar partidas', emblemas:'Gerenciar emblemas', sorteios:'Concorra a skins de graça' };
   var KW = { changer:'skin changer trocar troca skins filtro cor monkey', jogos:'arcade upgrader contrato battle coin flip crash roleta mines aposta', mercado:'loja comprar itens storage unit container name tag', inventario:'skins container guardar name tag renomear',
-    config:'configuracoes som sons volume moeda cambio streamer', economia:'deposito saque saldo tokens dinheiro', matchmaking:'jogar partida servidor bots fila', ranking:'rank elo top challenger', crates:'caixas cases abrir' };
+    config:'configuracoes som sons volume moeda cambio streamer', economia:'deposito saque saldo tokens dinheiro', matchmaking:'jogar partida servidor bots fila', ranking:'rank elo top challenger', crates:'caixas cases abrir', sorteios:'sorteio giveaway rifa ganhar skins participar', changer:'skin changer trocar skin arcade' };
 
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -13488,7 +13499,7 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
     return $$('.side .tabs [data-tab]').map(function(b){
       var c = b.cloneNode(true); $$('.pill', c).forEach(function(p){ p.remove(); }); var sv = c.querySelector('svg'), ic = sv ? sv.outerHTML : ''; if(sv) sv.remove();
       var id = b.getAttribute('data-tab'), pill = b.querySelector('.pill'), n = pill && !pill.hidden ? parseInt(pill.textContent, 10) || 0 : 0;
-      return { id:id, label:(c.textContent || id).replace(/\s+/g, ' ').trim(), icon:ic || GENERIC, desc:DESC[id] || '', n:n };
+      return { id:id, label:LBL[id] || (c.textContent || id).replace(/\s+/g, ' ').trim(), icon:ic || GENERIC, desc:DESC[id] || '', n:n };
     });
   }
   function layout(tabs){
@@ -13560,7 +13571,7 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
     sb.innerHTML = SEARCH + '<span>Buscar</span><kbd>Ctrl K</kbd>';
     var sub = document.createElement('div'); sub.className = 'tn-sub' + (lastHub !== null && lastHub !== ah.id ? ' swap' : ''); sub.setAttribute('role', 'navigation'); sub.setAttribute('aria-label', 'Páginas de ' + ah.label);
     sub.innerHTML = '<span class="tn-cap">' + esc(ah.label) + '</span>' + ah.tabs.map(function(t){
-      return '<button type="button" class="tn-page' + (t.id === act ? ' on' : '') + '" data-tn="' + esc(t.id) + '">' + t.icon + '<span>' + esc(t.label) + '</span>' + (t.n ? '<span class="tn-b">' + t.n + '</span>' : '') + '</button>';
+      return '<button type="button" class="tn-page' + (t.id === act ? ' on' : '') + '" title="' + esc(t.desc) + '" data-tn="' + esc(t.id) + '">' + t.icon + '<span>' + esc(t.label) + '</span>' + (t.n ? '<span class="tn-b">' + t.n + '</span>' : '') + '</button>';
     }).join('') + '<span class="tn-ind2"></span>';
     lastHub = ah.id;
     var hc = $('.header-controls', side); side.insertBefore(nav, hc || null); side.insertBefore(sb, hc || null); side.appendChild(sub);
@@ -14665,6 +14676,228 @@ async function chxTrade(){
 .chx-res div:first-child b{display:block;font:700 18px 'Rajdhani',sans-serif}.chx-res div:first-child span{font-size:12px;color:var(--muted)}.chx-res .mk-item{width:170px}
 @media(max-width:1060px){.chx-grid{grid-template-columns:1fr}.chx-mid{position:static;order:-1}.chx-list{max-height:52vh}}
 </style>
+
+<style id="brc-gw-css">
+#tabContent .mk-item{user-select:none}
+.gw-hd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.gw-hd h2{margin:0}.gw-hd p{margin:4px 0 0;color:var(--muted)}
+.gw-card{border:1px solid var(--line-strong);border-radius:4px;padding:14px;margin:12px 0;background:var(--panel)}
+.gw-top{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}.gw-top b{font-size:17px}
+.gw-sub{color:var(--muted);font-size:13px}
+.gw-prz{display:flex;gap:10px;overflow-x:auto;padding:10px 0}.gw-prz .mk-item{flex:0 0 170px}
+.gw-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.gw-form{display:grid;gap:10px}.gw-form input,.gw-form select{max-width:340px}.gw-form .mk-item{cursor:pointer}
+.gw-win{margin-top:8px;font-size:14px}
+</style>
+<script id="brc-gw">
+(function(){
+  /* ===== 1) Inventário: Ctrl+clique seleciona, Ctrl+A seleciona tudo ===== */
+  document.addEventListener('click', function(e){
+    if(!(e.ctrlKey || e.metaKey) || typeof activeTab === 'undefined' || activeTab !== 'inventario') return;
+    var card = e.target.closest && e.target.closest('#tabContent .mk-item'); if(!card) return;
+    var b = card.querySelector('[data-invsel]'); if(!b) return;
+    e.preventDefault(); e.stopPropagation(); b.click();
+  }, true);
+  document.addEventListener('keydown', function(e){
+    if(typeof activeTab === 'undefined' || activeTab !== 'inventario' || !(e.ctrlKey || e.metaKey) || String(e.key).toLowerCase() !== 'a') return;
+    var t = e.target; if(t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+    var all = document.getElementById('invAll'); if(!all) return;
+    e.preventDefault(); all.click();
+  });
+
+  /* ===== 2) Sorteios ===== */
+  var ONLY_STAFF = true;   /* mude para false para qualquer jogador poder criar sorteios */
+  var MAXP = 12;
+  var GW = { docs:{}, subs:{}, list:[], form:null, sel:{}, started:false, busy:false, run:{}, err:false };
+  var E = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
+  var me = function(){ return authUser ? authUser.uid : ''; };
+  var myName = function(){ return (userProfile && userProfile.playerName) || 'Jogador'; };
+  var canCreate = function(){ return !!userProfile && (!ONLY_STAFF || userProfile.role === 'moderator'); };
+  var isStaff = function(){ return !!userProfile && userProfile.role === 'moderator'; };
+  var ref = function(id){ return db.collection('brcsgo').doc('gw:' + id); };
+  var idxRef = function(){ return db.collection('brcsgo').doc('gw:index'); };
+  var clone = function(o){ return JSON.parse(JSON.stringify(o)); };
+
+  async function walletTx(mut){
+    if(!trWalletOk()) throw new Error('Seu inventário ainda está carregando. Tente de novo em instantes.');
+    if(!wallet.gwd || typeof wallet.gwd !== 'object') wallet.gwd = {};
+    var bak = JSON.stringify({ inv: wallet.inv, gwd: wallet.gwd });
+    try{
+      mut(); var ks = Object.keys(wallet.gwd);
+      if(ks.length > 80) ks.filter(function(k){ return wallet.gwd[k].s !== 'esc'; }).sort(function(a, b){ return (wallet.gwd[a].at || 0) - (wallet.gwd[b].at || 0); }).slice(0, ks.length - 80).forEach(function(k){ delete wallet.gwd[k]; });
+      storageAvailable = true; await mkSave();
+      if(!storageAvailable) throw new Error('Não foi possível salvar seu inventário agora. Tente de novo.');
+    }catch(e){ var o = JSON.parse(bak); wallet.inv = o.inv; wallet.gwd = o.gwd; throw e; }
+  }
+  function addItems(items, tag){
+    var have = {}; wallet.inv.forEach(function(i){ have[i.u] = 1; });
+    items.forEach(function(it){ var c = clone(it); if(have[c.u]) c.u = c.u + tag + Math.floor(Math.random() * 1e4); have[c.u] = 1; wallet.inv.push(c); });
+  }
+  function refresh(){
+    var a = document.activeElement, typing = a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName);
+    if(typeof activeTab !== 'undefined' && activeTab === 'sorteios' && !(GW.form && typing)){ var y = window.scrollY; try{ renderTab(); window.scrollTo(0, y); }catch(e){} }
+    pill();
+  }
+  function openUnjoined(){ var u = me(); return Object.keys(GW.docs).filter(function(k){ var g = GW.docs[k]; return g && g.st === 'open' && Date.now() < g.end && g.by.uid !== u && !(g.p && g.p[u]); }).length; }
+  function pill(){ var n = openUnjoined(); Array.prototype.forEach.call(document.querySelectorAll('.gw-pill'), function(p){ p.hidden = !n; p.textContent = n || ''; }); }
+  window.gwPillHTML = function(){ var n = openUnjoined(); return '<span class="pill gw-pill" ' + (n ? '' : 'hidden') + '>' + (n || '') + '</span>'; };
+
+  function start(){
+    if(GW.started) return; GW.started = true;
+    idxRef().onSnapshot(function(s){
+      GW.err = false; var l = (s.exists && Array.isArray(s.data().l)) ? s.data().l : []; GW.list = l.slice(-30).reverse();
+      GW.list.forEach(function(id){ if(GW.subs[id]) return; GW.subs[id] = ref(id).onSnapshot(function(d){ if(d.exists){ GW.docs[id] = d.data(); onDoc(id); } refresh(); }, function(){}); });
+      reconcile(); refresh();
+    }, function(e){ console.warn('Sorteios: sem acesso', e && e.code); GW.err = true; refresh(); });
+    setInterval(function(){ Object.keys(GW.docs).forEach(onDoc); refresh(); }, 30000);
+  }
+  var boot = setInterval(function(){ if(typeof db !== 'undefined' && db && typeof authUser !== 'undefined' && authUser){ clearInterval(boot); start(); } }, 1500);
+
+  function onDoc(id){
+    var g = GW.docs[id]; if(!g) return; var u = me();
+    if(g.st === 'open' && Date.now() >= g.end && (g.by.uid === u || isStaff())) draw(id).catch(function(){});
+    if(g.st === 'done' && (g.w || []).some(function(w){ return w.uid === u; })) claim(id).catch(function(e){ console.warn(e); });
+    if((g.st === 'cancel' || g.st === 'done') && g.by.uid === u) back(id).catch(function(e){ console.warn(e); });
+  }
+  function shuffle(a){ var r = a.slice(), b = new Uint32Array(r.length); crypto.getRandomValues(b); for(var i = r.length - 1; i > 0; i--){ var j = b[i] % (i + 1), t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+  async function draw(id){
+    if(GW.run['d' + id]) return; GW.run['d' + id] = 1;
+    try{
+      await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
+        var g = s.data(); if(!g || g.st !== 'open') return;
+        var ps = shuffle(Object.keys(g.p || {})), n = g.pr.length, w = [], left = [], i;
+        if(g.mode === 'pack'){ if(ps.length) w = [{ uid: ps[0], name: g.p[ps[0]].n, i: g.pr.map(function(_, k){ return k; }) }]; else for(i = 0; i < n; i++) left.push(i); }
+        else for(i = 0; i < n; i++){ if(i < ps.length) w.push({ uid: ps[i], name: g.p[ps[i]].n, i: [i] }); else left.push(i); }
+        tx.update(ref(id), { st: 'done', w: w, left: left, dt: Date.now() });
+      }); });
+    } finally { delete GW.run['d' + id]; }
+  }
+  async function claim(id){
+    var g = GW.docs[id], u = me(), k = 'c_' + id;
+    if(!g || !trWalletOk() || (wallet.gwd && wallet.gwd[k]) || (g.cl && g.cl[u]) || GW.run[k]) return;
+    var w = (g.w || []).filter(function(x){ return x.uid === u; })[0]; if(!w) return; GW.run[k] = 1;
+    try{
+      var items = w.i.map(function(i){ return g.pr[i]; }).filter(Boolean);
+      await walletTx(function(){ addItems(items, '_g'); wallet.gwd[k] = { s: 'done', at: Date.now(), n: items.length }; });
+      showToast('Você ganhou o sorteio “' + g.t + '”! ' + items.length + ' skin(s) no seu inventário.');
+      var o = {}; o['cl.' + u] = true; ref(id).update(o).catch(function(){});
+    } finally { delete GW.run[k]; }
+  }
+  async function back(id){
+    var g = GW.docs[id], k = 'r_' + id;
+    if(!g || !trWalletOk() || (wallet.gwd && wallet.gwd[k]) || g.rf || GW.run[k]) return;
+    var idx = g.st === 'cancel' ? g.pr.map(function(_, i){ return i; }) : (g.left || []); if(!idx.length) return; GW.run[k] = 1;
+    try{
+      var items = idx.map(function(i){ return g.pr[i]; }).filter(Boolean);
+      await walletTx(function(){ addItems(items, '_r'); wallet.gwd[k] = { s: 'done', at: Date.now(), n: items.length }; });
+      showToast(items.length + ' skin(s) do sorteio “' + g.t + '” voltaram para o seu inventário.');
+      ref(id).update({ rf: true }).catch(function(){});
+    } finally { delete GW.run[k]; }
+  }
+  async function refundEsc(id){
+    var j = wallet.gwd && wallet.gwd[id]; if(!j || j.s !== 'esc') return;
+    await walletTx(function(){ addItems(j.it || [], '_e'); wallet.gwd[id] = { s: 'ref', at: Date.now() }; });
+  }
+  async function reconcile(){
+    if(GW.rec || !trWalletOk()) return; GW.rec = 1; var d = wallet.gwd || {};
+    for(var id of Object.keys(d)){
+      var j = d[id]; if(!j || j.s !== 'esc') continue;
+      var s; try{ s = await ref(id).get(); }catch(e){ continue; }
+      if(s.exists) await walletTx(function(){ wallet.gwd[id] = { s: 'ok', at: Date.now() }; }).catch(function(){});
+      else if(Date.now() - (j.at || 0) > 180000) await refundEsc(id).catch(function(){});
+    }
+  }
+  async function create(){
+    var f = GW.form; if(!f || GW.busy) return; if(!canCreate()) return showToast('Só a staff pode criar sorteios.');
+    var t = String(f.t || '').trim().slice(0, 60); if(t.length < 2) return showToast('Dê um título ao sorteio.');
+    var items = wallet.inv.filter(function(i){ return GW.sel[i.u]; });
+    if(!items.length) return showToast('Escolha pelo menos uma skin do seu inventário.');
+    if(items.length > MAXP) return showToast('Máximo de ' + MAXP + ' skins por sorteio.');
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = clone(items), now = Date.now();
+    GW.busy = true; refresh();
+    try{
+      await walletTx(function(){ var m = {}; items.forEach(function(i){ m[i.u] = 1; }); wallet.inv = wallet.inv.filter(function(i){ return !m[i.u]; }); wallet.gwd[id] = { s: 'esc', it: it, at: now }; });
+      try{
+        await idxRef().set({ l: firebase.firestore.FieldValue.arrayUnion(id) }, { merge: true });
+        await ref(id).set({ id: id, t: t, by: { uid: me(), name: myName() }, at: now, end: now + (+f.h || 24) * 3600000, mode: f.mode === 'pack' ? 'pack' : 'each', pr: it, p: {}, st: 'open' });
+      }catch(e){ await refundEsc(id); throw e; }
+      GW.form = null; GW.sel = {}; showToast('Sorteio criado! As skins ficam guardadas até o resultado.');
+      walletTx(function(){ wallet.gwd[id] = { s: 'ok', at: Date.now() }; }).catch(function(){});
+    }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível criar o sorteio.'); }
+    finally { GW.busy = false; refresh(); }
+  }
+  async function join(id){
+    try{
+      await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
+        var d = s.data(); if(!d || d.st !== 'open' || Date.now() >= d.end) throw new Error('Este sorteio já terminou.');
+        if(d.by.uid === me()) throw new Error('Você criou este sorteio.');
+        var o = {}; o['p.' + me()] = { n: myName(), at: Date.now() }; tx.update(ref(id), o);
+      }); });
+      showToast('Você está participando! Boa sorte.');
+    }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível participar agora.'); }
+  }
+  async function cancel(id){
+    try{
+      await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
+        var d = s.data(); if(!d || d.st !== 'open') throw new Error('Este sorteio já foi encerrado.');
+        if(d.by.uid !== me() && !isStaff()) throw new Error('Só quem criou pode cancelar.'); tx.update(ref(id), { st: 'cancel' });
+      }); });
+      showToast('Sorteio cancelado. As skins voltam para quem criou.');
+    }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível cancelar.'); }
+  }
+  var vv = function(i){ try{ return mkItemVal(i); }catch(e){ return 0; } };
+  function left(ms){ if(ms <= 0) return 'encerrando…'; var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + (m % 60) + 'min' : Math.max(1, m) + 'min'; }
+  function cardHTML(g){
+    var u = me(), np = Object.keys(g.p || {}).length, open = g.st === 'open', joined = !!(g.p && g.p[u]), mine = g.by.uid === u, tot = g.pr.reduce(function(s, i){ return s + vv(i); }, 0);
+    var st = open ? 'Termina em ' + left(g.end - Date.now()) : g.st === 'cancel' ? 'Cancelado' : 'Encerrado';
+    var win = '';
+    if(g.st === 'done'){ win = (g.w && g.w.length) ? '<div class="gw-win">🏆 ' + g.w.map(function(w){ return '<b>' + E(w.name) + '</b> (' + w.i.map(function(i){ return E((g.pr[i] || {}).n); }).join(', ') + ')'; }).join(' · ') + '</div>' : '<div class="gw-win gw-sub">Ninguém participou.</div>'; }
+    var btn = '';
+    if(open){
+      if(!mine) btn += joined ? '<button class="secondary" type="button" disabled>Participando ✓</button>' : '<button class="primary" type="button" data-gw="join" data-id="' + E(g.id) + '">Participar</button>';
+      if(mine || isStaff()) btn += '<button class="secondary small" type="button" data-gw="draw" data-id="' + E(g.id) + '">Sortear agora</button><button class="secondary small" type="button" data-gw="cancel" data-id="' + E(g.id) + '">Cancelar sorteio</button>';
+    }
+    return '<div class="gw-card"><div class="gw-top"><b>' + E(g.t) + '</b><span class="gw-sub">por ' + E(g.by.name) + ' · ' + st + ' · ' + np + ' participante(s)</span></div>'
+      + '<div class="gw-sub">' + g.pr.length + ' skin(s) · ' + (g.mode === 'pack' ? 'todas para um ganhador' : 'uma por ganhador') + (tot ? ' · valor ' + mkFmt(tot) : '') + '</div>'
+      + '<div class="gw-prz">' + g.pr.map(function(i){ return mkItemCard(i, '', ''); }).join('') + '</div>' + win + (btn ? '<div class="gw-act">' + btn + '</div>' : '') + '</div>';
+  }
+  function formHTML(){
+    var f = GW.form, inv = wallet.inv.slice().sort(function(a, b){ return vv(b) - vv(a); }), n = inv.filter(function(i){ return GW.sel[i.u]; }).length;
+    var opt = function(v, l, cur){ return '<option value="' + v + '"' + (String(cur) === String(v) ? ' selected' : '') + '>' + l + '</option>'; };
+    return '<div class="gw-card gw-form"><b>Novo sorteio</b><input data-gwf="t" maxlength="60" placeholder="Título (ex.: Sorteio de fim de ano)" value="' + E(f.t || '') + '">'
+      + '<label class="gw-sub">Duração <select data-gwf="h">' + opt(1, '1 hora', f.h) + opt(6, '6 horas', f.h) + opt(24, '1 dia', f.h) + opt(72, '3 dias', f.h) + opt(168, '7 dias', f.h) + '</select></label>'
+      + '<label class="gw-sub">Prêmios <select data-gwf="mode">' + opt('each', 'Uma skin para cada ganhador', f.mode) + opt('pack', 'Todas as skins para um só ganhador', f.mode) + '</select></label>'
+      + '<div class="gw-act"><span class="gw-sub">' + n + ' skin(s) escolhida(s) · ficam guardadas até o resultado</span><button class="secondary small" type="button" data-gw="all">Selecionar tudo</button><button class="secondary small" type="button" data-gw="none">Limpar</button></div>'
+      + (inv.length ? '<div class="mk-grid">' + inv.map(function(i){ return mkItemCard(i, 'data-gw="pick" data-u="' + E(i.u) + '"', GW.sel[i.u] ? 'sel' : ''); }).join('') + '</div>' : '<p class="mk-empty">Seu inventário está vazio.</p>')
+      + '<div class="gw-act"><button class="primary" type="button" data-gw="create"' + (GW.busy ? ' disabled' : '') + '>' + (GW.busy ? 'Criando…' : 'Criar sorteio') + '</button><button class="secondary" type="button" data-gw="close">Cancelar</button></div></div>';
+  }
+  window.gwHTML = function(){
+    if(typeof db !== 'undefined' && db && authUser) start();
+    var all = GW.list.map(function(id){ return GW.docs[id]; }).filter(Boolean);
+    var open = all.filter(function(g){ return g.st === 'open'; }), old = all.filter(function(g){ return g.st !== 'open'; }).slice(0, 10);
+    return '<div class="panel mk-wrap"><div class="gw-hd"><div><h2>Sorteios</h2><p>Participe de graça e concorra a skins. Se ganhar, a skin cai direto no seu inventário.</p></div>'
+      + (canCreate() && !GW.form ? '<button class="primary" type="button" data-gw="new">Novo sorteio</button>' : '') + '</div>'
+      + (GW.err ? '<p class="mk-empty">Não consegui acessar os sorteios (confira as regras do Firestore para os documentos “gw:”).</p>' : '')
+      + (GW.form ? formHTML() : '')
+      + '<h4 class="mk-h">Em andamento</h4>' + (open.length ? open.map(cardHTML).join('') : '<p class="mk-empty">Nenhum sorteio aberto agora.</p>')
+      + (old.length ? '<h4 class="mk-h">Encerrados</h4>' + old.map(cardHTML).join('') : '') + '</div>';
+  };
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-gw]'); if(!b || typeof activeTab === 'undefined' || activeTab !== 'sorteios') return;
+    var a = b.getAttribute('data-gw'), id = b.getAttribute('data-id');
+    if(a === 'create') return create(); if(a === 'join') return join(id);
+    if(a === 'draw'){ if(confirm('Sortear agora? O resultado não pode ser desfeito.')) draw(id).catch(function(){ showToast('Não foi possível sortear.'); }); return; }
+    if(a === 'cancel'){ if(confirm('Cancelar este sorteio?')) cancel(id); return; }
+    if(a === 'new'){ GW.form = { t: '', h: 24, mode: 'each' }; GW.sel = {}; }
+    else if(a === 'close'){ GW.form = null; GW.sel = {}; }
+    else if(a === 'pick'){ var u = b.getAttribute('data-u'); if(GW.sel[u]) delete GW.sel[u]; else GW.sel[u] = 1; }
+    else if(a === 'all'){ wallet.inv.forEach(function(i){ GW.sel[i.u] = 1; }); } else if(a === 'none'){ GW.sel = {}; }
+    var y = window.scrollY; renderTab(); window.scrollTo(0, y);
+  });
+  document.addEventListener('input', function(e){ var k = e.target && e.target.getAttribute && e.target.getAttribute('data-gwf'); if(k && GW.form) GW.form[k] = e.target.value; });
+  document.addEventListener('change', function(e){ var k = e.target && e.target.getAttribute && e.target.getAttribute('data-gwf'); if(k && GW.form) GW.form[k] = e.target.value; });
+})();
+</script>
 </body>
 </html>
 
