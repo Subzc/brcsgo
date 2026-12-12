@@ -7120,16 +7120,31 @@ const ECO_ICONS = {
   boleto: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M8 10v28M14 10v28M22 10v28M27 10v28M34 10v28M40 10v28"/></svg>',
   ted: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6L5 16h38z"/><path d="M10 20v16M20 20v16M28 20v16M38 20v16"/><path d="M5 42h38"/></svg>'
 };
+let ecoCur = null;   // moeda do formulário (BRL / USD / EUR); null = usa a moeda de exibição do site
+function ecoCurNow(){ return (ecoCur && window.BRCMoney && BRCMoney.CURS[ecoCur]) ? ecoCur : (window.BRCMoney ? BRCMoney.cur : 'BRL'); }
+function ecoRate(c){ return (window.BRCMoney && BRCMoney.rate ? BRCMoney.rate(c) : 1) || 1; }
+function ecoSym(c){ return (window.BRCMoney && BRCMoney.CURS[c]) ? BRCMoney.CURS[c].sym : 'R$'; }
+function ecoParse(v){ const n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; }
+function ecoToBRL(v, c){ return Math.round(v / ecoRate(c || ecoCurNow()) * 100) / 100; }
+function ecoFromBRL(v, c){ return Math.round(v * ecoRate(c || ecoCurNow()) * 100) / 100; }
+function ecoFmtIn(v, c){ c = c || ecoCurNow(); try{ return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: c }).format(v).replace(/\u00a0/g, ' '); }catch(e){ return ecoSym(c) + ' ' + v.toFixed(2); } }
+function ecoQuick(c){ return c === 'BRL' ? [5, 10, 20, 50, 100, 200, 500, 1000] : [1, 5, 10, 20, 50, 100, 200, 500]; }
+function ecoRateNote(c){
+  if(c === 'BRL') return 'Moeda base do site: seu saldo é guardado em reais (R$).';
+  const r = ecoRate(c), at = window.BRCMoney && BRCMoney.ratesAt ? BRCMoney.ratesAt() : 0;
+  const ago = at ? (Date.now() - at < 3600e3 ? 'atualizado agora há pouco' : 'atualizado há ' + Math.max(1, Math.round((Date.now() - at) / 3600e3)) + ' h') : 'cotação de reserva';
+  return '1 ' + ecoSym(c) + ' = ' + (1 / r).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 4 }) + ' · ' + ago;
+}
 function economiaHTML(){
-  const dep = ecoMode !== 'wd';
-  const q = Math.max(0, Math.floor(+ecoAmt) || 0);
+  const dep = ecoMode !== 'wd', cur = ecoCurNow();
+  const q = ecoParse(ecoAmt), brl = ecoToBRL(q, cur);
   const hist = wallet.eco || [];
   const histHTML = hist.length
     ? hist.map(h => `<div><span class="${h.k === 'saque' ? 'out' : 'in'}">${h.k === 'saque' ? '− Saque' : '+ Depósito'} · ${mkFmt(h.v)}${h.m ? ' · ' + mkE(h.m) : ''}</span><small>${new Date(h.t).toLocaleString('pt-BR')}</small></div>`).join('')
     : '<p style="color:var(--muted);font-size:13px;margin:0">Nenhuma movimentação ainda.</p>';
-  const cards = (obj, cur, attr) => Object.keys(obj).map(k => {
+  const cards = (obj, cu, attr) => Object.keys(obj).map(k => {
     const m = obj[k], name = typeof m === 'string' ? m : m.name, desc = typeof m === 'string' ? (ECO_WD_DESC[k] || '') : m.desc;
-    return `<button type="button" class="eco2-m ${cur === k ? 'on' : ''}" ${attr}="${k}"><span class="eco2-ck">✓</span><span class="eco2-ic">${ECO_ICONS[k] || ''}</span><b>${name}</b><small>${desc}</small></button>`;
+    return `<button type="button" class="eco2-m ${cu === k ? 'on' : ''}" ${attr}="${k}"><span class="eco2-ck">✓</span><span class="eco2-ic">${ECO_ICONS[k] || ''}</span><b>${name}</b><small>${desc}</small></button>`;
   }).join('');
   const promoOn = ecoHasPromo();
   const banner = dep
@@ -7137,8 +7152,11 @@ function economiaHTML(){
         <div class="eco2-code"><input type="text" id="ecoPromoCode" placeholder="Código" autocomplete="off" maxlength="40" aria-label="Código promocional"><button type="button" id="ecoPromoBtn">Resgatar</button></div>
         ${promoOn ? `<p class="eco2-note">Código aplicado: <b>${mkE(wallet.promo)}</b> · <a href="#" id="ecoPromoOff">remover</a></p>` : ''}</div>`
     : `<div class="eco2-banner"><div class="eco2-bt"><b>Saldo disponível</b><span>Escolha como quer receber e informe o valor.</span></div><div class="eco2-bal">${mkFmt(wallet.tokens)}</div></div>`;
-  const over = !dep && q > wallet.tokens;
+  const over = !dep && brl > wallet.tokens;
   const notice = dep && !ECO_PAYMENTS_LIVE && !promoOn ? 'Os pagamentos ainda não estão disponíveis neste site.' : 'Ao prosseguir você confirma que os dados informados estão corretos.';
+  const flags = (typeof TB_FLAGS !== 'undefined') ? TB_FLAGS : {};
+  const curBtns = Object.keys(BRCMoney.CURS).map(c => `<button type="button" class="${c === cur ? 'on' : ''}" data-ecocur="${c}" title="${BRCMoney.CURS[c].name}">${flags[c] || ''}<b>${c}</b><small>${BRCMoney.CURS[c].sym}</small></button>`).join('');
+  const qk = ecoQuick(cur);
   return `<div class="panel eco2">
     <div class="eco2-grid">
       <aside class="eco2-side">
@@ -7149,13 +7167,15 @@ function economiaHTML(){
       <section class="eco2-main">
         <header class="eco2-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20"/><circle cx="16.5" cy="14.5" r="1.5"/></svg><h2>${dep ? 'Recarregue o seu saldo' : 'Retire o seu saldo'}</h2></header>
         ${banner}
+        <div class="eco2-curwrap"><label>${dep ? 'Pagar em' : 'Receber em'}</label><div class="eco2-cur" role="group" aria-label="Moeda">${curBtns}</div><small class="eco2-rate" id="ecoRate">${ecoRateNote(cur)}</small></div>
         <div class="eco2-amt">
           <div class="eco2-in"><label for="${dep ? 'ecoDepAmt' : 'ecoWdAmt'}">${dep ? 'Valor do pagamento' : 'Valor do saque'}</label>
-            <div class="eco2-field"><span>R$</span><input type="number" id="${dep ? 'ecoDepAmt' : 'ecoWdAmt'}" min="1" step="1" value="${q || ''}" aria-label="${dep ? 'Valor do depósito em R$' : 'Valor do saque em R$'}"></div></div>
-          <div class="eco2-out"><label>${dep ? 'Valor recebido' : 'Você receberá'}</label><div class="eco2-big" id="ecoRecv">${mkFmt(q)}</div>
+            <div class="eco2-field"><span id="ecoSym">${ecoSym(cur)}</span><input type="number" inputmode="decimal" id="${dep ? 'ecoDepAmt' : 'ecoWdAmt'}" min="1" step="${cur === 'BRL' ? 1 : 0.01}" value="${q || ''}" aria-label="${dep ? 'Valor do depósito' : 'Valor do saque'} em ${cur}"></div></div>
+          <div class="eco2-out"><label>${dep ? 'Valor recebido no saldo' : 'Você receberá'}</label><div class="eco2-big" id="ecoRecv">${dep ? mkFmt(brl) : ecoFmtIn(q, cur)}</div>
+            <small class="eco2-eq" id="ecoEq">${cur === 'BRL' ? '' : (dep ? 'Você paga ' + ecoFmtIn(q, cur) + ' · equivale a R$ ' + brl.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : 'Debitado do saldo: ' + mkFmt(brl))}</small>
             <small class="eco2-err" id="ecoOver">${over ? 'Saldo insuficiente.' : ''}</small></div>
         </div>
-        <div class="eco2-quick">${ECO_QUICK.map(v => `<button type="button" class="${q === v ? 'on' : ''}" data-ecoq="${v}">${v === 1000 ? '1.000' : v}</button>`).join('')}</div>
+        <div class="eco2-quick">${qk.map(v => `<button type="button" class="${q === v ? 'on' : ''}" data-ecoq="${v}">${v === 1000 ? '1.000' : v}</button>`).join('')}${dep ? '' : '<button type="button" data-ecomax="1">Máx.</button>'}</div>
         <div class="eco2-foot">
           <p>${notice}</p>
           <div class="eco2-pay"><div class="eco2-fee"><span>Taxa</span><b>Grátis</b></div>
@@ -7170,39 +7190,45 @@ function attachEconomiaEvents(){
   const root = document.getElementById('tabContent'); if(!root) return;
   const $ = id => root.querySelector('#' + id);
   const inp = () => $('ecoDepAmt') || $('ecoWdAmt');
-  const keep = () => { const i = inp(); if(i) ecoAmt = Math.floor(+i.value) || 0; };
+  const keep = () => { const i = inp(); if(i) ecoAmt = ecoParse(i.value); };
   const sync = () => {
-    const q = Math.max(0, Math.floor(+ecoAmt) || 0);
-    const r = $('ecoRecv'); if(r) r.textContent = mkFmt(q);
+    const cur = ecoCurNow(), q = ecoParse(ecoAmt), brl = ecoToBRL(q, cur), dep = ecoMode !== 'wd';
+    const r = $('ecoRecv'); if(r) r.textContent = dep ? mkFmt(brl) : ecoFmtIn(q, cur);
+    const e = $('ecoEq'); if(e) e.textContent = cur === 'BRL' ? '' : (dep ? 'Você paga ' + ecoFmtIn(q, cur) + ' · equivale a R$ ' + brl.toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : 'Debitado do saldo: ' + mkFmt(brl));
     root.querySelectorAll('[data-ecoq]').forEach(b => b.classList.toggle('on', +b.dataset.ecoq === q));
-    const o = $('ecoOver'); if(o) o.textContent = (ecoMode === 'wd' && q > wallet.tokens) ? 'Saldo insuficiente.' : '';
+    const o = $('ecoOver'); if(o) o.textContent = (!dep && brl > wallet.tokens) ? 'Saldo insuficiente.' : '';
   };
   root.querySelectorAll('[data-ecomode]').forEach(b => b.addEventListener('click', () => { keep(); ecoMode = b.dataset.ecomode; renderTab(); }));
   root.querySelectorAll('[data-ecom]').forEach(b => b.addEventListener('click', () => { keep(); ecoMethod = b.dataset.ecom; renderTab(); }));
   root.querySelectorAll('[data-ecowd]').forEach(b => b.addEventListener('click', () => { keep(); ecoWdMethod = b.dataset.ecowd; renderTab(); }));
+  root.querySelectorAll('[data-ecocur]').forEach(b => b.addEventListener('click', () => {
+    keep(); const old = ecoCurNow(), nu = b.dataset.ecocur; if(nu === old) return;
+    ecoAmt = Math.max(1, Math.round(ecoToBRL(ecoParse(ecoAmt), old) * ecoRate(nu))); ecoCur = nu; renderTab();
+  }));
   root.querySelectorAll('[data-ecoq]').forEach(b => b.addEventListener('click', () => { ecoAmt = +b.dataset.ecoq; const i = inp(); if(i) i.value = ecoAmt; sync(); }));
+  const mx = root.querySelector('[data-ecomax]'); if(mx) mx.addEventListener('click', () => { ecoAmt = Math.floor(ecoFromBRL(wallet.tokens, ecoCurNow()) * 100) / 100; const i = inp(); if(i) i.value = ecoAmt || ''; sync(); });
   const i0 = inp(); if(i0) i0.addEventListener('input', () => { keep(); sync(); });
   const dep = $('ecoDepBtn');
   if(dep) dep.addEventListener('click', async () => {
-    const q = Math.floor(+$('ecoDepAmt').value);
-    if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
-    if(q > ECO_MAX) return showToast('Valor máximo por depósito: ' + mkNum(ECO_MAX) + '.');
+    const cur = ecoCurNow(), a = ecoParse($('ecoDepAmt').value), q = ecoToBRL(a, cur);
+    if(!(a >= 1)) return showToast('Informe um valor válido (mínimo 1 ' + ecoSym(cur) + ').');
+    if(q > ECO_MAX) return showToast('Valor máximo por depósito: ' + mkFmt(ECO_MAX) + '.');
     let ok = ecoHasPromo();
     if(!ok){
       if(!ECO_PAYMENTS_LIVE) return showToast('Pagamentos indisponíveis no momento.');
-      dep.disabled = true; try { ok = await ecoProcessPayment(ecoMethod, q); } finally { dep.disabled = false; }
+      dep.disabled = true; try { ok = await ecoProcessPayment(ecoMethod, q, cur, a); } finally { dep.disabled = false; }
       if(!ok) return showToast('Pagamento não confirmado.');
     }
     wallet.tokens = Math.round((wallet.tokens + q) * 100) / 100;
-    ecoLog('deposito', q, ECO_METHODS[ecoMethod].name); lvDeposit(q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
+    ecoLog('deposito', q, ECO_METHODS[ecoMethod].name + (cur === 'BRL' ? '' : ' · pago em ' + ecoFmtIn(a, cur))); lvDeposit(q); await mkSave(); showToast(mkFmt(q) + ' depositado(s)!'); renderTab();
   });
   const wd = $('ecoWdBtn');
   if(wd) wd.addEventListener('click', async () => {
-    const q = Math.floor(+$('ecoWdAmt').value);
-    if(!(q >= 1)) return showToast('Informe um valor válido (mínimo 1).');
+    const cur = ecoCurNow(), a = ecoParse($('ecoWdAmt').value), q = ecoToBRL(a, cur);
+    if(!(a >= 1)) return showToast('Informe um valor válido (mínimo 1 ' + ecoSym(cur) + ').');
     if(q > wallet.tokens) return showToast('Saldo insuficiente. Disponível: ' + mkFmt(wallet.tokens) + '.');
     wallet.tokens = Math.round((wallet.tokens - q) * 100) / 100;
-    ecoLog('saque', q, ECO_WD_METHODS[ecoWdMethod]); await mkSave(); showToast('Saque de ' + mkFmt(q) + ' solicitado.'); renderTab();
+    ecoLog('saque', q, ECO_WD_METHODS[ecoWdMethod] + (cur === 'BRL' ? '' : ' · a receber ' + ecoFmtIn(a, cur))); await mkSave(); showToast('Saque de ' + ecoFmtIn(a, cur) + ' solicitado.'); renderTab();
   });
   const pr = $('ecoPromoBtn');
   if(pr) pr.addEventListener('click', async () => {
@@ -8255,7 +8281,8 @@ function cbCreate(){
   if(cb.b || !cb.cases.length || !gmCan(cbCost())) return;
   const names = cbRivals().map(e => ({ e, k:mkRand() })).sort((x, y) => x.k - y.k).map(x => String(x.e.name));
   if(names.length < CB_FMT[cb.fmt] - 1){ showToast('Faltam jogadores na lista para esse formato.'); return; }
-  const b = cb.b = { phase:'wait', mode:cb.mode, fmt:cb.fmt, cases:cb.cases.map(crGet), cost:cbCost(), pl:Array.from({ length:CB_FMT[cb.fmt] }, (_, i) => i ? null : { n:'Você' }), r:0, tm:[] };
+  cb.last = { cases:cb.cases.slice(), mode:cb.mode, fmt:cb.fmt };
+  const b = cb.b = { phase:'wait', fast:!!cb.fast, mode:cb.mode, fmt:cb.fmt, cases:cb.cases.map(crGet), cost:cbCost(), pl:Array.from({ length:CB_FMT[cb.fmt] }, (_, i) => i ? null : { n:'Você' }), r:0, tm:[] };
   let at = 0;
   for(let i = 1; i < b.pl.length; i++){
     at += 1000 + mkRand() * 9000;
@@ -8283,46 +8310,98 @@ async function cbStart(){
   else if(win === 0){ if(b.fmt === '2v2') cash = gmR2(pot / 2); else items = b.rounds.flat().map(x => x.inv); }
   Object.assign(b, { phase:'run', pot, win, cash, items, chance:b.mode === 'jackpot' ? score(0) / pot : null });
   lvGain('battle', b.cost); wallet.tokens = gmR2(wallet.tokens - b.cost + cash); wallet.inv.push(...items);
+  { const gt = cash + items.reduce((a, x) => a + mkItemVal(x), 0); wallet.cbHist = [{ t:Date.now(), m:b.mode, f:b.fmt, c:b.cost, g:gmR2(gt), w:b.mode === 'shared' ? gt >= b.cost : win === 0 }].concat(Array.isArray(wallet.cbHist) ? wallet.cbHist : []).slice(0, 30); }
   try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
   cbRound();
 }
 function cbRound(){
   const b = cb.b; cbRender();
-  document.querySelectorAll('.cb-reel>div').forEach(el => { void el.offsetWidth; el.style.transition = 'transform 2.4s cubic-bezier(.1,.7,.1,1)'; el.style.transform = 'translateY(-' + (18 * 120) + 'px)'; });
+  document.querySelectorAll('.cb-reel>div').forEach(el => { void el.offsetWidth; el.style.transition = 'transform ' + (b.fast ? '1.2s' : '2.4s') + ' cubic-bezier(.1,.7,.1,1)'; el.style.transform = 'translateY(-' + (18 * 120) + 'px)'; });
   gmSfx('upTick');
-  b.tm.push(setTimeout(() => { b.r++; if(b.r >= b.rounds.length) cbEnd(); else cbRound(); }, 3100));
+  b.tm.push(setTimeout(() => { b.r++; if(b.r >= b.rounds.length) cbEnd(); else cbRound(); }, b.fast ? 1700 : 3100));
 }
 function cbEnd(){
   const b = cb.b; if(!b || b.phase !== 'run') return;
   b.tm.forEach(clearTimeout); b.phase = 'end'; b.r = b.rounds.length; cbTopbar(); gmSfx(b.cash + b.items.length > 0 ? 'upWin' : 'upLose'); cbRender();
 }
+const CB_ICON = { classic:'♛', crazy:'☠', terminal:'◎', jackpot:'♦', shared:'⚖' };
+const CB_KIND = { knife:'Facas', glove:'Luvas', weapon:'Armas', classic:'Clássicas', theme:'Temáticas', vault:'Elite' };
+function cbSeats(f){ return Array.from({ length:CB_FMT[f] }, (_, i) => '<i class="cb-seat t' + (f === '2v2' ? Math.floor(i / 2) : i) + '"></i>').join(''); }
+function cbTopPrize(d){ let m = 0; (d.tiers || []).forEach(a => a.forEach(it => { try{ m = Math.max(m, crItemEV(it)); }catch(e){} })); return m; }
+function cbCasesHTML(){
+  const q = String(cb.q || '').trim().toLowerCase(), cnt = {}; cb.cases.forEach(id => { cnt[id] = (cnt[id] || 0) + 1; });
+  let list = crAll().filter(d => d.kind !== 'brp' && (!cb.kind || d.kind === cb.kind) && (!q || String(d.n).toLowerCase().indexOf(q) >= 0));
+  const tp = {}; if(cb.sort === 'top') list.forEach(d => { tp[d.id] = cbTopPrize(d); });
+  const s = cb.sort || 'price';
+  list = list.slice().sort(s === 'priced' ? (x, y) => y.price - x.price : s === 'name' ? (x, y) => String(x.n).localeCompare(String(y.n)) : s === 'top' ? (x, y) => tp[y.id] - tp[x.id] : (x, y) => x.price - y.price);
+  if(!list.length) return '<p class="empty-note" style="grid-column:1/-1">Nenhuma caixa encontrada.</p>';
+  return list.map(d => {
+    const n = cnt[d.id] || 0;
+    return `<div class="cb-cc${n ? ' has' : ''}"><button type="button" data-cbplus="${mkE(d.id)}" title="Adicionar rodada">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b><small>maior prêmio ~${mkFmt(Math.round(cbTopPrize(d)))}</small></button>${n ? `<em class="cb-badge">×${n}</em><button type="button" class="cb-minus" data-cbsub="${mkE(d.id)}" title="Remover uma">−</button>` : ''}</div>`;
+  }).join('');
+}
+function cbHistHTML(){
+  const h = Array.isArray(wallet.cbHist) ? wallet.cbHist : [];
+  if(!h.length) return '<p class="cb-none">Você ainda não fez batalhas.</p>';
+  const n = h.length, w = h.filter(x => x.w).length, p = h.reduce((a, x) => a + (x.g - x.c), 0);
+  return `<div class="cb-stats"><div><b>${n}</b><span>batalhas</span></div><div><b>${Math.round(w / n * 100)}%</b><span>vitórias</span></div><div class="${p >= 0 ? 'pos' : 'neg'}"><b>${p >= 0 ? '+' : '−'}${mkFmt(Math.abs(p))}</b><span>resultado</span></div></div>` +
+    `<div class="cb-hist">${h.slice(0, 5).map(x => `<div class="${x.w ? 'w' : 'l'}"><span>${x.w ? '✓' : '✕'} ${mkE((CB_MODES[x.m] || ['?'])[0])} ${mkE(x.f)}</span><b>${x.g - x.c >= 0 ? '+' : '−'}${mkFmt(Math.abs(x.g - x.c))}</b><small>${socAgo(x.t)}</small></div>`).join('')}</div>`;
+}
 function battleHTML(){
   const b = cb.b;
   if(!b){
-    const cost = cbCost(), need = CB_FMT[cb.fmt] - 1, have = cbRivals().length, chips = (obj, cur, key, label) => `<div class="mk-chips">${Object.keys(obj).map(k => `<button type="button" data-${key}="${k}" class="${cur === k ? 'on' : ''}">${label(k)}</button>`).join('')}</div>`;
-    return `<h4 class="mk-h">Modo</h4>${chips(CB_MODES, cb.mode, 'cbm', k => CB_MODES[k][0])}<div class="mk-meta">${CB_MODES[cb.mode][1]}</div>
-    <h4 class="mk-h">Formato</h4>${chips(CB_FMT, cb.fmt, 'cbf', k => k)}
+    cb.q = cb.q || ''; cb.kind = cb.kind || ''; cb.sort = cb.sort || 'price';
+    const cost = cbCost(), need = CB_FMT[cb.fmt] - 1, have = cbRivals().length, np = CB_FMT[cb.fmt];
+    const ev = cb.cases.reduce((a, id) => a + (crGet(id) ? crGet(id).ev : 0), 0), rtp = cost ? ev / cost : 0;
+    const modes = Object.keys(CB_MODES).map(k => `<button type="button" data-cbm="${k}" class="cb-mode ${cb.mode === k ? 'on' : ''}"><i>${CB_ICON[k] || '•'}</i><b>${CB_MODES[k][0]}</b><small>${CB_MODES[k][1]}</small></button>`).join('');
+    const fmts = Object.keys(CB_FMT).map(k => `<button type="button" data-cbf="${k}" class="cb-fmt ${cb.fmt === k ? 'on' : ''}"><span class="cb-seats">${cbSeats(k)}</span><b>${k}</b><small>${CB_FMT[k]} jogadores</small></button>`).join('');
+    const kinds = Array.from(new Set(crAll().filter(d => d.kind !== 'brp').map(d => d.kind)));
+    const kchips = `<div class="mk-chips"><button type="button" data-cbk="" class="${!cb.kind ? 'on' : ''}">Todas</button>${kinds.map(k => `<button type="button" data-cbk="${mkE(k)}" class="${cb.kind === k ? 'on' : ''}">${mkE(CB_KIND[k] || k)}</button>`).join('')}</div>`;
+    const sopt = [['price', 'Menor preço'], ['priced', 'Maior preço'], ['top', 'Maior prêmio'], ['name', 'Nome']].map(o => `<option value="${o[0]}"${cb.sort === o[0] ? ' selected' : ''}>${o[1]}</option>`).join('');
+    const btn = `<button class="primary cb-go" id="cbNew" type="button" ${have >= need && cost && wallet.tokens >= cost ? '' : 'disabled'}>${have < need ? 'A lista tem ' + have + ' adversário(s); esse formato pede ' + need : !cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>`;
+    return `<div class="cb-setup"><div class="cb-left">
+    <h4 class="mk-h">Modo</h4><div class="cb-modes">${modes}</div>
+    <h4 class="mk-h">Formato</h4><div class="cb-fmts">${fmts}</div>
     ${cbIsMod() ? `<h4 class="mk-h">Adversários na lista: ${have}</h4><div class="mk-filters"><input id="cbName" maxlength="200" placeholder="Nomes separados por vírgula"><button class="secondary small" id="cbAddP" type="button">Adicionar jogadores</button></div>` : ''}
     ${ecoIsStaff() ? `<div class="up2-promo"><label for="cbPromoCode">Códigos promocionais</label><div class="eco-row"><input type="text" id="cbPromoCode" placeholder="Digite seu código" autocomplete="off" maxlength="40" aria-label="Códigos promocionais"><button class="secondary small" id="cbPromoBtn" type="button">Aplicar</button></div>${cbPromoOn() ? `<small>Código aplicado: <b>${mkE(wallet.cbPromo)}</b> · ${CB_PROMO[wallet.cbPromo].top ? 'sempre os melhores itens e vitória garantida' : '+' + Math.round((CB_PROMO[wallet.cbPromo].boost - 1) * 100) + '% de chance de itens melhores'} · <a href="#" id="cbPromoOff">remover</a></small>` : ''}</div>` : ''}
-    <h4 class="mk-h">Rodadas (${cb.cases.length}/10)</h4><div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas abaixo para adicionar rodadas.</span>'}</div>
-    <button class="primary" id="cbNew" type="button" ${have >= need && cost && wallet.tokens >= cost ? '' : 'disabled'}>${have < need ? 'A lista tem ' + have + ' adversário(s); esse formato pede ' + need : !cost ? 'Adicione uma caixa' : wallet.tokens >= cost ? 'Criar batalha · ' + mkFmt(cost) : 'Faltam ' + mkFmt(cost - wallet.tokens)}</button>
-    <div class="cb-cases" id="cbCases">${crAll().filter(d => d.kind !== 'brp').slice().sort((x, y) => x.price - y.price).map(d => `<button type="button" data-cbadd="${mkE(d.id)}">${crArt(d)}<span>${mkE(d.n)}</span><b>${mkFmt(d.price)}</b></button>`).join('')}</div>`;
+    <h4 class="mk-h">Caixas</h4>
+    <div class="cb-tools"><input id="cbQ" type="search" placeholder="Buscar caixa..." value="${mkE(cb.q)}" aria-label="Buscar caixa"><select id="cbSort" aria-label="Ordenar">${sopt}</select><button class="secondary small" type="button" id="cbRand" title="Adiciona uma caixa aleatória">🎲 Aleatória</button></div>
+    ${kchips}
+    <div class="cb-cases" id="cbCases">${cbCasesHTML()}</div></div>
+    <aside class="cb-sum"><h4>Sua batalha</h4>
+      <div class="cb-sum-t"><span>${CB_ICON[cb.mode] || ''} ${CB_MODES[cb.mode][0]}</span><span>${cb.fmt}</span></div>
+      <div class="cb-sum-m">${CB_MODES[cb.mode][1]}</div>
+      <div class="cb-sum-r">Rodadas <b>${cb.cases.length}/10</b></div>
+      <div class="cb-picked">${cb.cases.map((id, i) => `<button type="button" data-cbdel="${i}" title="Remover">${crArt(crGet(id))}</button>`).join('') || '<span class="mk-meta">Toque nas caixas para adicionar rodadas.</span>'}</div>
+      <dl class="cb-dl"><dt>Custo por jogador</dt><dd>${mkFmt(cost)}</dd><dt>Jogadores</dt><dd>${np}</dd><dt>Valor esperado</dt><dd>${cost ? '~' + mkFmt(Math.round(ev)) + ' <small>(' + Math.round(rtp * 100) + '%)</small>' : '—'}</dd><dt>Seu saldo</dt><dd class="${wallet.tokens >= cost ? '' : 'neg'}">${mkFmt(wallet.tokens)}</dd></dl>
+      <label class="cb-fast"><input type="checkbox" id="cbFast" ${cb.fast ? 'checked' : ''}> Modo rápido (animação curta)</label>
+      ${btn}
+      <div class="cb-sum-a">${cb.last ? '<button class="secondary small" type="button" id="cbLast">↺ Repetir última</button>' : ''}<button class="secondary small" type="button" id="cbClear"${cb.cases.length ? '' : ' disabled'}>Limpar rodadas</button></div>
+      <h4 class="cb-h2">Seu histórico</h4>${cbHistHTML()}</aside></div>`;
   }
   const done = b.phase === 'end', shown = b.rounds ? b.rounds.slice(0, b.r) : [], rn = Math.min(b.r + 1, b.cases.length);
   const won = i => done && (b.mode === 'shared' || cbTeam(b, i) === b.win);
+  const tn = i => b.fmt === '2v2' ? 'Time ' + 'AB'[cbTeam(b, i)] : '';
+  const tot = i => b.rounds ? b.rounds.reduce((a, row) => a + row[i].v, 0) : 0;
+  const prog = b.rounds ? Math.round(Math.min(b.r, b.cases.length) / b.cases.length * 100) : 0;
   const cols = b.pl.map((p, i) => {
     const cls = `cb-col t${cbTeam(b, i)}${won(i) ? ' win' : ''}`;
     if(!p) return `<div class="${cls} wait"><div class="cb-spin"></div><span>Procurando jogador…</span></div>`;
     const cur = b.phase === 'run' ? b.rounds[b.r][i] : null;
-    return `<div class="${cls}"><header><span class="dir-av">${escapeUntrustedText(p.n.slice(0, 2).toUpperCase())}</span><b>${escapeUntrustedText(p.n)}</b>${i ? '<em class="mk-meta">simulado</em>' : ''}<strong>${mkFmt(shown.reduce((a, row) => a + row[i].v, 0))}</strong></header>
+    return `<div class="${cls}"><header>${won(i) ? '<span class="cb-crown">♛</span>' : ''}<span class="dir-av">${escapeUntrustedText(p.n.slice(0, 2).toUpperCase())}</span><b>${escapeUntrustedText(p.n)}</b>${tn(i) ? `<em class="cb-team">${tn(i)}</em>` : ''}${i ? '<em class="mk-meta">simulado</em>' : '<em class="cb-you">você</em>'}<strong>${mkFmt(shown.reduce((a, row) => a + row[i].v, 0))}</strong></header>
       ${cur ? `<div class="cb-reel"><div>${cur.strip.map(x => crSc(cur.d, x)).join('')}</div></div>` : b.phase === 'wait' ? '<div class="cb-ready">Pronto</div>' : ''}
-      <div class="cb-drops">${shown.map(row => `<span style="--rc:${mkE(row[i].inv.col)}">${mkImgTag(row[i].inv.img, row[i].inv.n, row[i].inv.cat, row[i].inv.col)}<small>${mkE(row[i].inv.n)}</small><b>${mkFmt(row[i].v)}</b></span>`).reverse().join('')}</div></div>`;
+      <div class="cb-drops">${shown.map(row => { const best = row[i].v === Math.max(...row.map(x => x.v)); return `<span class="${best ? 'best' : ''}" style="--rc:${mkE(row[i].inv.col)}">${best ? '<u>★</u>' : ''}${mkImgTag(row[i].inv.img, row[i].inv.n, row[i].inv.cat, row[i].inv.col)}<small>${mkE(row[i].inv.n)}</small><b>${mkFmt(row[i].v)}</b></span>`; }).reverse().join('')}</div></div>`;
   }).join('');
-  const got = done ? b.cash + b.items.reduce((a, x) => a + mkItemVal(x), 0) : 0;
-  return `<div class="cb-head"><b>${CB_MODES[b.mode][0]} ${b.fmt}${b.top ? ' · <span style="color:var(--accent,#ff4d4d)">' + b.code + ' ativo · melhores itens</span>' : b.boost > 1 ? ' · <span style="color:var(--accent,#ff4d4d)">' + (b.code || 'STAFF30') + ' ativo +' + Math.round((b.boost - 1) * 100) + '%</span>' : ''}</b><span>${b.phase === 'wait' ? 'Aguardando jogadores' : done ? 'Batalha encerrada' : 'Rodada ' + rn + ' de ' + b.cases.length + ' · ' + mkE(b.cases[rn - 1].n)}</span></div>
-  ${done ? `<div class="gm-res ${got > 0 ? 'w' : 'l'}">${b.mode === 'shared' ? 'Total dividido' : got > 0 ? 'Vitória!' : 'Derrota'} · você recebeu ${mkFmt(got)} (entrada ${mkFmt(b.cost)})${b.chance != null ? ' · sua chance era ' + (b.chance * 100).toFixed(1) + '%' : ''}${b.items.length ? ' · skins no inventário' : got > 0 ? ' · pago em saldo' : ''}</div>` : ''}
+  const got = done ? b.cash + b.items.reduce((a, x) => a + mkItemVal(x), 0) : 0, net = got - b.cost;
+  const rank = done ? b.pl.map((p, i) => ({ p, i, v:tot(i) })).sort((x, y) => y.v - x.v) : [];
+  const res = done ? `<div class="cb-res ${got > 0 ? 'w' : 'l'}"><div class="cb-res-h"><b>${b.mode === 'shared' ? 'Total dividido' : got > 0 ? 'Vitória!' : 'Derrota'}</b><span>você recebeu ${mkFmt(got)} · entrada ${mkFmt(b.cost)}${b.chance != null ? ' · sua chance era ' + (b.chance * 100).toFixed(1) + '%' : ''}${b.items.length ? ' · skins no inventário' : got > 0 ? ' · pago em saldo' : ''}</span></div><div class="cb-net ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : '−'}${mkFmt(Math.abs(net))}</div></div>
+    <div class="cb-rank">${rank.map((r, k) => `<div class="${won(r.i) ? 'w' : ''}"><i>${k + 1}º</i><span class="dir-av">${escapeUntrustedText(r.p.n.slice(0, 2).toUpperCase())}</span><b>${escapeUntrustedText(r.p.n)}${r.i === 0 ? ' (você)' : ''}</b>${tn(r.i) ? `<em class="cb-team">${tn(r.i)}</em>` : ''}<span class="cb-rv">${mkFmt(r.v)}</span>${won(r.i) ? '<em class="cb-wtag">Vencedor</em>' : ''}</div>`).join('')}</div>` : '';
+  return `<div class="cb-head"><b>${CB_ICON[b.mode] || ''} ${CB_MODES[b.mode][0]} ${b.fmt}${b.top ? ' · <span style="color:var(--accent,#ff4d4d)">' + b.code + ' ativo · melhores itens</span>' : b.boost > 1 ? ' · <span style="color:var(--accent,#ff4d4d)">' + (b.code || 'STAFF30') + ' ativo +' + Math.round((b.boost - 1) * 100) + '%</span>' : ''}</b><span>${b.phase === 'wait' ? 'Aguardando jogadores' : done ? 'Batalha encerrada' : 'Rodada ' + rn + ' de ' + b.cases.length + ' · ' + mkE(b.cases[rn - 1].n)}</span></div>
+  <div class="cb-prog"><i style="width:${done ? 100 : prog}%"></i></div>
+  <div class="cb-info"><span>Entrada: <b>${mkFmt(b.cost)}</b> por jogador</span><span>Total em jogo (entradas): <b>${mkFmt(b.cost * b.pl.length)}</b></span><span>${b.cases.length} rodada(s)</span></div>
+  ${res}
   <div class="cb-arena" style="--n:${b.pl.length}">${cols}</div>
-  ${b.phase === 'wait' ? '<button class="secondary" id="cbCancel" type="button">Cancelar (nada é cobrado)</button>' : done ? '<button class="primary" id="cbBack" type="button">Nova batalha</button>' : '<button class="secondary" id="cbSkip" type="button">Pular animação</button>'}`;
+  <div class="cb-btns">${b.phase === 'wait' ? '<button class="secondary" id="cbCancel" type="button">Cancelar (nada é cobrado)</button>' : done ? `<button class="primary" id="cbRematch" type="button">Revanche · ${mkFmt(b.cost)}</button><button class="secondary" id="cbBack" type="button">Nova batalha</button>` : '<button class="secondary" id="cbSkip" type="button">Pular animação</button>'}</div>`;
 }
 function cbAttach(on){
   const list = document.getElementById('cbCases'); if(list){ list.scrollTop = cb.sc; list.addEventListener('scroll', () => { cb.sc = list.scrollTop; }); }
@@ -9658,7 +9737,7 @@ function mapIconHTML(name, size){
     if(!nf[key]) nf[key] = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: cur, currencyDisplay: 'symbol', minimumFractionDigits: big ? 0 : 2, maximumFractionDigits: big ? 0 : 2 });
     return nf[key].format(v).replace(/\u00a0/g, ' ');
   }
-  window.BRCMoney = { fmt: fmt, get cur(){ return cur; }, set: function(c){ if(!CURS[c]) return; cur = c; lsSet(K_CUR, c); try{ localStorage.setItem(K_CUR, c); }catch(e){} }, CURS: CURS };
+  window.BRCMoney = { fmt: fmt, get cur(){ return cur; }, set: function(c){ if(!CURS[c]) return; cur = c; lsSet(K_CUR, c); try{ localStorage.setItem(K_CUR, c); }catch(e){} }, CURS: CURS, rate: function(c){ return rates[c] || 1; }, ratesAt: function(){ return ratesAt; } };
   try{ localStorage.setItem(K_CUR, cur); }catch(e){}
 
   // ---------- câmbio ----------
@@ -10816,7 +10895,7 @@ document.addEventListener('click', function(e){
    5) Cada cliente grava somente a PRÓPRIA carteira: tira o que deu (no escrow) e recebe o que veio do outro.
    Estado da troca: doc brcsgo/trade:{id}. Ponteiros: campo "tr" no doc social:{uid}. Diário local: wallet.trd. */
 var TR_MAX = 20, TR_TTL = 24 * 3600 * 1000;
-var TR = { view: 'home', q: '', cat: '', n: 60, mq: '', mtab: 'friends', cache: {}, unsubs: {}, gone: {}, init: false, initT: null, chain: Promise.resolve(), wait: 0 };
+var TR = { view: 'home', sel: {}, sort: 'val', q: '', cat: '', n: 60, mq: '', mtab: 'friends', cache: {}, unsubs: {}, gone: {}, init: false, initT: null, chain: Promise.resolve(), wait: 0 };
 
 function trEsc(v){ return escapeUntrustedText(v == null ? '' : v); }
 function trRef(id){ return db.collection('brcsgo').doc('trade:' + id); }
@@ -11082,32 +11161,45 @@ function trStop(){
 
 /* ---- telas ---- */
 function trItemsLabel(list){ list = list || []; if(!list.length) return 'nenhum item'; var nm = list.slice(0, 2).map(function(i){ return trEsc(i.n); }).join(', '); return nm + (list.length > 2 ? ' +' + (list.length - 2) : ''); }
+function trMini(list, max){
+  list = list || []; max = max || 3;
+  var h = list.slice(0, max).map(function(i){ return '<span class="tr2-th" style="--rc:' + trEsc(i.col || '#555') + '" title="' + trEsc(i.n) + '">' + mkImgTag(i.img, i.n, i.cat, i.col) + '</span>'; }).join('');
+  if(list.length > max) h += '<span class="tr2-more">+' + (list.length - max) + '</span>';
+  return h || '<span class="tr2-none">nada</span>';
+}
+function trPreview(a, b, va, vb, la, lb){
+  return '<div class="tr2-prev"><div class="tr2-pv"><small>' + la + '</small><div class="tr2-ths">' + trMini(a) + '</div><em>' + mkFmt(va) + '</em></div><span class="tr2-swap">⇄</span><div class="tr2-pv"><small>' + lb + '</small><div class="tr2-ths">' + trMini(b) + '</div><em>' + mkFmt(vb) + '</em></div></div>';
+}
 function trRowHTML(t){
-  var me = trMeUid(), o = trOther(t), esc = trEsc, name = trName(o.uid, o.name), mine = t.a.uid === me, cls = 'soc-item', txt = '', small = '', b = '', id = esc(t.id);
+  var me = trMeUid(), o = trOther(t), esc = trEsc, name = trName(o.uid, o.name), mine = t.a.uid === me, cls = 'tr2-row', chip = '', chipc = 'wait', prev = '', b = '', id = esc(t.id);
   if(t.st === 'req'){
-    if(!mine){ cls += ' unread'; txt = '<b>' + esc(name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-accept="' + id + '">Aceitar</button><button class="secondary small" type="button" data-tr-decline="' + id + '">Recusar</button>'; }
-    else { txt = 'Pedido enviado para <b>' + esc(name) + '</b>'; small = 'aguardando resposta · '; b = '<button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>'; }
+    if(!mine){ cls += ' inc'; chip = 'Pedido recebido'; chipc = 'warn'; b = '<button class="primary small" type="button" data-tr-accept="' + id + '">Aceitar</button><button class="secondary small" type="button" data-tr-decline="' + id + '">Recusar</button>'; }
+    else { chip = 'Aguardando resposta'; b = '<button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>'; }
   } else if(t.st === 'open'){
-    txt = 'Troca em andamento com <b>' + esc(name) + '</b>';
-    small = 'você oferece ' + (t.o[me] || []).length + ' · ' + esc(name) + ' oferece ' + (t.o[o.uid] || []).length + ' · ';
-    b = '<button class="primary small" type="button" data-tr-open="' + id + '">Abrir</button><button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>';
+    var mi = t.o[me] || [], ti = t.o[o.uid] || [], lk = !!t.es[me], plk = !!t.es[o.uid];
+    cls += ' live'; chip = lk && plk ? 'Confirmações em andamento' : plk ? 'Esperando você confirmar' : lk ? 'Esperando ' + esc(name) : 'Montando ofertas'; chipc = plk && !lk ? 'warn' : 'ok';
+    prev = trPreview(mi, ti, trSum(mi), trSum(ti), 'Você oferece', esc(name) + ' oferece');
+    b = '<button class="primary small" type="button" data-tr-open="' + id + '">Abrir troca</button><button class="secondary small" type="button" data-tr-cancel="' + id + '">Cancelar</button>';
   } else if(t.st === 'done'){
     var gave = t.esc[me] || [], got = t.esc[o.uid] || [];
-    txt = 'Troca concluída com <b>' + esc(name) + '</b>';
-    small = 'você deu ' + trItemsLabel(gave) + ' (' + mkFmt(trSum(gave)) + ') · recebeu ' + trItemsLabel(got) + ' (' + mkFmt(trSum(got)) + ') · ';
-  } else if(t.st === 'decl'){ txt = mine ? '<b>' + esc(name) + '</b> recusou o pedido de troca' : 'Você recusou o pedido de <b>' + esc(name) + '</b>'; }
-  else { txt = 'Troca com <b>' + esc(name) + '</b> cancelada'; }
-  return '<div class="' + cls + '">' + socAv(name) + '<div class="soc-t">' + txt + '<small>' + small + socAgo(t.up || t.at || Date.now()) + '</small></div><div class="soc-b">' + b + '</div></div>';
+    cls += ' done'; chip = 'Concluída'; chipc = 'ok'; prev = trPreview(gave, got, trSum(gave), trSum(got), 'Você deu', 'Você recebeu');
+  } else if(t.st === 'decl'){ chip = mine ? 'Recusada por ' + esc(name) : 'Você recusou'; chipc = 'warn'; cls += ' dim'; }
+  else { chip = 'Cancelada'; cls += ' dim'; }
+  return '<div class="' + cls + '">' + socAv(name) + '<div class="tr2-main"><div class="tr2-top"><b>' + esc(name) + '</b><span class="tr-chip ' + chipc + '">' + chip + '</span><small>' + socAgo(t.up || t.at || Date.now()) + '</small></div>' + prev + '</div><div class="tr2-act">' + b + '</div></div>';
 }
 function trHomeHTML(){
   var me = trMeUid(), all = trList(), inc = all.filter(function(t){ return t.st === 'req' && t.b.uid === me; }), open = all.filter(function(t){ return t.st === 'open'; }),
     sent = all.filter(function(t){ return t.st === 'req' && t.a.uid === me; }), hist = all.filter(function(t){ return !trActive(t); }).slice(0, 15);
-  var sec = function(title, list){ return list.length ? '<div class="tr-sec">' + title + '</div><div class="tr-list">' + list.map(trRowHTML).join('') + '</div>' : ''; };
-  return '<div class="panel tr-wrap"><h2>Trocas <span class="sub">troque skins, facas e luvas com amigos e membros</span></h2>' +
-    '<p class="empty-note">Envie um pedido para um amigo ou para qualquer membro. Se a pessoa aceitar, vocês montam a troca juntos, com qualquer item do inventário de cada um, e ela só acontece quando os dois confirmam.</p>' +
-    '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px"><button class="primary" type="button" data-tr-go="new">+ Nova troca</button></div>' +
+  var done = all.filter(function(t){ return t.st === 'done'; }), recv = 0, nIt = 0;
+  done.forEach(function(t){ var o = trOther(t), g = t.esc[me] || [], r = t.esc[o.uid] || []; recv += trSum(r); nIt += g.length + r.length; });
+  var sec = function(title, list, cnt){ return list.length ? '<div class="tr-sec">' + title + ' <span class="tr2-n">' + list.length + '</span></div><div class="tr-list">' + list.map(trRowHTML).join('') + '</div>' : ''; };
+  var tile = function(n, l, c){ return '<div class="tr2-tile ' + (c || '') + '"><b>' + n + '</b><span>' + l + '</span></div>'; };
+  return '<div class="panel tr-wrap">' +
+    '<div class="tr2-hero"><div><h2>Trocas</h2><p>Troque skins, facas e luvas direto com outros jogadores. Os dois lados montam a oferta e a troca só acontece quando <b>ambos confirmam</b>.</p></div><button class="primary" type="button" data-tr-go="new">+ Nova troca</button></div>' +
+    '<div class="tr2-tiles">' + tile(inc.length, 'Pedidos recebidos', inc.length ? 'hot' : '') + tile(open.length, 'Em andamento', open.length ? 'on' : '') + tile(sent.length, 'Pedidos enviados') + tile(done.length, 'Trocas concluídas') + tile(mkFmt(recv), 'Recebido em trocas') + '</div>' +
+    '<div class="tr2-steps"><div><i>1</i><b>Envie um pedido</b><span>Para um amigo ou qualquer membro</span></div><div><i>2</i><b>Montem a oferta</b><span>Arraste skins ou selecione várias de uma vez</span></div><div><i>3</i><b>Confirmem</b><span>Os itens só trocam de dono com os dois confirmando</span></div></div>' +
     sec('Pedidos recebidos', inc) + sec('Em andamento', open) + sec('Pedidos enviados', sent) + sec('Histórico recente', hist) +
-    (all.length ? '' : '<p class="empty-note" style="margin-top:16px">Você ainda não tem trocas. Clique em “Nova troca” para começar.</p>') + '</div>';
+    (all.length ? '' : '<div class="tr2-empty"><b>Você ainda não tem trocas</b><span>Clique em “Nova troca” e escolha com quem trocar.</span></div>') + '</div>';
 }
 function trMembersList(){
   var me = trMeUid(), q = TR.mq.trim().toLowerCase(), fr = (SOC.d && SOC.d.fr) || {}, base = [];
@@ -11130,17 +11222,31 @@ function trNewHTML(){
     '<div class="mk-filters"><input id="trMQ" placeholder="Buscar jogador..." value="' + trEsc(TR.mq) + '"></div><div id="trMList">' + trMembersHTML() + '</div></div>';
 }
 function trOfferGrid(list, removable){
-  if(!list.length) return '<div class="tr-empty">' + (removable ? 'Nenhum item ainda. Escolha itens do seu inventário abaixo.' : 'Nenhum item ainda.') + '</div>';
+  if(!list.length) return '<div class="tr-empty tr2-drop">' + (removable ? 'Arraste skins do seu inventário até aqui<br><small>ou selecione abaixo e use “Adicionar à oferta”</small>' : 'Nenhum item ainda.') + '</div>';
   return '<div class="tr-grid">' + list.map(function(i){
-    var card = mkItemCard(i, '', ''), btn = removable ? '<button class="secondary small" type="button" data-tr-rm="' + trEsc(i.u) + '">Remover</button>' : '';
+    var card = mkItemCard(i, removable ? 'data-tr-offer="' + trEsc(i.u) + '" draggable="true"' : '', 'tr2-it'), btn = removable ? '<button class="secondary small" type="button" data-tr-rm="' + trEsc(i.u) + '">Remover</button>' : '';
     var k = card.lastIndexOf('</div>'); return k >= 0 ? card.slice(0, k) + btn + card.slice(k) : card;
   }).join('') + '</div>';
 }
-function trPickGridHTML(t){
+function trPickList(t){
   var q = TR.q.trim().toLowerCase(), inOffer = {}; (t.o[trMeUid()] || []).forEach(function(i){ inOffer[i.u] = 1; });
-  var inv = (wallet.inv || []).filter(function(i){ return !inOffer[i.u] && (!TR.cat || i.cat === TR.cat) && (!q || String(i.n).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return mkItemVal(b) - mkItemVal(a); });
-  var shown = inv.slice(0, TR.n);
-  return '<div class="mk-count">' + inv.length + ' item(ns) disponíveis</div>' + (shown.length ? '<div class="mk-grid">' + shown.map(function(i){ return mkItemCard(i, 'data-tr-add="' + trEsc(i.u) + '" title="Clique para adicionar à troca"', ''); }).join('') + '</div>' : '<p class="empty-note">Nenhum item encontrado no seu inventário.</p>') +
+  var inv = (wallet.inv || []).filter(function(i){ return !inOffer[i.u] && (!TR.cat || i.cat === TR.cat) && (!q || String(i.n).toLowerCase().indexOf(q) >= 0); });
+  var s = TR.sort || 'val';
+  inv.sort(s === 'valasc' ? function(a, b){ return mkItemVal(a) - mkItemVal(b); } : s === 'name' ? function(a, b){ return String(a.n).localeCompare(String(b.n)); } : function(a, b){ return mkItemVal(b) - mkItemVal(a); });
+  return inv;
+}
+function trSelBarHTML(t, inv){
+  TR.sel = TR.sel || {}; var have = {}; (wallet.inv || []).forEach(function(i){ have[i.u] = i; });
+  Object.keys(TR.sel).forEach(function(u){ if(!have[u]) delete TR.sel[u]; });
+  var us = Object.keys(TR.sel), v = 0; us.forEach(function(u){ try{ v += mkItemVal(have[u]); }catch(e){} });
+  var room = TR_MAX - (t.o[trMeUid()] || []).length;
+  if(!us.length) return '<span class="tr2-hint">Clique para selecionar vários · arraste para a oferta · duplo clique adiciona um</span><span class="tr2-sp"></span><button class="secondary small" type="button" data-tr-selall' + (inv.length && room > 0 ? '' : ' disabled') + '>Selecionar visíveis</button>';
+  return '<b>' + us.length + '</b><span> selecionado(s) · ' + mkFmt(v) + (us.length > room ? ' · cabem só ' + Math.max(0, room) : '') + '</span><span class="tr2-sp"></span><button class="secondary small" type="button" data-tr-clrsel>Limpar</button><button class="primary small" type="button" data-tr-addsel>Adicionar à oferta</button>';
+}
+function trPickGridHTML(t){
+  var inv = trPickList(t), shown = inv.slice(0, TR.n); TR.sel = TR.sel || {};
+  return '<div class="tr2-selbar" id="trSelBar">' + trSelBarHTML(t, inv) + '</div><div class="mk-count">' + inv.length + ' item(ns) disponíveis</div>' +
+    (shown.length ? '<div class="mk-grid">' + shown.map(function(i){ return mkItemCard(i, 'data-tr-pick="' + trEsc(i.u) + '" draggable="true" title="Clique para selecionar"', 'tr2-pk' + (TR.sel[i.u] ? ' tr-sel' : '')); }).join('') + '</div>' : '<p class="empty-note">Nenhum item encontrado no seu inventário.</p>') +
     (inv.length > TR.n ? '<div style="text-align:center;margin-top:14px"><button class="secondary" type="button" data-tr-more>Mostrar mais</button></div>' : '');
 }
 function trBoardHTML(t){
@@ -11157,12 +11263,17 @@ function trBoardHTML(t){
   acts += '<button class="danger" type="button" data-tr-cancel="' + esc(t.id) + '">Cancelar troca</button>';
   var cats = Array.from(new Set((wallet.inv || []).map(function(i){ return i.cat; }))).filter(Boolean).sort();
   var chips = '<div class="mk-chips"><button type="button" data-tr-cat="" class="' + (!TR.cat ? 'on' : '') + '">Todas</button>' + cats.map(function(c){ return '<button type="button" data-tr-cat="' + esc(c) + '" class="' + (TR.cat === c ? 'on' : '') + '">' + esc(mkCatLabel(c)) + '</button>'; }).join('') + '</div>';
-  return '<div class="panel tr-wrap"><div class="tr-head"><button class="secondary small" type="button" data-tr-go="home">← Voltar</button><h2>Troca com ' + esc(name) + '</h2></div>' +
-    '<div class="tr-board"><div class="tr-side ' + (locked ? 'locked' : '') + '"><h3>Sua oferta ' + stMe + '</h3><span class="tr-sum">' + mine.length + ' item(ns) · ' + mkFmt(vm) + '</span>' + trOfferGrid(mine, !locked) + '</div>' +
+  var step = (myOk && pOk) ? 3 : (locked || pLocked) ? 2 : 1, tot = vm + vt, pm = tot ? Math.round(vm / tot * 100) : 50, diff = vm - vt;
+  var verdict = !tot ? 'Adicione itens para começar' : Math.abs(diff) <= Math.max(vm, vt) * 0.1 ? 'Troca equilibrada' : diff > 0 ? 'Você oferece ' + mkFmt(diff) + ' a mais' : 'Você recebe ' + mkFmt(-diff) + ' a mais';
+  var vcls = !tot ? '' : Math.abs(diff) <= Math.max(vm, vt) * 0.1 ? 'fair' : diff > 0 ? 'give' : 'get';
+  var stepper = '<div class="tr2-stepper"><span class="' + (step >= 1 ? 'on' : '') + (step === 1 ? ' cur' : '') + '"><i>1</i>Montar ofertas</span><u></u><span class="' + (step >= 2 ? 'on' : '') + (step === 2 ? ' cur' : '') + '"><i>2</i>Confirmar</span><u></u><span class="' + (step >= 3 ? 'on' : '') + '"><i>3</i>Concluir</span></div>';
+  return '<div class="panel tr-wrap"><div class="tr-head"><button class="secondary small" type="button" data-tr-go="home">← Voltar</button><div class="tr2-vs">' + socAv('Você') + '<span>⇄</span>' + socAv(name) + '</div><h2>Troca com ' + esc(name) + '</h2></div>' + stepper +
+    '<div class="tr2-bal ' + vcls + '"><div class="tr2-bal-l"><small>Você oferece</small><b>' + mkFmt(vm) + '</b></div><div class="tr2-bar"><i style="width:' + pm + '%"></i><span>' + verdict + '</span></div><div class="tr2-bal-r"><small>Você recebe</small><b>' + mkFmt(vt) + '</b></div></div>' +
+    '<div class="tr-board"><div class="tr-side tr2-mine ' + (locked ? 'locked' : '') + '"' + (locked ? '' : ' data-trdrop="mine"') + '><h3>Sua oferta ' + stMe + '</h3><span class="tr-sum">' + mine.length + '/' + TR_MAX + ' item(ns) · ' + mkFmt(vm) + '</span>' + trOfferGrid(mine, !locked) + '</div>' +
     '<div class="tr-side ' + (pLocked ? 'locked' : '') + '"><h3>Oferta de ' + esc(name) + ' ' + stThem + '</h3><span class="tr-sum">' + theirs.length + ' item(ns) · ' + mkFmt(vt) + '</span>' + trOfferGrid(theirs, false) + '</div></div>' +
     warn + '<div class="tr-actions">' + acts + '</div>' +
     '<p class="tr-hint">Ao confirmar, seus itens ficam retidos até a troca terminar ou ser cancelada (aí voltam para você). A troca só acontece quando os dois confirmam a oferta atual um do outro.</p>' +
-    (locked ? '' : '<div class="tr-pick"><h3>Seu inventário</h3>' + chips + '<div class="mk-filters"><input id="trQ" placeholder="Buscar no inventário (ex: Karambit, AK-47, luvas)" value="' + esc(TR.q) + '"></div><div id="trPickGrid">' + trPickGridHTML(t) + '</div></div>') + '</div>';
+    (locked ? '' : '<div class="tr-pick" data-trdrop="inv"><h3>Seu inventário</h3>' + chips + '<div class="mk-filters"><input id="trQ" placeholder="Buscar no inventário (ex: Karambit, AK-47, luvas)" value="' + esc(TR.q) + '"><select id="trSort" aria-label="Ordenar"><option value="val"' + (TR.sort === 'val' || !TR.sort ? ' selected' : '') + '>Maior valor</option><option value="valasc"' + (TR.sort === 'valasc' ? ' selected' : '') + '>Menor valor</option><option value="name"' + (TR.sort === 'name' ? ' selected' : '') + '>Nome</option></select></div><div id="trPickGrid">' + trPickGridHTML(t) + '</div></div>') + '</div>';
 }
 function trocasHTML(){
   if(!db) return '<div class="panel"><p class="empty-note">Banco de dados indisponível.</p></div>';
@@ -14024,6 +14135,199 @@ select,input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=
 .xp-status{display:flex;gap:18px;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel3);font-size:12px;color:var(--muted)}
 .xp-status .xp-in{color:var(--accent-2,var(--accent))}
 @media (max-width:760px){.xp-body{flex-direction:column}.xp-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46%}.xp-bar input[type=search]{display:none}}
+</style>
+<style id="brc-eco-cur-style">
+.eco2-curwrap{margin:0 0 14px}
+.eco2-curwrap>label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.eco2-cur{display:flex;gap:8px;flex-wrap:wrap}
+.eco2-cur button{display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:10px;background:var(--panel2);color:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.eco2-cur button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.eco2-cur button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 1px var(--accent) inset}
+.eco2-cur .tb-flag{width:22px;height:15px;border-radius:2px;flex:none}
+.eco2-cur small{color:var(--muted)}
+.eco2-rate{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.eco2-eq{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.eco2-quick button[data-ecomax]{border-style:dashed}
+</style>
+<script id="brc-trade-ui2">
+/* Trocas · seleção múltipla, arrastar e soltar, adicionar vários itens numa só gravação */
+async function trOfferAddMany(id, us){
+  var picked = us.map(function(u){ return (wallet.inv || []).find(function(i){ return i.u === u; }); }).filter(function(i){ return i && trNormItem(i); });
+  if(!picked.length) throw new Error('Nenhum item válido para adicionar.');
+  var skipped = 0;
+  await trSetOffer(id, function(list){ skipped = 0; picked.forEach(function(it){ if(list.some(function(x){ return x.u === it.u; })) return; if(list.length >= TR_MAX){ skipped++; return; } list.push(it); }); return list; });
+  if(skipped) showToast('Limite de ' + TR_MAX + ' itens por troca: ' + skipped + ' ficaram de fora.');
+}
+function trSyncSel(){
+  var t = TR.cache[TR.view]; if(!t) return; TR.sel = TR.sel || {};
+  document.querySelectorAll('[data-tr-pick]').forEach(function(el){ el.classList.toggle('tr-sel', !!TR.sel[el.getAttribute('data-tr-pick')]); });
+  var bar = document.getElementById('trSelBar'); if(bar) bar.innerHTML = trSelBarHTML(t, trPickList(t));
+}
+async function trAddUs(us){
+  var id = TR.view; if(!us.length || !TR.cache[id]) return;
+  us.forEach(function(u){ delete TR.sel[u]; });
+  try{ await trRun(function(){ return trOfferAddMany(id, us); }); }catch(e){ showToast('Não foi possível adicionar: ' + (e && e.message || e)); }
+  try{ renderTab(); }catch(e){}
+}
+document.addEventListener('click', function(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-tr-pick],[data-tr-addsel],[data-tr-clrsel],[data-tr-selall]') : null; if(!t || t.disabled) return;
+  TR.sel = TR.sel || {};
+  if(t.hasAttribute('data-tr-pick')){ if(ev.detail > 1) return; var u = t.getAttribute('data-tr-pick'); if(TR.sel[u]) delete TR.sel[u]; else TR.sel[u] = true; trSyncSel(); }
+  else if(t.hasAttribute('data-tr-clrsel')){ TR.sel = {}; trSyncSel(); }
+  else if(t.hasAttribute('data-tr-selall')){ var tr = TR.cache[TR.view]; if(!tr) return; var room = TR_MAX - (tr.o[trMeUid()] || []).length; trPickList(tr).slice(0, Math.min(TR.n, Math.max(0, room))).forEach(function(i){ TR.sel[i.u] = true; }); trSyncSel(); }
+  else if(t.hasAttribute('data-tr-addsel')){ trAddUs(Object.keys(TR.sel)); }
+});
+document.addEventListener('dblclick', function(ev){
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-tr-pick]') : null; if(!t) return;
+  var u = t.getAttribute('data-tr-pick'); trAddUs([u]);
+});
+document.addEventListener('change', function(ev){ if(ev.target && ev.target.id === 'trSort'){ TR.sort = ev.target.value; TR.n = 60; trRefreshPick(); } });
+document.addEventListener('dragstart', function(ev){
+  var c = ev.target && ev.target.closest ? ev.target.closest('[data-tr-pick],[data-tr-offer]') : null; if(!c || !ev.dataTransfer) return;
+  TR.sel = TR.sel || {}; var pick = c.hasAttribute('data-tr-pick'), u = c.getAttribute(pick ? 'data-tr-pick' : 'data-tr-offer'), us = pick ? (TR.sel[u] ? Object.keys(TR.sel) : [u]) : [u];
+  ev.dataTransfer.setData('text/plain', JSON.stringify({ trd: pick ? 'add' : 'rm', us: us })); ev.dataTransfer.effectAllowed = 'move';
+});
+document.addEventListener('dragover', function(ev){
+  var z = ev.target && ev.target.closest ? ev.target.closest('[data-trdrop]') : null; if(!z) return; ev.preventDefault(); z.classList.add('tr-over');
+});
+document.addEventListener('dragleave', function(ev){
+  var z = ev.target && ev.target.closest ? ev.target.closest('[data-trdrop]') : null; if(z && !z.contains(ev.relatedTarget)) z.classList.remove('tr-over');
+});
+document.addEventListener('drop', async function(ev){
+  var z = ev.target && ev.target.closest ? ev.target.closest('[data-trdrop]') : null; if(!z) return;
+  ev.preventDefault(); document.querySelectorAll('.tr-over').forEach(function(x){ x.classList.remove('tr-over'); });
+  var p; try{ p = JSON.parse(ev.dataTransfer.getData('text/plain')); }catch(e){ return; } if(!p || !p.trd || !Array.isArray(p.us)) return;
+  var kind = z.getAttribute('data-trdrop');
+  if(kind === 'mine' && p.trd === 'add') trAddUs(p.us);
+  else if(kind === 'inv' && p.trd === 'rm'){ var id = TR.view; try{ for(var k = 0; k < p.us.length; k++){ var u = p.us[k]; await trRun(function(){ return trOfferRm(id, u); }); } }catch(e){ showToast('Não foi possível remover: ' + (e && e.message || e)); } try{ renderTab(); }catch(e){} }
+});
+</script>
+<style id="brc-trade-ui2-style">
+.tr2-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(120deg,rgba(var(--accent-rgb),.16),rgba(255,255,255,.02));margin-bottom:14px}
+.tr2-hero h2{margin:0 0 4px}.tr2-hero p{margin:0;color:var(--muted);max-width:560px;font-size:13.5px;line-height:1.5}
+.tr2-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.tr2-tile{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);display:flex;flex-direction:column;gap:2px;transition:transform .15s,border-color .15s}
+.tr2-tile:hover{transform:translateY(-2px);border-color:var(--line-strong)}
+.tr2-tile b{font:700 24px 'Rajdhani',sans-serif}.tr2-tile span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tr2-tile.hot{border-color:#ffb86b;box-shadow:0 0 0 1px rgba(255,184,107,.3) inset}.tr2-tile.hot b{color:#ffb86b}
+.tr2-tile.on{border-color:#3ddc84}.tr2-tile.on b{color:#3ddc84}
+.tr2-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:6px}
+.tr2-steps div{display:grid;grid-template-columns:30px 1fr;column-gap:10px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px dashed var(--line)}
+.tr2-steps i{grid-row:span 2;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff;font-style:normal;font-weight:700}
+.tr2-steps b{font-size:13px}.tr2-steps span{font-size:11.5px;color:var(--muted)}
+.tr2-n{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;text-align:center}
+.tr2-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--line-strong);border-radius:12px;background:var(--panel2);transition:transform .15s,border-color .15s;animation:trIn .25s ease both}
+.tr2-row:hover{transform:translateX(2px);border-color:var(--line-strong)}
+.tr2-row.inc{border-left-color:#ffb86b}.tr2-row.live{border-left-color:#3ddc84}.tr2-row.done{border-left-color:var(--accent)}.tr2-row.dim{opacity:.62}
+.tr2-main{flex:1;min-width:0}.tr2-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tr2-top .tr-chip{margin-left:0}.tr2-top small{color:var(--muted);margin-left:auto}
+.tr2-act{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.tr2-prev{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.tr2-pv small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}.tr2-pv em{font-style:normal;font-size:12px;color:var(--muted)}
+.tr2-ths{display:flex;gap:4px;align-items:center;margin:2px 0}
+.tr2-th{width:46px;height:34px;display:grid;place-items:center;border-bottom:2px solid var(--rc);background:rgba(255,255,255,.04);border-radius:5px;overflow:hidden}.tr2-th img{max-width:100%;max-height:100%;object-fit:contain}
+.tr2-more{font-size:12px;color:var(--muted);padding:0 4px}.tr2-none{font-size:12px;color:var(--muted)}
+.tr2-swap{font-size:20px;color:var(--accent)}
+.tr2-empty{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:36px 12px;border:1px dashed var(--line-strong);border-radius:12px;margin-top:16px;color:var(--muted)}.tr2-empty b{color:var(--white,#fff)}
+.tr2-vs{display:flex;align-items:center;gap:8px;font-size:20px;color:var(--accent)}
+.tr2-stepper{display:flex;align-items:center;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.tr2-stepper span{display:flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12.5px}
+.tr2-stepper span i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--line);color:#fff;font-style:normal;font-size:11px;font-weight:700}
+.tr2-stepper span.on{color:inherit;border-color:rgba(var(--accent-rgb),.5)}.tr2-stepper span.on i{background:var(--accent)}.tr2-stepper span.cur{background:rgba(var(--accent-rgb),.16)}
+.tr2-stepper u{flex:1;min-width:14px;max-width:48px;height:2px;background:var(--line);text-decoration:none}
+.tr2-bal{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 16px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.tr2-bal small{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.tr2-bal b{font:700 20px 'Rajdhani',sans-serif}.tr2-bal-r{text-align:right}
+.tr2-bar{position:relative;height:26px;border-radius:999px;background:rgba(61,220,132,.28);overflow:hidden}
+.tr2-bar i{position:absolute;inset:0 auto 0 0;background:rgba(var(--accent-rgb),.55);transition:width .35s ease}
+.tr2-bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.tr2-bal.fair{border-color:#3ddc84}.tr2-bal.give{border-color:#ffb86b}
+.tr-side{transition:border-color .15s,background .15s}
+.tr2-drop{border:2px dashed var(--line-strong);border-radius:10px;text-align:center;padding:28px 10px}.tr2-drop small{color:var(--muted)}
+.tr-over{outline:2px dashed var(--accent);outline-offset:-3px;background:rgba(var(--accent-rgb),.08)}
+.tr2-it{animation:trIn .25s ease both}
+.tr2-pk{cursor:pointer;user-select:none;position:relative}
+.tr2-pk.tr-sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.22);box-shadow:0 0 0 1px var(--accent) inset}
+.tr2-pk.tr-sel::after{content:'✓';position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:4px;background:var(--accent);color:#fff;font:700 12px/18px sans-serif;text-align:center}
+.tr2-selbar{position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:8px 0;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.tr2-selbar .tr2-sp{flex:1}.tr2-hint{font-size:12px;color:var(--muted)}
+.tr-pick .mk-filters select{padding:6px 8px}
+@keyframes trIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:780px){.tr2-bal{grid-template-columns:1fr 1fr}.tr2-bar{grid-column:1/-1;order:3}.tr2-row{flex-wrap:wrap}.tr2-act{width:100%;justify-content:flex-start}}
+</style>
+<script id="brc-cb-ui2">
+/* Case Battle · busca/filtros, +/- por caixa, aleatória, repetir, revanche, modo rápido */
+function cbRefreshCases(){ var g = document.getElementById('cbCases'); if(g){ var sc = g.scrollTop; g.innerHTML = cbCasesHTML(); g.scrollTop = sc; } }
+document.addEventListener('input', function(e){ if(e.target && e.target.id === 'cbQ' && !cb.b){ cb.q = e.target.value; cbRefreshCases(); } });
+document.addEventListener('change', function(e){
+  if(!e.target || cb.b) return;
+  if(e.target.id === 'cbSort'){ cb.sort = e.target.value; cbRefreshCases(); }
+  else if(e.target.id === 'cbFast'){ cb.fast = e.target.checked; }
+});
+document.addEventListener('click', function(e){
+  var t = e.target && e.target.closest ? e.target.closest('[data-cbplus],[data-cbsub],[data-cbk],#cbRand,#cbClear,#cbLast,#cbRematch') : null; if(!t) return;
+  if(t.id === 'cbRematch'){ cb.b = null; cbCreate(); return; }
+  if(cb.b) return;
+  if(t.hasAttribute('data-cbplus')){ if(cb.cases.length < 10) cb.cases.push(t.getAttribute('data-cbplus')); else showToast('Máximo de 10 rodadas.'); renderTab(); }
+  else if(t.hasAttribute('data-cbsub')){ var id = t.getAttribute('data-cbsub'), k = cb.cases.lastIndexOf(id); if(k >= 0) cb.cases.splice(k, 1); renderTab(); }
+  else if(t.hasAttribute('data-cbk')){ cb.kind = t.getAttribute('data-cbk'); renderTab(); }
+  else if(t.id === 'cbRand'){
+    if(cb.cases.length >= 10) return showToast('Máximo de 10 rodadas.');
+    var pool = crAll().filter(function(d){ return d.kind !== 'brp' && (!cb.kind || d.kind === cb.kind); }); if(!pool.length) return;
+    cb.cases.push(pool[Math.floor(mkRand() * pool.length)].id); renderTab();
+  }
+  else if(t.id === 'cbClear'){ cb.cases = []; renderTab(); }
+  else if(t.id === 'cbLast' && cb.last){ cb.cases = cb.last.cases.slice(); cb.mode = cb.last.mode; cb.fmt = cb.last.fmt; renderTab(); }
+});
+</script>
+<style id="brc-cb-ui2-style">
+.cb-setup{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.cb-sum{position:sticky;top:12px;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--panel2)}
+.cb-sum h4,.cb-h2{margin:0 0 8px;font:700 15px 'Rajdhani',sans-serif;letter-spacing:.08em;text-transform:uppercase}.cb-h2{margin-top:16px;font-size:12px;color:var(--muted)}
+.cb-sum-t{display:flex;justify-content:space-between;font-weight:600}.cb-sum-m{color:var(--muted);font-size:12px;margin:2px 0 10px}
+.cb-sum-r{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.cb-dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;margin:12px 0;font-size:13px}.cb-dl dt{color:var(--muted)}.cb-dl dd{margin:0;text-align:right;font-weight:600}.cb-dl small{color:var(--muted);font-weight:400}
+.neg{color:var(--red,#ff5d6c)}.pos{color:#3ddc84}
+.cb-fast{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:10px;cursor:pointer}
+.cb-go{width:100%}
+.cb-sum-a{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cb-modes,.cb-fmts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:6px}
+.cb-fmts{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.cb-mode,.cb-fmt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;text-align:left;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);color:inherit;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.cb-mode:hover,.cb-fmt:hover{transform:translateY(-2px);border-color:var(--accent)}
+.cb-mode.on,.cb-fmt.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.16);box-shadow:0 0 0 1px var(--accent) inset}
+.cb-mode i{font-style:normal;font-size:20px;color:var(--accent)}.cb-mode b,.cb-fmt b{font-size:14px}.cb-mode small,.cb-fmt small{color:var(--muted);font-size:11.5px;line-height:1.3}
+.cb-seats{display:flex;gap:4px;margin-bottom:2px}
+.cb-seat{width:12px;height:12px;border-radius:50%;background:#38bdf8}.cb-seat.t1{background:#ff4d5e}.cb-seat.t2{background:#22c55e}.cb-seat.t3{background:#c084fc}
+.cb-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.cb-tools input{flex:1;min-width:160px;margin:0}
+.cb-cases{max-height:520px}
+.cb-cc{position:relative}
+.cb-cc>button[data-cbplus]{width:100%;height:100%}
+.cb-cc.has>button[data-cbplus]{border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.cb-cc small{color:var(--muted);font-size:10.5px}
+.cb-badge{position:absolute;top:6px;left:6px;padding:1px 7px;border-radius:999px;background:var(--accent);color:#fff;font:700 12px 'Rajdhani',sans-serif;font-style:normal;pointer-events:none}
+.cb-cases .cb-cc .cb-minus{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;display:grid;place-items:center;border-radius:50%;font-size:16px;line-height:1;background:var(--panel2)}
+.cb-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.cb-stats div{padding:8px;border-radius:8px;background:rgba(255,255,255,.04);text-align:center}.cb-stats b{display:block;font:700 15px 'Rajdhani',sans-serif}.cb-stats span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cb-hist div{display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}.cb-hist span{flex:1}.cb-hist .w span{color:#3ddc84}.cb-hist .l span{color:var(--muted)}.cb-hist small{color:var(--muted)}
+.cb-none{font-size:12px;color:var(--muted);margin:0}
+/* arena */
+.cb-prog{height:5px;border-radius:3px;background:var(--line);margin:8px 0;overflow:hidden}.cb-prog i{display:block;height:100%;background:var(--accent);transition:width .5s ease}
+.cb-info{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-bottom:10px}.cb-info b{color:inherit;color:var(--white,#fff)}
+.cb-res{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;margin-bottom:10px;border:1px solid var(--line);animation:cbPop .4s ease both}
+.cb-res.w{border-color:#3ddc84;background:linear-gradient(120deg,rgba(61,220,132,.18),transparent)}.cb-res.l{border-color:var(--red,#ff5d6c);background:linear-gradient(120deg,rgba(255,93,108,.14),transparent)}
+.cb-res-h b{display:block;font:700 24px 'Rajdhani',sans-serif}.cb-res-h span{font-size:12.5px;color:var(--muted)}
+.cb-net{font:700 28px 'Rajdhani',sans-serif}
+.cb-rank{display:grid;gap:6px;margin-bottom:12px}
+.cb-rank>div{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2)}.cb-rank>div.w{border-color:#ffd86b}
+.cb-rank i{font-style:normal;font:700 14px 'Rajdhani',sans-serif;width:26px;color:var(--muted)}.cb-rank b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.cb-rv{font-weight:700}
+.cb-wtag{font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:#ffd86b;color:#2b2100;font-weight:700}
+.cb-team{font-style:normal;font-size:10.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--tc);color:var(--tc)}
+.cb-rank .cb-team{--tc:var(--accent)}
+.cb-you{font-style:normal;font-size:10.5px;color:#3ddc84}
+.cb-col{position:relative;animation:cbPop .3s ease both}
+.cb-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:26px;color:#ffd86b;text-shadow:0 0 12px rgba(255,216,107,.8)}
+.cb-drops span.best{box-shadow:0 0 0 1px #ffd86b inset;border-radius:6px;position:relative}.cb-drops span.best u{position:absolute;top:2px;right:4px;text-decoration:none;color:#ffd86b;font-size:12px}
+.cb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@keyframes cbPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:900px){.cb-setup{grid-template-columns:1fr}.cb-sum{position:static}}
 </style>
 </body>
 </html>
