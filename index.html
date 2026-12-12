@@ -12917,18 +12917,26 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
     ensure();
     var head = '<h4 class="mk-h">Containers de armazenamento · Name Tags: <b>' + wallet.ntags + '</b></h4>';
     if(!wallet.boxes.length) return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="mk-count">Você ainda não tem containers. <button class="secondary small" type="button" data-brcgo="itens">Comprar no Mercado</button></div></div>';
-    return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="brc-bgrid">' + wallet.boxes.map(function(b){
-      return '<div class="brc-box">' + toolImg('storage') + '<div class="brc-box-b"><b title="' + E(b.name) + '">' + E(b.name) + '</b><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small>' +
-        '<div class="brc-box-a"><button class="primary small" type="button" data-brcopen="' + E(b.u) + '">Abrir</button><button class="secondary small" type="button" data-brcren="' + E(b.u) + '">Renomear</button>' +
-        (b.items.length ? '' : '<button class="secondary small" type="button" data-brcdel="' + E(b.u) + '">Remover</button>') + '</div></div></div>';
-    }).join('') + '</div></div>';
+    return '<div class="brc-boxes" id="brcBoxes">' + head + '<div class="xp-folders">' + wallet.boxes.map(function(b){
+      return '<div class="xp-folder" tabindex="0" data-xpdrop="folder" data-box="' + E(b.u) + '" title="Duplo clique para abrir · arraste skins até aqui para guardar">' + folderSVG(b.items.length) +
+        '<b title="' + E(b.name) + '">' + E(b.name) + '</b><small>' + b.items.length + '/' + CAP + ' · ' + mkFmt(boxValue(b)) + '</small>' +
+        '<div class="xp-fa"><button class="primary small" type="button" data-brcopen="' + E(b.u) + '">Abrir</button><button class="secondary small" type="button" data-brcren="' + E(b.u) + '" title="Renomear">✎</button>' +
+        (b.items.length ? '' : '<button class="secondary small" type="button" data-brcdel="' + E(b.u) + '" title="Remover">🗑</button>') + '</div></div>';
+    }).join('') + '</div><p class="xp-hint">Dê duplo clique numa pasta para abrir. Você também pode arrastar skins do inventário até ela.</p></div>';
   }
   function invEnhance(){
     var root = $('#tabContent .mk-wrap'); if(!root || $('#brcBoxes', root)) return;
     var cnt = $('.mk-count', root), wrap = document.createElement('div'); wrap.innerHTML = boxesPanelHTML();
     if(cnt && cnt.parentNode) cnt.parentNode.insertBefore(wrap.firstChild, cnt.nextSibling); else root.appendChild(wrap.firstChild);
+    var bulk = $('.inv-bulk', root);
+    if(bulk && !$('#invPutSel', bulk)){
+      var pb = document.createElement('button'); pb.className = 'primary small'; pb.id = 'invPutSel'; pb.type = 'button';
+      var nsel = invSelClean().length; pb.disabled = !nsel; pb.textContent = 'Guardar em container';
+      var wd = $('#invWdSel', bulk); if(wd && wd.nextSibling) bulk.insertBefore(pb, wd.nextSibling); else bulk.appendChild(pb);
+    }
     $$('[data-invsel]', root).forEach(function(b){
-      var card = b.closest('.mk-item'); if(!card || $('.brc-act', card)) return;
+      var card = b.closest('.mk-item'); if(card){ card.setAttribute('draggable', 'true'); card.setAttribute('data-xpdrag', '1'); }
+      if(!card || $('.brc-act', card)) return;
       var u = b.getAttribute('data-invsel'), a = document.createElement('div'); a.className = 'brc-act';
       a.innerHTML = '<button class="secondary small" type="button" data-brcnt="' + E(u) + '">Name Tag</button><button class="secondary small" type="button" data-brcput="' + E(u) + '">Guardar</button>';
       card.appendChild(a);
@@ -12980,45 +12988,173 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
     if(!f.length) return '<div class="brc-row-n">Nada por aqui.</div>';
     return f.slice(0, LIST_MAX).map(rowHTML).join('') + (f.length > LIST_MAX ? '<div class="brc-row-n">Mostrando ' + LIST_MAX + ' de ' + f.length + ' — use a busca.</div>' : '');
   }
+  /* ---------- Explorador do container (estilo pasta do Windows) ---------- */
+  var xpCtx = null;
+  function xpRepaint(){ if(xpCtx && document.querySelector('.xp-win')) xpCtx.paint(); }
+  async function xpStore(boxId, us){
+    var r = Items.putIn(boxId, us); if(!r.ok){ showToast(r.msg); return; }
+    var b = findBox(boxId); invSelClean();
+    await commit(r.n + (r.n === 1 ? ' skin guardada' : ' skins guardadas') + ' em “' + (b ? b.name : 'container') + '”' + (r.cut ? ' (container cheio, o resto ficou no inventário)' : '') + '.');
+    xpRepaint();
+  }
+  async function xpTake(boxId, us){
+    var r = Items.takeOut(boxId, us); if(!r.ok){ showToast(r.msg); return; }
+    await commit(r.n + (r.n === 1 ? ' skin voltou' : ' skins voltaram') + ' para o inventário.');
+    xpRepaint();
+  }
+  function folderSVG(n){
+    return '<svg class="xp-fsvg" viewBox="0 0 64 52" aria-hidden="true"><path d="M4 8a4 4 0 0 1 4-4h14l6 6h28a4 4 0 0 1 4 4v30a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#c9951a"/>' +
+      (n ? '<rect x="10" y="12" width="44" height="26" rx="2" fill="#f1f1f1"/><rect x="14" y="16" width="30" height="3" fill="#bdbdbd"/><rect x="14" y="22" width="36" height="3" fill="#d0d0d0"/>' : '') +
+      '<path d="M4 20a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z" fill="#f6c443"/><path d="M4 20a4 4 0 0 1 4-4h48a4 4 0 0 1 4 4v2H4z" fill="#ffd966"/></svg>';
+  }
+  function xpTile(it, sel, src){
+    return '<div class="xp-it' + (sel ? ' sel' : '') + '" draggable="true" data-u="' + E(it.u) + '" data-src="' + src + '" style="--rc:' + E(it.col) + '" title="' + E((it.nt ? '“' + it.nt + '” ' : '') + it.n) + '">' +
+      '<div class="xp-img">' + mkImgTag(it.img, it.n, it.cat, it.col) + '</div><span class="xp-n">' + (it.nt ? '“' + E(it.nt) + '” ' : '') + E(it.n) + (it.st ? ' · ST™' : '') + '</span>' +
+      '<small>' + E(mkWearName(it.f)) + ' · ' + mkFmt(mkItemVal(it)) + '</small><i class="xp-ck">✓</i></div>';
+  }
   function boxModal(id){
     var b = findBox(id); if(!b){ closeModal(); return; }
-    var qIn = '', qInv = '';
-    var m = openModal('', 'wide');
-    var dlg = $('.brc-dlg', m);
-    function draw(){
-      b = findBox(id); if(!b){ closeModal(); return; }
-      var inv = wallet.inv.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
-      var bi = b.items.slice().sort(function(x, y){ return mkItemVal(y) - mkItemVal(x); });
-      dlg.innerHTML = '<button class="mk-x" type="button" aria-label="Fechar">×</button>' +
-        '<div class="brc-bh">' + toolImg('storage') + '<div><h3>' + E(b.name) + '</h3><small>' + b.items.length + '/' + CAP + ' skins · ' + mkFmt(boxValue(b)) + '</small></div><span class="brc-bh-sp"></span><button class="secondary small" type="button" id="brcBoxRen">Renomear</button></div>' +
-        '<div class="brc-cols"><section><h4>Dentro do container (' + b.items.length + ')</h4><input type="search" id="brcFIn" placeholder="Buscar…" value="' + E(qIn) + '"><div class="brc-list" id="brcLIn">' + listHTML(bi, qIn) + '</div>' +
-        '<div class="brc-tool-a"><button class="secondary small" type="button" data-all="brcLIn">Marcar todas</button><button class="primary small" type="button" id="brcOut">Retirar selecionadas</button></div></section>' +
-        '<section><h4>Seu inventário (' + inv.length + ')</h4><input type="search" id="brcFInv" placeholder="Buscar…" value="' + E(qInv) + '"><div class="brc-list" id="brcLInv">' + listHTML(inv, qInv) + '</div>' +
-        '<div class="brc-tool-a"><button class="secondary small" type="button" data-all="brcLInv">Marcar todas</button><button class="primary small" type="button" id="brcIn">Guardar selecionadas</button></div></section></div>';
-      var sel = function(lid){ return $$('#' + lid + ' input[type=checkbox]:checked', dlg).map(function(c){ return c.getAttribute('data-u'); }); };
-      $('.mk-x', dlg).addEventListener('click', closeModal);
-      $('#brcBoxRen', dlg).addEventListener('click', function(){ renameModal('Renomear container', b.name, async function(v){ var r = Items.renameBox(id, v); if(!r.ok){ showToast(r.msg); boxModal(id); return; } await commit('Container renomeado para “' + r.name + '”.'); boxModal(id); }); });
-      $('#brcFIn', dlg).addEventListener('input', function(e){ qIn = e.target.value; $('#brcLIn', dlg).innerHTML = listHTML(bi, qIn); });
-      $('#brcFInv', dlg).addEventListener('input', function(e){ qInv = e.target.value; $('#brcLInv', dlg).innerHTML = listHTML(inv, qInv); });
-      $$('[data-all]', dlg).forEach(function(btn){ btn.addEventListener('click', function(){ var cs = $$('#' + btn.getAttribute('data-all') + ' input[type=checkbox]', dlg), all = cs.every(function(c){ return c.checked; }); cs.forEach(function(c){ c.checked = !all; }); }); });
-      $('#brcOut', dlg).addEventListener('click', async function(){ var r = Items.takeOut(id, sel('brcLIn')); if(!r.ok){ showToast(r.msg); return; } await commit(r.n + ' skin(s) retirada(s) do container.'); draw(); });
-      $('#brcIn', dlg).addEventListener('click', async function(){ var r = Items.putIn(id, sel('brcLInv')); if(!r.ok){ showToast(r.msg); return; } await commit(r.n + ' skin(s) guardada(s)' + (r.cut ? ' (container cheio, o resto ficou no inventário)' : '') + '.'); draw(); });
+    var st = { q:'', qi:'', sort:'val', sel:{}, selInv:{}, side:false, n:240, ni:120, last:{} }, cache = { 'in':[], inv:[] };
+    var m = openModal('', 'xp'), dlg = $('.brc-dlg', m);
+    var sorter = function(k){ return k === 'name' ? function(x, y){ return String(x.nt || x.n).localeCompare(String(y.nt || y.n)); } : k === 'wear' ? function(x, y){ return (x.f || 0) - (y.f || 0); } : function(x, y){ return mkItemVal(y) - mkItemVal(x); }; };
+    var filt = function(arr, q){ q = (q || '').toLowerCase(); return q ? arr.filter(function(i){ return (i.n + ' ' + (i.nt || '')).toLowerCase().indexOf(q) >= 0; }) : arr; };
+    var sum = function(map, arr){ var n = 0, v = 0; arr.forEach(function(i){ if(map[i.u]){ n++; v += mkItemVal(i); } }); return { n:n, v:v }; };
+    function status(){
+      var s1 = sum(st.sel, b.items), s2 = sum(st.selInv, wallet.inv), el = $('#xpStatus', dlg); if(!el) return;
+      el.innerHTML = '<span>' + b.items.length + '/' + CAP + ' itens · ' + mkFmt(boxValue(b)) + '</span>' + (s1.n ? '<span>' + s1.n + ' selecionado(s) · ' + mkFmt(s1.v) + '</span>' : '') + (st.side && s2.n ? '<span class="xp-in">' + s2.n + ' do inventário selecionado(s)</span>' : '');
+      var o = $('[data-xp="out"]', dlg); if(o) o.disabled = !s1.n;
+      var p = $('[data-xp="put"]', dlg); if(p) p.disabled = !s2.n;
     }
-    draw();
+    function paint(){
+      b = findBox(id); if(!b){ closeModal(); return; }
+      var have = {}; b.items.forEach(function(i){ have[i.u] = 1; }); Object.keys(st.sel).forEach(function(u){ if(!have[u]) delete st.sel[u]; });
+      var hv = {}; wallet.inv.forEach(function(i){ hv[i.u] = 1; }); Object.keys(st.selInv).forEach(function(u){ if(!hv[u]) delete st.selInv[u]; });
+      var list = filt(b.items.slice().sort(sorter(st.sort)), st.q); cache['in'] = list;
+      var g = $('#xpGrid', dlg);
+      g.innerHTML = list.length ? list.slice(0, st.n).map(function(i){ return xpTile(i, !!st.sel[i.u], 'in'); }).join('') + (list.length > st.n ? '<button class="secondary xp-more" type="button" data-xp="more">Mostrar mais (' + (list.length - st.n) + ')</button>' : '')
+        : '<div class="xp-empty">' + (b.items.length ? 'Nada encontrado.' : 'Esta pasta está vazia.<br><small>Clique em “Adicionar do inventário” ou arraste skins para cá.</small>') + '</div>';
+      var gi = $('#xpGridInv', dlg);
+      if(gi){
+        var li = filt(wallet.inv.slice().sort(sorter(st.sort)), st.qi); cache.inv = li;
+        gi.innerHTML = li.length ? li.slice(0, st.ni).map(function(i){ return xpTile(i, !!st.selInv[i.u], 'inv'); }).join('') + (li.length > st.ni ? '<button class="secondary xp-more" type="button" data-xp="moreinv">Mostrar mais (' + (li.length - st.ni) + ')</button>' : '') : '<div class="xp-empty">Nenhuma skin no inventário.</div>';
+      }
+      var t = $('#xpTitleN', dlg); if(t) t.textContent = b.name;
+      status();
+    }
+    function sync(){
+      $$('.xp-it', dlg).forEach(function(el){ var map = el.getAttribute('data-src') === 'in' ? st.sel : st.selInv; el.classList.toggle('sel', !!map[el.getAttribute('data-u')]); });
+      status();
+    }
+    function frame(){
+      b = findBox(id); if(!b){ closeModal(); return; }
+      dlg.innerHTML = '<div class="xp-win' + (st.side ? ' side' : '') + '" data-box="' + E(id) + '">' +
+        '<div class="xp-title"><span class="xp-ti">' + folderSVG(b.items.length) + '</span><b id="xpTitleN">' + E(b.name) + '</b><span class="xp-sp"></span><button class="mk-x xp-close" type="button" aria-label="Fechar">×</button></div>' +
+        '<div class="xp-bar"><button class="secondary small" type="button" data-xp="back" title="Voltar ao inventário">←</button><div class="xp-path"><span>Inventário</span><i>›</i><b>' + E(b.name) + '</b></div><input type="search" id="xpQ" placeholder="Pesquisar em ' + E(b.name) + '" value="' + E(st.q) + '"></div>' +
+        '<div class="xp-tools"><button class="secondary small" type="button" data-xp="all">Selecionar tudo</button><button class="secondary small" type="button" data-xp="none">Limpar</button><button class="primary small" type="button" data-xp="out">Retirar selecionadas</button><span class="xp-sp"></span>' +
+        '<select id="xpSort" aria-label="Ordenar"><option value="val"' + (st.sort === 'val' ? ' selected' : '') + '>Maior valor</option><option value="name"' + (st.sort === 'name' ? ' selected' : '') + '>Nome</option><option value="wear"' + (st.sort === 'wear' ? ' selected' : '') + '>Desgaste</option></select>' +
+        '<button class="secondary small" type="button" data-xp="ren">Renomear</button><button class="' + (st.side ? 'primary' : 'secondary') + ' small" type="button" data-xp="side">' + (st.side ? '✕ Fechar inventário' : '＋ Adicionar do inventário') + '</button></div>' +
+        '<div class="xp-body"><div class="xp-main" data-xpdrop="in"><div class="xp-grid" id="xpGrid"></div></div>' +
+        (st.side ? '<aside class="xp-side"><div class="xp-side-h"><b>Seu inventário</b><input type="search" id="xpQi" placeholder="Buscar no inventário" value="' + E(st.qi) + '"></div><div class="xp-grid sm" id="xpGridInv" data-xpdrop="inv"></div><div class="xp-side-f"><button class="secondary small" type="button" data-xp="invall">Selecionar tudo</button><button class="primary small" type="button" data-xp="put">Guardar selecionadas</button></div></aside>' : '') +
+        '</div><div class="xp-status" id="xpStatus"></div></div>';
+      paint();
+    }
+    function pickRange(src, u, list){
+      var map = src === 'in' ? st.sel : st.selInv, last = st.last[src], ia = -1, ib = -1;
+      list.forEach(function(i, k){ if(i.u === last) ia = k; if(i.u === u) ib = k; });
+      if(ia < 0 || ib < 0){ map[u] = !map[u]; if(!map[u]) delete map[u]; return; }
+      for(var k = Math.min(ia, ib); k <= Math.max(ia, ib); k++) map[list[k].u] = true;
+    }
+    dlg.addEventListener('click', function(e){
+      var a = e.target.closest('[data-xp]');
+      if(a){
+        var k = a.getAttribute('data-xp');
+        if(k === 'back') closeModal();
+        else if(k === 'all'){ cache['in'].forEach(function(i){ st.sel[i.u] = true; }); sync(); }
+        else if(k === 'none'){ st.sel = {}; sync(); }
+        else if(k === 'invall'){ cache.inv.forEach(function(i){ st.selInv[i.u] = true; }); sync(); }
+        else if(k === 'more'){ st.n += 240; paint(); }
+        else if(k === 'moreinv'){ st.ni += 120; paint(); }
+        else if(k === 'side'){ st.side = !st.side; frame(); }
+        else if(k === 'out'){ var us = Object.keys(st.sel); if(!us.length){ showToast('Selecione skins dentro da pasta.'); return; } st.sel = {}; xpTake(id, us); }
+        else if(k === 'put'){ var up = Object.keys(st.selInv); if(!up.length){ showToast('Selecione skins do inventário.'); return; } st.selInv = {}; xpStore(id, up); }
+        else if(k === 'ren'){ renameModal('Renomear container', b.name, async function(v){ var r = Items.renameBox(id, v); if(!r.ok){ showToast(r.msg); boxModal(id); return; } await commit('Container renomeado para “' + r.name + '”.'); boxModal(id); }); }
+        return;
+      }
+      var it = e.target.closest('.xp-it'); if(!it) return;
+      var src = it.getAttribute('data-src'), u = it.getAttribute('data-u'), map = src === 'in' ? st.sel : st.selInv;
+      if(e.shiftKey && st.last[src]) pickRange(src, u, src === 'in' ? cache['in'] : cache.inv);
+      else if(map[u]) delete map[u]; else map[u] = true;
+      st.last[src] = u; sync();
+    });
+    dlg.addEventListener('input', function(e){
+      if(e.target.id === 'xpQ'){ st.q = e.target.value; st.n = 240; paint(); }
+      else if(e.target.id === 'xpQi'){ st.qi = e.target.value; st.ni = 120; paint(); }
+    });
+    dlg.addEventListener('change', function(e){ if(e.target.id === 'xpSort'){ st.sort = e.target.value; paint(); } });
+    var onKey = function(ev){
+      if(!document.body.contains(dlg)){ document.removeEventListener('keydown', onKey); if(xpCtx && xpCtx.id === id) xpCtx = null; return; }
+      var tg = ev.target && ev.target.tagName;
+      if((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'a' && tg !== 'INPUT' && tg !== 'SELECT'){ ev.preventDefault(); cache['in'].forEach(function(i){ st.sel[i.u] = true; }); sync(); }
+    };
+    document.addEventListener('keydown', onKey);
+    xpCtx = { id:id, paint:paint };
+    frame();
   }
+  /* arrastar e soltar: inventário → pasta (na página ou na janela) e pasta → inventário */
+  document.addEventListener('dragstart', function(e){
+    var t = e.target.closest ? e.target.closest('.xp-it,.mk-item[data-xpdrag]') : null; if(!t || !e.dataTransfer) return;
+    var us, src;
+    if(t.classList.contains('xp-it')){
+      src = t.getAttribute('data-src'); var u = t.getAttribute('data-u');
+      var picked = $$('.xp-it.sel[data-src="' + src + '"]', t.closest('.xp-win')).map(function(x){ return x.getAttribute('data-u'); });
+      us = picked.indexOf(u) >= 0 ? picked : [u];
+    } else {
+      src = 'inv'; var bt = t.querySelector('[data-invsel]'); if(!bt) return;
+      var u2 = bt.getAttribute('data-invsel'), cur = invSelClean(); us = cur.indexOf(u2) >= 0 ? cur.slice() : [u2];
+    }
+    e.dataTransfer.setData('text/plain', JSON.stringify({ src:src, us:us })); e.dataTransfer.effectAllowed = 'move';
+  });
+  document.addEventListener('dragover', function(e){
+    var z = e.target.closest ? e.target.closest('[data-xpdrop]') : null; if(!z) return;
+    e.preventDefault(); z.classList.add('xp-over');
+  });
+  document.addEventListener('dragleave', function(e){
+    var z = e.target.closest ? e.target.closest('[data-xpdrop]') : null; if(z && !z.contains(e.relatedTarget)) z.classList.remove('xp-over');
+  });
+  document.addEventListener('drop', function(e){
+    var z = e.target.closest ? e.target.closest('[data-xpdrop]') : null; if(!z) return;
+    e.preventDefault(); $$('.xp-over').forEach(function(x){ x.classList.remove('xp-over'); });
+    var p; try{ p = JSON.parse(e.dataTransfer.getData('text/plain')); }catch(x){ return; } if(!p || !Array.isArray(p.us) || !p.us.length) return;
+    var kind = z.getAttribute('data-xpdrop'), boxId = z.getAttribute('data-box') || (z.closest('.xp-win') || {}).getAttribute && z.closest('.xp-win').getAttribute('data-box');
+    if(!boxId) return;
+    if((kind === 'folder' || kind === 'in') && p.src === 'inv') xpStore(boxId, p.us);
+    else if(kind === 'inv' && p.src === 'in') xpTake(boxId, p.us);
+  });
+  document.addEventListener('dblclick', function(e){ var f = e.target.closest ? e.target.closest('.xp-folder') : null; if(f && !e.target.closest('button')) boxModal(f.getAttribute('data-box')); });
+  document.addEventListener('click', function(e){
+    var f = e.target.closest ? e.target.closest('.xp-folder') : null;
+    if(f && !e.target.closest('button') && window.matchMedia && matchMedia('(pointer:coarse)').matches) boxModal(f.getAttribute('data-box'));
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Enter'){ var f = document.activeElement; if(f && f.classList && f.classList.contains('xp-folder')) boxModal(f.getAttribute('data-box')); } });
+
   function pickBoxModal(u){
-    ensure();
+    ensure(); var us = Array.isArray(u) ? u.slice() : [u];
     if(!wallet.boxes.length){ showToast('Você não tem containers. Compre um Storage Unit em Mercado › Itens.'); return; }
-    var move = async function(boxId){ var r = Items.putIn(boxId, [u]); if(!r.ok){ showToast(r.msg); return; } var b = findBox(boxId); await commit('Skin guardada em “' + b.name + '”.'); };
+    var move = async function(boxId){
+      var r = Items.putIn(boxId, us); if(!r.ok){ showToast(r.msg); return; }
+      var b = findBox(boxId); invSelClean();
+      await commit((r.n === 1 ? 'Skin guardada' : r.n + ' skins guardadas') + ' em “' + b.name + '”' + (r.cut ? ' (container cheio, o resto continua selecionado)' : '') + '.');
+    };
     if(wallet.boxes.length === 1){ move(wallet.boxes[0].u); return; }
-    var m = openModal('<h3>Guardar em qual container?</h3><div class="brc-pick">' + wallet.boxes.map(function(b){ return '<button class="secondary" type="button" data-pb="' + E(b.u) + '">' + toolImg('storage') + '<span><b>' + E(b.name) + '</b><br><small>' + b.items.length + '/' + CAP + ' skins</small></span></button>'; }).join('') + '</div>', 'small');
+    var m = openModal('<h3>Guardar ' + (us.length > 1 ? us.length + ' skins' : 'a skin') + ' em qual container?</h3><div class="brc-pick">' + wallet.boxes.map(function(b){ var full = b.items.length >= CAP; return '<button class="secondary" type="button" data-pb="' + E(b.u) + '"' + (full ? ' disabled' : '') + '>' + toolImg('storage') + '<span><b>' + E(b.name) + '</b><br><small>' + b.items.length + '/' + CAP + ' skins' + (full ? ' · cheio' : '') + '</small></span></button>'; }).join('') + '</div>', 'small');
     $$('[data-pb]', m).forEach(function(btn){ btn.addEventListener('click', function(){ closeModal(); move(btn.getAttribute('data-pb')); }); });
   }
 
   /* ---------- cliques (delegados: valem mesmo após re-render) ---------- */
   document.addEventListener('click', async function(e){
-    var t = e.target.closest ? e.target.closest('[data-brcbuy],[data-brcnt],[data-brcput],[data-brcopen],[data-brcren],[data-brcdel],[data-brcgo]') : null; if(!t) return;
+    var t = e.target.closest ? e.target.closest('[data-brcbuy],[data-brcnt],[data-brcput],[data-brcopen],[data-brcren],[data-brcdel],[data-brcgo],#invPutSel') : null; if(!t) return;
     ensure();
+    if(t.id === 'invPutSel'){ var sl = invSelClean(); if(!sl.length){ showToast('Selecione skins primeiro.'); return; } pickBoxModal(sl.slice()); return; }
     if(t.hasAttribute('data-brcgo')){ closeModal(); activeTab = 'mercado'; mk.tab = t.getAttribute('data-brcgo'); render(); return; }
     if(t.hasAttribute('data-brcbuy')){
       var kind = t.getAttribute('data-brcbuy'), q = +t.getAttribute('data-q') || 1, r = Items.buy(kind, q);
@@ -13837,6 +13973,61 @@ select,input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=
 })();
 </script>
 
+
+<style id="brc-xp-style">
+/* ===== Container = pasta do Windows ===== */
+.xp-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.xp-folder{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 8px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;text-align:center;outline:none;transition:background .12s,border-color .12s}
+.xp-folder:hover,.xp-folder:focus-visible{background:rgba(255,255,255,.06);border-color:var(--line-strong)}
+.xp-folder .xp-fsvg{width:72px;height:60px}
+.xp-folder b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.xp-folder small{color:var(--muted);font-size:11.5px}
+.xp-fa{display:flex;gap:5px;margin-top:6px;opacity:.0;transition:opacity .12s}
+.xp-folder:hover .xp-fa,.xp-folder:focus-within .xp-fa{opacity:1}
+@media (pointer:coarse){.xp-fa{opacity:1}}
+.xp-hint{margin:8px 0 0;color:var(--muted);font-size:12px}
+.xp-over{outline:2px dashed var(--accent);outline-offset:-4px;background:rgba(var(--accent-rgb),.10)!important}
+.mk-item[data-xpdrag]{cursor:grab}
+/* janela */
+.brc-dlg.xp{width:min(1120px,97vw);max-width:none;padding:0;overflow:hidden;text-align:left;border-radius:10px}
+.xp-win{display:flex;flex-direction:column;height:min(780px,90vh);background:var(--panel)}
+.xp-title{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--panel3);border-bottom:1px solid var(--line)}
+.xp-ti .xp-fsvg{width:24px;height:20px;display:block}
+.xp-title b{font-size:13.5px}
+.xp-sp{flex:1}
+.xp-title .xp-close{position:static;width:30px;height:28px;border-radius:6px;font-size:20px;line-height:1}
+.xp-title .xp-close:hover{background:#c42b1c;color:#fff}
+.xp-bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+.xp-path{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel2);font-size:13px;overflow:hidden;white-space:nowrap}
+.xp-path i{color:var(--muted);font-style:normal}.xp-path span{color:var(--muted)}.xp-path b{overflow:hidden;text-overflow:ellipsis}
+.xp-bar input[type=search]{width:240px;max-width:38%;margin:0}
+.xp-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.xp-tools select{padding:5px 8px}
+.xp-body{flex:1;display:flex;min-height:0}
+.xp-main{flex:1;min-width:0;overflow:auto;padding:12px}
+.xp-side{width:min(360px,42%);display:flex;flex-direction:column;border-left:1px solid var(--line);background:var(--panel2)}
+.xp-side-h{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.xp-side-h input{flex:1;min-width:0;margin:0}
+.xp-side .xp-grid{flex:1;overflow:auto;padding:10px}
+.xp-side-f{display:flex;gap:6px;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line)}
+.xp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;align-content:start}
+.xp-grid.sm{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.xp-it{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 7px;border:1px solid transparent;border-top:2px solid var(--rc,#555);border-radius:6px;cursor:pointer;user-select:none;text-align:center}
+.xp-it:hover{background:rgba(255,255,255,.06)}
+.xp-it.sel{background:rgba(var(--accent-rgb),.24);border-color:var(--accent)}
+.xp-img{width:100%;height:62px;display:grid;place-items:center}
+.xp-img img{max-width:100%;max-height:62px;width:auto;height:auto;object-fit:contain;pointer-events:none}
+.xp-n{font-size:11.5px;line-height:1.2;max-height:2.4em;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.xp-it small{color:var(--muted);font-size:10.5px}
+.xp-ck{display:none;position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:3px;background:var(--accent);color:#fff;font:700 11px/16px sans-serif;font-style:normal;text-align:center}
+.xp-it.sel .xp-ck{display:block}
+.xp-more{grid-column:1/-1}
+.xp-empty{grid-column:1/-1;padding:48px 12px;text-align:center;color:var(--muted)}
+.xp-empty small{display:block;margin-top:6px}
+.xp-status{display:flex;gap:18px;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--line);background:var(--panel3);font-size:12px;color:var(--muted)}
+.xp-status .xp-in{color:var(--accent-2,var(--accent))}
+@media (max-width:760px){.xp-body{flex-direction:column}.xp-side{width:auto;border-left:0;border-top:1px solid var(--line);max-height:46%}.xp-bar input[type=search]{display:none}}
+</style>
 </body>
 </html>
 
