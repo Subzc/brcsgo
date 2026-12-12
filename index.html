@@ -14833,8 +14833,8 @@ async function chxTrade(){
 
   /* ===== 2) Sorteios ===== */
   var ONLY_STAFF = true;   /* mude para false para qualquer jogador poder criar sorteios */
-  var MAXP = 12;
-  var GW = { docs:{}, subs:{}, list:[], form:null, sel:{}, started:false, busy:false, run:{}, err:false };
+  var BIG = 200000;   /* acima disso os prêmios vão em documentos separados (o Firestore limita 1 MB por documento) */
+  var GW = { docs:{}, subs:{}, list:[], form:null, sel:{}, started:false, busy:false, run:{}, err:false, pr:{}, more:{} };
   var E = function(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); };
   var me = function(){ return authUser ? authUser.uid : ''; };
   var myName = function(){ return (userProfile && userProfile.playerName) || 'Jogador'; };
@@ -14872,7 +14872,7 @@ async function chxTrade(){
     if(GW.started) return; GW.started = true;
     idxRef().onSnapshot(function(s){
       GW.err = false; var l = (s.exists && Array.isArray(s.data().l)) ? s.data().l : []; GW.list = l.slice(-30).reverse();
-      GW.list.forEach(function(id){ if(GW.subs[id]) return; GW.subs[id] = ref(id).onSnapshot(function(d){ if(d.exists){ GW.docs[id] = d.data(); onDoc(id); } refresh(); }, function(){}); });
+      GW.list.forEach(function(id){ if(GW.subs[id]) return; GW.subs[id] = ref(id).onSnapshot(function(d){ if(d.exists){ var g = d.data(); if(g.pk && GW.pr[id]) g.pr = GW.pr[id]; GW.docs[id] = g; onDoc(id); } refresh(); }, function(){}); });
       reconcile(); refresh();
     }, function(e){ console.warn('Sorteios: sem acesso', e && e.code); GW.err = true; refresh(); });
     setInterval(function(){ Object.keys(GW.docs).forEach(onDoc); refresh(); }, 30000);
@@ -14881,9 +14881,17 @@ async function chxTrade(){
 
   function onDoc(id){
     var g = GW.docs[id]; if(!g) return; var u = me();
+    if(g.pk && !GW.pr[id]){ loadPr(id); return; }
     if(g.st === 'open' && Date.now() >= g.end && (g.by.uid === u || isStaff())) draw(id).catch(function(){});
     if(g.st === 'done' && (g.w || []).some(function(w){ return w.uid === u; })) claim(id).catch(function(e){ console.warn(e); });
     if((g.st === 'cancel' || g.st === 'done') && g.by.uid === u) back(id).catch(function(e){ console.warn(e); });
+  }
+  async function loadPr(id){
+    if(GW.run['p' + id]) return; GW.run['p' + id] = 1;
+    try{
+      var l = await loadShared('brcsgo:gwpr:' + id), g = GW.docs[id];
+      if(g && Array.isArray(l) && l.length === g.n){ GW.pr[id] = l; g.pr = l; onDoc(id); refresh(); }   /* lista incompleta: tenta de novo depois */
+    } finally { delete GW.run['p' + id]; }
   }
   function shuffle(a){ var r = a.slice(), b = new Uint32Array(r.length); crypto.getRandomValues(b); for(var i = r.length - 1; i > 0; i--){ var j = b[i] % (i + 1), t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
   async function draw(id){
@@ -14891,8 +14899,8 @@ async function chxTrade(){
     try{
       await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
         var g = s.data(); if(!g || g.st !== 'open') return;
-        var ps = shuffle(Object.keys(g.p || {})), n = g.pr.length, w = [], left = [], i;
-        if(g.mode === 'pack'){ if(ps.length) w = [{ uid: ps[0], name: g.p[ps[0]].n, i: g.pr.map(function(_, k){ return k; }) }]; else for(i = 0; i < n; i++) left.push(i); }
+        var ps = shuffle(Object.keys(g.p || {})), n = g.n || g.pr.length, w = [], left = [], i;
+        if(g.mode === 'pack'){ if(ps.length) w = [{ uid: ps[0], name: g.p[ps[0]].n, i: Array.from({ length: n }, function(_, k){ return k; }) }]; else for(i = 0; i < n; i++) left.push(i); }
         else for(i = 0; i < n; i++){ if(i < ps.length) w.push({ uid: ps[i], name: g.p[ps[i]].n, i: [i] }); else left.push(i); }
         tx.update(ref(id), { st: 'done', w: w, left: left, dt: Date.now() });
       }); });
@@ -14938,14 +14946,15 @@ async function chxTrade(){
     var t = String(f.t || '').trim().slice(0, 60); if(t.length < 2) return showToast('Dê um título ao sorteio.');
     var items = wallet.inv.filter(function(i){ return GW.sel[i.u]; });
     if(!items.length) return showToast('Escolha pelo menos uma skin do seu inventário.');
-    if(items.length > MAXP) return showToast('Máximo de ' + MAXP + ' skins por sorteio.');
     var id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), it = clone(items), now = Date.now();
     GW.busy = true; refresh();
     try{
       await walletTx(function(){ var m = {}; items.forEach(function(i){ m[i.u] = 1; }); wallet.inv = wallet.inv.filter(function(i){ return !m[i.u]; }); wallet.gwd[id] = { s: 'esc', it: it, at: now }; });
       try{
         await idxRef().set({ l: firebase.firestore.FieldValue.arrayUnion(id) }, { merge: true });
-        await ref(id).set({ id: id, t: t, by: { uid: me(), name: myName() }, at: now, end: now + (+f.h || 24) * 3600000, mode: f.mode === 'pack' ? 'pack' : 'each', pr: it, p: {}, st: 'open' });
+        var big = JSON.stringify(it).length > BIG;
+        if(big){ storageAvailable = true; await saveShared('brcsgo:gwpr:' + id, it); if(!storageAvailable) throw new Error('Não foi possível salvar os prêmios. Tente de novo.'); }
+        await ref(id).set({ id: id, t: t, by: { uid: me(), name: myName() }, at: now, end: now + (+f.h || 24) * 3600000, mode: f.mode === 'pack' ? 'pack' : 'each', pr: big ? [] : it, pk: big, n: it.length, p: {}, st: 'open' });
       }catch(e){ await refundEsc(id); throw e; }
       GW.form = null; GW.sel = {}; showToast('Sorteio criado! As skins ficam guardadas até o resultado.');
       walletTx(function(){ wallet.gwd[id] = { s: 'ok', at: Date.now() }; }).catch(function(){});
@@ -14975,17 +14984,19 @@ async function chxTrade(){
   function left(ms){ if(ms <= 0) return 'encerrando…'; var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + (m % 60) + 'min' : Math.max(1, m) + 'min'; }
   function cardHTML(g){
     var u = me(), np = Object.keys(g.p || {}).length, open = g.st === 'open', joined = !!(g.p && g.p[u]), mine = g.by.uid === u, tot = g.pr.reduce(function(s, i){ return s + vv(i); }, 0);
+    var ready = !g.pk || !!GW.pr[g.id], total = g.n || g.pr.length, lim = GW.more[g.id] ? total : 24;
     var st = open ? 'Termina em ' + left(g.end - Date.now()) : g.st === 'cancel' ? 'Cancelado' : 'Encerrado';
     var win = '';
-    if(g.st === 'done'){ win = (g.w && g.w.length) ? '<div class="gw-win">🏆 ' + g.w.map(function(w){ return '<b>' + E(w.name) + '</b> (' + w.i.map(function(i){ return E((g.pr[i] || {}).n); }).join(', ') + ')'; }).join(' · ') + '</div>' : '<div class="gw-win gw-sub">Ninguém participou.</div>'; }
+    if(g.st === 'done'){ win = (g.w && g.w.length) ? '<div class="gw-win">🏆 ' + g.w.map(function(w){ return '<b>' + E(w.name) + '</b> (' + (w.i.length > 6 || !ready ? w.i.length + ' skins' : w.i.map(function(i){ return E((g.pr[i] || {}).n); }).join(', ')) + ')'; }).join(' · ') + '</div>' : '<div class="gw-win gw-sub">Ninguém participou.</div>'; }
     var btn = '';
     if(open){
       if(!mine) btn += joined ? '<button class="secondary" type="button" disabled>Participando ✓</button>' : '<button class="primary" type="button" data-gw="join" data-id="' + E(g.id) + '">Participar</button>';
       if(mine || isStaff()) btn += '<button class="secondary small" type="button" data-gw="draw" data-id="' + E(g.id) + '">Sortear agora</button><button class="secondary small" type="button" data-gw="cancel" data-id="' + E(g.id) + '">Cancelar sorteio</button>';
     }
     return '<div class="gw-card"><div class="gw-top"><b>' + E(g.t) + '</b><span class="gw-sub">por ' + E(g.by.name) + ' · ' + st + ' · ' + np + ' participante(s)</span></div>'
-      + '<div class="gw-sub">' + g.pr.length + ' skin(s) · ' + (g.mode === 'pack' ? 'todas para um ganhador' : 'uma por ganhador') + (tot ? ' · valor ' + mkFmt(tot) : '') + '</div>'
-      + '<div class="gw-prz">' + g.pr.map(function(i){ return mkItemCard(i, '', ''); }).join('') + '</div>' + win + (btn ? '<div class="gw-act">' + btn + '</div>' : '') + '</div>';
+      + '<div class="gw-sub">' + total + ' skin(s) · ' + (g.mode === 'pack' ? 'todas para um ganhador' : 'uma por ganhador') + (tot ? ' · valor ' + mkFmt(tot) : '') + '</div>'
+      + '<div class="gw-prz">' + (ready ? g.pr.slice(0, lim).map(function(i){ return mkItemCard(i, '', ''); }).join('') : '<span class="gw-sub">Carregando prêmios…</span>') + '</div>'
+      + (ready && total > lim ? '<button class="secondary small" type="button" data-gw="more" data-id="' + E(g.id) + '">Ver todas as ' + total + ' skins</button>' : '') + win + (btn ? '<div class="gw-act">' + btn + '</div>' : '') + '</div>';
   }
   function formHTML(){
     var f = GW.form, inv = wallet.inv.slice().sort(function(a, b){ return vv(b) - vv(a); }), n = inv.filter(function(i){ return GW.sel[i.u]; }).length;
@@ -15014,7 +15025,8 @@ async function chxTrade(){
     if(a === 'create') return create(); if(a === 'join') return join(id);
     if(a === 'draw'){ if(confirm('Sortear agora? O resultado não pode ser desfeito.')) draw(id).catch(function(){ showToast('Não foi possível sortear.'); }); return; }
     if(a === 'cancel'){ if(confirm('Cancelar este sorteio?')) cancel(id); return; }
-    if(a === 'new'){ GW.form = { t: '', h: 24, mode: 'each' }; GW.sel = {}; }
+    if(a === 'more'){ GW.more[id] = 1; }
+    else if(a === 'new'){ GW.form = { t: '', h: 24, mode: 'each' }; GW.sel = {}; }
     else if(a === 'close'){ GW.form = null; GW.sel = {}; }
     else if(a === 'pick'){ var u = b.getAttribute('data-u'); if(GW.sel[u]) delete GW.sel[u]; else GW.sel[u] = 1; }
     else if(a === 'all'){ wallet.inv.forEach(function(i){ GW.sel[i.u] = 1; }); } else if(a === 'none'){ GW.sel = {}; }
