@@ -3485,11 +3485,12 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}Matchmaking</button>
         </div></div>
       </div>
-      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('loja',['mercado','jogos','crates','inventario','trocas','economia','niveis']):'open'}" data-grp="loja">
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('loja',['mercado','jogos','changer','crates','inventario','trocas','economia','niveis']):'open'}" data-grp="loja">
         <button class="nav-grp-h" type="button" data-navgrp="loja"><span class="nav-grp-ic"></span><span class="nav-grp-t">Mercado &amp; Skins</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}Mercado</button>
       <button class="tab-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}Arcade</button>
+      <button class="tab-btn ${activeTab==='changer'?'active':''}" data-tab="changer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/><circle cx="12" cy="12" r="2.2"/></svg>Skin Changer</button>
       <button class="tab-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}Crates</button>
       <button class="tab-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}Inventário</button>
       <button class="tab-btn ${activeTab==='trocas'?'active':''}" data-tab="trocas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg> Trocas ${typeof trPillHTML === 'function' ? trPillHTML() : ''}</button>
@@ -3572,6 +3573,7 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}<span>Jogar</span></button>
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
       <button class="dock-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}<span>Arcade</span></button>
+      <button class="dock-btn ${activeTab==='changer'?'active':''}" data-tab="changer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/><circle cx="12" cy="12" r="2.2"/></svg><span>Changer</span></button>
       <button class="dock-btn ${activeTab==='crates'?'active':''}" data-tab="crates">${ICONS.crates}<span>Crates</span></button>
       <button class="dock-btn ${activeTab==='niveis'?'active':''}" data-tab="niveis">${ICONS.niveis||''}<span>Níveis</span></button>
       <button class="dock-btn ${activeTab==='inventario'?'active':''}" data-tab="inventario">${ICONS.inventario}<span>Inventário</span></button>
@@ -3638,6 +3640,7 @@ function renderTabRaw(){
   else if(activeTab === 'mapchooser') el.innerHTML = mapChooserHTML();
   else if(activeTab === 'matchmaking') el.innerHTML = mmHTML();
   else if(activeTab === 'jogos') el.innerHTML = jogosHTML();
+  else if(activeTab === 'changer') el.innerHTML = skinChangerHTML();
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
   else if(activeTab === 'inventario') el.innerHTML = inventarioHTML();
   else if(activeTab === 'crates') el.innerHTML = cratesHTML();
@@ -3653,6 +3656,7 @@ function renderTabRaw(){
   if(activeTab === 'matchmaking') mmAttach();
   if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'economia'){ attachEconomiaEvents(); mkSyncPrizes(); }
+  if(activeTab === 'changer'){ attachSkinChangerEvents(); mkSyncPrizes(); }
   if(activeTab === 'crates'){ attachCratesEvents(); if(cr.spin && cr.strip && cr.fx == null) crAnimate(); }
   document.querySelectorAll('[data-region]').forEach(chip =>
   chip.addEventListener('click', () => {
@@ -6740,7 +6744,7 @@ async function mkEnsureDB(){
     skinDB.forEach(s => { s.low = mkPrice(s.base, s.name, s.max, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); s.elite = mkEl(s.name, s.sp ? s.sp.seed : 0) > 1; skinMap[s.id] = s; });
   }catch(e){ console.error('Skins:', e); skinErr = true; }
   skinLoading = false;
-  if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates') renderTab();
+  if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates' || activeTab === 'changer') renderTab();
 }
 
 // ---- preço em Tokens: desgaste + pattern + StatTrak ----
@@ -8143,7 +8147,7 @@ CR_DEFS.push(
 })();
 
 // ---- modos de jogo ----
-const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['changer','Skin Changer'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
+const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
 const GM_MKT_TABS = [['loja','Loja'],['itens','Itens']];
 const GM_ARC_TABS = GM_TABS.filter(t => t[0] !== 'loja');
 const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
@@ -13460,15 +13464,15 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
   var HUBS = [
     { id:'perfil',  label:'Perfil',   icon:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),                                   tabs:['perfil','historico','niveis'] },
     { id:'competir',label:'Competir', icon:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'), tabs:['matchmaking','mapchooser','eventos','ranking'] },
-    { id:'mercado', label:'Mercado',  icon:svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),                                                   tabs:['mercado','inventario','trocas','economia'] },
+    { id:'mercado', label:'Mercado',  icon:svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),                                                   tabs:['mercado','changer','inventario','trocas','economia'] },
     { id:'arcade',  label:'Arcade',   icon:svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.4" cy="13.5" r=".8"/>'), tabs:['jogos','crates'] },
     { id:'social',  label:'Social',   icon:svg('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),                                        tabs:['chat','amigos','notificacoes'] },
     { id:'conta',   label:'Conta',    icon:svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'), tabs:['config','moderacao','emblemas'] }
   ];
   var DESC = { perfil:'Seu nível, ELO e estatísticas', historico:'Partidas jogadas', niveis:'XP, prestígio e recompensas', matchmaking:'Entrar numa partida', mapchooser:'Escolha de mapas', eventos:'Campeonatos e prêmios', ranking:'Classificação geral',
-    mercado:'Comprar skins, containers e name tags', inventario:'Suas skins e containers', trocas:'Trocar com jogadores', economia:'Depósito, saque e histórico', jogos:'Upgrader, Skin Changer e apostas', crates:'Abrir caixas',
+    mercado:'Comprar skins, containers e name tags', inventario:'Suas skins e containers', trocas:'Trocar com jogadores', economia:'Depósito, saque e histórico', jogos:'Upgrader e apostas', changer:'Trocar suas skins por outras', crates:'Abrir caixas',
     chat:'Conversa da comunidade', amigos:'Membros e amigos', notificacoes:'Avisos e pedidos', config:'Sons, moeda e mais', moderacao:'Revisar partidas', emblemas:'Gerenciar emblemas' };
-  var KW = { jogos:'arcade upgrader skin changer contrato battle coin flip crash roleta mines aposta', mercado:'loja comprar itens storage unit container name tag', inventario:'skins container guardar name tag renomear',
+  var KW = { changer:'skin changer trocar troca skins filtro cor monkey', jogos:'arcade upgrader contrato battle coin flip crash roleta mines aposta', mercado:'loja comprar itens storage unit container name tag', inventario:'skins container guardar name tag renomear',
     config:'configuracoes som sons volume moeda cambio streamer', economia:'deposito saque saldo tokens dinheiro', matchmaking:'jogar partida servidor bots fila', ranking:'rank elo top challenger', crates:'caixas cases abrir' };
 
   var $ = function(s, r){ return (r || document).querySelector(s); };
@@ -14328,6 +14332,338 @@ document.addEventListener('click', function(e){
 .cb-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 @keyframes cbPop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @media(max-width:900px){.cb-setup{grid-template-columns:1fr}.cb-sum{position:static}}
+</style>
+<script id="brc-skin-changer-tab">
+/* ====================================================================
+   SKIN CHANGER · aba própria (layout inspirado no Skins Monkey)
+   Você oferece (esquerda) · filtros e botão Trocar (centro) · Você recebe (direita)
+   ==================================================================== */
+const CHX = { us:[], tid:null, mode:'same', add:null, confirm:false, busy:false, res:null, iq:'', isort:'val', q:'', sort:'rel', n:48, pmin:'', pmax:'', ext:{}, types:{}, colors:{}, oth:{}, open:{}, memo:null };
+const CHX_WEAR = ['FN', 'MW', 'FT', 'WW', 'BS'];
+const CHX_COLORS = [['bk', 'Preto', '#1c1c1e'], ['wh', 'Branco', '#f2f2f2'], ['gr', 'Cinza', '#8a8a8f'], ['rd', 'Vermelho', '#d9362b'], ['or', 'Laranja', '#f08a24'], ['ye', 'Amarelo', '#f3d034'], ['li', 'Lima', '#9bd13a'], ['gn', 'Verde', '#2fa84a'], ['cy', 'Ciano', '#3fd6df'], ['bl', 'Azul', '#3b6fe0'], ['pu', 'Roxo', '#9a5fe3'], ['pk', 'Rosa', '#f06fb0']];
+const chxWearIdx = f => { for(let i = 0; i < MK_WEARS.length; i++) if(f <= MK_WEARS[i][2]) return i; return 4; };
+const chxCur = () => (window.BRCMoney && BRCMoney.CURS[BRCMoney.cur]) ? BRCMoney.cur : 'BRL';
+const chxToBase = v => { v = parseFloat(String(v).replace(',', '.')); if(!isFinite(v)) return NaN; const r = window.BRCMoney && BRCMoney.rate ? BRCMoney.rate(chxCur()) : 1; return v / (r || 1); };
+
+/* ---------- análise de cor (lê os pixels da foto da skin; resultado fica guardado no navegador) ---------- */
+const CHXC = { cache:null, queue:[], inflight:{}, busy:0, ok:0, fail:0, timer:null, save:null, mem:{} };
+function chxCacheLoad(){ if(CHXC.cache) return CHXC.cache; try{ CHXC.cache = JSON.parse(localStorage.getItem('brcs:skcol:v1')) || {}; }catch(e){ CHXC.cache = {}; } return CHXC.cache; }
+function chxCacheSave(){ clearTimeout(CHXC.save); CHXC.save = setTimeout(function(){ try{ localStorage.setItem('brcs:skcol:v1', JSON.stringify(CHXC.cache)); }catch(e){} }, 1200); }
+function chxColorOf(s){ const c = chxCacheLoad()[s.id]; return c !== undefined ? c : CHXC.mem[s.id]; }
+function chxClassify(d){
+  const cnt = {}; let tot = 0;
+  for(let i = 0; i < d.length; i += 4){
+    if(d[i + 3] < 200) continue; tot++;
+    const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), v = mx / 255, s = mx ? (mx - mn) / mx : 0;
+    let k;
+    if(v < 0.2) k = 'bk';
+    else if(s < 0.15) k = v > 0.8 ? 'wh' : 'gr';
+    else {
+      const df = mx - mn; let h = mx === r ? ((g - b) / df) % 6 : mx === g ? (b - r) / df + 2 : (r - g) / df + 4; h *= 60; if(h < 0) h += 360;
+      k = h < 12 || h >= 345 ? 'rd' : h < 40 ? 'or' : h < 65 ? 'ye' : h < 95 ? 'li' : h < 165 ? 'gn' : h < 200 ? 'cy' : h < 255 ? 'bl' : h < 300 ? 'pu' : 'pk';
+    }
+    cnt[k] = (cnt[k] || 0) + 1;
+  }
+  if(tot < 30) return '?';
+  const out = [], keys = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]);
+  keys.forEach(k => { const neutral = k === 'bk' || k === 'wh' || k === 'gr'; if(cnt[k] / tot >= (neutral ? 0.3 : 0.1)) out.push(k); });
+  if(!out.length) out.push(keys[0]);
+  return out.join(',');
+}
+function chxAnalyze(s){
+  return new Promise(res => {
+    if(!s.img){ res('?'); return; }
+    const im = new Image(); let done = false; const fin = v => { if(!done){ done = true; res(v); } };
+    im.crossOrigin = 'anonymous';
+    im.onload = () => { try{ const c = document.createElement('canvas'); c.width = 64; c.height = 48; const x = c.getContext('2d', { willReadFrequently:true }); x.drawImage(im, 0, 0, 64, 48); fin(chxClassify(x.getImageData(0, 0, 64, 48).data)); }catch(e){ fin('!'); } };
+    im.onerror = () => fin('?');
+    setTimeout(() => fin('?'), 15000);
+    im.src = s.img;
+  });
+}
+function chxPump(){
+  while(CHXC.busy < 6 && CHXC.queue.length){
+    const s = CHXC.queue.shift(); if(CHXC.inflight[s.id]) continue;
+    CHXC.inflight[s.id] = 1; CHXC.busy++;
+    chxAnalyze(s).then(v => {
+      CHXC.busy--; delete CHXC.inflight[s.id];
+      if(v === '!'){ CHXC.fail++; CHXC.mem[s.id] = '?'; }
+      else if(v === '?'){ CHXC.mem[s.id] = '?'; }
+      else { CHXC.ok++; chxCacheLoad()[s.id] = v; chxCacheSave(); }
+      clearTimeout(CHXC.timer); CHXC.timer = setTimeout(() => { if(document.querySelector('.chx')) chxPaintList(); }, CHXC.queue.length || CHXC.busy ? 350 : 0);
+      chxPump();
+    });
+  }
+}
+const chxColorsBroken = () => CHXC.fail >= 6 && CHXC.ok === 0;
+
+/* ---------- dados ---------- */
+function chxOffered(){ return CHX.us.map(u => wallet.inv.find(i => i.u === u)).filter(Boolean); }
+function chxV(){ return chxOffered().reduce((a, i) => a + mkItemVal(i), 0); }
+function chxBal(){ return Math.max(0, Math.floor(wallet.tokens)); }
+function chxAdd(){ return CHX.add == null ? chxBal() : Math.max(0, Math.min(chxBal(), CHX.add)); }
+function chxDeal(sk, V, st, one){
+  if(!sk || (one && sk.id === one.id)) return null;
+  if(CHX.mode !== 'plus'){ const r = mkSolve(sk, V, { st }); return r ? { f:r.f, sd:r.sd, st:r.st, v:r.v, pay:0 } : null; }
+  const o = chOffer(sk, V, chxAdd()); return o ? Object.assign(o, { pay:Math.round((o.v - V) * 100) / 100 }) : null;
+}
+function chxBase(){
+  const off = chxOffered(); if(!off.length || !skinDB) return [];
+  const key = CHX.us.join(',') + '|' + CHX.mode + '|' + chxAdd() + '|' + skinDB.length;
+  if(CHX.memo && CHX.memo.key === key) return CHX.memo.list;
+  const V = off.reduce((a, i) => a + mkItemVal(i), 0), st = off.every(i => i.st), one = off.length === 1 ? off[0] : null, list = [];
+  skinDB.forEach(sk => { const r = chxDeal(sk, V, st, one); if(r) list.push({ s:sk, r }); });
+  CHX.memo = { key, list }; return list;
+}
+function chxFilter(){
+  let list = chxBase();
+  const q = CHX.q.trim().toLowerCase(), pmin = chxToBase(CHX.pmin), pmax = chxToBase(CHX.pmax);
+  const ext = Object.keys(CHX.ext).filter(k => CHX.ext[k]), types = Object.keys(CHX.types).filter(k => CHX.types[k]), oth = CHX.oth;
+  list = list.filter(x => {
+    const s = x.s, r = x.r;
+    if(q && s.name.toLowerCase().indexOf(q) < 0) return false;
+    if(isFinite(pmin) && r.v < pmin) return false; if(isFinite(pmax) && r.v > pmax) return false;
+    if(ext.length && ext.indexOf(String(chxWearIdx(r.f))) < 0) return false;
+    if(types.length && types.indexOf(s.cat) < 0) return false;
+    if(oth.st && !r.st) return false; if(oth.sv && !(s.sv || s.svEv)) return false; if(oth.elite && !s.elite) return false; if(oth.rare && !s.rare) return false;
+    return true;
+  });
+  const so = CHX.sort, plus = CHX.mode === 'plus';
+  list.sort(so === 'asc' || (so === 'rel' && plus) ? (a, b) => a.r.v - b.r.v : so === 'desc' ? (a, b) => b.r.v - a.r.v : (a, b) => a.s.name.localeCompare(b.s.name));
+  const cols = Object.keys(CHX.colors).filter(k => CHX.colors[k]);
+  if(!cols.length) return { list, pending:0, cols:0 };
+  if(chxColorsBroken()) return { list:[], pending:0, cols:cols.length, broken:true };
+  const out = [], unknown = [];
+  list.forEach(x => { const c = chxColorOf(x.s); if(c === undefined) unknown.push(x.s); else if(c !== '?' && cols.some(k => c.split(',').indexOf(k) >= 0)) out.push(x); });
+  if(out.length < CHX.n && unknown.length){ CHXC.queue = unknown.slice(0, 60); chxPump(); } else CHXC.queue = [];
+  return { list:out, pending:unknown.length, cols:cols.length };
+}
+
+/* ---------- peças de HTML ---------- */
+function chxTile(attr, img, name, cat, col, wear, price, st, sel, extra){
+  return `<button type="button" class="chx-t${sel ? ' sel' : ''}" ${attr} style="--rc:${mkE(col)}" title="${mkE(name)}">${mkImgTag(img, name, cat, col)}<span class="chx-t-p">${price}</span><span class="chx-t-w">${wear}</span>${st ? '<span class="chx-t-st">StatTrak™</span>' : ''}${extra || ''}<span class="chx-t-n">${mkE(name)}</span></button>`;
+}
+function chxInvList(){
+  const q = CHX.iq.trim().toLowerCase(), s = CHX.isort, set = new Set(CHX.us);
+  let inv = wallet.inv.filter(i => !q || String(i.n).toLowerCase().indexOf(q) >= 0);
+  inv.sort(s === 'valasc' ? (a, b) => mkItemVal(a) - mkItemVal(b) : s === 'name' ? (a, b) => String(a.n).localeCompare(String(b.n)) : (a, b) => mkItemVal(b) - mkItemVal(a));
+  if(!inv.length) return `<p class="chx-empty">${wallet.inv.length ? 'Nada encontrado no seu inventário.' : 'Seu inventário está vazio.<br><small>Compre skins no Mercado para poder trocar.</small>'}</p>`;
+  return inv.map(i => chxTile(`data-chxinv="${mkE(i.u)}"`, i.img, i.n, i.cat, i.col, CHX_WEAR[chxWearIdx(i.f)], mkFmt(mkItemVal(i)), i.st, set.has(i.u))).join('');
+}
+function chxOfferBox(){
+  const off = chxOffered();
+  if(!off.length) return '<div class="chx-ph-t"><b>Sua oferta</b><span>Clique nas skins do seu inventário para oferecer</span></div>';
+  return '<div class="chx-mini">' + off.map(i => `<div class="chx-m" style="--rc:${mkE(i.col)}" title="${mkE(i.n)}">${mkImgTag(i.img, i.n, i.cat, i.col)}<small>${mkFmt(mkItemVal(i))}</small><button type="button" data-chxrm="${mkE(i.u)}" aria-label="Remover">×</button></div>`).join('') + '</div>';
+}
+function chxRecvBox(){
+  const sk = CHX.tid ? skinMap[CHX.tid] : null, off = chxOffered(), V = chxV();
+  const r = sk && off.length ? chxDeal(sk, V, off.every(i => i.st), off.length === 1 ? off[0] : null) : null;
+  if(!sk || !r) return '<div class="chx-ph-t"><b>Você recebe</b><span>' + (off.length ? 'Escolha a skin que você quer receber' : 'Primeiro escolha o que vai oferecer') + '</span></div>';
+  return `<div class="chx-big" style="--rc:${mkE(sk.col)}">${mkImgTag(sk.img, sk.name, sk.cat, sk.col)}<div><b>${mkE(sk.name)}${r.st ? ' <em>ST™</em>' : ''}</b><span>${mkWearName(r.f)} · ${r.f.toFixed(4)}</span><strong>${mkFmt(r.v)}</strong>${r.pay ? `<small>você paga ${mkFmt(r.pay)}</small>` : ''}</div><button type="button" data-chxtg="${mkE(sk.id)}" aria-label="Remover">×</button></div>`;
+}
+function chxListHTML(){
+  const off = chxOffered();
+  if(!off.length) return '<p class="chx-empty">Escolha o que você quer oferecer.<br><small>Aqui aparecem as skins que valem o mesmo que a sua oferta.</small></p>';
+  const f = chxFilter(), shown = f.list.slice(0, CHX.n);
+  let st = '';
+  if(f.broken) st = '<p class="chx-note warn">Não consegui ler as cores das fotos neste navegador. Use os outros filtros.</p>';
+  else if(f.cols && f.pending && (f.list.length < CHX.n)) st = `<p class="chx-note">Analisando cores das fotos… ${f.pending} skin(s) ainda para verificar.</p>`;
+  if(!shown.length) return st + `<p class="chx-empty">${f.cols && f.pending ? 'Procurando…' : CHX.mode === 'plus' ? 'Nenhuma skin mais cara cabe nesse valor.<br><small>Aumente o saldo adicionado ou limpe os filtros.</small>' : 'Nenhuma skin com esse valor e esses filtros.<br><small>Tente o modo Avançado (adicionar saldo) ou ofereça outras skins.</small>'}</p>`;
+  return st + `<div class="chx-count">${f.list.length} skin(s)${f.cols && f.pending ? ' até agora' : ''}</div>` + shown.map(x => chxTile(`data-chxtg="${mkE(x.s.id)}"`, x.s.img, x.s.name, x.s.cat, x.s.col, CHX_WEAR[chxWearIdx(x.r.f)], mkFmt(x.r.v), x.r.st, CHX.tid === x.s.id, x.r.pay ? `<span class="chx-t-pay">pague ${mkFmt(x.r.pay)}</span>` : '')).join('') +
+    (f.list.length > CHX.n ? '<button class="secondary small chx-more" id="chxMore" type="button">Carregar mais</button>' : '');
+}
+function chxMoney(){
+  if(CHX.mode !== 'plus') return '';
+  const bal = chxBal(), add = chxAdd();
+  return `<div class="chx-money"><label for="chxAmt">Saldo que você aceita adicionar</label><input id="chxAmt" type="number" inputmode="numeric" min="0" max="${bal}" step="1" value="${add}"><input id="chxRange" type="range" min="0" max="${bal}" step="1" value="${add}" aria-label="Saldo adicionado"><div class="chx-q">${[25, 50, 75, 100].map(p => `<button type="button" data-chxpct="${p}">${p === 100 ? 'Tudo' : p + '%'}</button>`).join('')}</div><small>Saldo disponível: ${mkFmt(wallet.tokens)}</small></div>`;
+}
+function chxDealNow(){
+  const sk = CHX.tid ? skinMap[CHX.tid] : null, off = chxOffered(); if(!sk || !off.length) return null;
+  return chxDeal(sk, chxV(), off.every(i => i.st), off.length === 1 ? off[0] : null);
+}
+function chxSum(){
+  const off = chxOffered(), V = chxV(), r = chxDealNow();
+  return `<dl class="chx-sum"><div><dt>Você oferece</dt><dd>${off.length} · ${mkFmt(V)}</dd></div><div><dt>Você recebe</dt><dd>${r ? mkFmt(r.v) : '—'}</dd></div>${CHX.mode === 'plus' ? `<div><dt>Você paga</dt><dd class="pay">${r ? mkFmt(r.pay) : '—'}</dd></div><div><dt>Saldo depois</dt><dd>${r ? mkFmt(Math.round((wallet.tokens - r.pay) * 100) / 100) : mkFmt(wallet.tokens)}</dd></div>` : ''}</dl>`;
+}
+function chxGoState(){
+  const off = chxOffered(), r = chxDealNow();
+  if(!off.length) return { t:'Escolha o que oferecer', d:true };
+  if(!CHX.tid || !r) return { t:'Escolha o que receber', d:true };
+  if(r.pay > wallet.tokens) return { t:'Saldo insuficiente', d:true };
+  if(CHX.busy) return { t:'Trocando…', d:true };
+  return { t:CHX.mode === 'plus' ? (CHX.confirm ? 'Confirmar: pagar ' + mkFmt(r.pay) : 'Trocar pagando ' + mkFmt(r.pay)) : 'Trocar itens', d:false };
+}
+function chxFilters(){
+  const det = (id, title, body) => `<details class="chx-f" data-chxd="${id}" ${CHX.open[id] === false ? '' : 'open'}><summary>${title}</summary><div class="chx-fb">${body}</div></details>`;
+  const sym = (window.BRCMoney && BRCMoney.CURS[chxCur()]) ? BRCMoney.CURS[chxCur()].sym : 'R$';
+  const cats = Array.from(new Set((skinDB || []).map(s => s.cat))), known = MK_CATS.map(c => c[0]).filter(c => cats.indexOf(c) >= 0), tcats = known.concat(cats.filter(c => known.indexOf(c) < 0).sort());
+  const chk = (grp, k, label, on) => `<label class="chx-ck"><input type="checkbox" data-chxf="${grp}:${mkE(k)}" ${on ? 'checked' : ''}><span>${label}</span></label>`;
+  return det('price', 'Preço', `<div class="chx-pr"><input id="chxPmin" inputmode="decimal" placeholder="${sym} mín." value="${mkE(CHX.pmin)}"><i>–</i><input id="chxPmax" inputmode="decimal" placeholder="${sym} máx." value="${mkE(CHX.pmax)}"></div>`) +
+    det('ext', 'Exterior', MK_WEARS.map((w, i) => chk('ext', String(i), `${w[0]} <small>(${CHX_WEAR[i]})</small>`, CHX.ext[i])).join('')) +
+    det('type', 'Tipo', tcats.map(c => chk('types', c, mkE(mkCatLabel(c)), CHX.types[c])).join('')) +
+    det('color', 'Cor', `<div class="chx-sw">${CHX_COLORS.map(c => `<button type="button" class="chx-c${CHX.colors[c[0]] ? ' on' : ''}" data-chxcol="${c[0]}" style="--c:${c[2]}" title="${c[1]}" aria-label="${c[1]}" aria-pressed="${!!CHX.colors[c[0]]}"></button>`).join('')}</div><small class="chx-hint">Mostra skins em que a cor aparece bastante na foto.</small>`) +
+    det('oth', 'Outros', chk('oth', 'st', 'StatTrak™', CHX.oth.st) + chk('oth', 'sv', 'Souvenir', CHX.oth.sv) + chk('oth', 'rare', 'Raros', CHX.oth.rare) + chk('oth', 'elite', 'Ultra raros', CHX.oth.elite));
+}
+function skinChangerHTML(){
+  if(skinErr) return '<div class="panel"><p>Não foi possível carregar o catálogo de skins.</p><button class="secondary small" id="chxRetry" type="button">Tentar de novo</button></div>';
+  if(!skinDB){ if(!skinLoading) mkEnsureDB(); return '<div class="panel"><p>Carregando todas as skins do CS2…</p></div>'; }
+  const go = chxGoState(), plus = CHX.mode === 'plus';
+  const res = CHX.res ? `<div class="chx-res"><div><b>Troca concluída!</b><span>Você recebeu:</span></div>${mkItemCard(CHX.res, '', '')}<button class="secondary small" type="button" id="chxResX">OK</button></div>` : '';
+  return `<div class="panel chx">
+    <div class="chx-top"><div><h2>Skin Changer</h2><p>Troque suas skins por outras do mesmo valor, sem taxa. No modo Avançado você pode adicionar saldo para pegar uma skin mais cara.</p></div><div class="chx-bal"><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div></div>
+    ${res}
+    <div class="chx-grid">
+      <section class="chx-pane chx-left">
+        <div class="chx-ph"><b>Você oferece</b><span id="chxOfferVal">${mkFmt(chxV())}</span></div>
+        <div class="chx-box" id="chxOfferBox">${chxOfferBox()}</div>
+        <div class="chx-tools"><input id="chxIQ" type="search" placeholder="Buscar no inventário..." value="${mkE(CHX.iq)}"><select id="chxISort" aria-label="Ordenar"><option value="val"${CHX.isort === 'val' ? ' selected' : ''}>Maior valor</option><option value="valasc"${CHX.isort === 'valasc' ? ' selected' : ''}>Menor valor</option><option value="name"${CHX.isort === 'name' ? ' selected' : ''}>Nome</option></select><button class="secondary small" type="button" id="chxIClr" title="Limpar oferta">Limpar</button></div>
+        <div class="chx-list" id="chxInvList">${chxInvList()}</div>
+      </section>
+      <aside class="chx-mid">
+        <button class="primary chx-go" id="chxGo" type="button" ${go.d ? 'disabled' : ''}>${go.t}</button>
+        <div class="chx-seg" role="group" aria-label="Modo"><button type="button" data-chxmode="same" class="${plus ? '' : 'on'}">Básico</button><button type="button" data-chxmode="plus" class="${plus ? 'on' : ''}">Avançado</button></div>
+        <p class="chx-mode-d">${plus ? 'Sua oferta + saldo por uma skin mais cara.' : 'Skin por skin do mesmo valor, sem taxa.'}</p>
+        <div id="chxMoney">${chxMoney()}</div>
+        <div id="chxSum">${chxSum()}</div>
+        <div class="chx-filters" id="chxFilters">${chxFilters()}</div>
+        <button class="secondary small chx-reset" id="chxReset" type="button">Limpar filtros</button>
+      </aside>
+      <section class="chx-pane chx-right">
+        <div class="chx-ph"><span id="chxRecvVal">${(() => { const r = chxDealNow(); return r ? mkFmt(r.v) : mkFmt(0); })()}</span><b>Você recebe</b></div>
+        <div class="chx-box" id="chxRecvBox">${chxRecvBox()}</div>
+        <div class="chx-tools"><input id="chxQ" type="search" placeholder="Buscar skin (ex: AK-47, Karambit)..." value="${mkE(CHX.q)}"><select id="chxSort" aria-label="Ordenar"><option value="rel"${CHX.sort === 'rel' ? ' selected' : ''}>Relevância</option><option value="asc"${CHX.sort === 'asc' ? ' selected' : ''}>Menor preço</option><option value="desc"${CHX.sort === 'desc' ? ' selected' : ''}>Maior preço</option><option value="name"${CHX.sort === 'name' ? ' selected' : ''}>Nome</option></select></div>
+        <div class="chx-list" id="chxList">${chxListHTML()}</div>
+      </section>
+    </div></div>`;
+}
+function attachSkinChangerEvents(){}
+
+/* ---------- atualizações parciais (sem recarregar a página inteira) ---------- */
+const chxEl = id => document.getElementById(id);
+function chxPaintInvSel(){ const set = new Set(CHX.us); document.querySelectorAll('[data-chxinv]').forEach(b => b.classList.toggle('sel', set.has(b.getAttribute('data-chxinv')))); }
+function chxPaintMid(){
+  const go = chxGoState(), b = chxEl('chxGo'); if(b){ b.textContent = go.t; b.disabled = go.d; }
+  const s = chxEl('chxSum'); if(s) s.innerHTML = chxSum();
+  const r = chxDealNow(), v = chxEl('chxRecvVal'); if(v) v.textContent = mkFmt(r ? r.v : 0);
+  const o = chxEl('chxOfferVal'); if(o) o.textContent = mkFmt(chxV());
+}
+function chxPaintBoxes(){ const a = chxEl('chxOfferBox'), b = chxEl('chxRecvBox'); if(a) a.innerHTML = chxOfferBox(); if(b) b.innerHTML = chxRecvBox(); }
+function chxPaintList(keep){
+  const l = chxEl('chxList'); if(!l) return; const sc = keep ? l.scrollTop : 0;
+  l.innerHTML = chxListHTML(); l.scrollTop = sc;
+}
+function chxOfferChanged(){
+  CHX.confirm = false; CHX.res = null; CHX.memo = null;
+  if(CHX.tid && !chxDealNow()) CHX.tid = null;
+  chxPaintInvSel(); chxPaintBoxes(); chxPaintMid(); chxPaintList();
+}
+async function chxTrade(){
+  const off = chxOffered(), sk = CHX.tid ? skinMap[CHX.tid] : null; if(!off.length || !sk || CHX.busy) return;
+  const r = chxDealNow(); if(!r || r.pay > wallet.tokens){ showToast('Essa troca não está mais disponível.'); CHX.tid = null; CHX.memo = null; renderTab(); return; }
+  if(CHX.mode === 'plus' && !CHX.confirm){ CHX.confirm = true; chxPaintMid(); return; }
+  CHX.busy = true;
+  const n = mkNewItem(sk, r.f, r.sd, r.st), gone = new Set(off.map(i => i.u));
+  wallet.inv = wallet.inv.filter(i => !gone.has(i.u)); wallet.inv.push(n);
+  if(r.pay) wallet.tokens = Math.round((wallet.tokens - r.pay) * 100) / 100;
+  try{ await mkSave(); }catch(e){ console.error(e); }
+  CHX.us = []; CHX.tid = null; CHX.confirm = false; CHX.busy = false; CHX.memo = null; CHX.res = n; CHX.add = null;
+  showToast(off.length === 1 ? off[0].n + ' foi trocada por ' + n.n + (r.pay ? ' (você pagou ' + mkFmt(r.pay) + ')' : '') + '!' : off.length + ' skins foram trocadas por ' + n.n + (r.pay ? ' (você pagou ' + mkFmt(r.pay) + ')' : '') + '!');
+  if(window.SFX) window.SFX.play('confirm', undefined, 'jogos');
+  renderTab();
+}
+(function(){
+  const on = (type, fn, cap) => document.addEventListener(type, e => { if(activeTab === 'changer' && document.querySelector('.chx')) fn(e); }, cap);
+  let tq = null; const later = fn => { clearTimeout(tq); tq = setTimeout(fn, 160); };
+  on('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-chxinv],[data-chxrm],[data-chxtg],[data-chxmode],[data-chxcol],[data-chxpct],#chxGo,#chxMore,#chxReset,#chxIClr,#chxResX,#chxRetry') : null; if(!t) return;
+    if(t.hasAttribute('data-chxinv')){ const u = t.getAttribute('data-chxinv'), k = CHX.us.indexOf(u); if(k >= 0) CHX.us.splice(k, 1); else CHX.us.push(u); chxOfferChanged(); }
+    else if(t.hasAttribute('data-chxrm')){ const k = CHX.us.indexOf(t.getAttribute('data-chxrm')); if(k >= 0) CHX.us.splice(k, 1); chxOfferChanged(); }
+    else if(t.hasAttribute('data-chxtg')){ const id = t.getAttribute('data-chxtg'); CHX.tid = CHX.tid === id ? null : id; CHX.confirm = false; document.querySelectorAll('#chxList [data-chxtg]').forEach(b => b.classList.toggle('sel', b.getAttribute('data-chxtg') === CHX.tid)); chxPaintBoxes(); chxPaintMid(); }
+    else if(t.hasAttribute('data-chxmode')){ CHX.mode = t.getAttribute('data-chxmode'); CHX.tid = null; CHX.confirm = false; CHX.memo = null; CHX.res = null; renderTab(); }
+    else if(t.hasAttribute('data-chxcol')){ const k = t.getAttribute('data-chxcol'); CHX.colors[k] = !CHX.colors[k]; t.classList.toggle('on', !!CHX.colors[k]); t.setAttribute('aria-pressed', !!CHX.colors[k]); CHX.n = 48; chxPaintList(); }
+    else if(t.hasAttribute('data-chxpct')){ CHX.add = Math.floor(wallet.tokens * (+t.getAttribute('data-chxpct')) / 100); CHX.tid = null; CHX.confirm = false; CHX.memo = null; renderTab(); }
+    else if(t.id === 'chxGo') chxTrade();
+    else if(t.id === 'chxMore'){ CHX.n += 48; chxPaintList(true); }
+    else if(t.id === 'chxReset'){ Object.assign(CHX, { q:'', pmin:'', pmax:'', ext:{}, types:{}, colors:{}, oth:{}, n:48 }); renderTab(); }
+    else if(t.id === 'chxIClr'){ CHX.us = []; chxOfferChanged(); }
+    else if(t.id === 'chxResX'){ CHX.res = null; renderTab(); }
+    else if(t.id === 'chxRetry'){ skinErr = false; mkEnsureDB(); renderTab(); }
+  });
+  on('input', e => {
+    const id = e.target && e.target.id;
+    if(id === 'chxIQ'){ CHX.iq = e.target.value; later(() => { const l = chxEl('chxInvList'); if(l) l.innerHTML = chxInvList(); }); }
+    else if(id === 'chxQ'){ CHX.q = e.target.value; CHX.n = 48; later(() => chxPaintList()); }
+    else if(id === 'chxPmin' || id === 'chxPmax'){ CHX[id === 'chxPmin' ? 'pmin' : 'pmax'] = e.target.value; CHX.n = 48; later(() => chxPaintList()); }
+    else if(id === 'chxRange'){ const a = chxEl('chxAmt'); if(a) a.value = e.target.value; }
+  });
+  on('change', e => {
+    const t = e.target, id = t && t.id;
+    if(id === 'chxISort'){ CHX.isort = t.value; const l = chxEl('chxInvList'); if(l) l.innerHTML = chxInvList(); }
+    else if(id === 'chxSort'){ CHX.sort = t.value; CHX.n = 48; chxPaintList(); }
+    else if(id === 'chxAmt' || id === 'chxRange'){ CHX.add = Math.max(0, Math.floor(+t.value) || 0); CHX.tid = null; CHX.confirm = false; CHX.memo = null; renderTab(); }
+    else if(t && t.getAttribute && t.getAttribute('data-chxf')){ const p = t.getAttribute('data-chxf').split(':'), g = p[0], k = p.slice(1).join(':'); CHX[g][k] = t.checked; CHX.n = 48; chxPaintList(); }
+  });
+  document.addEventListener('toggle', e => { const d = e.target; if(d && d.getAttribute && d.getAttribute('data-chxd')) CHX.open[d.getAttribute('data-chxd')] = d.open; }, true);
+})();
+
+</script>
+<style id="brc-chx-style">
+.chx-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.chx-top h2{margin:0 0 4px}.chx-top p{margin:0;color:var(--muted);font-size:13px;max-width:640px}
+.chx-bal{text-align:right}.chx-bal span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.chx-bal b{font:600 24px 'Rajdhani',sans-serif}
+.chx-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px minmax(0,1fr);gap:14px;align-items:start}
+.chx-pane{min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel2);padding:12px;display:flex;flex-direction:column;gap:10px}
+.chx-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:2px 4px}
+.chx-ph b{color:var(--white,#fff);font-weight:600;letter-spacing:.02em}
+.chx-box{min-height:118px;border:1px solid var(--line);border-radius:10px;background:rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;padding:10px}
+.chx-ph-t{text-align:center;display:flex;flex-direction:column;gap:4px}.chx-ph-t b{font-size:16px}.chx-ph-t span{color:var(--muted);font-size:12px}
+.chx-mini{display:flex;flex-wrap:wrap;gap:8px;width:100%;max-height:168px;overflow:auto}
+.chx-m{position:relative;width:86px;padding:6px 4px 4px;border-radius:8px;background:rgba(255,255,255,.04);border-bottom:2px solid var(--rc,#555);text-align:center}
+.chx-m img{width:100%;height:44px;object-fit:contain}.chx-m small{display:block;font-size:11px;color:var(--muted)}
+.chx-m button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:inherit;cursor:pointer;line-height:1}
+.chx-big{position:relative;display:flex;gap:14px;align-items:center;width:100%}
+.chx-big img{width:44%;max-width:170px;object-fit:contain;border-bottom:3px solid var(--rc,#555);padding-bottom:4px}
+.chx-big div{display:flex;flex-direction:column;gap:3px;min-width:0}.chx-big b{font-size:14px}.chx-big b em{color:#ff9d2e;font-style:normal}
+.chx-big span{font-size:12px;color:var(--muted)}.chx-big strong{font:700 20px 'Rajdhani',sans-serif}.chx-big small{color:#ffb86b}
+.chx-big>button{position:absolute;top:-4px;right:-4px;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:inherit;cursor:pointer}
+.chx-tools{display:flex;gap:8px;flex-wrap:wrap}.chx-tools input{flex:1;min-width:140px;margin:0}.chx-tools select{padding:6px 8px}
+.chx-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;align-content:start;max-height:min(66vh,640px);overflow:auto;padding:2px 2px 6px}
+.chx-list>.chx-empty,.chx-list>.chx-note,.chx-list>.chx-count,.chx-list>.chx-more{grid-column:1/-1}
+.chx-empty{text-align:center;color:var(--muted);padding:34px 8px;margin:0}.chx-empty small{display:block;margin-top:6px}
+.chx-note{margin:0;font-size:12px;color:var(--muted);padding:6px 8px;border-radius:8px;background:rgba(255,255,255,.04)}.chx-note.warn{color:#ffb86b}
+.chx-count{font-size:12px;color:var(--muted)}
+.chx-t{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:20px 6px 6px;border:1px solid transparent;border-bottom:3px solid var(--rc,#555);border-radius:8px;background:rgba(255,255,255,.035);color:inherit;cursor:pointer;text-align:center;transition:background .12s,border-color .12s,transform .12s}
+.chx-t:hover{background:rgba(255,255,255,.08);transform:translateY(-1px)}
+.chx-t.sel{background:rgba(var(--accent-rgb),.22);border-color:var(--accent)}
+.chx-t.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:16px;height:16px;border-radius:4px;background:var(--accent);color:#fff;font:700 11px/16px sans-serif}
+.chx-t img{width:100%;height:58px;object-fit:contain}
+.chx-t-p{position:absolute;top:4px;left:6px;font:700 12px 'Rajdhani',sans-serif}
+.chx-t-w{position:absolute;bottom:34px;left:6px;font-size:10px;color:var(--muted);letter-spacing:.04em}
+.chx-t-st{font-size:10px;color:#ff9d2e;font-weight:600}
+.chx-t-pay{font-size:10.5px;color:#ffb86b}
+.chx-t-n{font-size:10.5px;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
+.chx-mid{display:flex;flex-direction:column;gap:10px;position:sticky;top:12px}
+.chx-go{width:100%;padding:12px;font-weight:700;letter-spacing:.04em}
+.chx-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.chx-seg button{padding:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;font-weight:600}.chx-seg button.on{background:rgba(255,255,255,.1);color:var(--white,#fff)}
+.chx-mode-d{margin:0;font-size:11.5px;color:var(--muted);text-align:center}
+.chx-money{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.chx-money label{font-size:11px;color:var(--muted)}.chx-money input[type=number]{width:100%;margin:0}.chx-q{display:flex;gap:6px;flex-wrap:wrap}.chx-q button{padding:3px 9px;border-radius:999px;border:1px solid var(--line-strong);background:transparent;color:inherit;cursor:pointer;font-size:11.5px}.chx-money small{color:var(--muted);font-size:11px}
+.chx-sum{display:grid;gap:4px;margin:0;font-size:12.5px}.chx-sum div{display:flex;justify-content:space-between;gap:8px}.chx-sum dt{color:var(--muted)}.chx-sum dd{margin:0;font-weight:600}.chx-sum .pay{color:#ffb86b}
+.chx-filters{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.chx-f{border-bottom:1px solid var(--line);padding:2px 0}
+.chx-f>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:9px 2px;font-size:13px;color:var(--muted)}
+.chx-f>summary::-webkit-details-marker{display:none}.chx-f>summary::after{content:'⌃';transition:transform .15s;font-size:12px}.chx-f:not([open])>summary::after{transform:rotate(180deg)}
+.chx-fb{padding:2px 2px 10px;display:flex;flex-direction:column;gap:6px}
+.chx-pr{display:flex;align-items:center;gap:6px}.chx-pr input{flex:1;min-width:0;margin:0}.chx-pr i{color:var(--muted);font-style:normal}
+.chx-ck{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}.chx-ck small{color:var(--muted)}
+.chx-sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.chx-c{aspect-ratio:1;border-radius:5px;border:2px solid transparent;background:var(--c);cursor:pointer;padding:0;box-shadow:0 0 0 1px rgba(255,255,255,.15) inset;transition:transform .12s}
+.chx-c:hover{transform:scale(1.1)}.chx-c.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.chx-hint{color:var(--muted);font-size:11px}
+.chx-res{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 14px;margin-bottom:12px;border:1px solid #3ddc84;border-radius:12px;background:linear-gradient(120deg,rgba(61,220,132,.16),transparent)}
+.chx-res div:first-child b{display:block;font:700 18px 'Rajdhani',sans-serif}.chx-res div:first-child span{font-size:12px;color:var(--muted)}.chx-res .mk-item{width:170px}
+@media(max-width:1060px){.chx-grid{grid-template-columns:1fr}.chx-mid{position:static;order:-1}.chx-list{max-height:52vh}}
 </style>
 </body>
 </html>
