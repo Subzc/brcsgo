@@ -12231,6 +12231,52 @@ function lvBannerNext(){
   setTimeout(() => { el.classList.remove('in'); setTimeout(() => { el.remove(); lvQBusy = false; lvBannerNext(); }, 450); }, 4600);
 }
 
+/* ---------- missões diárias (pagam BR Points) ---------- */
+// contam ações, não valor apostado
+const LV_MS = [
+  { src:'crate',    goal:3, pts:60, n:'Abra caixas 3 vezes' },
+  { src:'battle',   goal:1, pts:60, n:'Jogue 1 Case Battle' },
+  { src:'upgrade',  goal:2, pts:60, n:'Faça 2 upgrades' },
+  { src:'contract', goal:1, pts:80, n:'Assine 1 contrato' },
+  { src:'market',   goal:1, pts:50, n:'Compre 1 skin no Mercado' },
+  { src:'coin',     goal:3, pts:40, n:'Jogue 3 rodadas de Coin Flip' },
+  { src:'crash',    goal:3, pts:40, n:'Jogue 3 rodadas de Crash' },
+  { src:'mines',    goal:3, pts:40, n:'Jogue 3 partidas de Mines' }
+];
+function lvMsToday(){
+  const L = lvS(), day = new Date().toLocaleDateString('sv');
+  if(!L.ms || L.ms.d !== day) L.ms = { d:day, p:{}, got:{} };
+  let h = 0; for(const c of day) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const pool = LV_MS.slice(), list = [];
+  while(list.length < 3){ list.push(pool.splice(h % pool.length, 1)[0]); h = (Math.imul(h, 1103515245) + 12345) >>> 0; }
+  return { L, list };
+}
+function lvMsCount(src){
+  const { L, list } = lvMsToday(), m = list.find(x => x.src === src);
+  if(!m || (L.ms.p[src] || 0) >= m.goal) return;
+  L.ms.p[src] = (L.ms.p[src] || 0) + 1;
+  if(L.ms.p[src] === m.goal) lvPop('✔ Missão concluída · resgate em Níveis', 'brp');
+}
+async function lvMsClaim(src){
+  const { L, list } = lvMsToday(), m = list.find(x => x.src === src);
+  if(!m || L.ms.got[src] || (L.ms.p[src] || 0) < m.goal) return;
+  L.ms.got[src] = 1; L.brp += m.pts; L.brpTot += m.pts; lvLog('ms', m.pts);
+  lvPop(brIcon(16) + ' +' + m.pts + ' BR Points', 'brp');
+  render();
+  try{ await mkSave(); }catch(e){ console.error(e); }
+}
+function lvMsHTML(){
+  const { L, list } = lvMsToday();
+  const rows = list.map(m => {
+    const p = L.ms.p[m.src] || 0, got = L.ms.got[m.src], done = p >= m.goal;
+    return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)">
+      <div style="flex:1;min-width:170px"><b>${m.n}</b><div style="font-size:12px;color:var(--muted)">${p} de ${m.goal}</div>
+      <div style="height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:5px"><div style="height:100%;width:${p / m.goal * 100}%;background:var(--brp)"></div></div></div>
+      <button type="button" class="primary small lv-brbtn" data-lvms="${m.src}" ${done && !got ? '' : 'disabled'}>${got ? 'Resgatado' : (done ? 'Resgatar ' : '') + '+' + m.pts + ' BR Points'}</button></div>`;
+  }).join('');
+  return `<div class="lv-sec"><h3>Missões diárias</h3><p class="lv-sub">Três missões novas todo dia, à meia-noite. Resgate antes de virar o dia.</p>${rows}</div>`;
+}
+
 /* ---------- XP ---------- */
 function lvGain(src, amt){
   try{
@@ -12238,6 +12284,7 @@ function lvGain(src, amt){
     const S = LV_SRC[src]; if(!S) return;
     const L = lvS(), before = lvFromXp(L.xp);
     L.st[src] = (L.st[src] || 0) + 1;
+    lvMsCount(src);
     if(before >= LV_MAX){ lvPop('Nível máximo · faça Prestígio', 'max'); return; }
     let xp = Math.round(amt * S.r * (1 + lvXpBonus(L))); xp = Math.max(XP_MIN, Math.min(XP_CAP, xp));
     L.xp = Math.min(LV_XPMAX, L.xp + xp);
@@ -12379,6 +12426,11 @@ function lvBrDetailHTML(d){
 const _crDetailHTML = crDetailHTML;
 crDetailHTML = function(d){ return d.kind === 'brp' ? lvBrDetailHTML(d) : _crDetailHTML.apply(this, arguments); };
 const _crCard = crCard;
+// usado pela tela nova da caixa, que fica fora deste módulo
+window.lvBR = {
+  brp:() => lvS().brp, locked:lvBrLocked, res:lvBrRes, multi:lvBrMulti,
+  txt:v => fmtN(v) + ' BR Points', icon:n => brIcon(n)
+};
 crCard = function(d){
   if(d.kind !== 'brp') return _crCard.apply(this, arguments);
   const lock = lvBrLocked(d);
@@ -12471,20 +12523,21 @@ function lvPageHTML(){
 
   const logRows = L.log.length ? L.log.map(g => {
     const when = new Date(g.t).toLocaleString('pt-BR'), pos = g.v >= 0;
-    const txt = g.k === 'dep' ? 'Depósito de ' + mkFmt(g.q || 0) : g.k === 'lvl' ? 'Subiu para o nível ' + g.l : g.k === 'pr' ? 'Prestígio ' + ROMAN[g.p || 1] : 'Abriu ' + (g.q > 1 ? g.q + 'x ' : '') + E(g.n || 'caixa BR');
+    const txt = g.k === 'ms' ? 'Missão diária' : g.k === 'dep' ? 'Depósito de ' + mkFmt(g.q || 0) : g.k === 'lvl' ? 'Subiu para o nível ' + g.l : g.k === 'pr' ? 'Prestígio ' + ROMAN[g.p || 1] : 'Abriu ' + (g.q > 1 ? g.q + 'x ' : '') + E(g.n || 'caixa BR');
     return `<div><span class="${pos ? 'in' : 'out'}">${pos ? '+' : '−'}${fmtN(Math.abs(g.v))} BR Pts · ${txt}</span><small>${when}</small></div>`;
   }).join('') : '<p class="lv-sub">Nenhuma movimentação de BR Points ainda.</p>';
   const brp = `<div class="lv-sec lv-brsec"><h3>${brIcon(22)} BR Points</h3><div class="lv-brgrid"><div class="lv-brbig">${brIcon(44)}<div><b>${fmtN(L.brp)}</b><span>BR Points disponíveis</span><small>${fmtN(L.brpTot)} ganhos no total</small></div></div>
     <div class="lv-brinfo"><p>A cada <b>R$ 10</b> depositados: <b>${fmtN(10 * BR_PER_REAL)} BR Point</b>${lvBrBonus(L) ? ` <em>(+${Math.round(lvBrBonus(L) * 100)}% com seu nível/prestígio)</em>` : ''}.</p><p>Gaste nas caixas grátis da aba Crates (itens de até R$ 300).</p><div class="lv-brbtns"><button class="primary" type="button" data-lvgo="brp">Abrir caixas BR Points</button><button class="secondary" type="button" data-lvgo="economia">Depositar</button></div></div></div>
     <div class="eco-hist lv-brlog"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Últimas movimentações</h3>${logRows}</div></div>`;
 
-  return `<div class="panel lv-wrap">${hero}${brp}${custom}${how}${rewards}${prest}</div>`;
+  return `<div class="panel lv-wrap">${hero}${lvMsHTML()}${brp}${custom}${how}${rewards}${prest}</div>`;
 }
 
 /* ---------- eventos globais ---------- */
 document.addEventListener('click', function(e){
   const t = e.target; if(!t || !t.closest) return;
   const eq = t.closest('[data-lveq]'); if(eq){ if(!eq.disabled) lvEquip(eq.dataset.lveq); return; }
+  const ms = t.closest('[data-lvms]'); if(ms){ lvMsClaim(ms.dataset.lvms); return; }
   if(t.closest('[data-lvprestige]')){ lvPrestige(); return; }
   const go = t.closest('[data-lvgo]');
   if(go){
@@ -13959,30 +14012,32 @@ window.crCard = function(d){
 const ICON = { slick:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>', jester:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18 2 7l6 4 4-8 4 8 6-4-1 11z"/></svg>', midas:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 18 2 7l6 4 4-8 4 8 6-4-1 11zM3 21h18v1H3z"/></svg>', allin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 12 6-6 6 6M6 19l6-6 6 6"/></svg>', trio:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="1" y="8" width="6" height="11" rx="1.5" opacity=".6"/><rect x="9" y="4" width="6" height="15" rx="1.5"/><rect x="17" y="8" width="6" height="11" rx="1.5" opacity=".6"/></svg>' };
 window.crSc = function(d, x){ const s = x.it.s, p = crShortName(x.it), col = crTC(d, x.t); return `<div class="cr-sc" style="--rc:${col}"><span class="hxw">${mkImgTag(s.img, x.it.name, s.cat, col)}</span><small>${mkE(p[0])}</small><b>${mkE(p[1])}</b></div>`; };
 window.crDetailHTML = function(d){
-  const q = cr.qty || 1, tot = crPrice(d) * q, can = wallet.tokens >= tot, busy = cr.spin, P = crOdds(d), M = CR_MODES[cr.mode];
+  const br = d.kind === 'brp' ? window.lvBR : null, locked = !!br && br.locked(d);
+  const q = cr.qty || 1, unit = br ? d.brp : crPrice(d), tot = unit * q, bal = br ? br.brp() : wallet.tokens;
+  const can = !locked && bal >= tot, busy = cr.spin, P = br ? d.p : crOdds(d), M = br ? null : CR_MODES[cr.mode];
+  const money = v => br ? br.txt(v) : mkFmt(v);
   const pct = v => (v * 100).toFixed(v > 0 && v < .01 ? 3 : 2) + '%';
   const odds = d.tiers.map((a, i) => a.length ? `<tr><td style="color:${crTC(d, i)}">● ${crTN(d, i)}</td><td>${pct(P[i])}</td><td>${a.length}</td><td>${pct(P[i] / a.length)}</td></tr>` : '').join('');
   const items = [3, 2, 1, 0].filter(i => d.tiers[i].length).flatMap(i => d.tiers[i].map(it => ({ it, i, p: P[i] / d.tiers[i].length })));
   const grid = items.map(({ it, i, p }) => `<div class="csc-it" style="--rc:${crTC(d, i)}"><span class="inf">i</span><span class="pc">${pct(p)}</span><span class="hxw">${mkImgTag(it.s.img, it.name, it.s.cat, crTC(d, i))}</span><span class="nm">${mkE(it.name)}</span></div>`).join('');
   const strips = busy && cr.strip ? (cr.strips || [cr.strip]).map((st, k) => `<div class="cr-stage${cr.strips && cr.strips.length > 1 ? ' multi' : ''}" id="crView${k}"><div class="cr-mark"></div><div class="cr-track" id="crTrack${k}" style="${cr.fxs && cr.fxs[k] != null ? 'transform:translateX(-' + cr.fxs[k] + 'px)' : ''}">${st.map(x => crSc(d, x)).join('')}</div></div>`).join('') : '';
   const idle = !busy ? `<div class="csc-idle">${[3, 2, 1, 0].filter(i => d.tiers[i].length).flatMap(i => d.tiers[i].slice(0, 2).map(it => ({ it, i }))).slice(0, 9).map(x => crSc(d, { it: x.it, t: x.i })).join('')}</div><div class="csc-line"></div>` : '';
-  const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? crMultiHTML(cr.multi) : (cr.res && cr.res.d.id === d.id ? crResHTML(cr.res) : ''));
+  const res = busy ? '' : (cr.multi && cr.multi.d.id === d.id ? (br ? br.multi : crMultiHTML)(cr.multi) : (cr.res && cr.res.d.id === d.id ? (br ? br.res : crResHTML)(cr.res) : ''));
   const MODE_ORDER = ['slick', 'jester', 'midas', 'allin', 'trio'];
   const mb = k => `<button type="button" data-crmode="${k}" class="cs-chip cs-mode ${cr.mode === k ? 'on' : ''}" title="${mkE(CR_MODES[k].hint)}" aria-pressed="${cr.mode === k}" ${busy ? 'disabled' : ''}>${ICON[k]}${CR_MODES[k].n}${CR_MODES[k].tag ? `<small>${CR_MODES[k].tag}</small>` : ''}</button>`;
   return `<button class="csc-back" type="button" id="crBack" ${busy ? 'disabled' : ''}>← Todas as caixas</button>
-  <div class="csc-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>${mkE(d.n)}</h3><small>${mkFmt(crPrice(d))}</small></div>
+  <div class="csc-head"><h3><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z"/></svg>${mkE(d.n)}</h3><small>${br ? br.icon(15) + ' ' : ''}${money(unit)}</small></div>
   <div class="csc-roul">${strips || idle}</div>${res}
   <div class="cs-ctl">
-    <div class="cs-row"><span class="cs-lb">Quantidade</span><div class="cs-chips">${[1, 2, 3, 5, 10, 12, 20].map(n => `<button type="button" data-crq="${n}" class="cs-chip ${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}</div></div>
-    <div class="cs-row"><span class="cs-lb">Modo</span><div class="cs-chips">${MODE_ORDER.map(mb).join('')}</div></div>
-    <div class="cs-modehint">${M ? '<b>' + M.n + ':</b> ' + M.hint + (cr.mode === 'trio' ? ' · as chances valem para cada um dos 3 sorteios' : '') : 'Escolha um modo de abertura (opcional) · retorno médio ~' + Math.round(d.rtp * 100) + '%'}</div>
+    <div class="cs-row"><span class="cs-lb">Quantidade</span><div class="cs-chips">${(br ? [1, 2, 3, 5, 10] : [1, 2, 3, 5, 10, 12, 20]).map(n => `<button type="button" data-crq="${n}" class="cs-chip ${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}</div></div>
+    ${br ? `<div class="cs-modehint">Você tem <b>${br.txt(bal)}</b> · itens de até ${mkFmt(d.cap)}</div>` : `<div class="cs-row"><span class="cs-lb">Modo</span><div class="cs-chips">${MODE_ORDER.map(mb).join('')}</div></div>
+    <div class="cs-modehint">${M ? '<b>' + M.n + ':</b> ' + M.hint + (cr.mode === 'trio' ? ' · as chances valem para cada um dos 3 sorteios' : '') : 'Escolha um modo de abertura (opcional) · retorno médio ~' + Math.round(d.rtp * 100) + '%'}</div>`}
     <div class="cs-row"><span class="cs-lb">Opções</span><div class="cs-chips"><label class="cs-chip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div></div>
-    <button class="csc-open" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + mkFmt(tot) : 'Faltam ' + mkFmt(tot - wallet.tokens))}</button>
+    <button class="csc-open" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : locked ? 'Libera no nível ' + d.minLv : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + money(tot) : 'Faltam ' + money(tot - bal))}</button>
   </div>
   <details class="csc-odds"><summary>Ver chances por raridade</summary><table><tr><th>Raridade</th><th>Chance</th><th>Skins</th><th>Por item</th></tr>${odds}</table></details>
   <h4 class="mk-h">Conteúdo da caixa</h4><div class="csc-grid">${grid}</div>`;
 };
-const _mineDetail = window.crDetailHTML; window.crDetailHTML = function(d){ return (d.kind === 'brp' && typeof lvBrDetailHTML === 'function') ? lvBrDetailHTML(d) : _mineDetail(d); };
 /* ---------- upgrader ---------- */
 window.upgraderHTML = function(){
   if(!skinDB) return mkSkinGrid();
