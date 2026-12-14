@@ -8277,15 +8277,73 @@ CR_DEFS.push(
 })();
 
 // ---- modos de jogo ----
-const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines']];
+const GM_TABS = [['loja','Loja'],['upgrader','Upgrader'],['contrato','Contratos'],['battle','Case Battle'],['coin','Coin Flip'],['crash','Crash'],['roleta','Roleta'],['mines','Mines'],['jackpot','Jackpot']];
 const GM_MKT_TABS = [['loja','Loja'],['itens','Itens']];
 const GM_ARC_TABS = GM_TABS.filter(t => t[0] !== 'loja');
 const gm = { bet:10, mc:3, color:'r', coin:{ side:'h', res:null, spin:false }, cs:null, ro:null, mn:null, ct:{ sel:[], res:null } };
 const gmR2 = n => Math.round(n * 100) / 100, gmSfx = k => { if(window.SFX) window.SFX.play(k, undefined, 'jogos'); };
-function gmRoute(){ const t = mk.tab; return t === 'itens' ? mkItensHTML() : t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ battle:battleHTML, contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML })[t]()}</div>`; }
+function gmRoute(){ const t = mk.tab; return t === 'itens' ? mkItensHTML() : t === 'loja' ? mkSkinGrid() : t === 'changer' ? changerHTML() : t === 'upgrader' ? upgraderHTML() : !skinDB ? mkSkinGrid() : `<div class="gm-box">${({ battle:battleHTML, contrato:contratoHTML, coin:coinHTML, crash:crashHTML, roleta:roletaHTML, mines:minesHTML, jackpot:jackpotHTML })[t]()}</div>`; }
 function gmBetBox(dis){ return `<div class="gm-bet"><label>Aposta (R$) · saldo ${mkFmt(wallet.tokens)}</label><input type="number" id="gmBet" min="1" value="${gm.bet}" ${dis ? 'disabled' : ''}><div class="mk-chips">${[1,5,10,50,100].map(v => `<button type="button" data-gmb="${v}" ${dis ? 'disabled' : ''}>${v}</button>`).join('')}<button type="button" data-gmb="half" ${dis ? 'disabled' : ''}>½</button><button type="button" data-gmb="dbl" ${dis ? 'disabled' : ''}>2x</button><button type="button" data-gmb="max" ${dis ? 'disabled' : ''}>Max</button></div></div>`; }
 function gmBetVal(){ const el = document.getElementById('gmBet'), v = Math.floor(+(el ? el.value : gm.bet)); gm.bet = v >= 1 ? v : 1; return gm.bet; }
 function gmCan(b){ if(b >= 1 && wallet.tokens >= b) return true; showToast('Saldo insuficiente.'); return false; }
+
+// Jackpot: todos depositam skins num pote; a chance é proporcional ao valor e o vencedor leva tudo
+const jp = { sel:new Set(), res:null, spin:false };
+const JP_BOTS = ['Raposa', 'Nitro', 'Sombra', 'Vortex', 'Kira', 'Tanque'], JP_COL = ['#3ddc84', '#4b8bff', '#e4ae39', '#d32ce6', '#eb4b4b'];
+const jpSum = a => a.reduce((t, i) => t + mkItemVal(i), 0);
+function jpBotItem(alvo){
+  let best = null, dif = Infinity;
+  for(let k = 0; k < 150; k++){
+    const sk = skinDB[Math.floor(mkRand() * skinDB.length)];
+    const it = mkNewItem(sk, sk.min + (sk.max - sk.min) * mkRand(), 1 + Math.floor(mkRand() * 1000), false);
+    const d = Math.abs(mkItemVal(it) - alvo); if(d < dif){ dif = d; best = it; }
+  }
+  return best;
+}
+function jackpotHTML(){
+  const inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), mine = inv.filter(i => jp.sel.has(i.u)), r = jp.res;
+  let pote = '';
+  if(r){
+    const chip = (p, i) => `<div style="border:1px solid ${JP_COL[i]};border-radius:10px;padding:10px;min-width:150px;flex:1"><b style="color:${JP_COL[i]}">${mkE(p.n)}</b><div>${mkFmt(p.v)} · ${(p.v / r.tot * 100).toFixed(1)}%</div><small style="color:var(--muted)">${p.items.map(x => mkE(x.n)).join(', ')}</small></div>`;
+    pote = `<div style="position:relative;overflow:hidden;margin:14px 0;border-radius:10px;background:rgba(0,0,0,.3)"><div style="position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;z-index:1"></div><div id="jpTrack" style="display:flex;width:max-content;${jp.spin ? '' : 'transform:translateX(' + r.x + 'px)'}">${r.cells.map(i => `<div style="width:90px;flex:none;padding:18px 4px;text-align:center;font-weight:700;overflow:hidden;background:${JP_COL[i]}33;border-bottom:4px solid ${JP_COL[i]}">${mkE(r.players[i].n)}</div>`).join('')}</div></div>
+    ${jp.spin ? '' : `<div class="gm-res ${r.win === 0 ? 'w' : 'l'}">${r.win === 0 ? 'Você levou o pote de ' + mkFmt(r.tot) : mkE(r.players[r.win].n) + ' levou o pote de ' + mkFmt(r.tot)}</div>`}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">${r.players.map(chip).join('')}</div>`;
+  }
+  return `<p class="mk-meta">Escolha até 10 skins do seu inventário. Outros jogadores (bots) entram no pote, sua chance é proporcional ao valor depositado e quem vencer leva todas as skins. Sem taxa.</p>${pote}
+  <button class="primary" type="button" data-jpgo ${mine.length && !jp.spin ? '' : 'disabled'}>${jp.spin ? 'Sorteando…' : mine.length ? 'Entrar no pote · ' + mkFmt(jpSum(mine)) : 'Selecione suas skins'}</button>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:12px">${inv.length ? inv.slice(0, 80).map(i => `<button type="button" data-jps="${i.u}" aria-pressed="${jp.sel.has(i.u)}" ${jp.spin ? 'disabled' : ''} style="background:var(--panel2);color:var(--white);border:2px solid ${jp.sel.has(i.u) ? 'var(--accent)' : 'var(--line)'};border-radius:10px;padding:8px;cursor:pointer">${mkImgTag(i.img, i.n, i.cat, i.col)}<small style="display:block">${mkE(i.n)}</small><b>${mkFmt(mkItemVal(i))}</b></button>`).join('') : '<p class="mk-meta">Seu inventário está vazio. Abra uma caixa ou compre uma skin na Loja.</p>'}</div>`;
+}
+async function jpPlay(){
+  const mine = wallet.inv.filter(i => jp.sel.has(i.u)); if(jp.spin || !mine.length || !skinDB) return;
+  jp.spin = true;
+  const v = jpSum(mine), nomes = JP_BOTS.slice(), players = [{ n:'Você', items:mine, v }];
+  const nb = 2 + Math.floor(mkRand() * 3);
+  for(let b = 0; b < nb; b++){
+    const alvo = v * (.3 + mkRand() * .9), q = 1 + Math.floor(mkRand() * 3), items = [];
+    for(let k = 0; k < q; k++) items.push(jpBotItem(alvo / q));
+    players.push({ n:nomes.splice(Math.floor(mkRand() * nomes.length), 1)[0], items, v:jpSum(items) });
+  }
+  const tot = players.reduce((t, p) => t + p.v, 0);
+  const sorteia = () => { let x = mkRand() * tot; const i = players.findIndex(p => (x -= p.v) < 0); return i < 0 ? 0 : i; };
+  const win = sorteia(), cells = Array.from({ length:50 }, (_, i) => i === 42 ? win : sorteia());
+  // resultado aplicado e salvo antes da animação
+  wallet.inv = wallet.inv.filter(i => !jp.sel.has(i.u));
+  if(win === 0) players.forEach(p => wallet.inv.push(...p.items));
+  jp.sel.clear(); jp.res = { players, tot, win, cells, x:0 };
+  lvGain('jackpot', v);
+  try{ await mkSave(); }catch(e){ console.error(e); }
+  renderTab();
+  const tr = document.getElementById('jpTrack');
+  if(tr){ jp.res.x = -(42 * 90 + 45 - tr.parentNode.clientWidth / 2); void tr.offsetWidth; tr.style.transition = 'transform 5s cubic-bezier(.12,.7,.1,1)'; requestAnimationFrame(() => requestAnimationFrame(() => { tr.style.transform = 'translateX(' + jp.res.x + 'px)'; })); }
+  setTimeout(() => { jp.spin = false; if(activeTab === 'jogos' && mk.tab === 'jackpot') renderTab(); gmSfx(win === 0 ? 'upWin' : 'upLose'); }, 5200);
+}
+document.addEventListener('click', e => {
+  const t = e.target && e.target.closest && e.target.closest('[data-jps],[data-jpgo]'); if(!t || jp.spin) return;
+  if(t.hasAttribute('data-jpgo')){ jpPlay(); return; }
+  const u = t.dataset.jps;
+  if(jp.sel.has(u)) jp.sel.delete(u); else if(jp.sel.size < 10) jp.sel.add(u); else showToast('No máximo 10 skins por pote.');
+  renderTab();
+});
 
 // Coin Flip: 48,5% de chance, paga 2x
 function coinHTML(){ const c = gm.coin, r = c.res;
@@ -11937,6 +11995,7 @@ const LV_SRC = {
   crash:   { n:'Crash',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'◉' },
   roulette:{ n:'Roleta',                       r:.5,   t:'50 XP a cada R$ 100 apostados', i:'▼' },
   mines:   { n:'Mines',                        r:.5,   t:'50 XP a cada R$ 100 apostados', i:'◇' },
+  jackpot: { n:'Jackpot', r:.5, t:'50 XP a cada R$ 100 em skins no pote', i:'★' },
   brcrate: { n:'Caixas BR Points',             r:.05,  t:'5 XP a cada 100 BR Points gastos', i:'○' }
 };
 
@@ -12241,8 +12300,21 @@ const LV_MS = [
   { src:'market',   goal:1, pts:50, n:'Compre 1 skin no Mercado' },
   { src:'coin',     goal:3, pts:40, n:'Jogue 3 rodadas de Coin Flip' },
   { src:'crash',    goal:3, pts:40, n:'Jogue 3 rodadas de Crash' },
-  { src:'mines',    goal:3, pts:40, n:'Jogue 3 partidas de Mines' }
+  { src:'mines',    goal:3, pts:40, n:'Jogue 3 partidas de Mines' },
+  { src:'jackpot',  goal:1, pts:50, n:'Entre em 1 pote do Jackpot' }
 ];
+// progresso lido do Histórico: partidas aprovadas registradas hoje, em qualquer modo
+const LV_MM = [
+  { src:'m_play', goal:2,  pts:60, n:'Jogue 2 partidas', f:m => 1 },
+  { src:'m_win',  goal:1,  pts:60, n:'Vença 1 partida',  f:m => m.result === 'vitoria' ? 1 : 0 },
+  { src:'m_kill', goal:30, pts:80, n:'Faça 30 kills',    f:m => +m.kills || 0 }
+];
+function lvMsProg(L, m){
+  if(!m.f) return L.ms.p[m.src] || 0;
+  const hoje = new Date().toDateString();
+  const sum = matches.filter(x => x.playerId === currentPlayerId && x.status === 'aprovada' && new Date(x.createdAt).toDateString() === hoje).reduce((t, x) => t + m.f(x), 0);
+  return Math.min(m.goal, sum);
+}
 function lvMsToday(){
   const L = lvS(), day = new Date().toLocaleDateString('sv');
   if(!L.ms || L.ms.d !== day) L.ms = { d:day, p:{}, got:{} };
@@ -12258,8 +12330,8 @@ function lvMsCount(src){
   if(L.ms.p[src] === m.goal) lvPop('✔ Missão concluída · resgate em Níveis', 'brp');
 }
 async function lvMsClaim(src){
-  const { L, list } = lvMsToday(), m = list.find(x => x.src === src);
-  if(!m || L.ms.got[src] || (L.ms.p[src] || 0) < m.goal) return;
+  const { L, list } = lvMsToday(), m = list.concat(LV_MM).find(x => x.src === src);
+  if(!m || L.ms.got[src] || lvMsProg(L, m) < m.goal) return;
   L.ms.got[src] = 1; L.brp += m.pts; L.brpTot += m.pts; lvLog('ms', m.pts);
   lvPop(brIcon(16) + ' +' + m.pts + ' BR Points', 'brp');
   render();
@@ -12267,14 +12339,14 @@ async function lvMsClaim(src){
 }
 function lvMsHTML(){
   const { L, list } = lvMsToday();
-  const rows = list.map(m => {
-    const p = L.ms.p[m.src] || 0, got = L.ms.got[m.src], done = p >= m.goal;
+  const row = m => {
+    const p = lvMsProg(L, m), got = L.ms.got[m.src], done = p >= m.goal;
     return `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)">
       <div style="flex:1;min-width:170px"><b>${m.n}</b><div style="font-size:12px;color:var(--muted)">${p} de ${m.goal}</div>
       <div style="height:5px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:5px"><div style="height:100%;width:${p / m.goal * 100}%;background:var(--brp)"></div></div></div>
       <button type="button" class="primary small lv-brbtn" data-lvms="${m.src}" ${done && !got ? '' : 'disabled'}>${got ? 'Resgatado' : (done ? 'Resgatar ' : '') + '+' + m.pts + ' BR Points'}</button></div>`;
-  }).join('');
-  return `<div class="lv-sec"><h3>Missões diárias</h3><p class="lv-sub">Três missões novas todo dia, à meia-noite. Resgate antes de virar o dia.</p>${rows}</div>`;
+  };
+  return `<div class="lv-sec"><h3>Missões diárias</h3><p class="lv-sub">Três missões novas todo dia, à meia-noite. Resgate antes de virar o dia.</p>${list.map(row).join('')}<h3 style="margin-top:16px">Missões de partidas</h3><p class="lv-sub">Contam sozinhas pelo seu Histórico de hoje, depois que a partida é aprovada.</p>${LV_MM.map(row).join('')}</div>`;
 }
 
 /* ---------- XP ---------- */
