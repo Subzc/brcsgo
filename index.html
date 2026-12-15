@@ -15459,27 +15459,6 @@ html{ overflow-x:clip; }
 })();
 
 </script>
-<style>button{transition:transform .15s,filter .15s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:active{transform:scale(.95)}
-.fx-onda{position:fixed;width:12px;height:12px;margin:-6px;border-radius:50%;border:2px solid #4ee08a;pointer-events:none;z-index:99999;animation:fxo .45s ease-out forwards}@keyframes fxo{to{transform:scale(6);opacity:0}}</style>
-<canvas id="fxCeu" style="position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.35"></canvas>
-<button id="fxBtn" type="button" style="position:fixed;left:12px;bottom:84px;z-index:9999;padding:8px 14px;border-radius:99px">Efeitos: ligados</button>
-<script>
-(function(){
-  var on=true,ac,c=document.getElementById('fxCeu'),g=c.getContext('2d'),b=document.getElementById('fxBtn');
-  try{on=localStorage.getItem('fx')!=='0'}catch(e){}
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches)on=false;
-  var st=[];for(var i=0;i<60;i++)st.push([Math.random(),Math.random(),.4+Math.random()]);
-  function ui(){b.textContent='Efeitos: '+(on?'ligados':'desligados');c.hidden=!on}
-  function tick(t){requestAnimationFrame(tick);if(!on)return;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}g.clearRect(0,0,c.width,c.height);g.fillStyle='#4ee08a';st.forEach(function(s){g.fillRect((s[0]*c.width+t/40*s[2])%c.width,s[1]*c.height,s[2]*2,s[2]*2)})}
-  b.onclick=function(){on=!on;try{localStorage.setItem('fx',on?'1':'0')}catch(e){}ui()};
-  document.addEventListener('click',function(e){
-    if(!on||!e.target.closest||!e.target.closest('button')||!e.clientX)return;
-    var o=document.createElement('i');o.className='fx-onda';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px';document.body.appendChild(o);setTimeout(function(){o.remove()},500);
-    try{ac=ac||new AudioContext();var k=ac.createOscillator(),v=ac.createGain();k.frequency.setValueAtTime(520,ac.currentTime);k.frequency.exponentialRampToValueAtTime(880,ac.currentTime+.07);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.1);k.connect(v);v.connect(ac.destination);k.start();k.stop(ac.currentTime+.1)}catch(x){}
-  },true);
-  ui();requestAnimationFrame(tick);
-})();
-</script>
 </body>
 </html>
 
