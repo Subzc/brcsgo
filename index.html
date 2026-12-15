@@ -4107,6 +4107,38 @@ function steamBoot(){
   if(!steamLinks.loaded && !steamLinks.loading) steamLoad();
 }
 
+// ---- Resumo geral do perfil: todas as partidas aprovadas, de todos os modos e seasons ----
+function perfGeralStats(playerId){
+  const ms = matches.filter(m => m.playerId === playerId && m.status === 'aprovada');
+  const kills = ms.reduce((t,m) => t + (m.kills||0), 0);
+  const deaths = ms.reduce((t,m) => t + (m.deaths||0), 0);
+  // Rating no estilo HLTV 1.0 (1.00 = mediano), só Competitivo e Casual.
+  // As partidas não guardam o nº de rounds, então ele é estimado (21 no Competitivo, 13 no Casual).
+  let k = 0, d = 0, rounds = 0;
+  ms.forEach(m => {
+    const mode = m.mode || 'competitivo';
+    if(mode !== 'competitivo' && mode !== 'casual') return;
+    k += (m.kills||0); d += (m.deaths||0);
+    rounds += Math.max(m.deaths||0, mode === 'casual' ? 13 : 21);
+  });
+  const rating = rounds ? ((k/rounds)/0.679 + 0.7*((rounds-d)/rounds)/0.317) / 1.7 : null;
+  return { total: ms.length, kills, deaths, kd: ms.length ? (deaths > 0 ? kills/deaths : kills) : null, rating };
+}
+function perfGeralHTML(p){
+  const g = perfGeralStats(p.id);
+  const card = (val, lbl, cls) => `<div class="stat-card"><div class="val ${cls||''}">${val}</div><div class="lbl">${lbl}</div></div>`;
+  const fmt = v => v === null ? '—' : v.toFixed(2);
+  const cor = v => v === null ? '' : (v >= 1 ? 'win' : 'loss');
+  return `
+    <div class="stat-cards">
+      ${card(fmt(g.rating), 'Rating atual', cor(g.rating))}
+      ${card(fmt(g.kd), 'K/D geral', cor(g.kd))}
+      ${card(g.kills + ' / ' + g.deaths, 'Kills / Deaths')}
+      ${card(g.total, 'Partidas no total')}
+    </div>
+    <div class="helper-note">Geral: todas as suas partidas aprovadas, de todos os modos e seasons. O Rating considera Competitivo e Casual (1.00 = mediano, rounds estimados). Abaixo, os números do modo selecionado.</div>`;
+}
+
 function perfilHTML(){
   let p = players.find(p => p.id === currentPlayerId);
   if(!p && authUser){ p = players.find(x => x.id === authUser.uid); if(p) currentPlayerId = p.id; }
@@ -4211,6 +4243,7 @@ function perfilHTML(){
     ${activeProfileBannerHTML()}
     <div class="panel accent-blue">
       <h2>Meu Perfil <span class="sub">${p.name} · ${MODES[viewMode].label}</span></h2>
+      ${perfGeralHTML(p)}
       ${typeof perfSeasonBarHTML === 'function' ? perfSeasonBarHTML() : ''}
       ${rankBlock}${shareRowHTML(cfg, s)}${regionBlockHTML(p)}
       ${pendingOwn > 0 ? `<div class="helper-note">Você tem ${pendingOwn} partida(s) de ${MODES[viewMode].label} aguardando aprovação.</div>` : ''}
