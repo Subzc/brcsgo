@@ -2695,6 +2695,7 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 @media (max-width:720px){.ch-tabs,.ch-cols{grid-template-columns:1fr}.ch-bench{grid-template-columns:1fr}.ch-op{flex-direction:row}.ch-slot{min-height:170px}}
 
 </style>
+<link rel="icon" href="data:image/x-icon;base64,AAABAAEAICAQ4wAAAADoAgAAFgAAACgAAAAgAAAAQAAAAAEABAAAAAAAgAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAACAAAAAgIAAgAAAAIAAgACAgAAAgICAAMDAwAAAAP8AAP8AAAD//wD/AAAA/wD/AP//AAD///8AAAAAAREREREREREREQAAAAAAARERERERERERERERAAAAABEREREREREREREREREAAAERERERERERERERERERAAARERERERERERERERERERAAEREREREREREREREREREQABEREREREREREREREREREQEREREREREREREREREREREBERERERj///+HERERERERAREREREY/////5EREREREQGZmZmZmP95mP+JmZmZmZEBmZmZmZj/eZn/+ZmZmZmRAZmZmZmY/3mX//mZmZmZkQGZmZmZmP95mP+JmZmZmZEBmZmZmZj////4mZmZmZmRAZmZmZmY////iZmZmZmZkQGZmZmZmP95f/iZmZmZmZEBmZmZmZj/eZj/eZmZmZmRAZmZmZmY/3l//4mZmZmZkQGZmZmZmP////95mZmZmZEBmZmZmZj///+HmZmZmZmRAZmZmZmZmZmZmZmZmZmZkQGZmZmZmZmZmZmZmZmZmZEBmZmZmZmZmZmZmZmZmZmRAJmZmZmZmZmZmZmZmZmZkQCZmZmZmZmZmZmZmZmZmZAAGZmZmZmZmZmZmZmZmZkQAAmZmZmZmZmZmZmZmZmZAAAAmZmZmZmZmZmZmZmZkAAAAAGZmZmZmZmZmZmZkQAAAAAAABEREREREREREAAAAAAAAAAAAAAAAAAAAAAAAAD//////AAAH/gAAAfwAAAD4AAAA8AAAAHAAAABwAAAAcAAAAHAAAABwAAAAcAAAAHAAAABwAAAAcAAAAHAAAABwAAAAcAAAAHAAAABwAAAAcAAAAHAAAABwAAAAcAAAAHAAAAB4AAAAeAAAAPwAAAH+AAAD/4AAB///////////w==">
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -3318,8 +3319,39 @@ async function loadShared(key){
   }
 }
 
+// ---- BRCS2 Cofre: cada mudança de saldo vira um lançamento em brcsgo:ledger:<uid> ----
+let cofreSnap = null;
+function cofreShot(w){
+  const inv = {};
+  (w.inv||[]).concat(...(w.boxes||[]).map(b => b.items||[])).forEach(i => { if(i && i.u) inv[i.u] = i.n || 'Skin'; });
+  return { uid: authUser.uid, tok: +w.tokens||0, inv, eco: Math.max(0, ...(w.eco||[]).map(e => e.t||0)) };
+}
+function cofreTrack(w){
+  if(!db || !authUser) return;
+  const a = cofreSnap, b = cofreShot(w); cofreSnap = b;
+  if(!a || a.uid !== b.uid) return;
+  const d = Math.round((b.tok - a.tok)*100)/100;
+  if(!d) return;
+  const eco = (w.eco||[]).find(e => e.t > a.eco);
+  const names = (x, y) => Object.keys(x).filter(k => !(k in y)).map(k => x[k]);
+  const got = names(b.inv, a.inv), lost = names(a.inv, b.inv);
+  const tipo = eco ? eco.k : d < 0 ? 'compra' : lost.length ? 'venda' : 'ganho';
+  const list = (d < 0 ? got : lost);
+  const cur = ecoCurNow(), r = ecoRate(cur);
+  const entry = { t: Date.now(), tipo, v: d, cur, f: Math.round(d*r*100)/100, saldo: b.tok,
+    item: eco ? (eco.m || '') : list.slice(0,6).join(', ') + (list.length > 6 ? ' +' + (list.length-6) : ''),
+    reg: (userProfile && userProfile.region) || '', onde: activeTab };
+  const ref = db.collection('brcsgo').doc('brcsgo:ledger:' + authUser.uid);
+  db.runTransaction(async tx => {
+    const snap = await tx.get(ref);
+    const old = snap.exists && snap.data().value ? JSON.parse(snap.data().value) : [];
+    tx.set(ref, { value: JSON.stringify([entry].concat(old).slice(0, 2000)), chunks: 0 });
+  }).catch(e => console.error('Cofre', e));
+}
+
 async function saveShared(key, val){
   if(!db){ storageAvailable = false; return; }
+  if(authUser && key === 'brcsgo:wallet:' + authUser.uid) cofreTrack(val);
   try{
     const raw = JSON.stringify(val);
     if(raw.length <= SHARED_CHUNK_SIZE){
@@ -6853,6 +6885,7 @@ async function mkLoadWallet(){
   wallet.ntags = Math.max(0, Math.floor(+(w && w.ntags) || 0));
   wallet.gwd = (w && w.gwd && typeof w.gwd === 'object' && !Array.isArray(w.gwd)) ? w.gwd : {};
   mkWalletUid = authUser ? authUser.uid : null;
+  if(authUser) cofreSnap = cofreShot(wallet);
   if(typeof trOnSoc === 'function') setTimeout(trOnSoc, 0);
 }
 async function mkSave(){ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); if(typeof brcTopbarRefresh === 'function') brcTopbarRefresh(); }
@@ -7290,6 +7323,7 @@ function economiaHTML(){
   const histHTML = hist.length
     ? hist.map(h => `<div><span class="${h.k === 'saque' ? 'out' : 'in'}">${h.k === 'saque' ? '− Saque' : '+ Depósito'} · ${mkFmt(h.v)}${h.m ? ' · ' + mkE(h.m) : ''}</span><small>${new Date(h.t).toLocaleString('pt-BR')}</small></div>`).join('')
     : '<p style="color:var(--muted);font-size:13px;margin:0">Nenhuma movimentação ainda.</p>';
+  const cofreLink = '<p style="color:#3ddc84">ID para o BRCS2 Flow: <code style="user-select:all">' + mkE(authUser.uid) + '</code></p>';
   const cards = (obj, cu, attr) => Object.keys(obj).map(k => {
     const m = obj[k], name = typeof m === 'string' ? m : m.name, desc = typeof m === 'string' ? (ECO_WD_DESC[k] || '') : m.desc;
     return `<button type="button" class="eco2-m ${cu === k ? 'on' : ''}" ${attr}="${k}"><span class="eco2-ck">✓</span><span class="eco2-ic">${ECO_ICONS[k] || ''}</span><b>${name}</b><small>${desc}</small></button>`;
@@ -7331,7 +7365,7 @@ function economiaHTML(){
         </div>
       </section>
     </div>
-    <div class="eco-hist"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Movimentações</h3>${histHTML}</div>
+    <div class="eco-hist"><h3 style="margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase">Movimentações</h3>${cofreLink}${histHTML}</div>
   </div>`;
 }
 function attachEconomiaEvents(){
@@ -15424,6 +15458,27 @@ html{ overflow-x:clip; }
   run();
 })();
 
+</script>
+<style>button{transition:transform .15s,filter .15s}button:hover{filter:brightness(1.18);transform:translateY(-1px)}button:active{transform:scale(.95)}
+.fx-onda{position:fixed;width:12px;height:12px;margin:-6px;border-radius:50%;border:2px solid #4ee08a;pointer-events:none;z-index:99999;animation:fxo .45s ease-out forwards}@keyframes fxo{to{transform:scale(6);opacity:0}}</style>
+<canvas id="fxCeu" style="position:fixed;inset:0;pointer-events:none;z-index:9998;opacity:.35"></canvas>
+<button id="fxBtn" type="button" style="position:fixed;left:12px;bottom:84px;z-index:9999;padding:8px 14px;border-radius:99px">Efeitos: ligados</button>
+<script>
+(function(){
+  var on=true,ac,c=document.getElementById('fxCeu'),g=c.getContext('2d'),b=document.getElementById('fxBtn');
+  try{on=localStorage.getItem('fx')!=='0'}catch(e){}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)on=false;
+  var st=[];for(var i=0;i<60;i++)st.push([Math.random(),Math.random(),.4+Math.random()]);
+  function ui(){b.textContent='Efeitos: '+(on?'ligados':'desligados');c.hidden=!on}
+  function tick(t){requestAnimationFrame(tick);if(!on)return;if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}g.clearRect(0,0,c.width,c.height);g.fillStyle='#4ee08a';st.forEach(function(s){g.fillRect((s[0]*c.width+t/40*s[2])%c.width,s[1]*c.height,s[2]*2,s[2]*2)})}
+  b.onclick=function(){on=!on;try{localStorage.setItem('fx',on?'1':'0')}catch(e){}ui()};
+  document.addEventListener('click',function(e){
+    if(!on||!e.target.closest||!e.target.closest('button')||!e.clientX)return;
+    var o=document.createElement('i');o.className='fx-onda';o.style.left=e.clientX+'px';o.style.top=e.clientY+'px';document.body.appendChild(o);setTimeout(function(){o.remove()},500);
+    try{ac=ac||new AudioContext();var k=ac.createOscillator(),v=ac.createGain();k.frequency.setValueAtTime(520,ac.currentTime);k.frequency.exponentialRampToValueAtTime(880,ac.currentTime+.07);v.gain.setValueAtTime(.05,ac.currentTime);v.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.1);k.connect(v);v.connect(ac.destination);k.start();k.stop(ac.currentTime+.1)}catch(x){}
+  },true);
+  ui();requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
