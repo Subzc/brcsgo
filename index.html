@@ -2716,7 +2716,7 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .cr-real-note{margin:4px 0 14px;line-height:1.5}
 </style>
 <style id="brx-css">
-.brx{--bx-x:50%;--bx-y:56%;--bx-w:34%;--bx-sk:0deg;position:relative;width:100%;height:100%;max-height:190px;display:grid;place-items:center;transition:transform .25s}
+.brx{--bx-x:50%;--bx-y:56%;--bx-w:46%;--bx-sk:0deg;position:relative;width:100%;height:100%;max-height:190px;display:grid;place-items:center;transition:transform .25s}
 .brx-img{width:100%;height:100%;max-height:190px;object-fit:contain;transform:translateY(-4px) scale(1.05)}
 .cs3d .brx .brx-em{position:absolute;left:var(--bx-x);top:var(--bx-y);width:var(--bx-w);height:auto;transform:translate(-50%,-50%) skewY(var(--bx-sk));pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));animation:none;transition:none}
 .cs3d .brx>svg:first-child{width:0;height:0;animation:none;filter:none;transform:none}
@@ -14211,10 +14211,11 @@ window.crArt = function(d){
   const u = 'bx' + (++crUid), E = CR_EMB[d.em] || CR_EMB.star, c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
   const rgb = h => { h = String(h).replace('#', ''); if(h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16) || 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
   const A = rgb(c0), B = rgb(c1), C = rgb(c2), tv = i => [A[i], B[i], C[i]].map(v => v.toFixed(3)).join(' ');
+  const hx = v => Math.round(Math.max(0, Math.min(1, v)) * 255).toString(16).padStart(2, '0'), pm = '#' + [0, 1, 2].map(i => hx(A[i] * .4 + B[i] * .6)).join('');
   const url = base.img.indexOf('http') === 0 ? base.img : CS2_IMG + base.img;
   return `<div class="cs3d"><div class="brx" role="img" aria-label="${mkE(d.n)}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${u}f" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="${tv(0)}"/><feFuncG type="table" tableValues="${tv(1)}"/><feFuncB type="table" tableValues="${tv(2)}"/></feComponentTransfer></filter></svg>` +
     `<img class="brx-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${url}" style="filter:url(#${u}f) drop-shadow(0 10px 14px rgba(0,0,0,.6))" onerror="this.parentNode.classList.add('brx-bad')">` +
-    `<svg class="brx-em" viewBox="-44 -44 88 88" aria-hidden="true"><circle r="40" fill="#000" opacity=".38"/><circle r="38" fill="${c0}" opacity=".75"/><circle r="38" fill="none" stroke="${c2}" stroke-width="2.5" stroke-opacity=".9"/>${E(c2, c0)}</svg>` +
+    `<svg class="brx-em" viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="${u}p"><stop offset="0" stop-color="${pm}"/><stop offset=".8" stop-color="${pm}"/><stop offset="1" stop-color="${pm}" stop-opacity="0"/></radialGradient></defs><ellipse rx="50" ry="50" fill="url(#${u}p)"/><ellipse rx="40" ry="40" fill="none" stroke="${c2}" stroke-opacity=".28" stroke-width="1.5"/><g transform="scale(1.12)">${E(c2, c0)}</g></svg>` +
     `<span class="brx-old">${_crArtSvg(d)}</span></div></div>`;
 };
 /* ---------- helpers ---------- */
