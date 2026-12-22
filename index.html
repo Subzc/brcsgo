@@ -2715,6 +2715,16 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .cr-card:hover .cr-real-img{transform:translateY(-4px) scale(1.05)}
 .cr-real-note{margin:4px 0 14px;line-height:1.5}
 </style>
+<style id="brx-css">
+.brx{--bx-x:50%;--bx-y:56%;--bx-w:34%;--bx-sk:0deg;position:relative;width:100%;height:100%;max-height:190px;display:grid;place-items:center;transition:transform .25s}
+.brx-img{width:100%;height:100%;max-height:190px;object-fit:contain;transform:translateY(-4px) scale(1.05)}
+.cs3d .brx .brx-em{position:absolute;left:var(--bx-x);top:var(--bx-y);width:var(--bx-w);height:auto;transform:translate(-50%,-50%) skewY(var(--bx-sk));pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));animation:none;transition:none}
+.cs3d .brx>svg:first-child{width:0;height:0;animation:none;filter:none;transform:none}
+.cs3d .brx .brx-old svg{width:100%;height:100%}
+.brx-old{display:none}.brx-bad .brx-old{display:block;width:100%;height:100%}.brx-bad .brx-img,.brx-bad .brx-em{display:none}
+.cr-card:hover .brx{transform:translateY(-4px) scale(1.06) rotate(-1.5deg)}
+
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -14187,6 +14197,25 @@ window.crArt = function(d){
 <g transform="matrix(1 .5 0 1 78 150) scale(.78)"><g filter="url(#${u}g)" opacity=".7">${E(c2, c0)}</g><circle r="34" fill="#000" opacity=".35"/>${E(c2, c0)}</g>
 <g transform="matrix(1 -.5 0 1 162 152)"><rect x="-34" y="-12" width="68" height="24" rx="3" fill="#050a18" fill-opacity=".8" stroke="${c2}"/><text y="6" text-anchor="middle" font-family="Rajdhani,Arial" font-weight="700" font-size="14" fill="${c2}">${mkE(d.s).slice(0,10)}</text></g>
 <polygon points="120,36 204,78 120,60 36,78" fill="#fff" opacity=".18"/></svg></div>`;
+};
+/* ---------- caixas próprias da BRCS2 no modelo 3D das caixas do CS2 ----------
+   usa a foto/modelo da caixa do CS2 como base, pinta com as cores da caixa BRCS2 (tritone c0>c1>c2)
+   e coloca o emblema da caixa BRCS2 no lugar do logo. Ajuste a posição do emblema com as variáveis
+   --bx-x, --bx-y, --bx-w e --bx-sk em .brx (CSS logo abaixo). */
+const _crArtSvg = window.crArt;
+const CR_BASE_NAME = 'CS:GO Weapon Case';
+window.crArt = function(d){
+  if(d.kind === 'real' || d.kind === 'brp') return _crArtSvg(d);
+  let base = null; try{ base = crAll().find(x => x.kind === 'real' && x.n === CR_BASE_NAME) || crAll().find(x => x.kind === 'real'); }catch(e){}
+  if(!base || !base.img) return _crArtSvg(d);
+  const u = 'bx' + (++crUid), E = CR_EMB[d.em] || CR_EMB.star, c0 = d.c[0], c1 = d.c[1], c2 = d.c[2];
+  const rgb = h => { h = String(h).replace('#', ''); if(h.length === 3) h = h.replace(/./g, '$&$&'); const n = parseInt(h, 16) || 0; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
+  const A = rgb(c0), B = rgb(c1), C = rgb(c2), tv = i => [A[i], B[i], C[i]].map(v => v.toFixed(3)).join(' ');
+  const url = base.img.indexOf('http') === 0 ? base.img : CS2_IMG + base.img;
+  return `<div class="cs3d"><div class="brx" role="img" aria-label="${mkE(d.n)}"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="${u}f" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="table" tableValues="${tv(0)}"/><feFuncG type="table" tableValues="${tv(1)}"/><feFuncB type="table" tableValues="${tv(2)}"/></feComponentTransfer></filter></svg>` +
+    `<img class="brx-img" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${url}" style="filter:url(#${u}f) drop-shadow(0 10px 14px rgba(0,0,0,.6))" onerror="this.parentNode.classList.add('brx-bad')">` +
+    `<svg class="brx-em" viewBox="-44 -44 88 88" aria-hidden="true"><circle r="40" fill="#000" opacity=".38"/><circle r="38" fill="${c0}" opacity=".75"/><circle r="38" fill="none" stroke="${c2}" stroke-width="2.5" stroke-opacity=".9"/>${E(c2, c0)}</svg>` +
+    `<span class="brx-old">${_crArtSvg(d)}</span></div></div>`;
 };
 /* ---------- helpers ---------- */
 const wearAb = f => mkWearName(f).split(/[\s-]+/).map(w => w[0]).join('').slice(0,3).toUpperCase();
