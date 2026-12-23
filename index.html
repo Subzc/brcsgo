@@ -15268,7 +15268,7 @@ async function chxTrade(){
     if(typeof activeTab !== 'undefined' && activeTab === 'sorteios' && !(GW.form && typing)){ var y = window.scrollY; try{ renderTab(); window.scrollTo(0, y); }catch(e){} }
     pill();
   }
-  function openUnjoined(){ var u = me(); return Object.keys(GW.docs).filter(function(k){ var g = GW.docs[k]; return g && g.st === 'open' && Date.now() < g.end && g.by.uid !== u && !(g.p && g.p[u]); }).length; }
+  function openUnjoined(){ var u = me(); return Object.keys(GW.docs).filter(function(k){ var g = GW.docs[k]; return g && g.st === 'open' && Date.now() < g.end && g.by.uid !== u; }).length; }
   function pill(){ var n = openUnjoined(); Array.prototype.forEach.call(document.querySelectorAll('.gw-pill'), function(p){ p.hidden = !n; p.textContent = n || ''; }); }
   window.gwPillHTML = function(){ var n = openUnjoined(); return '<span class="pill gw-pill" ' + (n ? '' : 'hidden') + '>' + (n || '') + '</span>'; };
 
@@ -15303,20 +15303,20 @@ async function chxTrade(){
     try{
       await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
         var g = s.data(); if(!g || g.st !== 'open') return;
-        var ps = shuffle(Object.keys(g.p || {})), n = g.n || g.pr.length, w = [], left = [], i;
-        if(g.mode === 'pack'){ if(ps.length) w = [{ uid: ps[0], name: g.p[ps[0]].n, i: Array.from({ length: n }, function(_, k){ return k; }) }]; else for(i = 0; i < n; i++) left.push(i); }
-        else for(i = 0; i < n; i++){ if(i < ps.length) w.push({ uid: ps[i], name: g.p[ps[i]].n, i: [i] }); else left.push(i); }
-        w.forEach(function(x){ if(g.p[x.uid].f) left = left.concat(x.i); });   /* sem conta não há inventário: volta para quem criou */
-        tx.update(ref(id), { st: 'done', w: w, left: left, dt: Date.now() });
+        var pool = todos(g), ps = shuffle(Object.keys(pool)), n = g.n || g.pr.length, w = [], left = [], i;
+        if(g.mode === 'pack'){ if(ps.length) w = [{ uid: ps[0], name: pool[ps[0]].n, i: Array.from({ length: n }, function(_, k){ return k; }) }]; else for(i = 0; i < n; i++) left.push(i); }
+        else for(i = 0; i < n; i++){ if(i < ps.length) w.push({ uid: ps[i], name: pool[ps[i]].n, i: [i] }); else left.push(i); }
+        w.forEach(function(x){ var p = pool[x.uid]; if(p.o) x.uid = p.o; else if(p.f) left = left.concat(x.i); });   /* sem conta não há inventário: volta para quem criou */
+        tx.update(ref(id), { st: 'done', p: pool, w: w, left: left, dt: Date.now() });
       }); });
     } finally { delete GW.run['d' + id]; }
   }
   async function claim(id){
     var g = GW.docs[id], u = me(), k = 'c_' + id;
     if(!g || !trWalletOk() || (wallet.gwd && wallet.gwd[k]) || (g.cl && g.cl[u]) || GW.run[k]) return;
-    var w = (g.w || []).filter(function(x){ return x.uid === u; })[0]; if(!w) return; GW.run[k] = 1;
+    var meus = (g.w || []).filter(function(x){ return x.uid === u; }); if(!meus.length) return; GW.run[k] = 1;
     try{
-      var items = w.i.map(function(i){ return g.pr[i]; }).filter(Boolean);
+      var items = meus.reduce(function(a, x){ return a.concat(x.i); }, []).map(function(i){ return g.pr[i]; }).filter(Boolean);
       await walletTx(function(){ addItems(items, '_g'); wallet.gwd[k] = { s: 'done', at: Date.now(), n: items.length }; });
       showToast('Você ganhou o sorteio “' + g.t + '”! ' + items.length + ' skin(s) no seu inventário.');
       var o = {}; o['cl.' + u] = true; ref(id).update(o).catch(function(){});
@@ -15349,21 +15349,15 @@ async function chxTrade(){
   /* todo mundo da lista de membros: contas, perfis Steam e fictícios (f = sem conta) */
   function membros(skip){
     return brcsDirectory().filter(function(e){ return !(e.uid && (e.uid === skip || banActive(e))); })
-      .map(function(e){ var k = e.uid || String(e.pids[0]).replace(/[^A-Za-z0-9_-]/g, '_'); return { k: k, v: { n: String(e.name), at: Date.now(), f: !e.uid } }; })
+      .map(function(e){ var k = e.uid || String(e.pids[0]).replace(/[^A-Za-z0-9_-]/g, '_'); var v = { n: String(e.name), at: Date.now(), f: !e.uid };
+        if(!e.uid){ var p = (players || []).filter(function(x){ return x && x.id === e.pids[0]; })[0]; if(p && p.ownerUid){ if(p.ownerUid === skip) return null; v.o = p.ownerUid; v.f = false; } }
+        return { k: k, v: v }; }).filter(Boolean)
       .sort(function(a, b){ return a.v.n.localeCompare(b.v.n); });
   }
-  async function addMembros(id, only){
-    var g = GW.docs[id]; if(!g || !(g.by.uid === me() || isStaff())) return;
-    try{
-      var total = 0;
-      await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
-        var d = s.data(); if(!d || d.st !== 'open' || Date.now() >= d.end) throw new Error('Este sorteio já terminou.');
-        var ps = Object.assign({}, d.p); total = 0;
-        membros(d.by.uid).forEach(function(m){ if((!only || m.k === only) && !ps[m.k]){ ps[m.k] = m.v; total++; } });
-        tx.update(ref(id), { p: ps });
-      }); });
-      showToast(total ? total + ' participante(s) adicionado(s).' : 'Todos já estavam no sorteio.');
-    }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível adicionar.'); }
+  /* participantes de um sorteio aberto: os já salvos + todos que estão no site agora */
+  function todos(g){
+    var all = {}; membros(g.by.uid).forEach(function(m){ all[m.k] = m.v; });
+    return Object.assign(all, g.p || {});
   }
   async function create(){
     var f = GW.form; if(!f || GW.busy) return; if(!canCreate()) return showToast('Só a staff pode criar sorteios.');
@@ -15378,22 +15372,12 @@ async function chxTrade(){
         await idxRef().set({ l: firebase.firestore.FieldValue.arrayUnion(id) }, { merge: true });
         var big = JSON.stringify(it).length > BIG;
         if(big){ storageAvailable = true; await saveShared('brcsgo:gwpr:' + id, it); if(!storageAvailable) throw new Error('Não foi possível salvar os prêmios. Tente de novo.'); }
-        await ref(id).set({ id: id, t: t, by: { uid: me(), name: myName() }, at: now, end: now + (+f.h || 24) * 3600000, mode: f.mode === 'pack' ? 'pack' : 'each', pr: big ? [] : it, pk: big, n: it.length, p: f.who === 'all' ? membros(me()).reduce(function(o, m){ o[m.k] = m.v; return o; }, {}) : {}, st: 'open' });
+        await ref(id).set({ id: id, t: t, by: { uid: me(), name: myName() }, at: now, end: now + (+f.h || 24) * 3600000, mode: f.mode === 'pack' ? 'pack' : 'each', pr: big ? [] : it, pk: big, n: it.length, p: todos({ by: { uid: me() } }), st: 'open' });
       }catch(e){ await refundEsc(id); throw e; }
       GW.form = null; GW.sel = {}; showToast('Sorteio criado! As skins ficam guardadas até o resultado.');
       walletTx(function(){ wallet.gwd[id] = { s: 'ok', at: Date.now() }; }).catch(function(){});
     }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível criar o sorteio.'); }
     finally { GW.busy = false; refresh(); }
-  }
-  async function join(id){
-    try{
-      await db.runTransaction(function(tx){ return tx.get(ref(id)).then(function(s){
-        var d = s.data(); if(!d || d.st !== 'open' || Date.now() >= d.end) throw new Error('Este sorteio já terminou.');
-        if(d.by.uid === me()) throw new Error('Você criou este sorteio.');
-        var o = {}; o['p.' + me()] = { n: myName(), at: Date.now() }; tx.update(ref(id), o);
-      }); });
-      showToast('Você está participando! Boa sorte.');
-    }catch(e){ showToast(e && e.message ? e.message : 'Não foi possível participar agora.'); }
   }
   async function cancel(id){
     try{
@@ -15407,24 +15391,19 @@ async function chxTrade(){
   var vv = function(i){ try{ return mkItemVal(i); }catch(e){ return 0; } };
   function left(ms){ if(ms <= 0) return 'encerrando…'; var m = Math.floor(ms / 60000), h = Math.floor(m / 60), d = Math.floor(h / 24); return d ? d + 'd ' + (h % 24) + 'h' : h ? h + 'h ' + (m % 60) + 'min' : Math.max(1, m) + 'min'; }
   function cardHTML(g){
-    var u = me(), np = Object.keys(g.p || {}).length, open = g.st === 'open', joined = !!(g.p && g.p[u]), mine = g.by.uid === u, tot = g.pr.reduce(function(s, i){ return s + vv(i); }, 0);
+    var u = me(), open = g.st === 'open', ps = open ? todos(g) : (g.p || {}), np = Object.keys(ps).length, mine = g.by.uid === u, tot = g.pr.reduce(function(s, i){ return s + vv(i); }, 0);
     var ready = !g.pk || !!GW.pr[g.id], total = g.n || g.pr.length, lim = GW.more[g.id] ? total : 24;
     var st = open ? 'Termina em ' + left(g.end - Date.now()) : g.st === 'cancel' ? 'Cancelado' : 'Encerrado';
     var win = '';
     if(g.st === 'done'){ win = (g.w && g.w.length) ? '<div class="gw-win">🏆 ' + g.w.map(function(w){ return '<b>' + E(w.name) + '</b> (' + (w.i.length > 6 || !ready ? w.i.length + ' skins' : w.i.map(function(i){ return E((g.pr[i] || {}).n); }).join(', ')) + ')'; }).join(' · ') + '</div>' : '<div class="gw-win gw-sub">Ninguém participou.</div>'; }
     var btn = '';
     if(open){
-      if(!mine) btn += joined ? '<button class="secondary" type="button" disabled>Participando ✓</button>' : '<button class="primary" type="button" data-gw="join" data-id="' + E(g.id) + '">Participar</button>';
+      if(!mine) btn += '<button class="secondary" type="button" disabled>Participando ✓</button>';
       if(mine || isStaff()) btn += '<button class="secondary small" type="button" data-gw="draw" data-id="' + E(g.id) + '">Sortear agora</button><button class="secondary small" type="button" data-gw="cancel" data-id="' + E(g.id) + '">Cancelar sorteio</button>';
-      if(mine || isStaff()){
-        var fora = membros(g.by.uid).filter(function(m){ return !(g.p && g.p[m.k]); });
-        btn += '<button class="secondary small" type="button" data-gw="addall" data-id="' + E(g.id) + '"' + (fora.length ? '' : ' disabled') + '>Adicionar todos do site (' + fora.length + ')</button>'
-          + '<select data-gwadd="' + E(g.id) + '" aria-label="Adicionar um membro"><option value="">Adicionar um membro…</option>' + fora.map(function(m){ return '<option value="' + E(m.k) + '">' + E(m.v.n) + (m.v.f ? ' (sem conta)' : '') + '</option>'; }).join('') + '</select>';
-      }
     }
     return '<div class="gw-card"><div class="gw-top"><b>' + E(g.t) + '</b><span class="gw-sub">por ' + E(g.by.name) + ' · ' + st + ' · ' + np + ' participante(s)</span></div>'
       + '<div class="gw-sub">' + total + ' skin(s) · ' + (g.mode === 'pack' ? 'todas para um ganhador' : 'uma por ganhador') + (tot ? ' · valor ' + mkFmt(tot) : '') + '</div>'
-      + (np ? '<details class="gw-sub"><summary>Ver participantes</summary>' + Object.keys(g.p).map(function(k){ return E(g.p[k].n); }).join(', ') + '</details>' : '')
+      + (np ? '<details class="gw-sub"><summary>Ver participantes</summary>' + Object.keys(ps).map(function(k){ return E(ps[k].n); }).join(', ') + '</details>' : '')
       + '<div class="gw-prz">' + (ready ? g.pr.slice(0, lim).map(function(i){ return mkItemCard(i, '', ''); }).join('') : '<span class="gw-sub">Carregando prêmios…</span>') + '</div>'
       + (ready && total > lim ? '<button class="secondary small" type="button" data-gw="more" data-id="' + E(g.id) + '">Ver todas as ' + total + ' skins</button>' : '') + win + (btn ? '<div class="gw-act">' + btn + '</div>' : '') + '</div>';
   }
@@ -15434,7 +15413,7 @@ async function chxTrade(){
     return '<div class="gw-card gw-form"><b>Novo sorteio</b><input data-gwf="t" maxlength="60" placeholder="Título (ex.: Sorteio de fim de ano)" value="' + E(f.t || '') + '">'
       + '<label class="gw-sub">Duração <select data-gwf="h">' + opt(1, '1 hora', f.h) + opt(6, '6 horas', f.h) + opt(24, '1 dia', f.h) + opt(72, '3 dias', f.h) + opt(168, '7 dias', f.h) + '</select></label>'
       + '<label class="gw-sub">Prêmios <select data-gwf="mode">' + opt('each', 'Uma skin para cada ganhador', f.mode) + opt('pack', 'Todas as skins para um só ganhador', f.mode) + '</select></label>'
-      + '<label class="gw-sub">Participantes <select data-gwf="who">' + opt('join', 'Só quem clicar em Participar', f.who) + opt('all', 'Todos do site já entram (' + membros(me()).length + ')', f.who) + '</select></label>'
+      + '<p class="gw-sub">Todos os jogadores do site já entram automaticamente (' + membros(me()).length + ').</p>'
       + '<div class="gw-act"><span class="gw-sub">' + n + ' skin(s) escolhida(s) · ficam guardadas até o resultado</span><button class="secondary small" type="button" data-gw="all">Selecionar tudo</button><button class="secondary small" type="button" data-gw="none">Limpar</button></div>'
       + (inv.length ? '<div class="mk-grid">' + inv.map(function(i){ return mkItemCard(i, 'data-gw="pick" data-u="' + E(i.u) + '"', GW.sel[i.u] ? 'sel' : ''); }).join('') + '</div>' : '<p class="mk-empty">Seu inventário está vazio.</p>')
       + '<div class="gw-act"><button class="primary" type="button" data-gw="create"' + (GW.busy ? ' disabled' : '') + '>' + (GW.busy ? 'Criando…' : 'Criar sorteio') + '</button><button class="secondary" type="button" data-gw="close">Cancelar</button></div></div>';
@@ -15443,7 +15422,7 @@ async function chxTrade(){
     if(typeof db !== 'undefined' && db && authUser) start();
     var all = GW.list.map(function(id){ return GW.docs[id]; }).filter(Boolean);
     var open = all.filter(function(g){ return g.st === 'open'; }), old = all.filter(function(g){ return g.st !== 'open'; }).slice(0, 10);
-    return '<div class="panel mk-wrap"><div class="gw-hd"><div><h2>Sorteios</h2><p>Participe de graça e concorra a skins. Se ganhar, a skin cai direto no seu inventário.</p></div>'
+    return '<div class="panel mk-wrap"><div class="gw-hd"><div><h2>Sorteios</h2><p>Todos os jogadores do site já estão participando. Se você ganhar, a skin cai direto no seu inventário.</p></div>'
       + (canCreate() && !GW.form ? '<button class="primary" type="button" data-gw="new">Novo sorteio</button>' : '') + '</div>'
       + (GW.err ? '<p class="mk-empty">Não consegui acessar os sorteios (confira as regras do Firestore para os documentos “gw:”).</p>' : '')
       + (GW.form ? formHTML() : '')
@@ -15453,18 +15432,16 @@ async function chxTrade(){
   document.addEventListener('click', function(e){
     var b = e.target.closest && e.target.closest('[data-gw]'); if(!b || typeof activeTab === 'undefined' || activeTab !== 'sorteios') return;
     var a = b.getAttribute('data-gw'), id = b.getAttribute('data-id');
-    if(a === 'create') return create(); if(a === 'join') return join(id);
+    if(a === 'create') return create();
     if(a === 'draw'){ if(confirm('Sortear agora? O resultado não pode ser desfeito.')) draw(id).catch(function(){ showToast('Não foi possível sortear.'); }); return; }
     if(a === 'cancel'){ if(confirm('Cancelar este sorteio?')) cancel(id); return; }
-    if(a === 'addall') return addMembros(id);
     if(a === 'more'){ GW.more[id] = 1; }
-    else if(a === 'new'){ GW.form = { t: '', h: 24, mode: 'each', who: 'join' }; GW.sel = {}; }
+    else if(a === 'new'){ GW.form = { t: '', h: 24, mode: 'each' }; GW.sel = {}; }
     else if(a === 'close'){ GW.form = null; GW.sel = {}; }
     else if(a === 'pick'){ var u = b.getAttribute('data-u'); if(GW.sel[u]) delete GW.sel[u]; else GW.sel[u] = 1; }
     else if(a === 'all'){ wallet.inv.forEach(function(i){ GW.sel[i.u] = 1; }); } else if(a === 'none'){ GW.sel = {}; }
     var y = window.scrollY; renderTab(); window.scrollTo(0, y);
   });
-  document.addEventListener('change', function(e){ var id = e.target && e.target.getAttribute && e.target.getAttribute('data-gwadd'); if(id && e.target.value) addMembros(id, e.target.value); });
   document.addEventListener('input', function(e){ var k = e.target && e.target.getAttribute && e.target.getAttribute('data-gwf'); if(k && GW.form) GW.form[k] = e.target.value; });
   document.addEventListener('change', function(e){ var k = e.target && e.target.getAttribute && e.target.getAttribute('data-gwf'); if(k && GW.form) GW.form[k] = e.target.value; });
 })();
