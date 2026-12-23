@@ -6693,7 +6693,7 @@ const MK_SPEC = [
 const MK_NS = {};
 function mkNeutralSeed(name){ if(MK_NS[name]) return MK_NS[name]; let sd = 1; while(sd < 400 && mkPat(name, sd).m !== 1) sd++; return (MK_NS[name] = sd); }
 function mkHigh(s){ return mkPrice(s.base, s.name, s.min, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); }
-function mkSq(s, q){ return brcHit(s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : ''), q) ; }
+function mkSq(s, q){ return brcHit(s.name + ' ' + (s.cl || '') + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : ''), q) ; }
 function mkKindOk(s, k){ return !k || (k === 'rare' && !!s.rare) || (k === 'sv' && !!s.svEv) || (k === 'st' && s.st && !s.svEv) || (k === 'elite' && !!s.elite); }
 
 // ====================================================================
@@ -7021,7 +7021,8 @@ async function mkEnsureDB(){
       id: String(s.id), name: s.name, img: mkImg(s.image),
       cat: (s.category && s.category.name) || 'Outros', rar: (s.rarity && s.rarity.name) || '',
       col: (s.rarity && s.rarity.color) || '#888', min: s.min_float != null ? +s.min_float : 0, max: s.max_float != null ? +s.max_float : 1,
-      st: !!s.stattrak, sv: !!s.souvenir, base: mkBase(s)
+      st: !!s.stattrak, sv: !!s.souvenir, base: mkBase(s),
+      cl: (s.collections && s.collections[0] && s.collections[0].name) || '', cr: (s.crates || []).map(c => c.name)
     }));
   }catch(e){ console.error('Skins (API):', e); mkOffline = true; }
   try{
@@ -8594,33 +8595,143 @@ function gmMnPick(i){ const s = gm.mn; if(!s || !s.on || s.open.includes(i)) ret
 async function gmMnCash(){ const s = gm.mn; if(!s || !s.on || !s.open.length) return; const win = Math.floor(s.b * mnMult(s.m, s.open.length) * 100) / 100;
   s.on = false; s.won = true; s.msg = '✓ Retirou ' + mkFmt(win) + ' (x' + mnMult(s.m, s.open.length).toFixed(2) + ')'; wallet.tokens = gmR2(wallet.tokens + win); await mkSave(); gmSfx('upWin'); renderTab(); }
 
-// Contratos (trade-up): 3 a 10 skins viram 1 skin (0,2x a 1,6x do valor). Jackpot: 0,025% Blue Gem TOP · 0,05% ultra raros (escala com nº de skins e valor até 1000 T)
-function gmJpK(n, sv){ return Math.min(1, n / 10) * Math.min(1, sv / 1000); }
+// Contratos (trade-up) no sistema do CS2:
+//  · 10 skins da MESMA coleção e raridade viram 1 skin da raridade seguinte dessa coleção
+//  · 5 skins Covert (vermelhas) viram 1 faca ou luva das caixas dessa coleção
+//  · StatTrak™ só com StatTrak™ · Souvenir não entra · o float de saída segue a média dos floats de entrada
+const CT_RETORNO = 1.15;       // buff: retorno MÉDIO sobre o valor colocado (1.15 = +15%)
+const CT_VAR_CHANCE = 0.06;    // bônus do site: chance máxima de voltar uma variante melhor da sua skin repetida
+const CT_VAR_MULT = [1.8, 2.6];// quanto essa variante vale em relação à entrada
+const CT_BLUE_CHANCE = 0.04;   // bônus do site: chance máxima extra de Blue Gem com Case Hardened na entrada
+const CT_PAT_MAX = 12;         // teto do multiplicador de pattern no contrato (Blue Gem paga até 12x a saída comum)
+const CT_TIERS = ['Consumer Grade','Industrial Grade','Mil-Spec Grade','Restricted','Classified','Covert'];
+let ctCache = { db:null, col:{}, meanPat:{} };
+const ctSkin = it => skinMap && skinMap[it.id];
+const ctPlain = s => !s.sp && !s.svEv;
+const ctFinish = n => String(n).split(' | ')[1] || '';
+function ctIndex(){
+  if(ctCache.db === skinDB) return ctCache;
+  const col = {}, knives = [];
+  skinDB.forEach(s => { if(!ctPlain(s)) return;
+    if(s.name.charAt(0) === '★'){ if(s.cr && s.cr.length) knives.push(s); return; }
+    if(s.cl) ((col[s.cl] = col[s.cl] || {})[s.rar] = col[s.cl][s.rar] || []).push(s); });
+  ctCache = { db:skinDB, col, knives, meanPat:{} };
+  return ctCache;
+}
+// o que o item pode virar (null = não pode entrar em contrato)
+function ctInfo(it){
+  const s = ctSkin(it); if(!s || it.sv || s.svEv || !s.cl) return null;
+  const t = CT_TIERS.indexOf(s.rar); if(t < 0) return null;
+  const db = ctIndex(), tiers = db.col[s.cl]; if(!tiers) return null;
+  let pool = [], need = 10;
+  if(t === 5){
+    need = 5; const crates = new Set(); (tiers.Covert || []).forEach(x => (x.cr || []).forEach(c => crates.add(c)));
+    const seen = new Set();
+    db.knives.forEach(k => { if(!seen.has(k.name) && k.cr.some(c => crates.has(c)) && (!it.st || k.st)){ seen.add(k.name); pool.push(k); } });
+  } else {
+    for(let u = t + 1; u < 6 && !pool.length; u++) pool = (tiers[CT_TIERS[u]] || []).filter(x => !it.st || x.st);
+  }
+  return pool.length ? { key:s.cl + '|' + s.rar + '|' + (it.st ? 1 : 0), cl:s.cl, rar:s.rar, st:!!it.st, need, pool, s } : null;
+}
+function ctMeanPat(name){
+  const m = ctIndex().meanPat;
+  if(m[name] === undefined){ let a = 0; for(let sd = 1; sd <= 1000; sd++) a += ctPm(name, sd); m[name] = a / 1000; }
+  return m[name];
+}
+// valor de cada saída: a média de todas fica em CT_RETORNO x entrada
+function ctOdds(items, info){
+  const sv = items.reduce((a, i) => a + mkItemVal(i), 0);
+  const t = items.reduce((a, i) => { const s = ctSkin(i), r = s.max - s.min; return a + (r > 0 ? Math.min(1, Math.max(0, (i.f - s.min) / r)) : 0); }, 0) / items.length;
+  const out = info.pool.map(s => {
+    const f = s.min + (s.max - s.min) * t;
+    const w = (0.75 + (mkHash(s.name) % 51) / 100) * Math.min(4, 1 + Math.log10(mkEl(s.name, 0)));   // umas skins valem mais que outras
+    return { s, f, raw:w * mkWearMult(f), pm:ctMeanPat(s.name) };
+  });
+  const mean = out.reduce((a, o) => a + o.raw * o.pm, 0) / out.length, k = CT_RETORNO * sv / mean;
+  out.forEach(o => { o.k = k * o.raw; o.v = o.k * o.pm; o.p = 1 / out.length; });
+  return { sv, t, out:out.sort((a, b) => b.v - a.v) };
+}
+// cria o item com o valor calculado (o "b" guarda o preço base desse item)
+function ctItem(s, f, sd, st, value){
+  const it = mkNewItem(s, f, sd, st);
+  it.b = value / (mkWearMult(f) * mkPat(s.name, sd).m * mkEl(s.name, sd) * (st ? 1.6 : 1));
+  it.ct = 1; return it;
+}
+const ctPm = (name, sd) => Math.min(CT_PAT_MAX, mkPat(name, sd).m);
+const ctSeed = () => 1 + Math.floor(mkRand() * 1000);
+function ctSeedsOf(name, test){ const l = []; for(let sd = 1; sd <= 1000; sd++) if(test(mkPat(name, sd))) l.push(sd); return l; }
+// chance da variante: quanto mais cópias da mesma skin, maior
+function ctVariant(items){
+  const c = {}; let best = null;
+  items.forEach(i => { c[i.id] = (c[i.id] || 0) + 1; if(!best || c[i.id] > c[best.id]) best = i; });
+  return { it:best, n:c[best.id], p:c[best.id] >= 2 ? CT_VAR_CHANCE * c[best.id] / items.length : 0 };
+}
+function ctRoll(items, info){
+  const o = ctOdds(items, info), va = ctVariant(items);
+  if(mkRand() < va.p){
+    const s = ctSkin(va.it), base = { s:ctIndex().col[info.cl][info.rar].find(x => x.name === s.name) || s };
+    const blue = ctSeedsOf(base.s.name, p => /^Blue Gem/.test(p.n));
+    const good = blue.length && mkRand() < 0.5 ? blue : ctSeedsOf(base.s.name, p => p.m > 1.2), sd = good.length ? good[Math.floor(mkRand() * good.length)] : ctSeed();
+    const f = base.s.min + (base.s.max - base.s.min) * o.t * 0.4;   // float melhor que o das entradas
+    return { it:ctItem(base.s, f, sd, info.st, o.sv * (CT_VAR_MULT[0] + (CT_VAR_MULT[1] - CT_VAR_MULT[0]) * mkRand())), sv:o.sv, tag:/^Blue Gem/.test(mkPat(base.s.name, sd).n) ? 'Blue Gem da sua skin! ' : 'Variante da sua skin! ' };
+  }
+  const x = o.out[Math.floor(mkRand() * o.out.length)];
+  let sd = ctSeed(), tag = '';
+  const nCH = items.filter(i => /Case Hardened/.test(i.n)).length;
+  if(/Case Hardened/.test(x.s.name) && mkRand() < CT_BLUE_CHANCE * nCH / items.length){
+    const blue = ctSeedsOf(x.s.name, p => /^Blue Gem/.test(p.n)); if(blue.length) sd = blue[Math.floor(mkRand() * blue.length)];
+  }
+  if(/^Blue Gem/.test(mkPat(x.s.name, sd).n)) tag = 'Blue Gem! ';
+  return { it:ctItem(x.s, x.f, sd, info.st, x.k * ctPm(x.s.name, sd)), sv:o.sv, tag };
+}
+function ctState(){
+  const c = gm.ct, sel = c.sel.map(u => wallet.inv.find(i => i.u === u)).filter(Boolean);
+  c.sel = sel.map(i => i.u);
+  return { sel, info:sel.length ? ctInfo(sel[0]) : null };
+}
 function contratoHTML(){
   const c = gm.ct;
   if(c.busy) return `<div class="ct-forge"><b>Forjando seu contrato…</b><div class="ct-melt">${c.busy.used.map((x, i) => `<span style="--i:${i};--rc:${mkE(x.col)}">${mkImgTag(x.img, x.n, x.cat, x.col)}</span>`).join('')}</div><div class="ct-core"></div></div>`;
-  const inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)), sel = inv.filter(i => c.sel.indexOf(i.u) >= 0), sv = sel.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(sel.length, sv);
-  const slots = [...Array(10).keys()].map(n => { const x = sel[n]; return x ? `<button type="button" class="ct-slot full" data-ctitem="${mkE(x.u)}" style="--rc:${mkE(x.col)}" title="Remover ${mkE(x.n)}">${mkImgTag(x.img, x.n, x.cat, x.col)}<small>${mkFmt(mkItemVal(x))}</small></button>` : `<span class="ct-slot">${n < 3 ? 'obrigatória' : '+'}</span>`; }).join('');
-  const mult = c.res ? mkItemVal(c.res.it) / c.res.sv : 0;
-  return `${c.res ? `<div class="ct-res ${mult >= 1 ? 'w' : 'l'}" style="--rc:${mkE(c.res.it.col)}"><b>${c.res.jp ? 'Jackpot! ' : ''}x${mult.toFixed(2)}</b><span>${mkFmt(c.res.sv)} viraram ${mkFmt(mkItemVal(c.res.it))}</span>${mkItemCard(c.res.it, '', '')}</div>` : ''}
+  const { sel, info } = ctState(), need = info ? info.need : 10, ready = info && sel.length === need;
+  const sv = sel.reduce((a, i) => a + mkItemVal(i), 0);
+  const slots = [...Array(need).keys()].map(n => { const x = sel[n]; return x ? `<button type="button" class="ct-slot full" data-ctitem="${mkE(x.u)}" style="--rc:${mkE(x.col)}" title="Remover ${mkE(x.n)}">${mkImgTag(x.img, x.n, x.cat, x.col)}<small>${mkFmt(mkItemVal(x))}</small></button>` : `<span class="ct-slot">+</span>`; }).join('');
+  let odds = '';
+  if(info){
+    const o = ctOdds(sel, info), va = ctVariant(sel);
+    odds = `<div class="ct-info"><span><b>${mkE(info.cl)}</b> · ${mkE(info.rar)}${info.st ? ' · StatTrak™' : ''}</span></div>
+      <div class="ct-info">${va.p ? `<span>Variante da ${mkE(va.it.n)}: <b>${(va.p * 100).toFixed(1)}%</b></span>` : ''}<span>Possíveis resultados${ready ? '' : ' (prévia)'}:</span></div>
+      <div class="ct-info">${o.out.map(x => `<span style="color:${mkE(x.s.col)}">${mkE(x.s.name)} · ${(x.p * (1 - va.p) * 100).toFixed(1)}% · ≈ ${mkFmt(Math.max(1, Math.round(x.v)))}</span>`).join('')}</div>`;
+  }
+  const res = c.res, mult = res ? mkItemVal(res.it) / res.sv : 0;
+  // inventário: quem não combina com o contrato atual não aparece
+  const inv = wallet.inv.slice().sort((a, b) => mkItemVal(b) - mkItemVal(a)).filter(i => { if(c.sel.indexOf(i.u) >= 0) return true; const x = ctInfo(i); return x && (!info || x.key === info.key); });
+  const count = {}; wallet.inv.forEach(i => { const x = ctInfo(i); if(x) count[x.key] = (count[x.key] || 0) + 1; });
+  return `${res ? `<div class="ct-res ${mult >= 1 ? 'w' : 'l'}" style="--rc:${mkE(res.it.col)}"><b>${res.tag}x${mult.toFixed(2)}</b><span>${mkFmt(res.sv)} viraram ${mkFmt(mkItemVal(res.it))}</span>${mkItemCard(res.it, '', '')}</div>` : ''}
   <div class="ct-paper"><div class="ct-slots">${slots}</div>
-    <div class="ct-bar"><i style="width:${sel.length * 10}%"></i></div>
-    <div class="ct-info"><span>${sel.length}/10 skins</span><span>Entrada <b>${mkFmt(sv)}</b></span><span>Retorno comum <b>${mkFmt(Math.round(sv * .2))} a ${mkFmt(Math.round(sv * 1.6))}</b></span></div>
-    <div class="ct-info"><span>Blue Gem TOP ${(0.025 * k).toFixed(4)}%</span><span>Ultra rara ${(0.05 * k).toFixed(4)}%</span></div>
-    <div class="ct-btns"><button class="secondary small" id="ctAuto" type="button">Preencher com as mais baratas</button><button class="secondary small" id="ctClr" type="button">Limpar</button><button class="primary" id="ctGo" type="button" ${sel.length >= 3 ? '' : 'disabled'}>Assinar contrato</button></div></div>
-  <div class="up-list">${inv.length ? inv.map(i => mkItemCard(i, `data-ctitem="${mkE(i.u)}"`, c.sel.indexOf(i.u) >= 0 ? 'sel' : '')).join('') : '<p class="mk-empty">Sem skins no inventário.</p>'}</div>`; }
-async function gmContract(){ const c = gm.ct, items = wallet.inv.filter(i => c.sel.indexOf(i.u) >= 0); if(c.busy || items.length < 3 || items.length > 10) return;
-  const sv = items.reduce((a, i) => a + mkItemVal(i), 0), k = gmJpK(items.length, sv), jr = mkRand(); let best = null, jp = false;
-  if(jr < 0.00025 * k){ best = skinDB.find(x => x.sp && x.sp.tag === 'Blue Gem TOP ' + (mkRand() < .7 ? 1 : 2)); }
-  else if(jr < 0.00075 * k){ const el = skinDB.filter(x => x.elite && !x.sp && !x.svEv); if(el.length) best = el[Math.floor(mkRand() * el.length)]; }
-  if(best) jp = true;
-  else { const u = mkRand(), goal = sv * (0.2 + 1.4 * u * u * u), pool = skinDB.filter(x => !x.svEv && !x.elite); let bd = 1e18;
-    for(let n = 0; n < 500; n++){ const x = pool[Math.floor(mkRand() * pool.length)], d = Math.abs(mkTargetVal(x, mkBestWear(x)) - goal); if(d < bd){ bd = d; best = x; } } }
-  const wb = MK_WEARS[mkBestWear(best)], lo = Math.max(best.min, wb[1]), hi = Math.min(best.max, wb[2]), f = hi >= lo ? lo + (hi - lo) * mkRand() : best.min;
-  const it = mkNewItem(best, f, best.sp ? best.sp.seed : 1 + Math.floor(mkRand() * 1000), false);
-  lvGain('contract', sv); wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
+    <div class="ct-bar"><i style="width:${sel.length / need * 100}%"></i></div>
+    <div class="ct-info"><span>${sel.length}/${need} skins</span><span>Entrada <b>${mkFmt(sv)}</b></span></div>
+    ${odds || '<div class="ct-info"><span>10 skins da mesma coleção e raridade → 1 da raridade acima. 5 Covert → faca ou luva. Busque o nome da coleção na Loja para juntar as skins.</span></div>'}
+    <div class="ct-btns"><button class="secondary small" id="ctAuto" type="button">Preencher com as mais baratas</button><button class="secondary small" id="ctClr" type="button">Limpar</button><button class="primary" id="ctGo" type="button" ${ready ? '' : 'disabled'}>Assinar contrato</button></div></div>
+  <div class="up-list">${inv.length ? inv.map(i => { const x = ctInfo(i); return `<div>${mkItemCard(i, `data-ctitem="${mkE(i.u)}"`, c.sel.indexOf(i.u) >= 0 ? 'sel' : '')}<div class="mk-meta">${x ? mkE(x.cl) + ' · ' + count[x.key] + '/' + x.need : ''}</div></div>`; }).join('') : '<p class="mk-empty">Nenhuma skin do inventário serve para contrato.</p>'}</div>`; }
+// completa o contrato atual (ou monta o mais barato possível)
+function ctAutoFill(){
+  const { sel, info } = ctState(), groups = {};
+  wallet.inv.slice().sort((a, b) => mkItemVal(a) - mkItemVal(b)).forEach(i => { const x = ctInfo(i); if(x && (!info || x.key === info.key)) (groups[x.key] = groups[x.key] || { need:x.need, l:[] }).l.push(i); });
+  let pick = null;
+  if(info){ const rest = groups[info.key].l.filter(i => gm.ct.sel.indexOf(i.u) < 0); pick = sel.concat(rest).slice(0, info.need); if(pick.length < info.need) showToast('Faltam ' + (info.need - pick.length) + ' skin(s) da ' + info.cl + ' (' + info.rar + ').'); }
+  else {
+    let best = Infinity; Object.values(groups).forEach(g => { if(g.l.length < g.need) return; const l = g.l.slice(0, g.need), v = l.reduce((a, i) => a + mkItemVal(i), 0); if(v < best){ best = v; pick = l; } });
+    if(!pick){ showToast('Você ainda não tem 10 skins (ou 5 Covert) da mesma coleção e raridade.'); return; }
+  }
+  gm.ct = { sel:pick.map(i => i.u), res:null }; renderTab();
+}
+async function gmContract(){ const c = gm.ct; if(c.busy) return;
+  const { sel:items, info } = ctState();
+  if(!info || items.length !== info.need || items.some(i => { const x = ctInfo(i); return !x || x.key !== info.key; })) return;
+  const r = ctRoll(items, info), it = r.it;
+  lvGain('contract', r.sv); wallet.inv = wallet.inv.filter(i => c.sel.indexOf(i.u) < 0); wallet.inv.push(it); c.busy = { used:items }; renderTab(); gmSfx('confirm');
   try{ await saveShared('brcsgo:wallet:' + authUser.uid, wallet); }catch(e){ console.error(e); }
-  setTimeout(() => { gm.ct = { sel:[], res:{ it, sv, jp } }; cbTopbar(); gmSfx(mkItemVal(it) >= sv ? 'upWin' : 'upLose'); if((activeTab === 'mercado' || activeTab === 'jogos') && mk.tab === 'contrato') renderTab(); }, 2600); }
+  setTimeout(() => { gm.ct = { sel:[], res:r }; cbTopbar(); gmSfx(mkItemVal(it) >= r.sv ? 'upWin' : 'upLose'); if((activeTab === 'mercado' || activeTab === 'jogos') && mk.tab === 'contrato') renderTab(); }, 2600); }
 function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   on('[data-gmb]', 'click', e => { const k = e.currentTarget.dataset.gmb; let v = gmBetVal(); v = k === 'half' ? Math.max(1, Math.floor(v / 2)) : k === 'dbl' ? v * 2 : k === 'max' ? Math.max(1, Math.floor(wallet.tokens)) : +k; gm.bet = v; const el = document.getElementById('gmBet'); if(el) el.value = v; });
   on('#gmBet', 'input', () => gmBetVal());
@@ -8628,9 +8739,9 @@ function gmAttach(on){ const R = () => { gmBetVal(); renderTab(); };
   on('#gmCrashGo', 'click', gmCrashGo); on('#gmCashout', 'click', () => gmCrashEnd(true));
   on('[data-gmc]', 'click', e => { gm.color = e.currentTarget.dataset.gmc; R(); }); on('#gmRouGo', 'click', gmRou);
   on('[data-gmm]', 'click', e => { gm.mc = +e.currentTarget.dataset.gmm; R(); }); on('#gmMnGo', 'click', gmMnGo); on('[data-mn]', 'click', e => gmMnPick(+e.currentTarget.dataset.mn)); on('#gmMnCash', 'click', gmMnCash);
-  on('[data-ctitem]', 'click', e => { if(gm.ct.busy) return; const u = e.currentTarget.dataset.ctitem, s = gm.ct.sel, i = s.indexOf(u); if(i >= 0) s.splice(i, 1); else if(s.length < 10) s.push(u); gm.ct.res = null; renderTab(); });
+  on('[data-ctitem]', 'click', e => { if(gm.ct.busy) return; const u = e.currentTarget.dataset.ctitem, s = gm.ct.sel, i = s.indexOf(u); if(i >= 0) s.splice(i, 1); else { const it = wallet.inv.find(x => x.u === u), x = it && ctInfo(it), cur = ctState().info; if(x && (!cur || (x.key === cur.key && s.length < cur.need))) s.push(u); } gm.ct.res = null; renderTab(); });
   on('#ctClr', 'click', () => { if(gm.ct.busy) return; gm.ct.res = null; gm.ct.sel = []; renderTab(); }); on('#ctGo', 'click', gmContract);
-  on('#ctAuto', 'click', () => { if(gm.ct.busy) return; gm.ct = { sel:wallet.inv.slice().sort((a, b) => mkItemVal(a) - mkItemVal(b)).slice(0, 10).map(i => i.u), res:null }; renderTab(); });
+  on('#ctAuto', 'click', () => { if(!gm.ct.busy) ctAutoFill(); });
   cbAttach(on); }
 
 // ====================================================================
@@ -11307,10 +11418,10 @@ function trNormItem(x){
   var f = +x.f; if(!isFinite(f)) f = 0.5; f = Math.min(1, Math.max(0, f));
   if(s){ if(isFinite(s.min)) f = Math.max(s.min, f); if(isFinite(s.max)) f = Math.min(s.max, f); }
   var sd = Math.floor(+x.sd); if(!isFinite(sd) || sd < 0) sd = 1; sd = Math.min(sd, 100000);
-  var b = +x.b; if(!isFinite(b) || b < 0) b = 0; if(s && isFinite(s.base) && b > s.base) b = s.base; b = Math.min(b, 1e7);
+  var b = +x.b; if(!isFinite(b) || b < 0) b = 0; if(s && isFinite(s.base) && b > s.base && !x.ct) b = s.base; b = Math.min(b, 1e7);
   return { u: u, id: id, n: String(x.n == null ? '' : x.n).slice(0, 120), img: mkImg(x.img) || (s ? mkImg(s.img) : ''),
     col: (typeof x.col === 'string' && /^#[0-9a-fA-F]{3,8}$/.test(x.col)) ? x.col : '#888', cat: String(x.cat == null ? '' : x.cat).slice(0, 30),
-    b: b, f: f, sd: sd, st: !!x.st, sv: String(x.sv == null ? '' : x.sv).slice(0, 40) };
+    b: b, f: f, sd: sd, st: !!x.st, sv: String(x.sv == null ? '' : x.sv).slice(0, 40), ct: x.ct ? 1 : 0 };
 }
 function trClean(d, me){
   if(!d || typeof d !== 'object') return null;
