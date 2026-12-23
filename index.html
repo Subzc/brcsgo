@@ -2362,6 +2362,41 @@ button.small{padding:9px 15px;font-size:12px}
   @media (max-width:640px){ .xpi{ margin-left:0; flex-basis:100%; width:100%; } }
   @media (prefers-reduced-motion: reduce){ .xpi{ transition:opacity .2s; transform:none; } }
 </style>
+<script id="brc-busca">
+/* Busca tolerante do site: ignora | - ★ ™, acentos e espaços, aceita qualquer ordem e pequenos erros */
+(function(){
+  const cache = new Map();
+  const norm = v => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/™/g, ' ');
+  function prep(text){
+    let p = cache.get(text); if(p) return p;
+    const w = norm(text).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    p = { all:w.join(''), words:w.concat(w.slice(1).map((x, i) => w[i] + x)) };
+    if(cache.size > 20000) cache.clear();
+    cache.set(text, p); return p;
+  }
+  /* t é parecido com o começo de w, com até k erros (troca, falta, sobra ou letras invertidas)? */
+  function near(t, w, k){
+    if(w.length < t.length - k) return false;
+    let a = null, b = Array.from({ length:t.length + 1 }, (_, i) => i), best = b[t.length];
+    for(let j = 1; j <= Math.min(w.length, t.length + k); j++){
+      const c = [j];
+      for(let i = 1; i <= t.length; i++){
+        c[i] = Math.min(b[i] + 1, c[i-1] + 1, b[i-1] + (t[i-1] === w[j-1] ? 0 : 1));
+        if(a && i > 1 && t[i-1] === w[j-2] && t[i-2] === w[j-1]) c[i] = Math.min(c[i], a[i-2] + 1);
+      }
+      a = b; b = c; best = Math.min(best, b[t.length]);
+    }
+    return best <= k;
+  }
+  window.brcHit = function(text, q){
+    const tokens = norm(q).split(/\s+/).map(t => t.replace(/[^\p{L}\p{N}]/gu, '')).filter(Boolean);
+    if(!tokens.length) return norm(text).indexOf(norm(q).trim()) >= 0;
+    const p = prep(String(text));
+    return tokens.every(t => p.all.indexOf(t) >= 0 ||
+      (t.length >= 4 && !/\d/.test(t) && p.words.some(w => near(t, w, t.length >= 8 ? 2 : 1))));
+  };
+})();
+</script>
 <script>
 (function(){
   var KEY='brcs_accent', R=document.documentElement;
@@ -4590,7 +4625,7 @@ function brcsDirHTML(){
   const all = brcsDirectory(), q = DIR.q.trim().toLowerCase(), esc = escapeUntrustedText;
   const cnt = { all: all.length, real: all.filter(e => e.real).length, created: all.filter(e => !e.real).length };
   const total = {}; (matches || []).forEach(m => { if(m.status === 'aprovada') total[m.playerId] = (total[m.playerId] || 0) + 1; });
-  let list = all.filter(e => (DIR.f === 'all' || (DIR.f === 'real' ? e.real : !e.real)) && (!q || String(e.name).toLowerCase().indexOf(q) >= 0))
+  let list = all.filter(e => (DIR.f === 'all' || (DIR.f === 'real' ? e.real : !e.real)) && (!q || brcHit(e.name, q)))
     .sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const found = list.length; list = list.slice(0, DIR.n);
   const chip = (f, l) => `<button type="button" data-dirf="${f}" class="${DIR.f === f ? 'on' : ''}">${l} (${cnt[f]})</button>`;
@@ -5644,7 +5679,7 @@ function tnTokenPanel(t) {
 }
 document.addEventListener('input', e => {
   if (!e.target || e.target.id !== 'tnTkSearch') return;
-  const q = tnNorm(e.target.value); document.querySelectorAll('.tn-tk-row').forEach(r => { r.style.display = !q || r.dataset.name.includes(q) ? 'flex' : 'none'; });
+  const q = tnNorm(e.target.value); document.querySelectorAll('.tn-tk-row').forEach(r => { r.style.display = !q || brcHit(r.dataset.name, q) ? 'flex' : 'none'; });
 });
 
 /* ---------- pedaços de HTML ---------- */
@@ -6287,7 +6322,7 @@ function attachEventosEvents(){
   const evTkSearch = document.getElementById('evTkSearch');
   if(evTkSearch) evTkSearch.addEventListener('input', () => {
     const q = evNorm(evTkSearch.value);
-    document.querySelectorAll('.ev-tk-row').forEach(r => { r.style.display = (!q || r.dataset.name.includes(q)) ? 'flex' : 'none'; });
+    document.querySelectorAll('.ev-tk-row').forEach(r => { r.style.display = (!q || brcHit(r.dataset.name, q)) ? 'flex' : 'none'; });
   });
   const relTk = document.getElementById('btnReleaseTokens');
   if(relTk) relTk.addEventListener('click', async () => {
@@ -6658,7 +6693,7 @@ const MK_SPEC = [
 const MK_NS = {};
 function mkNeutralSeed(name){ if(MK_NS[name]) return MK_NS[name]; let sd = 1; while(sd < 400 && mkPat(name, sd).m !== 1) sd++; return (MK_NS[name] = sd); }
 function mkHigh(s){ return mkPrice(s.base, s.name, s.min, s.sp ? s.sp.seed : mkNeutralSeed(s.name), false, s.svEv); }
-function mkSq(s, q){ return (s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : '')).toLowerCase().indexOf(q) >= 0; }
+function mkSq(s, q){ return brcHit(s.name + ' ' + (s.sp ? s.sp.tag : '') + ' ' + (s.rare || '') + (s.elite ? ' ultra raro' : ''), q) ; }
 function mkKindOk(s, k){ return !k || (k === 'rare' && !!s.rare) || (k === 'sv' && !!s.svEv) || (k === 'st' && s.st && !s.svEv) || (k === 'elite' && !!s.elite); }
 
 // ====================================================================
@@ -7226,7 +7261,7 @@ function changerHTML(){
   let cands = [];
   if(it){
     const q = c.q.trim().toLowerCase();
-    skinDB.forEach(sk => { if(q && sk.name.toLowerCase().indexOf(q) < 0) return; if(c.cat && sk.cat !== c.cat) return; const r = chDeal(it, sk); if(r) cands.push({ s:sk, r }); });
+    skinDB.forEach(sk => { if(q && !brcHit(sk.name, q)) return; if(c.cat && sk.cat !== c.cat) return; const r = chDeal(it, sk); if(r) cands.push({ s:sk, r }); });
     cands.sort((a,b) => plus ? (c.desc ? b.r.v - a.r.v : a.r.v - b.r.v) : a.s.name.localeCompare(b.s.name));
   }
   const found = cands.length; cands = cands.slice(0, c.n);
@@ -8685,7 +8720,7 @@ function cbSeats(f){ return Array.from({ length:CB_FMT[f] }, (_, i) => '<i class
 function cbTopPrize(d){ let m = 0; (d.tiers || []).forEach(a => a.forEach(it => { try{ m = Math.max(m, crItemEV(it)); }catch(e){} })); return m; }
 function cbCasesHTML(){
   const q = String(cb.q || '').trim().toLowerCase(), cnt = {}; cb.cases.forEach(id => { cnt[id] = (cnt[id] || 0) + 1; });
-  let list = crAll().filter(d => d.kind !== 'brp' && (!cb.kind || d.kind === cb.kind) && (!q || String(d.n).toLowerCase().indexOf(q) >= 0));
+  let list = crAll().filter(d => d.kind !== 'brp' && (!cb.kind || d.kind === cb.kind) && (!q || brcHit(d.n, q)));
   const tp = {}; if(cb.sort === 'top') list.forEach(d => { tp[d.id] = cbTopPrize(d); });
   const s = cb.sort || 'price';
   list = list.slice().sort(s === 'priced' ? (x, y) => y.price - x.price : s === 'name' ? (x, y) => String(x.n).localeCompare(String(y.n)) : s === 'top' ? (x, y) => tp[y.id] - tp[x.id] : (x, y) => x.price - y.price);
@@ -11561,7 +11596,7 @@ function trMembersList(){
   var me = trMeUid(), q = TR.mq.trim().toLowerCase(), fr = (SOC.d && SOC.d.fr) || {}, base = [];
   if(TR.mtab === 'friends') base = Object.keys(fr).map(function(u){ var pl = (users || []).find(function(x){ return x && x.uid === u; }); return { uid: u, name: (pl && pl.playerName) || fr[u].name, region: (pl && pl.region) || '' , ban: pl && pl.ban }; });
   else base = (users || []).filter(function(u){ return u && u.uid; }).map(function(u){ return { uid: u.uid, name: u.playerName, region: u.region || '', ban: u.ban }; });
-  return base.filter(function(e){ return e.uid !== me && e.name && !banActive(e) && (!q || String(e.name).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  return base.filter(function(e){ return e.uid !== me && e.name && !banActive(e) && (!q || brcHit(e.name, q)); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
 }
 function trMembersHTML(){
   var list = trMembersList(), esc = trEsc, found = list.length; list = list.slice(0, 60);
@@ -11586,7 +11621,7 @@ function trOfferGrid(list, removable){
 }
 function trPickList(t){
   var q = TR.q.trim().toLowerCase(), inOffer = {}; (t.o[trMeUid()] || []).forEach(function(i){ inOffer[i.u] = 1; });
-  var inv = (wallet.inv || []).filter(function(i){ return !inOffer[i.u] && (!TR.cat || i.cat === TR.cat) && (!q || String(i.n).toLowerCase().indexOf(q) >= 0); });
+  var inv = (wallet.inv || []).filter(function(i){ return !inOffer[i.u] && (!TR.cat || i.cat === TR.cat) && (!q || brcHit(i.n, q)); });
   var s = TR.sort || 'val';
   inv.sort(s === 'valasc' ? function(a, b){ return mkItemVal(a) - mkItemVal(b); } : s === 'name' ? function(a, b){ return String(a.n).localeCompare(String(b.n)); } : function(a, b){ return mkItemVal(b) - mkItemVal(a); });
   return inv;
@@ -12939,7 +12974,7 @@ function bdgPaintDefs(){
 function bdgPaintUsers(){
   var el = document.getElementById('bdgUsers'); if(!el) return;
   var q = BDG.q.trim().toLowerCase(), esc = escapeUntrustedText;
-  var list = brcsDirectory().filter(function(e){ return e.real && e.uid && (!q || String(e.name).toLowerCase().indexOf(q) >= 0); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).slice(0, 30);
+  var list = brcsDirectory().filter(function(e){ return e.real && e.uid && (!q || brcHit(e.name, q)); }).sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); }).slice(0, 30);
   el.innerHTML = list.length ? list.map(function(e){
     return '<div class="bdg-item' + (BDG.sel === e.uid ? ' sel' : '') + '"><b style="flex:1 1 120px;min-width:0;overflow-wrap:anywhere">' + esc(e.name) + (e.role === 'moderator' ? ' <small style="color:var(--muted)">staff</small>' : '') + '</b>' +
       '<button class="secondary small" type="button" data-bdg-pick="' + esc(e.uid) + '">Gerenciar</button></div>';
@@ -13522,7 +13557,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
   }
   var LIST_MAX = 200;
   function listHTML(items, q){
-    q = (q || '').toLowerCase(); var f = q ? items.filter(function(i){ return (i.n + ' ' + (i.nt || '')).toLowerCase().indexOf(q) >= 0; }) : items;
+    q = (q || '').toLowerCase(); var f = q ? items.filter(function(i){ return brcHit(i.n + ' ' + (i.nt || ''), q); }) : items;
     if(!f.length) return '<div class="brc-row-n">Nada por aqui.</div>';
     return f.slice(0, LIST_MAX).map(rowHTML).join('') + (f.length > LIST_MAX ? '<div class="brc-row-n">Mostrando ' + LIST_MAX + ' de ' + f.length + ' — use a busca.</div>' : '');
   }
@@ -13551,7 +13586,7 @@ body.has-bgimg .header,body.has-bgimg .side{background:color-mix(in srgb,var(--b
     var st = { q:'', qi:'', sort:'val', sel:{}, selInv:{}, side:false, n:240, ni:120, last:{} }, cache = { 'in':[], inv:[] };
     var m = openModal('', 'xp'), dlg = $('.brc-dlg', m);
     var sorter = function(k){ return k === 'name' ? function(x, y){ return String(x.nt || x.n).localeCompare(String(y.nt || y.n)); } : k === 'wear' ? function(x, y){ return (x.f || 0) - (y.f || 0); } : function(x, y){ return mkItemVal(y) - mkItemVal(x); }; };
-    var filt = function(arr, q){ q = (q || '').toLowerCase(); return q ? arr.filter(function(i){ return (i.n + ' ' + (i.nt || '')).toLowerCase().indexOf(q) >= 0; }) : arr; };
+    var filt = function(arr, q){ q = (q || '').toLowerCase(); return q ? arr.filter(function(i){ return brcHit(i.n + ' ' + (i.nt || ''), q); }) : arr; };
     var sum = function(map, arr){ var n = 0, v = 0; arr.forEach(function(i){ if(map[i.u]){ n++; v += mkItemVal(i); } }); return { n:n, v:v }; };
     function status(){
       var s1 = sum(st.sel, b.items), s2 = sum(st.selInv, wallet.inv), el = $('#xpStatus', dlg); if(!el) return;
@@ -13946,7 +13981,7 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
     var parts = q.split(/\s+/);
     return list.map(function(e){
       var l = norm(e.label), p = norm(e.path), k = norm(e.kw), sc = 0, all = true;
-      parts.forEach(function(w){ var s = 0; if(l.indexOf(w) === 0) s = 100; else if(l.indexOf(w) > 0) s = 70; else if(p.indexOf(w) >= 0) s = 45; else if(k.indexOf(w) >= 0) s = 30; if(!s) all = false; sc += s; });
+      parts.forEach(function(w){ var s = 0; if(l.indexOf(w) === 0) s = 100; else if(l.indexOf(w) > 0) s = 70; else if(p.indexOf(w) >= 0) s = 45; else if(k.indexOf(w) >= 0) s = 30; else if(brcHit(l + ' ' + k, w)) s = 20; if(!s) all = false; sc += s; });
       return { e:e, s:all ? sc : 0 };
     }).filter(function(x){ return x.s > 0; }).sort(function(a, b){ return b.s - a.s; }).map(function(x){ return x.e; });
   }
@@ -14886,7 +14921,7 @@ function chxFilter(){
   const ext = Object.keys(CHX.ext).filter(k => CHX.ext[k]), types = Object.keys(CHX.types).filter(k => CHX.types[k]), oth = CHX.oth;
   list = list.filter(x => {
     const s = x.s, r = x.r;
-    if(q && s.name.toLowerCase().indexOf(q) < 0) return false;
+    if(q && !brcHit(s.name, q)) return false;
     if(isFinite(pmin) && r.v < pmin) return false; if(isFinite(pmax) && r.v > pmax) return false;
     if(ext.length && ext.indexOf(String(chxWearIdx(r.f))) < 0) return false;
     if(types.length && types.indexOf(s.cat) < 0) return false;
@@ -14910,7 +14945,7 @@ function chxTile(attr, img, name, cat, col, wear, price, st, sel, extra){
 }
 function chxInvList(){
   const q = CHX.iq.trim().toLowerCase(), s = CHX.isort, set = new Set(CHX.us);
-  let inv = wallet.inv.filter(i => !q || String(i.n).toLowerCase().indexOf(q) >= 0);
+  let inv = wallet.inv.filter(i => !q || brcHit(i.n, q));
   inv.sort(s === 'valasc' ? (a, b) => mkItemVal(a) - mkItemVal(b) : s === 'name' ? (a, b) => String(a.n).localeCompare(String(b.n)) : (a, b) => mkItemVal(b) - mkItemVal(a));
   if(!inv.length) return `<p class="chx-empty">${wallet.inv.length ? 'Nada encontrado no seu inventário.' : 'Seu inventário está vazio.<br><small>Compre skins no Mercado para poder trocar.</small>'}</p>`;
   return inv.map(i => chxTile(`data-chxinv="${mkE(i.u)}"`, i.img, i.n, i.cat, i.col, CHX_WEAR[chxWearIdx(i.f)], mkFmt(mkItemVal(i)), i.st, set.has(i.u))).join('');
