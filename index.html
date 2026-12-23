@@ -14786,7 +14786,23 @@ document.addEventListener('click', function(e){
    SKIN CHANGER · aba própria (layout inspirado no Skins Monkey)
    Você oferece (esquerda) · filtros e botão Trocar (centro) · Você recebe (direita)
    ==================================================================== */
-const CHX = { us:[], tid:null, mode:'same', add:null, confirm:false, busy:false, res:null, iq:'', isort:'val', q:'', sort:'rel', n:48, pmin:'', pmax:'', ext:{}, types:{}, colors:{}, oth:{}, open:{}, memo:null };
+const CHX = { us:[], tid:null, mode:'same', add:null, confirm:false, busy:false, res:null, iq:'', isort:'val', q:'', sort:'rel', n:48, pmin:'', pmax:'', ext:{}, types:{}, colors:{}, oth:{}, open:{}, memo:null, cart:[], resRev:null };
+/* Troca inversa: 1 skin cara por várias mais baratas + troco em saldo */
+const CHX_REV_MAX = 30;          // máximo de skins recebidas por troca
+const CHX_REV_TROCO = 1;         // 1 = troco cheio; MK.SELL = mesma taxa da venda
+const chxR2 = v => Math.round(v * 100) / 100;
+const chxCartV = () => chxR2(CHX.cart.reduce((a, c) => a + c.v, 0));
+const chxRem = () => Math.max(0, chxR2(chxV() - chxCartV()));
+const chxTroco = () => chxR2(chxRem() * CHX_REV_TROCO);
+function chxRevPick(sk, max, V){
+  const ext = Object.keys(CHX.ext).filter(k => CHX.ext[k]); let best = null;
+  for(const l of chListings(sk)){
+    const v = mkPrice(sk.base, sk.name, l.f, l.sd, l.st, sk.svEv || '');
+    if(v > max || v >= V || (ext.length && ext.indexOf(String(chxWearIdx(l.f))) < 0) || (CHX.oth.st && !l.st)) continue;
+    if(!best || v > best.v) best = { f:l.f, sd:l.sd, st:l.st, v, pay:0 };
+  }
+  return best;
+}
 const CHX_WEAR = ['FN', 'MW', 'FT', 'WW', 'BS'];
 const CHX_COLORS = [['bk', 'Preto', '#1c1c1e'], ['wh', 'Branco', '#f2f2f2'], ['gr', 'Cinza', '#8a8a8f'], ['rd', 'Vermelho', '#d9362b'], ['or', 'Laranja', '#f08a24'], ['ye', 'Amarelo', '#f3d034'], ['li', 'Lima', '#9bd13a'], ['gn', 'Verde', '#2fa84a'], ['cy', 'Ciano', '#3fd6df'], ['bl', 'Azul', '#3b6fe0'], ['pu', 'Roxo', '#9a5fe3'], ['pk', 'Rosa', '#f06fb0']];
 const chxWearIdx = f => { for(let i = 0; i < MK_WEARS.length; i++) if(f <= MK_WEARS[i][2]) return i; return 4; };
@@ -14851,13 +14867,14 @@ function chxV(){ return chxOffered().reduce((a, i) => a + mkItemVal(i), 0); }
 function chxBal(){ return Math.max(0, Math.floor(wallet.tokens)); }
 function chxAdd(){ return CHX.add == null ? chxBal() : Math.max(0, Math.min(chxBal(), CHX.add)); }
 function chxDeal(sk, V, st, one){
+  if(CHX.mode === 'rev') return sk ? chxRevPick(sk, chxRem(), V) : null;
   if(!sk || (one && sk.id === one.id)) return null;
   if(CHX.mode !== 'plus'){ const r = mkSolve(sk, V, { st }); return r ? { f:r.f, sd:r.sd, st:r.st, v:r.v, pay:0 } : null; }
   const o = chOffer(sk, V, chxAdd()); return o ? Object.assign(o, { pay:Math.round((o.v - V) * 100) / 100 }) : null;
 }
 function chxBase(){
   const off = chxOffered(); if(!off.length || !skinDB) return [];
-  const key = CHX.us.join(',') + '|' + CHX.mode + '|' + chxAdd() + '|' + skinDB.length;
+  const key = CHX.us.join(',') + '|' + CHX.mode + '|' + chxAdd() + '|' + skinDB.length + '|' + chxCartV() + '|' + JSON.stringify(CHX.ext) + !!CHX.oth.st;
   if(CHX.memo && CHX.memo.key === key) return CHX.memo.list;
   const V = off.reduce((a, i) => a + mkItemVal(i), 0), st = off.every(i => i.st), one = off.length === 1 ? off[0] : null, list = [];
   skinDB.forEach(sk => { const r = chxDeal(sk, V, st, one); if(r) list.push({ s:sk, r }); });
@@ -14877,7 +14894,7 @@ function chxFilter(){
     return true;
   });
   const so = CHX.sort, plus = CHX.mode === 'plus';
-  list.sort(so === 'asc' || (so === 'rel' && plus) ? (a, b) => a.r.v - b.r.v : so === 'desc' ? (a, b) => b.r.v - a.r.v : (a, b) => a.s.name.localeCompare(b.s.name));
+  list.sort(so === 'rel' && CHX.mode === 'rev' ? (a, b) => b.r.v - a.r.v : so === 'asc' || (so === 'rel' && plus) ? (a, b) => a.r.v - b.r.v : so === 'desc' ? (a, b) => b.r.v - a.r.v : (a, b) => a.s.name.localeCompare(b.s.name));
   const cols = Object.keys(CHX.colors).filter(k => CHX.colors[k]);
   if(!cols.length) return { list, pending:0, cols:0 };
   if(chxColorsBroken()) return { list:[], pending:0, cols:cols.length, broken:true };
@@ -14904,6 +14921,11 @@ function chxOfferBox(){
   return '<div class="chx-mini">' + off.map(i => `<div class="chx-m" style="--rc:${mkE(i.col)}" title="${mkE(i.n)}">${mkImgTag(i.img, i.n, i.cat, i.col)}<small>${mkFmt(mkItemVal(i))}</small><button type="button" data-chxrm="${mkE(i.u)}" aria-label="Remover">×</button></div>`).join('') + '</div>';
 }
 function chxRecvBox(){
+  if(CHX.mode === 'rev'){
+    const V = chxV(); if(!V) return '<div class="chx-ph-t"><b>Você recebe</b><span>Primeiro escolha a sua skin cara</span></div>';
+    const pct = Math.min(100, chxCartV() / V * 100);
+    return `<div class="chx-rev"><div class="chx-bar"><i style="width:${pct}%"></i></div><div class="chx-rv"><span>${mkFmt(chxCartV())} de ${mkFmt(V)}</span><b>Troco: ${mkFmt(chxTroco())}</b></div><div class="chx-mini">${CHX.cart.map((c, i) => { const sk = skinMap[c.id]; return `<div class="chx-m" style="--rc:${mkE(sk.col)}" title="${mkE(sk.name)}">${mkImgTag(sk.img, sk.name, sk.cat, sk.col)}<small>${mkFmt(c.v)}</small><button type="button" data-chxcart="${i}" aria-label="Remover">×</button></div>`; }).join('')}</div></div>`;
+  }
   const sk = CHX.tid ? skinMap[CHX.tid] : null, off = chxOffered(), V = chxV();
   const r = sk && off.length ? chxDeal(sk, V, off.every(i => i.st), off.length === 1 ? off[0] : null) : null;
   if(!sk || !r) return '<div class="chx-ph-t"><b>Você recebe</b><span>' + (off.length ? 'Escolha a skin que você quer receber' : 'Primeiro escolha o que vai oferecer') + '</span></div>';
@@ -14911,12 +14933,13 @@ function chxRecvBox(){
 }
 function chxListHTML(){
   const off = chxOffered();
-  if(!off.length) return '<p class="chx-empty">Escolha o que você quer oferecer.<br><small>Aqui aparecem as skins que valem o mesmo que a sua oferta.</small></p>';
+  const rev = CHX.mode === 'rev';
+  if(!off.length) return `<p class="chx-empty">${rev ? 'Escolha uma skin sua para dividir em várias.<br><small>Aqui aparecem as skins mais baratas.</small>' : 'Escolha o que você quer oferecer.<br><small>Aqui aparecem as skins que valem o mesmo que a sua oferta.</small>'}</p>`;
   const f = chxFilter(), shown = f.list.slice(0, CHX.n);
   let st = '';
   if(f.broken) st = '<p class="chx-note warn">Não consegui ler as cores das fotos neste navegador. Use os outros filtros.</p>';
   else if(f.cols && f.pending && (f.list.length < CHX.n)) st = `<p class="chx-note">Analisando cores das fotos… ${f.pending} skin(s) ainda para verificar.</p>`;
-  if(!shown.length) return st + `<p class="chx-empty">${f.cols && f.pending ? 'Procurando…' : CHX.mode === 'plus' ? 'Nenhuma skin mais cara cabe nesse valor.<br><small>Aumente o saldo adicionado ou limpe os filtros.</small>' : 'Nenhuma skin com esse valor e esses filtros.<br><small>Tente o modo Avançado (adicionar saldo) ou ofereça outras skins.</small>'}</p>`;
+  if(!shown.length) return st + `<p class="chx-empty">${f.cols && f.pending ? 'Procurando…' : rev ? 'Nenhuma skin cabe no valor que falta.<br><small>Confirme a troca para receber o troco, ou limpe os filtros.</small>' : CHX.mode === 'plus' ? 'Nenhuma skin mais cara cabe nesse valor.<br><small>Aumente o saldo adicionado ou limpe os filtros.</small>' : 'Nenhuma skin com esse valor e esses filtros.<br><small>Tente o modo Avançado (adicionar saldo) ou ofereça outras skins.</small>'}</p>`;
   return st + `<div class="chx-count">${f.list.length} skin(s)${f.cols && f.pending ? ' até agora' : ''}</div>` + shown.map(x => chxTile(`data-chxtg="${mkE(x.s.id)}"`, x.s.img, x.s.name, x.s.cat, x.s.col, CHX_WEAR[chxWearIdx(x.r.f)], mkFmt(x.r.v), x.r.st, CHX.tid === x.s.id, x.r.pay ? `<span class="chx-t-pay">pague ${mkFmt(x.r.pay)}</span>` : '')).join('') +
     (f.list.length > CHX.n ? '<button class="secondary small chx-more" id="chxMore" type="button">Carregar mais</button>' : '');
 }
@@ -14931,11 +14954,17 @@ function chxDealNow(){
 }
 function chxSum(){
   const off = chxOffered(), V = chxV(), r = chxDealNow();
+  if(CHX.mode === 'rev') return `<dl class="chx-sum"><div><dt>Sua skin</dt><dd>${mkFmt(V)}</dd></div><div><dt>Skins escolhidas</dt><dd>${CHX.cart.length} · ${mkFmt(chxCartV())}</dd></div><div><dt>Troco em saldo</dt><dd class="pay">${mkFmt(chxTroco())}</dd></div><div><dt>Saldo depois</dt><dd>${mkFmt(chxR2(wallet.tokens + chxTroco()))}</dd></div></dl>`;
   return `<dl class="chx-sum"><div><dt>Você oferece</dt><dd>${off.length} · ${mkFmt(V)}</dd></div><div><dt>Você recebe</dt><dd>${r ? mkFmt(r.v) : '—'}</dd></div>${CHX.mode === 'plus' ? `<div><dt>Você paga</dt><dd class="pay">${r ? mkFmt(r.pay) : '—'}</dd></div><div><dt>Saldo depois</dt><dd>${r ? mkFmt(Math.round((wallet.tokens - r.pay) * 100) / 100) : mkFmt(wallet.tokens)}</dd></div>` : ''}</dl>`;
 }
 function chxGoState(){
   const off = chxOffered(), r = chxDealNow();
   if(!off.length) return { t:'Escolha o que oferecer', d:true };
+  if(CHX.mode === 'rev'){
+    if(CHX.busy) return { t:'Trocando…', d:true };
+    if(!CHX.cart.length) return { t:'Adicione skins', d:true };
+    return { t:CHX.confirm ? 'Confirmar: troco de ' + mkFmt(chxTroco()) : 'Fazer troca inversa', d:false };
+  }
   if(!CHX.tid || !r) return { t:'Escolha o que receber', d:true };
   if(r.pay > wallet.tokens) return { t:'Saldo insuficiente', d:true };
   if(CHX.busy) return { t:'Trocando…', d:true };
@@ -14956,7 +14985,8 @@ function skinChangerHTML(){
   if(skinErr) return '<div class="panel"><p>Não foi possível carregar o catálogo de skins.</p><button class="secondary small" id="chxRetry" type="button">Tentar de novo</button></div>';
   if(!skinDB){ if(!skinLoading) mkEnsureDB(); return '<div class="panel"><p>Carregando todas as skins do CS2…</p></div>'; }
   const go = chxGoState(), plus = CHX.mode === 'plus';
-  const res = CHX.res ? `<div class="chx-res"><div><b>Troca concluída!</b><span>Você recebeu:</span></div>${mkItemCard(CHX.res, '', '')}<button class="secondary small" type="button" id="chxResX">OK</button></div>` : '';
+  const rev = CHX.mode === 'rev';
+  const res = CHX.resRev ? `<div class="chx-res"><div><b>Troca concluída!</b><span>Troco de ${mkFmt(CHX.resRev.troco)} no saldo. Você recebeu:</span></div>${CHX.resRev.items.map(n => mkItemCard(n, '', '')).join('')}<button class="secondary small" type="button" id="chxResX">OK</button></div>` : CHX.res ? `<div class="chx-res"><div><b>Troca concluída!</b><span>Você recebeu:</span></div>${mkItemCard(CHX.res, '', '')}<button class="secondary small" type="button" id="chxResX">OK</button></div>` : '';
   return `<div class="panel chx">
     <div class="chx-top"><div><h2>Skin Changer</h2><p>Troque suas skins por outras do mesmo valor, sem taxa. No modo Avançado você pode adicionar saldo para pegar uma skin mais cara.</p></div><div class="chx-bal"><span>Saldo</span><b>${mkFmt(wallet.tokens)}</b></div></div>
     ${res}
@@ -14969,15 +14999,15 @@ function skinChangerHTML(){
       </section>
       <aside class="chx-mid">
         <button class="primary chx-go" id="chxGo" type="button" ${go.d ? 'disabled' : ''}>${go.t}</button>
-        <div class="chx-seg" role="group" aria-label="Modo"><button type="button" data-chxmode="same" class="${plus ? '' : 'on'}">Básico</button><button type="button" data-chxmode="plus" class="${plus ? 'on' : ''}">Avançado</button></div>
-        <p class="chx-mode-d">${plus ? 'Sua oferta + saldo por uma skin mais cara.' : 'Skin por skin do mesmo valor, sem taxa.'}</p>
+        <div class="chx-seg" role="group" aria-label="Modo"><button type="button" data-chxmode="same" class="${plus || rev ? '' : 'on'}">Básico</button><button type="button" data-chxmode="plus" class="${plus ? 'on' : ''}">Avançado</button><button type="button" data-chxmode="rev" class="${rev ? 'on' : ''}">Troca inversa</button></div>
+        <p class="chx-mode-d">${rev ? '1 skin cara por várias mais baratas. O que faltar volta em saldo.' : plus ? 'Sua oferta + saldo por uma skin mais cara.' : 'Skin por skin do mesmo valor, sem taxa.'}</p>
         <div id="chxMoney">${chxMoney()}</div>
         <div id="chxSum">${chxSum()}</div>
         <div class="chx-filters" id="chxFilters">${chxFilters()}</div>
         <button class="secondary small chx-reset" id="chxReset" type="button">Limpar filtros</button>
       </aside>
       <section class="chx-pane chx-right">
-        <div class="chx-ph"><span id="chxRecvVal">${(() => { const r = chxDealNow(); return r ? mkFmt(r.v) : mkFmt(0); })()}</span><b>Você recebe</b></div>
+        <div class="chx-ph"><span id="chxRecvVal">${(() => { if(rev) return mkFmt(chxCartV()); const r = chxDealNow(); return r ? mkFmt(r.v) : mkFmt(0); })()}</span><b>Você recebe</b></div>
         <div class="chx-box" id="chxRecvBox">${chxRecvBox()}</div>
         <div class="chx-tools"><input id="chxQ" type="search" placeholder="Buscar skin (ex: AK-47, Karambit)..." value="${mkE(CHX.q)}"><select id="chxSort" aria-label="Ordenar"><option value="rel"${CHX.sort === 'rel' ? ' selected' : ''}>Relevância</option><option value="asc"${CHX.sort === 'asc' ? ' selected' : ''}>Menor preço</option><option value="desc"${CHX.sort === 'desc' ? ' selected' : ''}>Maior preço</option><option value="name"${CHX.sort === 'name' ? ' selected' : ''}>Nome</option></select></div>
         <div class="chx-list" id="chxList">${chxListHTML()}</div>
@@ -14992,7 +15022,7 @@ function chxPaintInvSel(){ const set = new Set(CHX.us); document.querySelectorAl
 function chxPaintMid(){
   const go = chxGoState(), b = chxEl('chxGo'); if(b){ b.textContent = go.t; b.disabled = go.d; }
   const s = chxEl('chxSum'); if(s) s.innerHTML = chxSum();
-  const r = chxDealNow(), v = chxEl('chxRecvVal'); if(v) v.textContent = mkFmt(r ? r.v : 0);
+  const r = chxDealNow(), v = chxEl('chxRecvVal'); if(v) v.textContent = mkFmt(CHX.mode === 'rev' ? chxCartV() : r ? r.v : 0);
   const o = chxEl('chxOfferVal'); if(o) o.textContent = mkFmt(chxV());
 }
 function chxPaintBoxes(){ const a = chxEl('chxOfferBox'), b = chxEl('chxRecvBox'); if(a) a.innerHTML = chxOfferBox(); if(b) b.innerHTML = chxRecvBox(); }
@@ -15001,11 +15031,28 @@ function chxPaintList(keep){
   l.innerHTML = chxListHTML(); l.scrollTop = sc;
 }
 function chxOfferChanged(){
-  CHX.confirm = false; CHX.res = null; CHX.memo = null;
+  CHX.confirm = false; CHX.res = null; CHX.memo = null; CHX.resRev = null; CHX.cart = [];
   if(CHX.tid && !chxDealNow()) CHX.tid = null;
   chxPaintInvSel(); chxPaintBoxes(); chxPaintMid(); chxPaintList();
 }
+async function chxTradeRev(){
+  const it = chxOffered()[0]; if(!it || !CHX.cart.length || CHX.busy) return;
+  if(chxCartV() > mkItemVal(it)){ CHX.cart = []; CHX.memo = null; showToast('Os valores mudaram. Escolha as skins de novo.'); renderTab(); return; }
+  if(!CHX.confirm){ CHX.confirm = true; chxPaintMid(); return; }
+  CHX.busy = true; chxPaintMid();
+  const troco = chxTroco(), oldInv = wallet.inv, oldTok = wallet.tokens;
+  const items = CHX.cart.map(c => mkNewItem(skinMap[c.id], c.f, c.sd, c.st));
+  wallet.inv = oldInv.filter(i => i.u !== it.u).concat(items);
+  wallet.tokens = chxR2(oldTok + troco);
+  try{ await mkSave(); }
+  catch(e){ console.error(e); wallet.inv = oldInv; wallet.tokens = oldTok; CHX.busy = false; CHX.confirm = false; showToast('Não foi possível salvar a troca. Nada foi alterado.'); renderTab(); return; }
+  CHX.us = []; CHX.cart = []; CHX.confirm = false; CHX.busy = false; CHX.memo = null; CHX.res = null; CHX.resRev = { items, troco };
+  showToast(it.n + ' virou ' + items.length + ' skin(s)' + (troco ? ' + ' + mkFmt(troco) + ' de troco' : '') + '!');
+  if(window.SFX) window.SFX.play('confirm', undefined, 'jogos');
+  renderTab();
+}
 async function chxTrade(){
+  if(CHX.mode === 'rev') return chxTradeRev();
   const off = chxOffered(), sk = CHX.tid ? skinMap[CHX.tid] : null; if(!off.length || !sk || CHX.busy) return;
   const r = chxDealNow(); if(!r || r.pay > wallet.tokens){ showToast('Essa troca não está mais disponível.'); CHX.tid = null; CHX.memo = null; renderTab(); return; }
   if(CHX.mode === 'plus' && !CHX.confirm){ CHX.confirm = true; chxPaintMid(); return; }
@@ -15023,18 +15070,25 @@ async function chxTrade(){
   const on = (type, fn, cap) => document.addEventListener(type, e => { if(activeTab === 'changer' && document.querySelector('.chx')) fn(e); }, cap);
   let tq = null; const later = fn => { clearTimeout(tq); tq = setTimeout(fn, 160); };
   on('click', e => {
-    const t = e.target && e.target.closest ? e.target.closest('[data-chxinv],[data-chxrm],[data-chxtg],[data-chxmode],[data-chxcol],[data-chxpct],#chxGo,#chxMore,#chxReset,#chxIClr,#chxResX,#chxRetry') : null; if(!t) return;
-    if(t.hasAttribute('data-chxinv')){ const u = t.getAttribute('data-chxinv'), k = CHX.us.indexOf(u); if(k >= 0) CHX.us.splice(k, 1); else CHX.us.push(u); chxOfferChanged(); }
+    const t = e.target && e.target.closest ? e.target.closest('[data-chxinv],[data-chxrm],[data-chxcart],[data-chxtg],[data-chxmode],[data-chxcol],[data-chxpct],#chxGo,#chxMore,#chxReset,#chxIClr,#chxResX,#chxRetry') : null; if(!t) return;
+    if(t.hasAttribute('data-chxinv')){ const u = t.getAttribute('data-chxinv'), k = CHX.us.indexOf(u); if(k >= 0) CHX.us.splice(k, 1); else if(CHX.mode === 'rev') CHX.us = [u]; else CHX.us.push(u); chxOfferChanged(); }
+    else if(t.hasAttribute('data-chxcart')){ CHX.cart.splice(+t.getAttribute('data-chxcart'), 1); CHX.confirm = false; CHX.memo = null; chxPaintBoxes(); chxPaintMid(); chxPaintList(true); }
     else if(t.hasAttribute('data-chxrm')){ const k = CHX.us.indexOf(t.getAttribute('data-chxrm')); if(k >= 0) CHX.us.splice(k, 1); chxOfferChanged(); }
-    else if(t.hasAttribute('data-chxtg')){ const id = t.getAttribute('data-chxtg'); CHX.tid = CHX.tid === id ? null : id; CHX.confirm = false; document.querySelectorAll('#chxList [data-chxtg]').forEach(b => b.classList.toggle('sel', b.getAttribute('data-chxtg') === CHX.tid)); chxPaintBoxes(); chxPaintMid(); }
-    else if(t.hasAttribute('data-chxmode')){ CHX.mode = t.getAttribute('data-chxmode'); CHX.tid = null; CHX.confirm = false; CHX.memo = null; CHX.res = null; renderTab(); }
+    else if(t.hasAttribute('data-chxtg')){ const id = t.getAttribute('data-chxtg');
+      if(CHX.mode === 'rev'){
+        const r = skinMap[id] && chxRevPick(skinMap[id], chxRem(), chxV()); if(!r) return;
+        if(CHX.cart.length >= CHX_REV_MAX){ showToast('Máximo de ' + CHX_REV_MAX + ' skins por troca.'); return; }
+        CHX.cart.push({ id, f:r.f, sd:r.sd, st:r.st, v:r.v }); CHX.confirm = false; CHX.resRev = null; CHX.memo = null; chxPaintBoxes(); chxPaintMid(); chxPaintList(true); return;
+      }
+      CHX.tid = CHX.tid === id ? null : id; CHX.confirm = false; document.querySelectorAll('#chxList [data-chxtg]').forEach(b => b.classList.toggle('sel', b.getAttribute('data-chxtg') === CHX.tid)); chxPaintBoxes(); chxPaintMid(); }
+    else if(t.hasAttribute('data-chxmode')){ CHX.mode = t.getAttribute('data-chxmode'); CHX.tid = null; CHX.confirm = false; CHX.memo = null; CHX.res = null; CHX.resRev = null; CHX.cart = []; if(CHX.mode === 'rev') CHX.us = CHX.us.slice(0, 1); renderTab(); }
     else if(t.hasAttribute('data-chxcol')){ const k = t.getAttribute('data-chxcol'); CHX.colors[k] = !CHX.colors[k]; t.classList.toggle('on', !!CHX.colors[k]); t.setAttribute('aria-pressed', !!CHX.colors[k]); CHX.n = 48; chxPaintList(); }
     else if(t.hasAttribute('data-chxpct')){ CHX.add = Math.floor(wallet.tokens * (+t.getAttribute('data-chxpct')) / 100); CHX.tid = null; CHX.confirm = false; CHX.memo = null; renderTab(); }
     else if(t.id === 'chxGo') chxTrade();
     else if(t.id === 'chxMore'){ CHX.n += 48; chxPaintList(true); }
     else if(t.id === 'chxReset'){ Object.assign(CHX, { q:'', pmin:'', pmax:'', ext:{}, types:{}, colors:{}, oth:{}, n:48 }); renderTab(); }
     else if(t.id === 'chxIClr'){ CHX.us = []; chxOfferChanged(); }
-    else if(t.id === 'chxResX'){ CHX.res = null; renderTab(); }
+    else if(t.id === 'chxResX'){ CHX.res = null; CHX.resRev = null; renderTab(); }
     else if(t.id === 'chxRetry'){ skinErr = false; mkEnsureDB(); renderTab(); }
   });
   on('input', e => {
@@ -15056,6 +15110,10 @@ async function chxTrade(){
 
 </script>
 <style id="brc-chx-style">
+.chx .chx-seg{display:flex;flex-wrap:wrap}.chx .chx-seg button{flex:1 1 auto}
+.chx-rev{width:100%;display:flex;flex-direction:column;gap:8px}
+.chx-bar{height:10px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}.chx-bar i{display:block;height:100%;background:#35c46a;transition:width .25s}
+.chx-rv{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px}.chx-rv b{color:#ffb86b}
 .chx-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
 .chx-top h2{margin:0 0 4px}.chx-top p{margin:0;color:var(--muted);font-size:13px;max-width:640px}
 .chx-bal{text-align:right}.chx-bal span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.chx-bal b{font:600 24px 'Rajdhani',sans-serif}
