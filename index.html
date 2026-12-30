@@ -2361,6 +2361,55 @@ button.small{padding:9px 15px;font-size:12px}
   .xpi-lb{ display:flex; justify-content:space-between; margin-top:5px; font-size:10px; letter-spacing:.06em; color:var(--muted-2); font-family:ui-monospace,Menlo,monospace; }
   @media (max-width:640px){ .xpi{ margin-left:0; flex-basis:100%; width:100%; } }
   @media (prefers-reduced-motion: reduce){ .xpi{ transition:opacity .2s; transform:none; } }
+/* Premier veto radial — CS2 */
+.mc-panel{background:#07131a!important}
+.mc-panel .mc-lead{max-width:78ch}
+.mc-panel .mc-choices{display:flex;gap:9px;flex-wrap:wrap}
+.mc-panel .mc-choice{border:1px solid var(--line-strong);background:rgba(0,0,0,.38);color:var(--muted);border-radius:5px;padding:10px 20px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
+.mc-panel .mc-choice.active{border-color:var(--orange);color:#fff;background:rgba(229,38,43,.15)}
+.mc-panel .mc-stepbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 18px}
+.mc-panel .mc-step{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 7px;border-bottom:2px solid rgba(255,255,255,.12);color:var(--muted-2);font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase}
+.mc-panel .mc-step b{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid currentColor;border-radius:50%}
+.mc-panel .mc-step.current{border-color:var(--orange);color:#fff}
+.mc-panel .mc-step.current b{background:var(--orange);border-color:var(--orange)}
+.mc-panel .mc-step.done{color:#a7c4ce;border-color:#52717b}
+.mc-panel .mc-radial-wrap{position:relative;width:min(100%,760px);height:490px;margin:4px auto 18px}
+.mc-panel .mc-radar{position:absolute;left:50%;top:50%;width:390px;height:320px;transform:translate(-50%,-50%);pointer-events:none}
+.mc-panel .mc-radar svg{width:100%;height:100%;overflow:visible}
+.mc-panel .mc-web polygon,.mc-panel .mc-web path{fill:none;stroke:rgba(146,181,194,.24);stroke-width:1}
+.mc-panel .mc-radar-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;color:#d9e5e9;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.2em}
+.mc-panel .mc-radar-core span{font:500 9px 'IBM Plex Mono',monospace;color:#8da6af}
+.mc-panel .mc-radial-wrap>div:not(.mc-radar){position:absolute;width:150px;height:94px}
+.mc-panel .mc-slot-top{left:50%;top:0;transform:translateX(-50%)}
+.mc-panel .mc-slot-ur{right:8%;top:14%}
+.mc-panel .mc-slot-r{right:2%;top:52%;transform:translateY(-50%)}
+.mc-panel .mc-slot-br{right:20%;bottom:0}
+.mc-panel .mc-slot-bl{left:20%;bottom:0}
+.mc-panel .mc-slot-l{left:2%;top:52%;transform:translateY(-50%)}
+.mc-panel .mc-slot-ul{left:8%;top:14%}
+.mc-panel .mc-radial-card{position:relative;display:block;width:100%;height:100%;overflow:hidden;padding:0;border:1px solid rgba(169,196,207,.32);border-radius:3px;background:#0a171e;color:#fff;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,filter .16s}
+.mc-panel .mc-radial-card:hover:not(:disabled){transform:scale(1.06);border-color:#f04449;z-index:3}
+.mc-panel .mc-radial-img{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.7)}
+.mc-panel .mc-radial-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.8))}
+.mc-panel .mc-radial-name{position:absolute;left:9px;bottom:8px;font:700 16px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase}
+.mc-panel .mc-radial-card.banned{cursor:default;filter:grayscale(1);opacity:.43}
+.mc-panel .mc-ban-stamp{position:absolute;top:6px;right:7px;color:#ff6a70;font:700 10px 'IBM Plex Mono',monospace}
+.mc-panel .mc-radial-by{position:absolute;left:9px;top:7px;color:#fff;font:600 9px 'IBM Plex Mono',monospace;text-shadow:0 1px 3px #000}
+.mc-panel .mc-turn{background:rgba(1,9,13,.72);border-color:rgba(149,183,196,.22)}
+.mc-panel .mc-turn.mine{border-left-color:var(--orange)}
+.mc-panel .mc-side-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
+.mc-panel .mc-result{min-height:260px}
+@media(max-width:700px){
+ .mc-panel .mc-stepbar{grid-template-columns:repeat(5,minmax(75px,1fr));overflow-x:auto}
+ .mc-panel .mc-step{font-size:8px;display:grid;justify-items:center;text-align:center}
+ .mc-panel .mc-radial-wrap{height:420px}
+ .mc-panel .mc-radial-wrap>div:not(.mc-radar){width:116px;height:76px}
+ .mc-panel .mc-radar{width:280px;height:230px}
+ .mc-panel .mc-slot-ur{right:2%;top:12%}.mc-panel .mc-slot-ul{left:2%;top:12%}
+ .mc-panel .mc-slot-r{right:0}.mc-panel .mc-slot-l{left:0}
+ .mc-panel .mc-slot-br{right:14%}.mc-panel .mc-slot-bl{left:14%}
+ .mc-panel .mc-radial-name{font-size:12px}
+}
 </style>
 <script id="brc-busca">
 /* Busca tolerante do site: ignora | - ★ ™, acentos e espaços, aceita qualquer ordem e pequenos erros */
@@ -4420,14 +4469,14 @@ function historicoHTML(){
       if(approved.isPlacement) sq = '<span class="hx-sq cal" title="Calibragem">?</span>';
       else { const t = getTier(approved.eloAfter); sq = `<span class="hx-lv" title="${t.challenger ? 'Challenger' : 'Nível '+t.level} após esta partida">${tierIconSVG(t,30)}</span>`; }
     }
-    const tm = m.createdAt ? new Date(m.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
+    const histStamp = Number(m.sentAt || m.createdAt || 0); const histDate = m.sentAtLocalDate || m.date || (histStamp ? new Date(histStamp).toLocaleDateString('en-CA') : ''); const tm = histStamp ? new Date(histStamp).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}) : '';
     const rlabel = m.result==='vitoria'?'Vitória':m.result==='derrota'?'Derrota':'Empate';
     const deltaCell = pts !== null
       ? `<span class="hx-pts ${pts>=0?'win':'loss'}" title="Pontos desta partida (4 por kill + 2 por assistência + 30 da vitória, máx. 150; derrota = -2x)">${pts>=0?'▲ +':'▼ −'}${Math.abs(pts)}<small>pts</small></span>`
       : `<span class="status-badge status-${m.status}">${m.status}</span>`;
     return `
       <tr class="row-${rcls}">
-        <td><span class="date-main">${m.date}</span>${tm?`<span class="hx-time">${tm}</span>`:''}</td>
+        <td><span class="date-main">${histDate}</span>${tm?`<span class="hx-time">${tm}</span>`:''}</td>
         ${cfg.hasResultado ? `<td><span class="hx-res"><span class="res-chip ${rcls==='win'?'w':rcls==='loss'?'l':'d'}">${rcls==='win'?'V':rcls==='loss'?'D':'E'}</span><b class="${rcls}">${rlabel}</b></span></td>` : ''}
         <td><span class="hx-lvcell">${sq}${deltaCell}${m.correctedByAI ? '<span class="ai-tag">IA</span>' : ''}</span></td>
         <td><span class="hx-score">${m.kills}<i>/</i>${m.deaths}${cfg.fields.includes('assists') ? '<i>/</i>'+(m.assists||0) : ''}</span></td>
@@ -9071,362 +9120,114 @@ function chatListHTML(){
     return `<div class="chat-msg ${m.uid === me ? 'mine' : ''}"><div class="chat-meta">${chatBadgeFor(m.uid)}<b>${escapeUntrustedText(String(m.name || 'Jogador').slice(0,24))}</b><span>${time}</span>${del}</div><div class="chat-text">${escapeUntrustedText(String(m.text).slice(0, CHAT_MAX_LEN))}</div></div>`;
   }).join('');
 }
-/* ================= MAP CHOOSER (veto de mapas estilo Premier / FACEIT / GC) =================
-   Você (time A) escolhe os bans do seu time; o sistema (time B) bane mapas aleatoriamente.
-   Imagens: screenshots reais do CS2 (repo MurkyYT/cs2-map-icons), liberadas em img-src no CSP do <head>.
-   Para editar o pool, mexa em MC_MAPS (duty:true = Active Duty). */
+/* ================= MAP CHOOSER — CS2 PREMIER =================
+   Time 1 bane 2 mapas; Time 2 bane 3; Time 1 bane 1;
+   Time 2 escolhe o lado inicial. O último mapa é o mapa da partida.
+*/
 const MC_BASE = 'https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/images/';
 const MC_MAPS = [
-  {id:'de_ancient',  name:'Ancient',  duty:true},
-  {id:'de_anubis',   name:'Anubis',   duty:true},
-  {id:'de_cache',    name:'Cache',    duty:true},
-  {id:'de_dust2',    name:'Dust II',  duty:true},
-  {id:'de_inferno',  name:'Inferno',  duty:true},
-  {id:'de_mirage',   name:'Mirage',   duty:true},
-  {id:'de_nuke',     name:'Nuke',     duty:true},
-  {id:'de_overpass', name:'Overpass'},
-  {id:'de_train',    name:'Train'},
-  {id:'de_vertigo',  name:'Vertigo'},
-  {id:'cs_office',   name:'Office'},
-  {id:'cs_italy',    name:'Italy'},
-  {id:'de_boulder',  name:'Boulder'},
-  {id:'de_fachwerk', name:'Fachwerk'},
-  {id:'cs_shelter',  name:'Shelter'},
-  {id:'de_edin',     name:'Edin'},
-  {id:'de_jura',     name:'Jura'},
-  {id:'de_grail',    name:'Grail'},
-  {id:'cs_agency',   name:'Agency'},
-  {id:'de_dust',     name:'Dust'},
-  {id:'de_basalt',   name:'Basalt'}
+  {id:'de_anubis',name:'Anubis'},{id:'de_ancient',name:'Ancient'},
+  {id:'de_inferno',name:'Inferno'},{id:'de_mirage',name:'Mirage'},
+  {id:'de_nuke',name:'Nuke'},{id:'de_overpass',name:'Overpass'},
+  {id:'de_vertigo',name:'Vertigo'}
 ];
-const MC_COLOR = { A:'#E5262B', B:'#C9CCDA' };
-const MC_DEFAULT = { A:'Seu time', B:'Adversário' };
-let mc = {
-  pool: MC_MAPS.filter(m => m.duty).map(m => m.id),
-  teams: { A:{name:'', leader:''}, B:{name:''} },   // A = você · B = sistema (aleatório)
-  first: 'random',      // 'random' | 'A' | 'B'
-  phase: 'setup',       // 'setup' | 'veto' | 'done'
-  start: 'A',
-  bans: [],             // [{id, team}]
-  leaderInit: false,
-  bgId: null
-};
-const mcImgCache = {};
-const mcPending = {};
-let mcBgTimer = null, mcBgFront = 0, mcBotTimer = null;
-
-function mcMap(id){ return MC_MAPS.find(m => m.id === id); }
-function mcRemaining(){ const banned = new Set(mc.bans.map(b => b.id)); return mc.pool.filter(id => !banned.has(id)); }
-function mcTurn(){ return (mc.bans.length % 2 === 0) ? mc.start : (mc.start === 'A' ? 'B' : 'A'); }
-function mcTeamLabel(t){ return (mc.teams[t].name || '').trim() || MC_DEFAULT[t]; }
-function mcLeaderLabel(){ return (mc.teams.A.leader || '').trim(); }
-function mcPresetKey(){
-  const same = (a, b) => a.length === b.length && a.every(x => b.includes(x));
-  if(same(mc.pool, MC_MAPS.filter(m => m.duty).map(m => m.id))) return 'duty';
-  if(same(mc.pool, MC_MAPS.map(m => m.id))) return 'all';
-  return 'custom';
-}
-
-/* ---------- imagens (thumbnail -> thumbnail alternativa -> ícone) ---------- */
+const MC_COLOR={A:'#E5262B',B:'#C9CCDA'},MC_DEFAULT={A:'Time 1',B:'Time 2'};
+let mc={teams:{A:{name:'',leader:''},B:{name:''}},first:'A',phase:'setup',step:0,bans:[],side:null,leaderInit:false,bgId:null};
+const mcImgCache={},mcPending={};
+function mcMap(id){return MC_MAPS.find(m=>m.id===id);}
+function mcRemaining(){const used=new Set(mc.bans.map(b=>b.id));return MC_MAPS.filter(m=>!used.has(m.id)).map(m=>m.id);}
+function mcTeamLabel(t){return (mc.teams[t].name||'').trim()||MC_DEFAULT[t];}
+function mcLeaderLabel(){return (mc.teams.A.leader||'').trim();}
 function mcLoad(id){
-  if(mcImgCache[id] !== undefined) return Promise.resolve(mcImgCache[id]);
-  if(mcPending[id]) return mcPending[id];
-  mcPending[id] = new Promise(resolve => {
-    const srcs = [MC_BASE + 'thumbs/' + id + '_1_png.png', MC_BASE + 'thumbs/' + id + '_png.png', MC_BASE + id + '.png'];
-    let i = 0;
-    const next = () => {
-      if(i >= srcs.length){ mcImgCache[id] = false; delete mcPending[id]; resolve(false); return; }
-      const url = srcs[i++], img = new Image();
-      img.onload = () => { mcImgCache[id] = url; delete mcPending[id]; resolve(url); };
-      img.onerror = next;
-      img.src = url;
-    };
-    next();
-  });
-  return mcPending[id];
+ if(mcImgCache[id]!==undefined)return Promise.resolve(mcImgCache[id]);if(mcPending[id])return mcPending[id];
+ mcPending[id]=new Promise(resolve=>{const urls=[MC_BASE+'thumbs/'+id+'_1_png.png',MC_BASE+'thumbs/'+id+'_png.png',MC_BASE+id+'.png'];let i=0;
+ const next=()=>{if(i>=urls.length){mcImgCache[id]=false;delete mcPending[id];resolve(false);return;}const url=urls[i++],img=new Image();img.onload=()=>{mcImgCache[id]=url;delete mcPending[id];resolve(url);};img.onerror=next;img.src=url;};next();});return mcPending[id];
 }
-function mcSetImg(el, url){ el.style.backgroundImage = 'url("' + url + '")'; el.classList.add('has-img'); }
-function mcApplyImages(root){
-  const els = root.querySelectorAll('[data-mc-img]');
-  const apply = el => mcLoad(el.dataset.mcImg).then(url => { if(url && el.isConnected) mcSetImg(el, url); });
-  let io = null;
-  if('IntersectionObserver' in window){
-    io = new IntersectionObserver(entries => {
-      entries.forEach(en => { if(en.isIntersecting){ io.unobserve(en.target); apply(en.target); } });
-    }, {rootMargin:'240px'});
-  }
-  els.forEach(el => {
-    const c = mcImgCache[el.dataset.mcImg];
-    if(c){ mcSetImg(el, c); return; }
-    if(c === false) return;
-    if(io) io.observe(el); else apply(el);
-  });
-}
-
-/* ---------- fundo com os mapas reais ---------- */
-function mcBgStop(){ if(mcBgTimer){ clearInterval(mcBgTimer); mcBgTimer = null; } }
-function mcBgShow(id, instant){
-  const bg = document.getElementById('mcBg'); if(!bg || !id) return;
-  mc.bgId = id;
-  const show = url => {
-    const b = document.getElementById('mcBg'); if(!url || !b) return;
-    const layers = b.querySelectorAll('.mc-bg-l'); if(layers.length < 2) return;
-    mcBgFront = 1 - mcBgFront;
-    const front = layers[mcBgFront], back = layers[1 - mcBgFront];
-    if(instant){ front.style.transition = 'none'; back.style.transition = 'none'; }
-    front.style.backgroundImage = 'url("' + url + '")';
-    front.classList.add('on'); back.classList.remove('on');
-    if(instant){ void front.offsetWidth; front.style.transition = ''; back.style.transition = ''; }
-  };
-  if(mcImgCache[id]) show(mcImgCache[id]); else mcLoad(id).then(show);
-}
-function mcBgList(){
-  const l = mc.phase === 'veto' ? mcRemaining() : mc.pool;
-  return l.length ? l : MC_MAPS.map(m => m.id);
-}
-function mcBgStart(){
-  mcBgStop();
-  if(!document.getElementById('mcBg')) return;
-  if(mc.phase === 'done'){ const p = mcRemaining()[0]; if(p){ mcBgShow(p, true); return; } }
-  const list = mcBgList();
-  if(mc.bgId && list.includes(mc.bgId)) mcBgShow(mc.bgId, true);
-  else mcBgShow(list[Math.floor(Math.random() * list.length)], true);
-  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  mcBgTimer = setInterval(() => {
-    if(!document.getElementById('mcBg') || activeTab !== 'mapchooser'){ mcBgStop(); return; }
-    const l = mcBgList();
-    mcBgShow(l[(l.indexOf(mc.bgId) + 1) % l.length]);
-  }, 7000);
-}
-
-/* ---------- sistema: bane aleatoriamente pelo adversário ---------- */
-function mcCancelBot(){ if(mcBotTimer){ clearTimeout(mcBotTimer); mcBotTimer = null; } }
-function mcScheduleBot(){
-  if(mc.phase !== 'veto' || mcTurn() !== 'B' || mcBotTimer) return;
-  mcBotTimer = setTimeout(() => {
-    mcBotTimer = null;
-    if(mc.phase !== 'veto' || mcTurn() !== 'B' || activeTab !== 'mapchooser') return;
-    const r = mcRemaining();
-    mcBan(r[Math.floor(Math.random() * r.length)], 'B');
-  }, 1000 + Math.random() * 700);
-}
-
-/* ---------- HTML ---------- */
-function mapChooserHTML(){
-  if(!mc.leaderInit){
-    mc.leaderInit = true;
-    if(userProfile && userProfile.playerName) mc.teams.A.leader = decodeEntities(userProfile.playerName).slice(0, 24);
-  }
-  const body = mc.phase === 'setup' ? mcSetupHTML() : (mc.phase === 'veto' ? mcVetoHTML() : mcDoneHTML());
-  return `
-    <div class="panel mc-panel ${mc.phase === 'done' ? 'is-done' : ''}">
-      <div class="mc-bg" id="mcBg" aria-hidden="true"><i class="mc-bg-l"></i><i class="mc-bg-l"></i></div>
-      <div class="mc-body">${body}</div>
-    </div>`;
-}
-
+function mcApplyImages(root){root.querySelectorAll('[data-mc-img]').forEach(el=>{const id=el.dataset.mcImg,c=mcImgCache[id];if(c){el.style.backgroundImage='url("'+c+'")';return;}if(c===false)return;mcLoad(id).then(url=>{if(url&&el.isConnected)el.style.backgroundImage='url("'+url+'")';});});}
+function mcTurnInfo(){if(mc.step===0)return{team:mc.first,label:'Bane 2 mapas'};if(mc.step===1)return{team:mc.first==='A'?'B':'A',label:'Bane 3 mapas'};if(mc.step===2)return{team:mc.first,label:'Bane o último mapa'};return null;}
+function mcVsLine(){const l=mcLeaderLabel();return '<div class="mc-vsline"><b>'+escapeUntrustedText(mcTeamLabel('A'))+'</b>'+(l?'<small>'+escapeUntrustedText(l)+'</small>':'')+'<span>VS</span><b class="opp">'+escapeUntrustedText(mcTeamLabel('B'))+'</b></div>';}
 function mcSetupHTML(){
-  const key = mcPresetKey();
-  const names = Array.from(new Set(players.map(p => decodeEntities(p.name)).filter(Boolean)));
-  const tiles = MC_MAPS.map(m => {
-    const on = mc.pool.includes(m.id);
-    return `<div class="mc-tile ${on ? 'on' : ''}" role="button" tabindex="0" aria-pressed="${on}" data-mc-toggle="${m.id}">
-      <div class="mc-img" data-mc-img="${m.id}"></div><div class="mc-shade"></div>
-      <div class="mc-info"><span class="mc-name">${m.name}</span></div>
-    </div>`;
-  }).join('');
-  const chip = (attr, v, l, active) => `<div class="mode-chip ${active ? 'active' : ''}" data-${attr}="${v}">${l}</div>`;
-  const bansTotal = Math.max(mc.pool.length - 1, 0);
-  return `
-    <h2>Map Chooser</h2>
-    <p class="mc-lead">Você bane os mapas do seu time e o sistema bane aleatoriamente pelo adversário, até sobrar um.</p>
-
-    <div class="mc-section">
-      <div class="mc-label"><span>Mapas</span><span class="mc-count">${mc.pool.length} no pool · ${bansTotal} ban${bansTotal === 1 ? '' : 's'}</span></div>
-      <div class="mode-chips mc-presets">
-        ${chip('mc-preset', 'duty', 'Active Duty', key === 'duty')}
-        ${chip('mc-preset', 'all', 'Todos', key === 'all')}
-      </div>
-      <div class="mc-grid mc-grid-pool">${tiles}</div>
-      ${mc.pool.length < 2 ? '<div class="mc-warn">Selecione pelo menos 2 mapas.</div>' : ''}
-    </div>
-
-    <div class="mc-section">
-      <div class="mc-label"><span>Times</span></div>
-      <div class="mc-fields">
-        <label>Seu time<input type="text" maxlength="24" data-mc-team="A" data-mc-field="name" value="${escapeUntrustedText(mc.teams.A.name)}" placeholder="${MC_DEFAULT.A}" autocomplete="off"></label>
-        <label>Líder<input type="text" maxlength="24" list="mcPlayers" data-mc-team="A" data-mc-field="leader" value="${escapeUntrustedText(mc.teams.A.leader)}" placeholder="Nick do líder" autocomplete="off"></label>
-        <label>Adversário<input type="text" maxlength="24" data-mc-team="B" data-mc-field="name" value="${escapeUntrustedText(mc.teams.B.name)}" placeholder="${MC_DEFAULT.B}" autocomplete="off"></label>
-      </div>
-      <datalist id="mcPlayers">${names.map(n => `<option value="${escapeUntrustedText(n)}"></option>`).join('')}</datalist>
-    </div>
-
-    <div class="mc-section">
-      <div class="mc-label"><span>Quem bane primeiro</span></div>
-      <div class="mode-chips">
-        ${chip('mc-first', 'random', 'Sortear', mc.first === 'random')}
-        ${chip('mc-first', 'A', 'Eu', mc.first === 'A')}
-        ${chip('mc-first', 'B', 'Sistema', mc.first === 'B')}
-      </div>
-    </div>
-
-    <div class="mc-actions"><button type="button" id="mcStart" ${mc.pool.length < 2 ? 'disabled' : ''}>Iniciar veto</button></div>`;
+ const names=Array.from(new Set(players.map(p=>decodeEntities(p.name)).filter(Boolean)));
+ const chip=(v,label)=>'<button type="button" class="mc-choice '+(mc.first===v?'active':'')+'" data-mc-first="'+v+'">'+label+'</button>';
+ return '<h2>Premier · CS2</h2><p class="mc-lead">Veto no formato do Premier: o primeiro time bane 2 mapas, o segundo bane 3, o primeiro bane o último. Depois, o segundo time escolhe o lado inicial.</p>'+
+ '<div class="mc-section"><div class="mc-label"><span>Map pool · Active Duty</span><span class="mc-count">7 mapas · 6 bans</span></div><div class="mc-grid mc-grid-pool">'+MC_MAPS.map(m=>'<div class="mc-tile on"><div class="mc-img" data-mc-img="'+m.id+'"></div><div class="mc-shade"></div><div class="mc-info"><span class="mc-name">'+m.name+'</span></div></div>').join('')+'</div></div>'+
+ '<div class="mc-section"><div class="mc-label"><span>Times</span></div><div class="mc-fields"><label>Time 1<input type="text" maxlength="24" data-mc-team="A" data-mc-field="name" value="'+escapeUntrustedText(mc.teams.A.name)+'" placeholder="Time 1" autocomplete="off"></label><label>Líder do Time 1<input type="text" maxlength="24" list="mcPlayers" data-mc-team="A" data-mc-field="leader" value="'+escapeUntrustedText(mc.teams.A.leader)+'" placeholder="Nick do líder" autocomplete="off"></label><label>Time 2<input type="text" maxlength="24" data-mc-team="B" data-mc-field="name" value="'+escapeUntrustedText(mc.teams.B.name)+'" placeholder="Time 2" autocomplete="off"></label></div><datalist id="mcPlayers">'+names.map(n=>'<option value="'+escapeUntrustedText(n)+'"></option>').join('')+'</datalist></div>'+
+ '<div class="mc-section"><div class="mc-label"><span>Quem começa banindo 2 mapas?</span></div><div class="mc-choices">'+chip('A','Time 1')+chip('B','Time 2')+'</div></div><div class="mc-actions"><button type="button" id="mcStart">Iniciar veto</button></div>';
 }
-
-function mcCardHTML(id, opt){
-  const m = mcMap(id); if(!m) return '';
-  const ban = mc.bans.find(b => b.id === id);
-  const bi = ban ? mc.bans.indexOf(ban) : -1;
-  const isLast = ban && bi === mc.bans.length - 1;
-  const picked = mc.phase === 'done' && mcRemaining()[0] === id;
-  const canBan = opt.interactive && !ban;
-  const cls = ['mc-card', ban ? 'banned' : '', isLast ? 'just-banned' : '', picked ? 'picked' : '', canBan ? 'avail' : ''].filter(Boolean).join(' ');
-  const attrs = canBan ? `role="button" tabindex="0" data-mc-ban="${id}" aria-label="Banir ${m.name}"` : '';
-  const style = ban ? `style="--bc:${MC_COLOR[ban.team]}"` : '';
-  return `<div class="${cls}" ${attrs} ${style}>
-      <div class="mc-img" data-mc-img="${id}"></div><div class="mc-shade"></div>
-      ${ban ? '<div class="mc-x" aria-hidden="true"></div>' : ''}
-      ${picked ? '<span class="mc-picked-tag">Escolhido</span>' : ''}
-      <div class="mc-info">
-        <span class="mc-name">${m.name}</span>
-        ${ban ? `<span class="mc-ban-by">#${bi + 1} · ${escapeUntrustedText(mcTeamLabel(ban.team))}</span>` : ''}
-      </div>
-    </div>`;
+function mcCardHTML(id){
+ const m=mcMap(id);if(!m)return '';const ban=mc.bans.find(b=>b.id===id),idx=ban?mc.bans.indexOf(ban):-1;
+ return '<button type="button" class="mc-radial-card '+(ban?'banned':'available')+'" '+(ban?'disabled':'data-mc-ban="'+id+'"')+' aria-label="'+(ban?'Banido':'Banir')+' '+m.name+'"><span class="mc-radial-img" data-mc-img="'+id+'"></span><span class="mc-radial-shade"></span>'+(ban?'<span class="mc-ban-stamp">BAN '+(idx+1)+'</span>':'')+'<span class="mc-radial-name">'+m.name+'</span>'+(ban?'<span class="mc-radial-by">'+escapeUntrustedText(mcTeamLabel(ban.team))+'</span>':'')+'</button>';
 }
-
-function mcLogHTML(){
-  if(!mc.bans.length) return '';
-  return `<ol class="mc-log">${mc.bans.map((b, i) => `
-    <li style="--tc:${MC_COLOR[b.team]}"><em>${i + 1}</em><span><b>${escapeUntrustedText(mcTeamLabel(b.team))}</b> baniu ${mcMap(b.id).name}</span></li>`).join('')}</ol>`;
+function mcRadialHTML(){
+ const slots=['mc-slot-top','mc-slot-ur','mc-slot-r','mc-slot-br','mc-slot-bl','mc-slot-l','mc-slot-ul'];
+ return '<div class="mc-radial-wrap"><div class="mc-radar" aria-hidden="true"><svg viewBox="0 0 400 330"><g class="mc-web">'+[1,2,3,4,5].map(n=>'<polygon points="'+(200-n*28)+','+(165-n*22)+' '+(200+n*28)+','+(165-n*22)+' '+(200+n*28)+','+(165+n*22)+' '+(200-n*28)+','+(165+n*22)+'"/>').join('')+'<path d="M200 25V305M25 165H375M76 41L324 289M324 41L76 289"/></g></svg><div class="mc-radar-core"><b>BRCS2</b><span>PREMIER</span></div></div>'+MC_MAPS.map((m,i)=>'<div class="'+slots[i]+'">'+mcCardHTML(m.id)+'</div>').join('')+'</div>';
 }
-
-function mcVsLine(){
-  const l = mcLeaderLabel();
-  return `<div class="mc-vsline"><b>${escapeUntrustedText(mcTeamLabel('A'))}</b>${l ? `<small>${escapeUntrustedText(l)}</small>` : ''}<span>vs</span><b class="opp">${escapeUntrustedText(mcTeamLabel('B'))}</b></div>`;
-}
-
-function mcHasUserBan(){ return mc.bans.some(b => b.team === 'A'); }
-
+function mcLogHTML(){if(!mc.bans.length)return '';return '<ol class="mc-log">'+mc.bans.map((b,i)=>'<li style="--tc:'+MC_COLOR[b.team]+'"><em>'+(i+1)+'</em><span><b>'+escapeUntrustedText(mcTeamLabel(b.team))+'</b> baniu '+mcMap(b.id).name+'</span></li>').join('')+'</ol>';}
+function mcStepBar(current){return '<div class="mc-stepbar">'+['Ban 2 mapas','Ban 3 mapas','Ban 1 mapa','Pick de lado','Iniciar partida'].map((x,i)=>'<div class="mc-step '+(i<current?'done':(i===current?'current':''))+'"><b>'+(i+1)+'</b><span>'+x+'</span></div>').join('')+'</div>';}
 function mcVetoHTML(){
-  const turn = mcTurn(), total = mc.pool.length - 1, n = mc.bans.length;
-  const mine = turn === 'A';
-  const dots = Array.from({length: total}, (_, i) => `<i class="${i < n ? 'done' : (i === n ? 'now' : '')}"></i>`).join('');
-  return `
-    <h2>Map Chooser</h2>
-    ${mcVsLine()}
-    <div class="mc-turn ${mine ? 'mine' : 'bot'}" aria-live="polite">
-      <div class="mc-turn-main">
-        <span class="mc-turn-title">${mine ? 'Sua vez' : 'Sistema escolhendo<span class="mc-think"><i></i><i></i><i></i></span>'}</span>
-        <span class="mc-turn-sub">${mine ? 'Clique em um mapa para banir' : escapeUntrustedText(mcTeamLabel('B')) + ' bane aleatoriamente'}</span>
-      </div>
-      <div class="mc-progress"><span>Ban ${n + 1}/${total}</span><div class="mc-dots">${dots}</div></div>
-    </div>
-    <div class="mc-grid ${mine ? '' : 'wait'}">${mc.pool.map(id => mcCardHTML(id, {interactive: mine})).join('')}</div>
-    ${mcLogHTML()}
-    <div class="mc-actions">
-      <button type="button" class="secondary" id="mcUndo" ${mcHasUserBan() ? '' : 'disabled'}>Desfazer</button>
-      <button type="button" class="secondary" id="mcBack">Voltar</button>
-    </div>`;
+ const info=mcTurnInfo(),n=mc.bans.length;
+ return '<h2>Premier · Veto de mapas</h2>'+mcVsLine()+mcStepBar(mc.step)+
+ '<div class="mc-turn '+(info.team==='A'?'mine':'bot')+'"><div class="mc-turn-main"><span class="mc-turn-title">'+escapeUntrustedText(mcTeamLabel(info.team))+'</span><span class="mc-turn-sub">'+info.label+' · Selecione os mapas no painel</span></div><div class="mc-progress"><span>Ban '+(n+1)+'/6</span><div class="mc-dots">'+Array.from({length:6},(_,i)=>'<i class="'+(i<n?'done':(i===n?'now':''))+'"></i>').join('')+'</div></div></div>'+
+ mcRadialHTML()+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcUndo" '+(mc.bans.length?'':'disabled')+'>Desfazer último ban</button><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
 }
-
+function mcSideHTML(){
+ const id=mcRemaining()[0],m=mcMap(id),chooser=mc.first==='A'?'B':'A';
+ return '<h2>Premier · Escolha do lado</h2>'+mcVsLine()+mcStepBar(3)+
+ '<div class="mc-result"><div class="mc-img" data-mc-img="'+id+'"></div><div class="mc-shade"></div><div class="mc-result-in"><span class="mc-result-k">Mapa da partida</span><div class="mc-result-name">'+m.name+'</div></div></div>'+
+ '<div class="mc-turn bot"><div class="mc-turn-main"><span class="mc-turn-title">'+escapeUntrustedText(mcTeamLabel(chooser))+'</span><span class="mc-turn-sub">Escolha o lado inicial para esta partida</span></div></div>'+
+ '<div class="mc-side-actions"><button type="button" id="mcSideCT">Começar de CT</button><button type="button" id="mcSideT" class="secondary">Começar de TR</button></div>'+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcUndo">Desfazer último ban</button><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
+}
+function mcReadyHTML(){
+ const id=mcRemaining()[0],m=mcMap(id),chooser=mc.first==='A'?'B':'A';
+ return '<h2>Premier · Confirmar partida</h2>'+mcVsLine()+mcStepBar(4)+'<div class="mc-result"><div class="mc-img" data-mc-img="'+id+'"></div><div class="mc-shade"></div><div class="mc-result-in"><span class="mc-result-k">Mapa da partida</span><div class="mc-result-name">'+m.name+'</div><span class="mc-result-k">'+escapeUntrustedText(mcTeamLabel(chooser))+' começa de '+mc.side+'</span></div></div><div class="mc-actions"><button type="button" id="mcStartMatch">Iniciar partida</button><button type="button" class="secondary" id="mcBackSide">Voltar à escolha de lado</button></div>'+mcLogHTML();
+}
 function mcDoneHTML(){
-  const pid = mcRemaining()[0], m = mcMap(pid);
-  const canUse = m && MAPS.includes(m.name);
-  return `
-    <h2>Map Chooser</h2>
-    ${mcVsLine()}
-    <div class="mc-result">
-      <div class="mc-img" data-mc-img="${pid}"></div><div class="mc-shade"></div>
-      <div class="mc-result-in">
-        <span class="mc-result-k">Mapa da partida</span>
-        <div class="mc-result-name">${m ? m.name : ''}</div>
-      </div>
-    </div>
-    <div class="mc-actions">
-      <button type="button" id="mcCopy">Copiar</button>
-      <button type="button" class="secondary" id="mcUndo" ${mcHasUserBan() ? '' : 'disabled'}>Desfazer</button>
-      <button type="button" class="secondary" id="mcNew">Novo veto</button>
-    </div>
-    <div class="mc-grid mc-grid-sm">${mc.pool.map(id => mcCardHTML(id, {interactive:false})).join('')}</div>
-    ${mcLogHTML()}`;
+ const id=mcRemaining()[0],m=mcMap(id),chooser=mc.first==='A'?'B':'A';
+ return '<h2>Premier · Partida pronta</h2>'+mcVsLine()+mcStepBar(5)+
+ '<div class="mc-result"><div class="mc-img" data-mc-img="'+id+'"></div><div class="mc-shade"></div><div class="mc-result-in"><span class="mc-result-k">Mapa da partida</span><div class="mc-result-name">'+m.name+'</div><span class="mc-result-k">'+escapeUntrustedText(mcTeamLabel(chooser))+' começa de '+mc.side+'</span></div></div>'+
+ '<div class="mc-actions"><button type="button" id="mcCopy">Copiar resultado</button><button type="button" class="secondary" id="mcNew">Novo veto</button></div>'+mcLogHTML();
 }
-
-/* ---------- ações ---------- */
+function mapChooserHTML(){
+ if(!mc.leaderInit){mc.leaderInit=true;if(userProfile&&userProfile.playerName)mc.teams.A.leader=decodeEntities(userProfile.playerName).slice(0,24);}
+ const body=mc.phase==='setup'?mcSetupHTML():(mc.phase==='veto'?mcVetoHTML():(mc.phase==='side'?mcSideHTML():(mc.phase==='ready'?mcReadyHTML():mcDoneHTML())));
+ return '<div class="panel mc-panel '+(mc.phase==='done'?'is-done':'')+'"><div class="mc-body">'+body+'</div></div>';
+}
 function mcResultText(){
-  const pid = mcRemaining()[0];
-  const l = mcLeaderLabel();
-  const lines = ['MAP CHOOSER — BRCS2', mcTeamLabel('A') + (l ? ' (' + l + ')' : '') + ' x ' + mcTeamLabel('B'), '', 'Bans:'];
-  mc.bans.forEach((b, i) => lines.push((i + 1) + '. ' + mcTeamLabel(b.team) + ' baniu ' + mcMap(b.id).name));
-  lines.push('', 'Mapa da partida: ' + (mcMap(pid) ? mcMap(pid).name : '-'));
-  return lines.join('\n');
+ const id=mcRemaining()[0],chooser=mc.first==='A'?'B':'A',lines=['CS2 PREMIER — BRCS2',mcTeamLabel('A')+' x '+mcTeamLabel('B'),''];
+ mc.bans.forEach((b,i)=>lines.push((i+1)+'. '+mcTeamLabel(b.team)+' baniu '+mcMap(b.id).name));
+ lines.push('','Mapa: '+mcMap(id).name,'Lado inicial de '+mcTeamLabel(chooser)+': '+mc.side);return lines.join('\n');
 }
-function mcSetPool(ids){ const set = new Set(ids); mc.pool = MC_MAPS.filter(m => set.has(m.id)).map(m => m.id); }
-function mcBan(id, team){
-  if(mc.phase !== 'veto' || !mcRemaining().includes(id)) return;
-  if(team && team !== mcTurn()) return;
-  mc.bans.push({id, team: mcTurn()});
-  if(mcRemaining().length === 1){
-    mc.phase = 'done'; mcCancelBot();
-    const m = mcMap(mcRemaining()[0]);
-    if(m) showToast('Mapa da partida: ' + m.name);
-  }
-  renderTab();
+function mcBan(id){
+ const info=mcTurnInfo();if(mc.phase!=='veto'||!info||!mcRemaining().includes(id))return;
+ mc.bans.push({id:id,team:info.team});
+ if(mc.step===0&&mc.bans.filter(b=>b.team===mc.first).length===2)mc.step=1;
+ else if(mc.step===1&&mc.bans.filter(b=>b.team!==(mc.first)).length===3)mc.step=2;
+ else if(mc.step===2)mc.phase='side';
+ renderTab();
 }
-// desfaz o último ban seu e tudo que veio depois (inclusive o ban aleatório do sistema)
 function mcUndo(){
-  let idx = -1;
-  for(let i = mc.bans.length - 1; i >= 0; i--){ if(mc.bans[i].team === 'A'){ idx = i; break; } }
-  if(idx < 0) return;
-  mcCancelBot();
-  mc.bans = mc.bans.slice(0, idx); mc.phase = 'veto'; renderTab();
+ if(!mc.bans.length)return;mc.bans.pop();mc.side=null;mc.phase='veto';
+ const firstCount=mc.bans.filter(b=>b.team===mc.first).length,secondCount=mc.bans.length-firstCount;
+ mc.step=firstCount<2?0:(secondCount<3?1:2);renderTab();
 }
-function mcStart(){
-  if(mc.pool.length < 2) return;
-  mcCancelBot();
-  mc.bans = []; mc.phase = 'veto';
-  mc.start = mc.first === 'random' ? (Math.random() < 0.5 ? 'A' : 'B') : mc.first;
-  if(mc.first === 'random') showToast('Sorteio: ' + (mc.start === 'A' ? 'você bane primeiro' : 'o sistema bane primeiro'));
-  renderTab();
-}
-function mcToSetup(){
-  mcCancelBot();
-  mc.bans = []; mc.phase = 'setup';
-  Object.keys(mcImgCache).forEach(k => { if(mcImgCache[k] === false) delete mcImgCache[k]; });
-  renderTab();
-}
-
+function mcStart(){mc.bans=[];mc.side=null;mc.step=0;mc.phase='veto';renderTab();}
+function mcToSetup(){mc.bans=[];mc.side=null;mc.step=0;mc.phase='setup';renderTab();}
+function mcSetSide(side){mc.side=side;mc.phase='ready';renderTab();}
+function mcConfirmStart(){mc.phase='done';renderTab();}
+function mcBackSide(){mc.side=null;mc.phase='side';renderTab();}
 function attachMapChooserEvents(){
-  const root = document.getElementById('tabContent'); if(!root) return;
-  mcApplyImages(root);
-  mcBgStart();
-  mcScheduleBot();
-  const on = (sel, fn) => root.querySelectorAll(sel).forEach(el => {
-    el.addEventListener('click', e => fn(el, e));
-    if(el.getAttribute('role') === 'button') el.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); fn(el, e); } });
-  });
-  on('[data-mc-preset]', el => { mcSetPool(el.dataset.mcPreset === 'all' ? MC_MAPS.map(m => m.id) : MC_MAPS.filter(m => m.duty).map(m => m.id)); renderTab(); });
-  on('[data-mc-toggle]', el => {
-    const id = el.dataset.mcToggle;
-    mcSetPool(mc.pool.includes(id) ? mc.pool.filter(x => x !== id) : mc.pool.concat(id));
-    renderTab();
-  });
-  on('[data-mc-first]', el => { mc.first = el.dataset.mcFirst; renderTab(); });
-  root.querySelectorAll('[data-mc-field]').forEach(inp => inp.addEventListener('input', () => {
-    const t = inp.dataset.mcTeam, f = inp.dataset.mcField;
-    if(mc.teams[t] && (f === 'name' || (f === 'leader' && t === 'A'))) mc.teams[t][f] = inp.value.slice(0, 24);
-  }));
-  on('[data-mc-ban]', el => mcBan(el.dataset.mcBan, 'A'));
-  const click = (id, fn) => { const b = document.getElementById(id); if(b) b.addEventListener('click', fn); };
-  click('mcStart', mcStart);
-  click('mcUndo', mcUndo);
-  click('mcBack', mcToSetup);
-  click('mcNew', mcToSetup);
-  click('mcCopy', async () => {
-    try{ await navigator.clipboard.writeText(mcResultText()); showToast('Resultado copiado'); }
-    catch(e){ showToast('Não foi possível copiar automaticamente'); }
-  });
+ const root=document.getElementById('tabContent');if(!root)return;mcApplyImages(root);
+ root.querySelectorAll('[data-mc-field]').forEach(inp=>inp.addEventListener('input',()=>{
+  const t=inp.dataset.mcTeam,f=inp.dataset.mcField;if(mc.teams[t]&&(f==='name'||(f==='leader'&&t==='A')))mc.teams[t][f]=inp.value.slice(0,24);
+ }));
+ const on=(sel,fn)=>root.querySelectorAll(sel).forEach(el=>el.addEventListener('click',()=>fn(el)));
+ on('[data-mc-first]',el=>{mc.first=el.dataset.mcFirst;renderTab();});
+ on('[data-mc-ban]',el=>mcBan(el.dataset.mcBan));
+ const click=(id,fn)=>{const b=document.getElementById(id);if(b)b.addEventListener('click',fn);};
+ click('mcStart',mcStart);click('mcUndo',mcUndo);click('mcBack',mcToSetup);click('mcNew',mcToSetup);
+ click('mcSideCT',()=>mcSetSide('CT'));click('mcSideT',()=>mcSetSide('TR'));click('mcStartMatch',mcConfirmStart);click('mcBackSide',mcBackSide);
+ click('mcCopy',async()=>{try{await navigator.clipboard.writeText(mcResultText());showToast('Resultado copiado');}catch(e){showToast('Não foi possível copiar automaticamente');}});
 }
-
 
 function chatHTML(){
   return `
