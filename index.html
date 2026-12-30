@@ -11875,6 +11875,27 @@ function mmUnassigned(m){
   if(!un.length) return '';
   return `<div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Entrando no servidor — ainda sem time (${un.length})</div>${un.map(r => `<div class="mm-tag" style="display:inline-block;margin:0 6px 6px 0">${r.kind === 'bot' ? '🤖 ' : ''}${mmE(r.name || '(sem nome)')}${r.team === 'SPEC' ? ' · espectador' : ''}</div>`).join('')}</div>`;
 }
+function mmPreviewCard(r){
+  const bot = r.kind === "bot", name = mmE(r.name || "(sem nome)");
+  const ini = mmE((r.name || "?").trim().charAt(0).toUpperCase() || "?");
+  const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
+  const sub = bot ? '<span>BOT - nome lido do CS2</span>' : '<span>Jogador conectado</span>';
+  return '<div class="mm-pl ' + (bot ? 'bot' : 'human') + '"><div class="mm-av">' + (bot ? 'BOT' : ini) + '</div><div style="min-width:0"><div class="mm-nm">' + name + '</div><div class="mm-sub">' + sub + '</div></div>' + st + '</div>';
+}
+function mmPreviewTeam(side){
+  const roster = Array.isArray(mm.hb && mm.hb.roster) ? mm.hb.roster : [];
+  const rows = roster.filter(r => r.team === side);
+  const bots = rows.filter(r => r.kind === 'bot').length;
+  const cards = rows.length ? rows.map(mmPreviewCard).join('') : '<div class="mm-pl mm-empty"><div class="mm-av">-</div><div class="mm-nm">Nenhum jogador detectado</div></div>';
+  return '<div class="mm-team ' + (side === 'CT' ? 'ct' : 't') + '"><div class="mm-team-h"><span>' + (side === 'CT' ? 'Time CT' : 'Time TR') + '</span><span class="mm-note">' + bots + ' bots / ' + rows.length + ' jogadores</span></div><div class="mm-list">' + cards + '</div></div>';
+}
+function mmPreviewView(){
+  const roster = Array.isArray(mm.hb && mm.hb.roster) ? mm.hb.roster : [];
+  if(!mmOnline()) return '';
+  if(!roster.length) return '<div class="mm-panel mm-note">Servidor online. Aguardando leitura da escalação...</div>';
+  const botCount = roster.filter(r => r.kind === 'bot').length;
+  return '<div class="mm-panel"><div class="mm-status"><h3>Escalacao detectada no CS2</h3><span class="mm-tag">' + botCount + ' bots identificados</span></div><div class="mm-note" style="margin-top:6px">Estes sao os nomes reais lidos diretamente da partida de treinamento. Os nomes dos bots serao restaurados apos a troca de mapa.</div></div><div class="mm-vs">' + mmPreviewTeam('CT') + '<div class="mm-vsmid">VS</div>' + mmPreviewTeam('T') + '</div>';
+}
 function mmFindView(){
   const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
   const chip = (k, v, label) => `<button type="button" class="mm-chip ${o[k] === v ? 'on' : ''}" data-mm="opt" data-k="${k}" data-v="${v}">${label}</button>`;
@@ -11883,7 +11904,7 @@ function mmFindView(){
   if(last && last.phase === 'error') banner = `<div class="mm-err"><b>Erro na inicialização.</b> ${mmE(last.error || 'Falha desconhecida.')}</div>`;
   else if(last && last.phase === 'cancelled') banner = `<div class="mm-note">Última partida cancelada${last.error ? ': ' + mmE(last.error) : '.'}</div>`;
   else if(last && last.phase === 'finished' && last.scores) banner = `<div class="mm-panel" style="border-color:rgba(47,213,115,.35)"><b>Última partida finalizada</b> — ${mmE(MM_MAP_LABEL[last.config.map] || last.config.map)} · CT ${last.scores.CT} × ${last.scores.T} TR</div>`;
-  return `${banner}<div class="mm-panel"><div class="mm-opts">
+  return `${banner}${mmPreviewView()}<div class="mm-panel"><div class="mm-opts">
     <div><h4>Jogadores por time</h4><div class="mm-chips">${[1,2,3,4,5].map(n => chip('teamSize', n, n + ' x ' + n)).join('')}</div></div>
     <div><h4>Mapa</h4><select id="mmMap">${maps}</select></div>
     </div>
