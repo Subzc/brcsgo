@@ -2361,24 +2361,30 @@ button.small{padding:9px 15px;font-size:12px}
   .xpi-lb{ display:flex; justify-content:space-between; margin-top:5px; font-size:10px; letter-spacing:.06em; color:var(--muted-2); font-family:ui-monospace,Menlo,monospace; }
   @media (max-width:640px){ .xpi{ margin-left:0; flex-basis:100%; width:100%; } }
   @media (prefers-reduced-motion: reduce){ .xpi{ transition:opacity .2s; transform:none; } }
-/* Premier veto radial — CS2 */
-.mc-panel{background:#07131a!important}
-.mc-panel .mc-lead{max-width:78ch}
-.mc-panel .mc-choices{display:flex;gap:9px;flex-wrap:wrap}
-.mc-panel .mc-choice{border:1px solid var(--line-strong);background:rgba(0,0,0,.38);color:var(--muted);border-radius:5px;padding:10px 20px;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer}
-.mc-panel .mc-choice.active{border-color:var(--orange);color:#fff;background:rgba(229,38,43,.15)}
-.mc-panel .mc-stepbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:12px 0 18px}
-.mc-panel .mc-step{display:flex;align-items:center;gap:7px;min-width:0;padding:8px 7px;border-bottom:2px solid rgba(255,255,255,.12);color:var(--muted-2);font:600 10px 'IBM Plex Mono',monospace;text-transform:uppercase}
-.mc-panel .mc-step b{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid currentColor;border-radius:50%}
-.mc-panel .mc-step.current{border-color:var(--orange);color:#fff}
-.mc-panel .mc-step.current b{background:var(--orange);border-color:var(--orange)}
-.mc-panel .mc-step.done{color:#a7c4ce;border-color:#52717b}
+/* Premier veto ? integrado ao tema FACEIT/BRCS2 */
+.mc-panel{background:var(--fc-card,#161616)!important;border:1px solid var(--fc-line,#262626)!important;border-radius:4px!important;color:#fff}
+.mc-panel .mc-body{color:#fff}
+.mc-panel .mc-body h2{font-family:'Play','Inter',sans-serif;font-size:20px;font-weight:700;letter-spacing:0;text-transform:none;color:#fff;border-bottom:1px solid var(--fc-line,#262626);padding-bottom:16px;margin-bottom:22px}
+.mc-panel .mc-lead{max-width:78ch;color:#9a9a9a}
+.mc-panel .mc-label{border-color:var(--fc-line,#262626);font-family:'Play','Inter',sans-serif;letter-spacing:.08em;color:#fff}
+.mc-panel .mc-count{color:#8a8a8a}
+.mc-panel .mc-fields input{background:#0f0f0f;border:1px solid #2a2a2a;border-radius:4px;color:#fff}
+.mc-panel .mc-fields input:focus{border-color:var(--accent);box-shadow:0 0 0 2px rgba(var(--accent-rgb),.2)}
+.mc-panel .mc-vsline{font-family:'Play','Inter',sans-serif;letter-spacing:.04em}
+.mc-panel .mc-vsline b{color:var(--accent)}
+.mc-panel .mc-vsline b.opp{color:#fff}
+.mc-panel .mc-stepbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:12px 0 18px}
+.mc-panel .mc-step{display:flex;align-items:center;gap:7px;min-width:0;padding:9px 7px;border-bottom:2px solid #292929;color:#777;font:600 10px 'Play','Inter',sans-serif;text-transform:uppercase}
+.mc-panel .mc-step b{display:grid;place-items:center;width:20px;height:20px;flex:none;border:1px solid currentColor;border-radius:3px}
+.mc-panel .mc-step.current{border-color:var(--accent);color:#fff}
+.mc-panel .mc-step.current b{background:var(--accent);border-color:var(--accent)}
+.mc-panel .mc-step.done{color:#aaa;border-color:#555}
 .mc-panel .mc-radial-wrap{position:relative;width:min(100%,760px);height:490px;margin:4px auto 18px}
 .mc-panel .mc-radar{position:absolute;left:50%;top:50%;width:390px;height:320px;transform:translate(-50%,-50%);pointer-events:none}
 .mc-panel .mc-radar svg{width:100%;height:100%;overflow:visible}
-.mc-panel .mc-web polygon,.mc-panel .mc-web path{fill:none;stroke:rgba(146,181,194,.24);stroke-width:1}
-.mc-panel .mc-radar-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;color:#d9e5e9;font:700 13px 'Rajdhani',sans-serif;letter-spacing:.2em}
-.mc-panel .mc-radar-core span{font:500 9px 'IBM Plex Mono',monospace;color:#8da6af}
+.mc-panel .mc-web polygon,.mc-panel .mc-web path{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+.mc-panel .mc-radar-core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:2px;text-align:center;color:#ddd;font:700 13px 'Play','Inter',sans-serif;letter-spacing:.12em}
+.mc-panel .mc-radar-core span{font:500 9px 'Play','Inter',sans-serif;color:#888}
 .mc-panel .mc-radial-wrap>div:not(.mc-radar){position:absolute;width:150px;height:94px}
 .mc-panel .mc-slot-top{left:50%;top:0;transform:translateX(-50%)}
 .mc-panel .mc-slot-ur{right:8%;top:14%}
@@ -2387,18 +2393,28 @@ button.small{padding:9px 15px;font-size:12px}
 .mc-panel .mc-slot-bl{left:20%;bottom:0}
 .mc-panel .mc-slot-l{left:2%;top:52%;transform:translateY(-50%)}
 .mc-panel .mc-slot-ul{left:8%;top:14%}
-.mc-panel .mc-radial-card{position:relative;display:block;width:100%;height:100%;overflow:hidden;padding:0;border:1px solid rgba(169,196,207,.32);border-radius:3px;background:#0a171e;color:#fff;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,filter .16s}
-.mc-panel .mc-radial-card:hover:not(:disabled){transform:scale(1.06);border-color:#f04449;z-index:3}
-.mc-panel .mc-radial-img{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.7)}
-.mc-panel .mc-radial-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.8))}
-.mc-panel .mc-radial-name{position:absolute;left:9px;bottom:8px;font:700 16px 'Rajdhani',sans-serif;letter-spacing:.1em;text-transform:uppercase}
-.mc-panel .mc-radial-card.banned{cursor:default;filter:grayscale(1);opacity:.43}
-.mc-panel .mc-ban-stamp{position:absolute;top:6px;right:7px;color:#ff6a70;font:700 10px 'IBM Plex Mono',monospace}
-.mc-panel .mc-radial-by{position:absolute;left:9px;top:7px;color:#fff;font:600 9px 'IBM Plex Mono',monospace;text-shadow:0 1px 3px #000}
-.mc-panel .mc-turn{background:rgba(1,9,13,.72);border-color:rgba(149,183,196,.22)}
-.mc-panel .mc-turn.mine{border-left-color:var(--orange)}
+.mc-panel .mc-radial-card{position:relative;display:block;width:100%;height:100%;overflow:hidden;padding:0;border:1px solid #333;border-radius:4px;background:#111;color:#fff;text-align:left;cursor:pointer;transition:transform .16s,border-color .16s,filter .16s}
+.mc-panel .mc-radial-card:hover:not(:disabled){transform:scale(1.06);border-color:var(--accent);z-index:3}
+.mc-panel .mc-radial-img{position:absolute;inset:0;background-position:center;background-size:cover;filter:brightness(.72)}
+.mc-panel .mc-radial-shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.08),rgba(0,0,0,.82))}
+.mc-panel .mc-radial-name{position:absolute;left:9px;bottom:8px;font:700 15px 'Play','Inter',sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.mc-panel .mc-radial-card.banned{cursor:default;filter:grayscale(1);opacity:.42}
+.mc-panel .mc-ban-stamp{position:absolute;top:6px;right:7px;color:#ff6268;font:700 10px 'Play','Inter',sans-serif}
+.mc-panel .mc-radial-by{position:absolute;left:9px;top:7px;color:#fff;font:600 9px 'Play','Inter',sans-serif;text-shadow:0 1px 3px #000}
+.mc-panel .mc-turn{background:#1a1a1a;border-color:#303030;border-radius:4px}
+.mc-panel .mc-turn.mine{border-left-color:var(--accent)}
+.mc-panel .mc-turn-title{font-family:'Play','Inter',sans-serif}
+.mc-panel .mc-turn.mine .mc-turn-title{color:var(--accent)}
+.mc-panel .mc-turn-sub,.mc-panel .mc-progress{color:#999}
+.mc-panel .mc-dots i{background:#333}
+.mc-panel .mc-dots i.now{background:var(--accent)}
+.mc-panel .mc-log{border-color:#292929}
+.mc-panel .mc-log li{border-color:#292929;color:#aaa}
+.mc-panel .mc-log li b{color:#fff}
 .mc-panel .mc-side-actions{display:flex;gap:12px;flex-wrap:wrap;margin:18px 0}
-.mc-panel .mc-result{min-height:260px}
+.mc-panel .mc-result{min-height:260px;border:1px solid #333;border-radius:4px;background:#111}
+.mc-panel .mc-result-k{border-color:var(--accent);color:var(--accent)}
+.mc-panel .mc-actions button{min-height:42px}
 @media(max-width:700px){
  .mc-panel .mc-stepbar{grid-template-columns:repeat(5,minmax(75px,1fr));overflow-x:auto}
  .mc-panel .mc-step{font-size:8px;display:grid;justify-items:center;text-align:center}
@@ -2408,7 +2424,7 @@ button.small{padding:9px 15px;font-size:12px}
  .mc-panel .mc-slot-ur{right:2%;top:12%}.mc-panel .mc-slot-ul{left:2%;top:12%}
  .mc-panel .mc-slot-r{right:0}.mc-panel .mc-slot-l{left:0}
  .mc-panel .mc-slot-br{right:14%}.mc-panel .mc-slot-bl{left:14%}
- .mc-panel .mc-radial-name{font-size:12px}
+ .mc-panel .mc-radial-name{font-size:11px}
 }
 </style>
 <script id="brc-busca">
@@ -9128,8 +9144,8 @@ const MC_BASE = 'https://raw.githubusercontent.com/MurkyYT/cs2-map-icons/main/im
 const MC_MAPS = [
   {id:'de_anubis',name:'Anubis'},{id:'de_ancient',name:'Ancient'},
   {id:'de_inferno',name:'Inferno'},{id:'de_mirage',name:'Mirage'},
-  {id:'de_nuke',name:'Nuke'},{id:'de_overpass',name:'Overpass'},
-  {id:'de_vertigo',name:'Vertigo'}
+  {id:'de_nuke',name:'Nuke'},{id:'de_dust2',name:'Dust II'},
+  {id:'de_cache',name:'Cache'}
 ];
 const MC_COLOR={A:'#E5262B',B:'#C9CCDA'},MC_DEFAULT={A:'Time 1',B:'Time 2'};
 let mc={teams:{A:{name:'',leader:''},B:{name:''}},first:'A',phase:'setup',step:0,bans:[],side:null,leaderInit:false,bgId:null};
