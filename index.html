@@ -9182,16 +9182,16 @@ function mcLogHTML(){if(!mc.bans.length)return '';return '<ol class="mc-log">'+m
 function mcStepBar(current){return '<div class="mc-stepbar">'+['Ban 2 mapas','Ban 3 mapas','Ban 1 mapa','Pick de lado','Iniciar partida'].map((x,i)=>'<div class="mc-step '+(i<current?'done':(i===current?'current':''))+'"><b>'+(i+1)+'</b><span>'+x+'</span></div>').join('')+'</div>';}
 function mcVetoHTML(){
  const info=mcTurnInfo(),n=mc.bans.length;
- return '<h2>Premier · Veto de mapas</h2>'+mcVsLine()+mcStepBar(mc.step)+
- '<div class="mc-turn '+(info.team==='A'?'mine':'bot')+'"><div class="mc-turn-main"><span class="mc-turn-title">'+escapeUntrustedText(mcTeamLabel(info.team))+'</span><span class="mc-turn-sub">'+info.label+' · Selecione os mapas no painel</span></div><div class="mc-progress"><span>Ban '+(n+1)+'/6</span><div class="mc-dots">'+Array.from({length:6},(_,i)=>'<i class="'+(i<n?'done':(i===n?'now':''))+'"></i>').join('')+'</div></div></div>'+
- mcRadialHTML()+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcUndo" '+(mc.bans.length?'':'disabled')+'>Desfazer último ban</button><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
+ return '<h2>Premier ? Veto de mapas</h2>'+mcVsLine()+mcStepBar(mc.step)+
+ '<div class="mc-turn '+(info.team==='A'?'mine':'bot')+'"><div class="mc-turn-main"><span class="mc-turn-title">'+escapeUntrustedText(mcTeamLabel(info.team))+'</span><span class="mc-turn-sub">'+info.label+' ? Selecione os mapas no painel</span></div><div class="mc-progress"><span>Ban '+(n+1)+'/6</span><div class="mc-dots">'+Array.from({length:6},(_,i)=>'<i class="'+(i<n?'done':(i===n?'now':''))+'"></i>').join('')+'</div></div></div>'+
+ mcRadialHTML()+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
 }
 function mcSideHTML(){
  const id=mcRemaining()[0],m=mcMap(id),chooser=mc.first==='A'?'B':'A';
  return '<h2>Premier · Escolha do lado</h2>'+mcVsLine()+mcStepBar(3)+
  '<div class="mc-result"><div class="mc-img" data-mc-img="'+id+'"></div><div class="mc-shade"></div><div class="mc-result-in"><span class="mc-result-k">Mapa da partida</span><div class="mc-result-name">'+m.name+'</div></div></div>'+
  '<div class="mc-turn bot"><div class="mc-turn-main"><span class="mc-turn-title">'+escapeUntrustedText(mcTeamLabel(chooser))+'</span><span class="mc-turn-sub">Escolha o lado inicial para esta partida</span></div></div>'+
- '<div class="mc-side-actions"><button type="button" id="mcSideCT">Começar de CT</button><button type="button" id="mcSideT" class="secondary">Começar de TR</button></div>'+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcUndo">Desfazer último ban</button><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
+ '<div class="mc-side-actions"><button type="button" id="mcSideCT">Começar de CT</button><button type="button" id="mcSideT" class="secondary">Começar de TR</button></div>'+mcLogHTML()+'<div class="mc-actions"><button type="button" class="secondary" id="mcBack">Reiniciar veto</button></div>';
 }
 function mcReadyHTML(){
  const id=mcRemaining()[0],m=mcMap(id),chooser=mc.first==='A'?'B':'A';
@@ -9216,16 +9216,19 @@ function mcResultText(){
 function mcBan(id){
  const info=mcTurnInfo();if(mc.phase!=='veto'||!info||!mcRemaining().includes(id))return;
  mc.bans.push({id:id,team:info.team});
- if(mc.step===0&&mc.bans.filter(b=>b.team===mc.first).length===2)mc.step=1;
- else if(mc.step===1&&mc.bans.filter(b=>b.team!==(mc.first)).length===3)mc.step=2;
- else if(mc.step===2)mc.phase='side';
+ if(mc.step===0&&mc.bans.filter(b=>b.team===mc.first).length===2){
+  mc.step=1;
+  // Simula o Time 2: sorteia automaticamente tr?s mapas distintos para banir.
+  for(let i=0;i<3;i++){
+   const remaining=mcRemaining();if(!remaining.length)break;
+   const randomId=remaining[Math.floor(Math.random()*remaining.length)];
+   mc.bans.push({id:randomId,team:mc.first==='A'?'B':'A',auto:true});
+  }
+  mc.step=2;
+ }else if(mc.step===2)mc.phase='side';
  renderTab();
 }
-function mcUndo(){
- if(!mc.bans.length)return;mc.bans.pop();mc.side=null;mc.phase='veto';
- const firstCount=mc.bans.filter(b=>b.team===mc.first).length,secondCount=mc.bans.length-firstCount;
- mc.step=firstCount<2?0:(secondCount<3?1:2);renderTab();
-}
+
 function mcStart(){mc.bans=[];mc.side=null;mc.step=0;mc.phase='veto';renderTab();}
 function mcToSetup(){mc.bans=[];mc.side=null;mc.step=0;mc.phase='setup';renderTab();}
 function mcSetSide(side){mc.side=side;mc.phase='ready';renderTab();}
@@ -9240,7 +9243,7 @@ function attachMapChooserEvents(){
  on('[data-mc-first]',el=>{mc.first=el.dataset.mcFirst;renderTab();});
  on('[data-mc-ban]',el=>mcBan(el.dataset.mcBan));
  const click=(id,fn)=>{const b=document.getElementById(id);if(b)b.addEventListener('click',fn);};
- click('mcStart',mcStart);click('mcUndo',mcUndo);click('mcBack',mcToSetup);click('mcNew',mcToSetup);
+ click('mcStart',mcStart);click('mcBack',mcToSetup);click('mcNew',mcToSetup);
  click('mcSideCT',()=>mcSetSide('CT'));click('mcSideT',()=>mcSetSide('TR'));click('mcStartMatch',mcConfirmStart);click('mcBackSide',mcBackSide);
  click('mcCopy',async()=>{try{await navigator.clipboard.writeText(mcResultText());showToast('Resultado copiado');}catch(e){showToast('Não foi possível copiar automaticamente');}});
 }
