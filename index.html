@@ -11892,9 +11892,9 @@ function mmPreviewTeam(side){
 function mmPreviewView(){
   const roster = Array.isArray(mm.hb && mm.hb.roster) ? mm.hb.roster : [];
   if(!mmOnline()) return '';
-  if(!roster.length) return '<div class="mm-panel mm-note">Servidor online. Aguardando leitura da escalação...</div>';
+  if(!roster.length) return '<div class="mm-panel mm-note">Servidor online. Aguardando leitura da escala&ccedil;&atilde;o...</div>';
   const botCount = roster.filter(r => r.kind === 'bot').length;
-  return '<div class="mm-panel"><div class="mm-status"><h3>Escalacao detectada no CS2</h3><span class="mm-tag">' + botCount + ' bots identificados</span></div><div class="mm-note" style="margin-top:6px">Estes sao os nomes reais lidos diretamente da partida de treinamento. Os nomes dos bots serao restaurados apos a troca de mapa.</div></div><div class="mm-vs">' + mmPreviewTeam('CT') + '<div class="mm-vsmid">VS</div>' + mmPreviewTeam('T') + '</div>';
+  return '<div class="mm-panel"><div class="mm-status"><h3>Escala&ccedil;&atilde;o detectada no CS2</h3><span class="mm-tag">' + botCount + ' bots identificados</span></div><div class="mm-note" style="margin-top:6px">Estes s&atilde;o os nomes reais lidos diretamente da partida de treinamento. Os nomes dos bots ser&atilde;o restaurados ap&oacute;s a troca de mapa.</div></div><div class="mm-vs">' + mmPreviewTeam('CT') + '<div class="mm-vsmid">VS</div>' + mmPreviewTeam('T') + '</div>';
 }
 function mmFindView(){
   const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
