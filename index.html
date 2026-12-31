@@ -8133,7 +8133,7 @@ const crTN = (d, i) => (d.kind === 'real' ? CR_TN_R : ((d.kind === 'knife' || d.
 const CR_SLICK_X = 10, CR_ALLIN_TOP = 0.2, CR_MIDAS_FLOAT = 0.1;
 const CR_MODES = {
   slick:{ n:'SLICK', tag:'x10', hint:'chance dos itens mais raros multiplicada por 10 · caixa 5x mais cara' },
-  jester:{ n:'JESTER MODE', tag:'', hint:'chances niveladas entre os itens (mais chance dos raros) · caixa até 2,5x mais cara' },
+  jester:{ n:'JESTER MODE', tag:'', hint:'todos os itens da caixa com exatamente a mesma chance · preço ajustado pelo valor da caixa' },
   midas:{ n:'MIDAS', tag:'ouro', hint:'float nos 10% melhores da skin e StatTrak™ garantido (quando o item permite) · preço ajustado' },
   allin:{ n:'ALL IN', tag:'20/80', hint:'tudo ou nada: 20% de chance da raridade máxima, 80% da mínima · preço ajustado' },
   trio:{ n:'TRIO', tag:'1 de 3', hint:'cada caixa sorteia 3 skins e você fica com a mais valiosa · preço ajustado' }
@@ -8155,13 +8155,13 @@ function crSlickOdds(d){
   for(let k = 0; k <= i; k++) out[k] = rest ? d.p[k] * (1 - used) / rest : 0;
   return out;
 }
-const CR_JM = 2.5, CR_JC = new WeakMap();   // Jester: no máximo 2,5x o preço normal da caixa
-function crJesterOdds(d){
-  if(CR_JC.has(d)) return CR_JC.get(d);
-  const u = d.tiers.map(a => a.length / d.count), m = d.tiers.map(a => a.length ? a.reduce((s, it) => s + crItemEV(it), 0) / a.length : 0);
-  const e0 = d.p.reduce((s, x, i) => s + x * m[i], 0), eU = u.reduce((s, x, i) => s + x * m[i], 0);
-  let l = 1; if(eU > e0 * CR_JM) l = Math.max(0, (CR_JM - 1) * e0 / (eU - e0));
-  const o = d.p.map((x, i) => (1 - l) * x + l * u[i]); CR_JC.set(d, o); return o;
+// Jester: TODOS os itens da caixa com a mesma chance (1 / total de itens), em qualquer caixa. O preço acompanha o valor.
+function crJesterOdds(d){ return d.tiers.map(a => d.count ? a.length / d.count : 0); }
+// Caixas BR Points: preço em pontos com o Jester ligado (mesmo retorno da abertura normal)
+function crBrPrice(d){
+  if(cr.mode !== 'jester' || !d.ev || !d.count) return d.brp;
+  const ev = d.tiers.reduce((s, a) => s + a.reduce((t, it) => t + Math.min(crItemEV(it), d.cap), 0), 0) / d.count;
+  return Math.max(1, Math.round(d.brp * ev / d.ev));
 }
 function crOdds(d){
   if(cr.mode === 'jester') return crJesterOdds(d);
@@ -12690,8 +12690,9 @@ crBuild = function(d){
 function lvBrLocked(d){ const L = lvS(); return !!(d.minLv && !(L.pr >= 1 || lvFromXp(L.xp) >= d.minLv)); }
 function lvRollBR(d){
   let last = null;
+  const jester = cr.mode === 'jester';
   for(let k = 0; k < 60; k++){
-    const x = crRollOne(d); last = x;
+    const x = crRollOne(d); if(jester && last){ x.it = last.it; x.t = last.t; const s = x.it.s; x.f = s.min + (s.max - s.min) * mkRand(); x.st = !!s.st && mkRand() < CR_ST; } last = x;
     if(mkPrice(x.it.s.base, x.it.name, x.f, x.sd, x.st, '') <= d.cap) return x;
   }
   last.f = last.it.s.max; last.st = false; return last;
@@ -12704,11 +12705,11 @@ crOpen = async function(){
 };
 async function lvOpenBR(d){
   if(cr.spin) return;
-  const L = lvS(), q = cr.qty || 1, tot = d.brp * q;
+  const L = lvS(), q = cr.qty || 1, tot = crBrPrice(d) * q;
   if(lvBrLocked(d)){ showToast('Essa caixa libera no nível ' + d.minLv + '.'); return; }
   if(L.brp < tot){ showToast('BR Points insuficientes: faltam ' + fmtN(tot - L.brp) + '.'); return; }
   const m0 = cr.mode, rs = []; let strips = null, best = null;
-  cr.mode = null;
+  cr.mode = m0 === 'jester' ? m0 : null;   // caixas BR: só o Jester vale
   try{
     for(let i = 0; i < q; i++){
       const r = lvRollBR(d), inv = mkNewItem(r.it.s, r.f, r.sd, r.st);
@@ -12735,16 +12736,16 @@ function lvBrEV(d){
   return (d._evSim = sum / N);
 }
 function lvBrRes(r){
-  const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), L = lvS(), can = L.brp >= d.brp * (cr.qty || 1) && !lvBrLocked(d);
+  const it = r.inv, p = mkPat(it.n, it.sd), d = r.d, val = mkItemVal(it), L = lvS(), can = L.brp >= crBrPrice(d) * (cr.qty || 1) && !lvBrLocked(d);
   return `<div class="cr-res" style="--rc:${E(crTC(d, r.t))}"><div class="cr-res-h">Você abriu: <b>${E(crTN(d, r.t))}</b></div>${mkItemCard(it, '', 'cr-res-item')}
     ${p.m > 1.5 ? `<div class="cr-flag">✦ ${E(p.n)} — pattern valorizado!</div>` : ''}${it.st ? '<div class="cr-flag st">StatTrak™</div>' : ''}
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(d.brp * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(crBrPrice(d) * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSell">Vender por ${mkFmt(val * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 function lvBrMulti(m){
-  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), L = lvS(), can = L.brp >= m.d.brp * (cr.qty || 1) && !lvBrLocked(m.d);
+  const live = m.list.filter(r => wallet.inv.some(i => i.u === r.inv.u)), tot = live.reduce((a, r) => a + mkItemVal(r.inv), 0), L = lvS(), can = L.brp >= crBrPrice(m.d) * (cr.qty || 1) && !lvBrLocked(m.d);
   const rows = live.slice().sort((a, b) => mkItemVal(b.inv) - mkItemVal(a.inv)).map(r => mkItemCard(r.inv, '', '')).join('');
   return `<div class="cr-res" style="--rc:#1f6fff"><div class="cr-res-h">Você abriu <b>${m.list.length}</b> caixas · valor <b>${mkFmt(tot)}</b> · custo ${brIcon(14)} <b>${fmtN(m.cost)}</b></div><div class="mk-grid">${rows}</div>
-    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(m.d.brp * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
+    <div class="cr-res-b"><button class="primary" type="button" data-cropen ${can ? '' : 'disabled'}>Abrir de novo · ${brIcon(15)} ${fmtN(crBrPrice(m.d) * (cr.qty || 1))}</button><button class="secondary" type="button" id="crSellAll" ${live.length ? '' : 'disabled'}>Vender tudo por ${mkFmt(tot * MK.SELL)}</button><button class="secondary" type="button" id="crInv">Ver no Inventário</button></div></div>`;
 }
 function lvBrDetailHTML(d){
   const L = lvS(), q = cr.qty || 1, tot = d.brp * q, locked = lvBrLocked(d), can = !locked && L.brp >= tot, busy = cr.spin, P = d.p;
@@ -14376,8 +14377,8 @@ const ICON = { slick:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 
 window.crSc = function(d, x){ const s = x.it.s, p = crShortName(x.it), col = crTC(d, x.t); return `<div class="cr-sc" style="--rc:${col}"><span class="hxw">${mkImgTag(s.img, x.it.name, s.cat, col)}</span><small>${mkE(p[0])}</small><b>${mkE(p[1])}</b></div>`; };
 window.crDetailHTML = function(d){
   const br = d.kind === 'brp' ? window.lvBR : null, locked = !!br && br.locked(d);
-  const q = cr.qty || 1, unit = br ? d.brp : crPrice(d), tot = unit * q, bal = br ? br.brp() : wallet.tokens;
-  const can = !locked && bal >= tot, busy = cr.spin, P = br ? d.p : crOdds(d), M = br ? null : CR_MODES[cr.mode];
+  const q = cr.qty || 1, unit = br ? crBrPrice(d) : crPrice(d), tot = unit * q, bal = br ? br.brp() : wallet.tokens;
+  const can = !locked && bal >= tot, busy = cr.spin, jester = cr.mode === 'jester', P = br ? (jester ? crJesterOdds(d) : d.p) : crOdds(d), M = br && !jester ? null : CR_MODES[cr.mode];
   const money = v => br ? br.txt(v) : mkFmt(v);
   const pct = v => (v * 100).toFixed(v > 0 && v < .01 ? 3 : 2) + '%';
   const odds = d.tiers.map((a, i) => a.length ? `<tr><td style="color:${crTC(d, i)}">● ${crTN(d, i)}</td><td>${pct(P[i])}</td><td>${a.length}</td><td>${pct(P[i] / a.length)}</td></tr>` : '').join('');
@@ -14393,7 +14394,7 @@ window.crDetailHTML = function(d){
   <div class="csc-roul">${strips || idle}</div>${res}
   <div class="cs-ctl">
     <div class="cs-row"><span class="cs-lb">Quantidade</span><div class="cs-chips">${(br ? [1, 2, 3, 5, 10] : [1, 2, 3, 5, 10, 12, 20]).map(n => `<button type="button" data-crq="${n}" class="cs-chip ${q === n ? 'on' : ''}" ${busy ? 'disabled' : ''}>x${n}</button>`).join('')}</div></div>
-    ${br ? `<div class="cs-modehint">Você tem <b>${br.txt(bal)}</b> · itens de até ${mkFmt(d.cap)}</div>` : `<div class="cs-row"><span class="cs-lb">Modo</span><div class="cs-chips">${MODE_ORDER.map(mb).join('')}</div></div>
+    ${br ? `<div class="cs-row"><span class="cs-lb">Modo</span><div class="cs-chips">${mb('jester')}</div></div>${M ? '<div class="cs-modehint"><b>' + M.n + ':</b> ' + M.hint + '</div>' : ''}<div class="cs-modehint">Você tem <b>${br.txt(bal)}</b> · itens de até ${mkFmt(d.cap)}</div>` : `<div class="cs-row"><span class="cs-lb">Modo</span><div class="cs-chips">${MODE_ORDER.map(mb).join('')}</div></div>
     <div class="cs-modehint">${M ? '<b>' + M.n + ':</b> ' + M.hint + (cr.mode === 'trio' ? ' · as chances valem para cada um dos 3 sorteios' : '') : 'Escolha um modo de abertura (opcional) · retorno médio ~' + Math.round(d.rtp * 100) + '%'}</div>`}
     <div class="cs-row"><span class="cs-lb">Opções</span><div class="cs-chips"><label class="cs-chip"><input type="checkbox" id="crSkip" ${cr.skip ? 'checked' : ''} ${busy ? 'disabled' : ''}> Pular animação</label></div></div>
     <button class="csc-open" type="button" data-cropen ${can && !busy ? '' : 'disabled'}>${busy ? 'Abrindo…' : locked ? 'Libera no nível ' + d.minLv : (can ? 'Abrir ' + (q > 1 ? q + ' caixas' : 'caixa') + ' · ' + money(tot) : 'Faltam ' + money(tot - bal))}</button>
