@@ -2866,6 +2866,16 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .brc-totp-secret{display:block;margin:10px 0;padding:12px;border:1px dashed var(--accent);border-radius:9px;color:var(--accent);font:700 16px monospace;overflow-wrap:anywhere;user-select:all}
 @media(max-width:560px){.brc-settings-overlay{padding:8px}.brc-settings-body{padding:14px}.brc-settings-head{padding:14px}.brc-settings-tabs{padding:10px 14px}}
 </style>
+<style id="brcs-account-menu-fix">
+.brc-account-menu{min-width:230px;padding:6px;background:#10121a;border:1px solid #303341;border-radius:12px;box-shadow:0 14px 38px rgba(0,0,0,.5);overflow:hidden}
+.brc-account-menu .brc-menu-muted{padding:8px 11px 6px;color:#858a99;font:600 10px Inter,Arial,sans-serif;letter-spacing:.09em}
+.brc-account-menu button,
+.brc-account-menu button:hover,
+.brc-account-menu button:focus,
+.brc-account-menu button:active{display:block;width:100%;min-height:40px;margin:0;padding:10px 11px;border:0;border-radius:7px;background:transparent;color:#e8eaf0;font:600 13px Inter,Arial,sans-serif;line-height:1.35;text-align:left;white-space:normal;box-shadow:none;text-transform:none;letter-spacing:0;cursor:pointer}
+.brc-account-menu button:hover{background:rgba(229,38,43,.10);color:#fff}
+.brc-account-menu button:focus-visible{outline:2px solid #e5262b;outline-offset:-2px}
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -15908,7 +15918,7 @@ html{ overflow-x:clip; }
   function openMenu(button){
     closeMenu(); var r = button.getBoundingClientRect();
     menu = document.createElement('div'); menu.className = 'brc-account-menu';
-    menu.innerHTML = '<div class="brc-menu-muted">CONTA BRCS2</div><button type="button" data-account-open-settings>ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ ConfiguraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do perfil</button><button type="button" data-account-my-profile>ÃƒÂ¢Ã¢â‚¬â€Ã¢â‚¬Â° Meu perfil</button><button type="button" data-account-signout>ÃƒÂ¢Ã¢â‚¬Â Ã‚Âª Sair da conta</button>';
+    menu.innerHTML = '<div class="brc-menu-muted">CONTA BRCS2</div><button type="button" data-account-open-settings>Configuracoes do perfil</button><button type="button" data-account-my-profile>Meu perfil</button><button type="button" data-account-signout>Sair da conta</button>';
     document.body.appendChild(menu);
     var top = Math.min(window.innerHeight - menu.offsetHeight - 10, r.bottom + 8);
     var left = Math.max(10, Math.min(window.innerWidth - menu.offsetWidth - 10, r.right - menu.offsetWidth));
