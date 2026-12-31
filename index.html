@@ -15856,7 +15856,7 @@ html{ overflow-x:clip; }
   window.brcsAccountPrefs = brcsAccountPrefs;
   async function saveAccountPrefs(){
     if(!authUser) throw new Error('Entre na sua conta novamente.');
-    var u = accountRecord(authUser.uid); if(!u) throw new Error('Perfil da conta não encontrado.');
+    var u = accountRecord(authUser.uid); if(!u) throw new Error('Perfil da conta n\u00e3o encontrado.');
     u.privacy = { accountPrivate: !!document.getElementById('brcPrivateAccount').checked, inventoryPrivate: !!document.getElementById('brcPrivateInventory').checked };
     await saveShared('brcsgo:users', users);
     if(typeof showToast === 'function') showToast('Privacidade atualizada.');
@@ -15874,15 +15874,15 @@ html{ overflow-x:clip; }
     var box = document.getElementById('pfInv'); if(!box) return;
     var prefs = brcsAccountPrefs(uid);
     if(prefs.inventoryPrivate && uid !== (authUser && authUser.uid)){
-      box.innerHTML = '<h4>Inventário privado</h4><p class="empty-note">Este jogador optou por manter o inventário privado.</p>'; return;
+      box.innerHTML = '<h4>Invent\u00e1rio privado</h4><p class="empty-note">Este jogador optou por manter o invent\u00e1rio privado.</p>'; return;
     }
     try{
       var w = await loadShared('brcsgo:wallet:' + uid), inv = w && Array.isArray(w.inv) ? w.inv.slice() : [];
       inv.sort(function(a,b){ return mkItemVal(b) - mkItemVal(a); });
       var total = inv.reduce(function(s,i){ return s + mkItemVal(i); },0);
-      box.innerHTML = '<h4>Inventário</h4><div class="mk-count">' + inv.length + ' skin(s) - valor total ' + mkFmt(total) + '</div>' +
-        (inv.length ? '<div class="mk-grid">' + inv.slice(0,60).map(function(i){ return mkItemCard(i,'',''); }).join('') + '</div>' : '<p class="empty-note">Inventário vazio.</p>');
-    }catch(e){ box.innerHTML = '<h4>Inventário</h4><p class="empty-note">Não foi possível carregar o inventário.</p>'; }
+      box.innerHTML = '<h4>Invent\u00e1rio</h4><div class="mk-count">' + inv.length + ' skin(s) - valor total ' + mkFmt(total) + '</div>' +
+        (inv.length ? '<div class="mk-grid">' + inv.slice(0,60).map(function(i){ return mkItemCard(i,'',''); }).join('') + '</div>' : '<p class="empty-note">Invent\u00e1rio vazio.</p>');
+    }catch(e){ box.innerHTML = '<h4>Invent\u00e1rio</h4><p class="empty-note">N\u00e3o foi poss\u00edvel carregar o invent\u00e1rio.</p>'; }
   }
   pfInventory = renderPublicInventory;
   var originalModeRanking = getModeRanking;
@@ -15899,7 +15899,7 @@ html{ overflow-x:clip; }
   pfOpen = async function(uid){
     var prefs = brcsAccountPrefs(uid);
     if(prefs.accountPrivate && uid !== (authUser && authUser.uid) && !(typeof brcsIsStaff === 'function' && brcsIsStaff())){
-      if(typeof showToast === 'function') showToast('Este perfil é privado.');
+      if(typeof showToast === 'function') showToast('Este perfil \u00e9 privado.');
       return;
     }
     await originalPfOpen(uid);
@@ -15908,7 +15908,7 @@ html{ overflow-x:clip; }
       var body = modal && modal.querySelector('.pf-body');
       if(body && !document.getElementById('pfInv')){
         var box = document.createElement('div'); box.className = 'pf-inv'; box.id = 'pfInv';
-        box.innerHTML = '<h4>Inventário</h4><p class="empty-note">Carregando…</p>';
+        box.innerHTML = '<h4>Invent\u00e1rio</h4><p class="empty-note">Carregando\u2026</p>';
         body.appendChild(box);
         await renderPublicInventory(uid);
       }
@@ -15928,7 +15928,7 @@ html{ overflow-x:clip; }
     if(!authUser) return; settingsTab = tab || settingsTab || 'privacy';
     var old = document.getElementById('brcSettingsOverlay'); if(old) old.remove();
     var overlay = document.createElement('div'); overlay.className = 'brc-settings-overlay'; overlay.id = 'brcSettingsOverlay';
-    overlay.innerHTML = '<section class="brc-settings" role="dialog" aria-modal="true" aria-labelledby="brcSettingsTitle"><header class="brc-settings-head"><h2 id="brcSettingsTitle">Configurações do perfil</h2><button class="brc-settings-close" type="button" data-settings-close>X</button></header><nav class="brc-settings-tabs"><button type="button" data-settings-tab="privacy" class="' + (settingsTab === 'privacy' ? 'active' : '') + '">Privacidade</button><button type="button" data-settings-tab="security" class="' + (settingsTab === 'security' ? 'active' : '') + '">Segurança</button></nav><div class="brc-settings-body" id="brcSettingsBody"></div></section>';
+    overlay.innerHTML = '<section class="brc-settings" role="dialog" aria-modal="true" aria-labelledby="brcSettingsTitle"><header class="brc-settings-head"><h2 id="brcSettingsTitle">Configura\u00e7\u00f5es do perfil</h2><button class="brc-settings-close" type="button" data-settings-close>&times;</button></header><nav class="brc-settings-tabs"><button type="button" data-settings-tab="privacy" class="' + (settingsTab === 'privacy' ? 'active' : '') + '">Privacidade</button><button type="button" data-settings-tab="security" class="' + (settingsTab === 'security' ? 'active' : '') + '">Seguran\u00e7a</button></nav><div class="brc-settings-body" id="brcSettingsBody"></div></section>';
     document.body.appendChild(overlay);
     overlay.addEventListener('click', function(e){ if(e.target === overlay || e.target.closest('[data-settings-close]')) overlay.remove(); });
     overlay.querySelectorAll('[data-settings-tab]').forEach(function(b){ b.addEventListener('click', function(){ openSettings(b.dataset.settingsTab); }); });
@@ -15938,39 +15938,39 @@ html{ overflow-x:clip; }
     var body = document.getElementById('brcSettingsBody'); if(!body || !authUser) return;
     var p = brcsAccountPrefs(authUser.uid);
     if(settingsTab === 'privacy'){
-      body.innerHTML = '<section class="brc-settings-section"><h3>Visibilidade da conta</h3><p>Uma conta privada deixa de aparecer nas listas e na busca pública de jogadores. Seu acesso continua normal.</p><label class="brc-setting-row"><span><b>Conta privada</b><small>Ocultar seu perfil das áreas públicas do BRCS2.</small></span><input id="brcPrivateAccount" class="brc-toggle" type="checkbox" ' + (p.accountPrivate ? 'checked' : '') + '></label></section><section class="brc-settings-section"><h3>Inventário</h3><p>Controla se outros jogadores podem visualizar suas skins no perfil público.</p><label class="brc-setting-row"><span><b>Inventário privado</b><small>Somente você poderá visualizar seu inventário.</small></span><input id="brcPrivateInventory" class="brc-toggle" type="checkbox" ' + (p.inventoryPrivate ? 'checked' : '') + '></label></section><div class="brc-settings-actions"><button class="primary" type="button" id="brcSavePrivacy">Salvar privacidade</button></div>';
-      document.getElementById('brcSavePrivacy').addEventListener('click', async function(){ var b=this; b.disabled=true; try{ await saveAccountPrefs(); }catch(e){ showToast(e.message || 'Não foi possível salvar.'); b.disabled=false; } });
+      body.innerHTML = '<section class="brc-settings-section"><h3>Visibilidade da conta</h3><p>Uma conta privada deixa de aparecer nas listas e na busca p\u00fablica de jogadores. Seu acesso continua normal.</p><label class="brc-setting-row"><span><b>Conta privada</b><small>Ocultar seu perfil das \u00e1reas p\u00fablicas do BRCS2.</small></span><input id="brcPrivateAccount" class="brc-toggle" type="checkbox" ' + (p.accountPrivate ? 'checked' : '') + '></label></section><section class="brc-settings-section"><h3>Invent\u00e1rio</h3><p>Controla se outros jogadores podem visualizar suas skins no perfil p\u00fablico.</p><label class="brc-setting-row"><span><b>Invent\u00e1rio privado</b><small>Somente voc\u00ea poder\u00e1 visualizar seu invent\u00e1rio.</small></span><input id="brcPrivateInventory" class="brc-toggle" type="checkbox" ' + (p.inventoryPrivate ? 'checked' : '') + '></label></section><div class="brc-settings-actions"><button class="primary" type="button" id="brcSavePrivacy">Salvar privacidade</button></div>';
+      document.getElementById('brcSavePrivacy').addEventListener('click', async function(){ var b=this; b.disabled=true; try{ await saveAccountPrefs(); }catch(e){ showToast(e.message || 'N\u00e3o foi poss\u00edvel salvar.'); b.disabled=false; } });
       return;
     }
     var enrolled = []; try{ enrolled = authUser.multiFactor ? authUser.multiFactor.enrolledFactors || [] : []; }catch(e){}
-    body.innerHTML = '<section class="brc-settings-section"><h3>Conta</h3><p>Conta autenticada como <b>' + escapeUntrustedText(authUser.email || 'provedor externo') + '</b>.</p><div class="brc-settings-note">A troca de e-mail exige confirmação no endereço novo. Alterações de senha exigem a senha atual e uma nova autenticação.</div></section>' +
-      '<section class="brc-settings-section"><h3>Alterar senha</h3><div class="field"><label>Senha atual</label><input id="brcCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>Nova senha (mínimo 12 caracteres)</label><input id="brcNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label>Confirmar nova senha</label><input id="brcConfirmPassword" type="password" autocomplete="new-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangePassword">Atualizar senha</button></div></section>' +
-      '<section class="brc-settings-section"><h3>Alterar e-mail</h3><div class="field"><label>Novo e-mail</label><input id="brcNewEmail" type="email" autocomplete="email" placeholder="novo@email.com"></div><div class="field"><label>Senha atual</label><input id="brcEmailPassword" type="password" autocomplete="current-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangeEmail">Enviar confirmação de e-mail</button></div></section>' +
-      '<section class="brc-settings-section"><h3>Autenticação de dois fatores</h3><p>Use um aplicativo autenticador compatível com TOTP, como Google Authenticator ou Microsoft Authenticator.</p><div class="brc-settings-note ' + (enrolled.length ? '' : 'warn') + '">' + (enrolled.length ? 'Autenticador configurado nesta conta.' : 'A ativação depende de o Firebase Authentication permitir MFA por TOTP.') + '</div><div class="brc-settings-actions">' + (enrolled.length ? '<button class="secondary" type="button" id="brcDisableTotp">Desativar autenticador</button>' : '<button class="primary" type="button" id="brcStartTotp">Configurar autenticador</button>') + '</div><div id="brcTotpSetup"></div></section>';
+    body.innerHTML = '<section class="brc-settings-section"><h3>Conta</h3><p>Conta autenticada como <b>' + escapeUntrustedText(authUser.email || 'provedor externo') + '</b>.</p><div class="brc-settings-note">A troca de e-mail exige confirma\u00e7\u00e3o no endere\u00e7o novo. Altera\u00e7\u00f5es de senha exigem a senha atual e uma nova autentica\u00e7\u00e3o.</div></section>' +
+      '<section class="brc-settings-section"><h3>Alterar senha</h3><div class="field"><label>Senha atual</label><input id="brcCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>Nova senha (m\u00ednimo 12 caracteres)</label><input id="brcNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label>Confirmar nova senha</label><input id="brcConfirmPassword" type="password" autocomplete="new-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangePassword">Atualizar senha</button></div></section>' +
+      '<section class="brc-settings-section"><h3>Alterar e-mail</h3><div class="field"><label>Novo e-mail</label><input id="brcNewEmail" type="email" autocomplete="email" placeholder="novo@email.com"></div><div class="field"><label>Senha atual</label><input id="brcEmailPassword" type="password" autocomplete="current-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangeEmail">Enviar confirma\u00e7\u00e3o de e-mail</button></div></section>' +
+      '<section class="brc-settings-section"><h3>Autentica\u00e7\u00e3o de dois fatores</h3><p>Use um aplicativo autenticador compat\u00edvel com TOTP, como Google Authenticator ou Microsoft Authenticator.</p><div class="brc-settings-note ' + (enrolled.length ? '' : 'warn') + '">' + (enrolled.length ? 'Autenticador configurado nesta conta.' : 'A ativa\u00e7\u00e3o depende de o Firebase Authentication permitir MFA por TOTP.') + '</div><div class="brc-settings-actions">' + (enrolled.length ? '<button class="secondary" type="button" id="brcDisableTotp">Desativar autenticador</button>' : '<button class="primary" type="button" id="brcStartTotp">Configurar autenticador</button>') + '</div><div id="brcTotpSetup"></div></section>';
     document.getElementById('brcChangePassword').addEventListener('click', changePassword);
     document.getElementById('brcChangeEmail').addEventListener('click', changeEmail);
     var start=document.getElementById('brcStartTotp'); if(start) start.addEventListener('click',startTotp);
     var disable=document.getElementById('brcDisableTotp'); if(disable) disable.addEventListener('click',disableTotp);
   }
   async function reauthenticate(password){
-    if(!authUser || !authUser.email) throw new Error('Esta conta usa login externo. Faça a reautenticação pelo provedor antes de alterar os dados.');
+    if(!authUser || !authUser.email) throw new Error('Esta conta usa login externo. Fa\u00e7a a reautentica\u00e7\u00e3o pelo provedor antes de alterar os dados.');
     await authUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(authUser.email,password));
   }
   async function changePassword(){
     var current=document.getElementById('brcCurrentPassword').value, next=document.getElementById('brcNewPassword').value, confirmPass=document.getElementById('brcConfirmPassword').value;
-    if(next!==confirmPass) return showToast('A confirmação da nova senha não confere.');
+    if(next!==confirmPass) return showToast('A confirma\u00e7\u00e3o da nova senha n\u00e3o confere.');
     var err=validatePassword(next); if(err) return showToast(err);
     try{ await reauthenticate(current); await authUser.updatePassword(next); showToast('Senha atualizada com sucesso.'); openSettings('security'); }
     catch(e){ showToast(traduzErroAuth(e)); }
   }
   async function changeEmail(){
     var next=String(document.getElementById('brcNewEmail').value||'').trim(), pass=document.getElementById('brcEmailPassword').value;
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) return showToast('Digite um e-mail válido.');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) return showToast('Digite um e-mail v\u00e1lido.');
     try{
       await reauthenticate(pass);
-      if(typeof authUser.verifyBeforeUpdateEmail!=='function') throw new Error('Esta versão do Firebase não oferece confirmação segura de troca de e-mail.');
+      if(typeof authUser.verifyBeforeUpdateEmail!=='function') throw new Error('Esta vers\u00e3o do Firebase n\u00e3o oferece confirma\u00e7\u00e3o segura de troca de e-mail.');
       await authUser.verifyBeforeUpdateEmail(next);
-      showToast('Enviamos um link para confirmar o novo e-mail. O endereço só muda depois da confirmação.');
+      showToast('Enviamos um link para confirmar o novo e-mail. O endere\u00e7o s\u00f3 muda depois da confirma\u00e7\u00e3o.');
       openSettings('security');
     }catch(e){ showToast(traduzErroAuth(e)); }
   }
@@ -15978,11 +15978,11 @@ html{ overflow-x:clip; }
     var host=document.getElementById('brcTotpSetup');
     try{
       var gen=firebase.auth.TotpMultiFactorGenerator;
-      if(!authUser.multiFactor || !gen || typeof gen.generateSecret!=='function') throw new Error('TOTP não está disponível nesta configuração. Habilite MFA/TOTP no Firebase Authentication com Identity Platform.');
+      if(!authUser.multiFactor || !gen || typeof gen.generateSecret!=='function') throw new Error('TOTP n\u00e3o est\u00e1 dispon\u00edvel nesta configura\u00e7\u00e3o. Habilite MFA/TOTP no Firebase Authentication com Identity Platform.');
       var current=prompt('Digite sua senha atual para confirmar sua identidade:'); if(current===null) return;
       await reauthenticate(current);
       var session=await authUser.multiFactor.getSession(); totpSecret=await gen.generateSecret(session);
-      host.innerHTML='<div class="brc-settings-note">Abra o Google Authenticator, escolha adicionar uma conta usando uma chave de configuração e digite a chave abaixo. Depois informe o código de 6 dígitos.</div><code class="brc-totp-secret" id="brcTotpSecret"></code><div class="field"><label>Código de 6 dígitos</label><input id="brcTotpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcVerifyTotp">Verificar e ativar</button></div>';
+      host.innerHTML='<div class="brc-settings-note">Abra o Google Authenticator, escolha adicionar uma conta usando uma chave de configura\u00e7\u00e3o e digite a chave abaixo. Depois informe o c\u00f3digo de 6 d\u00edgitos.</div><code class="brc-totp-secret" id="brcTotpSecret"></code><div class="field"><label>C\u00f3digo de 6 d\u00edgitos</label><input id="brcTotpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcVerifyTotp">Verificar e ativar</button></div>';
       document.getElementById('brcTotpSecret').textContent=totpSecret.secretKey;
       document.getElementById('brcVerifyTotp').addEventListener('click',confirmTotp);
     }catch(e){ showToast(e.message || traduzErroAuth(e)); }
@@ -15990,16 +15990,16 @@ html{ overflow-x:clip; }
   async function confirmTotp(){
     try{
       var code=String(document.getElementById('brcTotpCode').value||'').replace(/\D/g,'');
-      if(!/^\d{6}$/.test(code)) return showToast('Digite o código de 6 dígitos do aplicativo.');
+      if(!/^\d{6}$/.test(code)) return showToast('Digite o c\u00f3digo de 6 d\u00edgitos do aplicativo.');
       var gen=firebase.auth.TotpMultiFactorGenerator;
       await authUser.multiFactor.enroll(gen.assertionForEnrollment(totpSecret,code),'Google Authenticator');
-      totpSecret=null; showToast('Autenticação de dois fatores ativada.'); openSettings('security');
+      totpSecret=null; showToast('Autentica\u00e7\u00e3o de dois fatores ativada.'); openSettings('security');
     }catch(e){ showToast(traduzErroAuth(e)); }
   }
   async function disableTotp(){
     try{
       var factors=authUser.multiFactor.enrolledFactors||[]; if(!factors.length) return;
-      if(!confirm('Desativar a autenticação de dois fatores desta conta?')) return;
+      if(!confirm('Desativar a autentica\u00e7\u00e3o de dois fatores desta conta?')) return;
       var pass=prompt('Digite sua senha atual para confirmar:'); if(pass===null) return;
       await reauthenticate(pass); await authUser.multiFactor.unenroll(factors[0]);
       showToast('Autenticador desativado.'); openSettings('security');
