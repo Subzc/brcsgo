@@ -2834,6 +2834,38 @@ input,select{ border-radius:3px!important; background:#101010!important; border-
 .cr-card:hover .brx{transform:translateY(-4px) scale(1.06) rotate(-1.5deg)}
 
 </style>
+<style id="brcs-account-settings-style">
+.auth-forgot{display:block;margin:12px 0 0;padding:0;border:0;background:none;color:var(--accent);font:600 12px Inter,sans-serif;text-decoration:underline;cursor:pointer}
+.brc-account-menu{position:fixed;z-index:10080;min-width:220px;padding:7px;border:1px solid var(--line-strong);border-radius:12px;background:#11141c;box-shadow:0 18px 48px rgba(0,0,0,.48)}
+.brc-account-menu button{display:flex;width:100%;align-items:center;gap:10px;padding:11px 12px;border:0;border-radius:8px;background:transparent;color:var(--white);text-align:left;font:600 13px Inter,sans-serif;cursor:pointer}
+.brc-account-menu button:hover{background:rgba(var(--accent-rgb),.13);color:var(--accent)}
+.brc-account-menu .brc-menu-muted{color:var(--muted);font-size:11px;padding:7px 12px 4px}
+.brc-settings-overlay{position:fixed;inset:0;z-index:10090;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
+.brc-settings{width:min(680px,100%);max-height:min(88vh,850px);overflow:auto;background:#10131b;border:1px solid var(--line-strong);border-radius:16px;box-shadow:0 24px 80px rgba(0,0,0,.6);color:var(--white)}
+.brc-settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line)}
+.brc-settings-head h2{margin:0;font:700 22px Rajdhani,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.brc-settings-close{border:1px solid var(--line-strong);border-radius:8px;background:transparent;color:inherit;padding:7px 10px;cursor:pointer}
+.brc-settings-tabs{display:flex;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line)}
+.brc-settings-tabs button{padding:9px 14px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.brc-settings-tabs button.active{color:var(--white);border-color:var(--accent);background:rgba(var(--accent-rgb),.12)}
+.brc-settings-body{padding:20px}
+.brc-settings-section{padding:15px 0;border-bottom:1px solid var(--line)}
+.brc-settings-section:first-child{padding-top:0}.brc-settings-section:last-child{border-bottom:0}
+.brc-settings-section h3{margin:0 0 6px;font:700 16px Rajdhani,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+.brc-settings-section p{margin:0 0 12px;color:var(--muted);font-size:12px;line-height:1.55}
+.brc-setting-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 0}
+.brc-setting-row b{display:block;font-size:13px}.brc-setting-row small{display:block;margin-top:4px;color:var(--muted);font-size:11px}
+.brc-toggle{width:44px;height:25px;flex:0 0 auto;appearance:none;border:1px solid #505462;border-radius:99px;background:#292d38;position:relative;cursor:pointer;transition:.18s}
+.brc-toggle:before{content:'';position:absolute;width:17px;height:17px;left:3px;top:3px;border-radius:50%;background:#c6c9d1;transition:.18s}
+.brc-toggle:checked{background:var(--accent);border-color:var(--accent)}.brc-toggle:checked:before{transform:translateX(19px);background:#fff}
+.brc-settings .field{margin:10px 0}.brc-settings .field label{display:block;margin-bottom:6px;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase}
+.brc-settings .field input{width:100%;box-sizing:border-box}
+.brc-settings-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.brc-settings-note{padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(255,255,255,.035);color:var(--muted);font-size:12px;line-height:1.5}
+.brc-settings-note.warn{border-color:rgba(255,180,80,.35);color:#ffd08a}
+.brc-totp-secret{display:block;margin:10px 0;padding:12px;border:1px dashed var(--accent);border-radius:9px;color:var(--accent);font:700 16px monospace;overflow-wrap:anywhere;user-select:all}
+@media(max-width:560px){.brc-settings-overlay{padding:8px}.brc-settings-body{padding:14px}.brc-settings-head{padding:14px}.brc-settings-tabs{padding:10px 14px}}
+</style>
 </head>
 <body>
   <div class="iris-petal-field" aria-hidden="true"><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span><span class="iris-petal"></span></div>
@@ -3084,7 +3116,7 @@ function renderAuthGate(){
           <p class="auth-description">${authView === 'login' ? 'Acesse seu perfil para registrar a próxima missão.' : 'Crie seu perfil e comece sua trajetória no ranking.'}</p>
           ${authView === 'signup' ? `<div class="field"><label>Seu nick</label><input type="text" id="auth_nick" placeholder="Ex: NOTZ"></div><div class="field"><label>Região em que você joga</label><select id="auth_region"><option value="">Selecionar…</option>${REGIONS.map(r => `<option value="${r}">${regionLabel(r)}</option>`).join('')}</select></div>` : ''}
           <div class="field"><label>Email</label><input type="email" id="auth_email" placeholder="voce@exemplo.com"></div>
-          <div class="field"><label>Senha</label><input type="password" id="auth_pass" placeholder="••••••••"></div>
+          <div class="field"><label>Senha</label><input type="password" id="auth_pass" placeholder="••••••••"></div><button class="auth-forgot" id="authForgotBtn" type="button">Esqueceu sua senha?</button>
           ${authView === 'signup' ? `<div class="field"><label>Código de moderador <span style="text-transform:none;letter-spacing:0">(opcional)</span></label><input type="text" id="auth_modcode" placeholder="Somente equipe"></div>` : ''}
           ${authError ? `<div class="helper-note" style="border-left-color:var(--red); color:var(--red);">${authError}</div>` : ''}
           <div style="margin-top:22px; display:flex; gap:10px; flex-wrap:wrap;"><button id="authSubmitBtn" type="button">${authView === 'login' ? 'Entrar no comando' : 'Criar conta'}</button><button class="secondary" id="authSwitchBtn" type="button">${authView === 'login' ? 'Criar conta' : 'Já tenho acesso'}</button></div>
@@ -3093,6 +3125,20 @@ function renderAuthGate(){
       </div>
     </section>
   `;
+  const forgotBtn = document.getElementById('authForgotBtn');
+  if(forgotBtn) {
+    if(authView !== 'login') forgotBtn.style.display = 'none';
+    forgotBtn.addEventListener('click', async () => {
+      const email = String((document.getElementById('auth_email') || {}).value || '').trim();
+      if(!email) { authError = 'Digite o e-mail da sua conta para receber o link de recuperaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.'; renderAuthGate(); return; }
+      forgotBtn.disabled = true;
+      try {
+        await firebase.auth().sendPasswordResetEmail(email);
+        authError = 'Se existir uma conta com esse e-mail, enviaremos um link seguro para redefinir a senha. Confira tambÃƒÆ’Ã‚Â©m o spam.';
+        renderAuthGate();
+      } catch(e) { authError = 'Se existir uma conta com esse e-mail, enviaremos um link de recuperaÃ§Ã£o. Confira tambÃ©m o spam.'; renderAuthGate(); }
+    });
+  }
   document.getElementById('authSwitchBtn').addEventListener('click', () => {
     authView = authView === 'login' ? 'signup' : 'login';
     authError = '';
@@ -11682,7 +11728,7 @@ function brcTopbarInner(){
     '<div class="tb-curw"><button type="button" class="tb-cur" data-tbmenu aria-haspopup="true">' + (TB_FLAGS[cur] || '') + '<span class="code">' + (C[cur] ? C[cur].sym : '') + ' ' + cur + '</span></button><div class="tb-menu" id="tbCurMenu">' + items + '</div></div>' +
     '<button type="button" class="tb-btn inv" data-tb="inventario" title="Inventário" aria-label="Inventário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></button>' +
     '<div class="tb-wallet" data-tb="economia" title="Economia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4-4 4"/><path d="M3 7h18"/><path d="M7 21l-4-4 4-4"/><path d="M21 17H3"/></svg><b>' + (typeof mkFmt === 'function' ? mkFmt(bal) : bal) + '</b><button type="button" class="tb-plus" data-tb="economia" aria-label="Depositar">+</button></div>' +
-    '<button type="button" class="tb-av" data-tb="perfil" title="Meu perfil" aria-label="Meu perfil"><span class="pic">' + avatar + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
+    '<button type="button" class="tb-av" data-tb="perfil" data-account-menu="1" title="Meu perfil" aria-label="Meu perfil"><span class="pic">' + avatar + '</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
 }
 function brcTopbarRefresh(){
   var el = document.getElementById('brcTopbar'); if(!el) return;
@@ -15786,6 +15832,179 @@ html{ overflow-x:clip; }
     cr._rv = 1;
     Promise.all(jobs).then(function(){ setTimeout(function(){ cr._rv = 0; _fin.call(window); }, 700); });
   };
+})();
+</script>
+<script id="brcs-account-settings">
+(function(){
+  'use strict';
+  var menu = null, totpSecret = null, settingsTab = 'privacy';
+  function accountRecord(uid){ return (Array.isArray(users) ? users : []).find(function(u){ return u && u.uid === uid; }) || null; }
+  function brcsAccountPrefs(uid){
+    var u = accountRecord(uid), p = u && u.privacy && typeof u.privacy === 'object' ? u.privacy : {};
+    return { accountPrivate: p.accountPrivate === true, inventoryPrivate: p.inventoryPrivate !== false };
+  }
+  window.brcsAccountPrefs = brcsAccountPrefs;
+  async function saveAccountPrefs(){
+    if(!authUser) throw new Error('Entre na sua conta novamente.');
+    var u = accountRecord(authUser.uid); if(!u) throw new Error('Perfil da conta nÃƒÆ’Ã‚Â£o encontrado.');
+    u.privacy = { accountPrivate: !!document.getElementById('brcPrivateAccount').checked, inventoryPrivate: !!document.getElementById('brcPrivateInventory').checked };
+    await saveShared('brcsgo:users', users);
+    if(typeof showToast === 'function') showToast('Privacidade atualizada.');
+    if(typeof render === 'function') render();
+    openSettings('privacy');
+  }
+  var originalDirectory = brcsDirectory;
+  brcsDirectory = function(){
+    return originalDirectory.apply(this, arguments).filter(function(e){
+      if(!e.uid || !authUser || e.uid === authUser.uid) return true;
+      return !brcsAccountPrefs(e.uid).accountPrivate;
+    });
+  };
+  async function renderPublicInventory(uid){
+    var box = document.getElementById('pfInv'); if(!box) return;
+    var prefs = brcsAccountPrefs(uid);
+    if(prefs.inventoryPrivate && uid !== (authUser && authUser.uid)){
+      box.innerHTML = '<h4>InventÃƒÆ’Ã‚Â¡rio privado</h4><p class="empty-note">Este jogador optou por manter o inventÃƒÆ’Ã‚Â¡rio privado.</p>'; return;
+    }
+    try{
+      var w = await loadShared('brcsgo:wallet:' + uid), inv = w && Array.isArray(w.inv) ? w.inv.slice() : [];
+      inv.sort(function(a,b){ return mkItemVal(b) - mkItemVal(a); });
+      var total = inv.reduce(function(s,i){ return s + mkItemVal(i); },0);
+      box.innerHTML = '<h4>InventÃƒÆ’Ã‚Â¡rio</h4><div class="mk-count">' + inv.length + ' skin(s) Ãƒâ€šÃ‚Â· valor total ' + mkFmt(total) + '</div>' +
+        (inv.length ? '<div class="mk-grid">' + inv.slice(0,60).map(function(i){ return mkItemCard(i,'',''); }).join('') + '</div>' : '<p class="empty-note">InventÃƒÆ’Ã‚Â¡rio vazio.</p>');
+    }catch(e){ box.innerHTML = '<h4>InventÃƒÆ’Ã‚Â¡rio</h4><p class="empty-note">NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel carregar o inventÃƒÆ’Ã‚Â¡rio.</p>'; }
+  }
+  pfInventory = renderPublicInventory;
+  var originalModeRanking = getModeRanking;
+  getModeRanking = function(mode){
+    return originalModeRanking.apply(this, arguments).filter(function(row){
+      var player = row && row.p;
+      if(!player || !authUser) return true;
+      var owner = player.ownerUid || (accountRecord(player.id) ? player.id : null);
+      if(!owner || owner === authUser.uid) return true;
+      return !brcsAccountPrefs(owner).accountPrivate;
+    });
+  };
+  var originalPfOpen = pfOpen;
+  pfOpen = async function(uid){
+    var prefs = brcsAccountPrefs(uid);
+    if(prefs.accountPrivate && uid !== (authUser && authUser.uid) && !(typeof brcsIsStaff === 'function' && brcsIsStaff())){
+      if(typeof showToast === 'function') showToast('Este perfil ÃƒÂ© privado.');
+      return;
+    }
+    await originalPfOpen(uid);
+    if(uid !== (authUser && authUser.uid) && !prefs.inventoryPrivate && !(typeof brcsIsStaff === 'function' && brcsIsStaff())){
+      var modal = document.getElementById('pfModal');
+      var body = modal && modal.querySelector('.pf-body');
+      if(body && !document.getElementById('pfInv')){
+        var box = document.createElement('div'); box.className = 'pf-inv'; box.id = 'pfInv';
+        box.innerHTML = '<h4>InventÃƒÂ¡rio</h4><p class="empty-note">CarregandoÃ¢â‚¬Â¦</p>';
+        body.appendChild(box);
+        await renderPublicInventory(uid);
+      }
+    }
+  };
+  function closeMenu(){ if(menu){ menu.remove(); menu = null; } }
+  function openMenu(button){
+    closeMenu(); var r = button.getBoundingClientRect();
+    menu = document.createElement('div'); menu.className = 'brc-account-menu';
+    menu.innerHTML = '<div class="brc-menu-muted">CONTA BRCS2</div><button type="button" data-account-open-settings>ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ ConfiguraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do perfil</button><button type="button" data-account-my-profile>ÃƒÂ¢Ã¢â‚¬â€Ã¢â‚¬Â° Meu perfil</button><button type="button" data-account-signout>ÃƒÂ¢Ã¢â‚¬Â Ã‚Âª Sair da conta</button>';
+    document.body.appendChild(menu);
+    var top = Math.min(window.innerHeight - menu.offsetHeight - 10, r.bottom + 8);
+    var left = Math.max(10, Math.min(window.innerWidth - menu.offsetWidth - 10, r.right - menu.offsetWidth));
+    menu.style.top = Math.max(10, top) + 'px'; menu.style.left = left + 'px';
+  }
+  function openSettings(tab){
+    if(!authUser) return; settingsTab = tab || settingsTab || 'privacy';
+    var old = document.getElementById('brcSettingsOverlay'); if(old) old.remove();
+    var overlay = document.createElement('div'); overlay.className = 'brc-settings-overlay'; overlay.id = 'brcSettingsOverlay';
+    overlay.innerHTML = '<section class="brc-settings" role="dialog" aria-modal="true" aria-labelledby="brcSettingsTitle"><header class="brc-settings-head"><h2 id="brcSettingsTitle">ConfiguraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes do perfil</h2><button class="brc-settings-close" type="button" data-settings-close>ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¢</button></header><nav class="brc-settings-tabs"><button type="button" data-settings-tab="privacy" class="' + (settingsTab === 'privacy' ? 'active' : '') + '">Privacidade</button><button type="button" data-settings-tab="security" class="' + (settingsTab === 'security' ? 'active' : '') + '">SeguranÃƒÆ’Ã‚Â§a</button></nav><div class="brc-settings-body" id="brcSettingsBody"></div></section>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', function(e){ if(e.target === overlay || e.target.closest('[data-settings-close]')) overlay.remove(); });
+    overlay.querySelectorAll('[data-settings-tab]').forEach(function(b){ b.addEventListener('click', function(){ openSettings(b.dataset.settingsTab); }); });
+    paintSettings();
+  }
+  function paintSettings(){
+    var body = document.getElementById('brcSettingsBody'); if(!body || !authUser) return;
+    var p = brcsAccountPrefs(authUser.uid);
+    if(settingsTab === 'privacy'){
+      body.innerHTML = '<section class="brc-settings-section"><h3>Visibilidade da conta</h3><p>Uma conta privada deixa de aparecer nas listas e na busca pÃƒÆ’Ã‚Âºblica de jogadores. Seu acesso continua normal.</p><label class="brc-setting-row"><span><b>Conta privada</b><small>Ocultar seu perfil das ÃƒÆ’Ã‚Â¡reas pÃƒÆ’Ã‚Âºblicas do BRCS2.</small></span><input id="brcPrivateAccount" class="brc-toggle" type="checkbox" ' + (p.accountPrivate ? 'checked' : '') + '></label></section><section class="brc-settings-section"><h3>InventÃƒÆ’Ã‚Â¡rio</h3><p>Controla se outros jogadores podem visualizar suas skins no perfil pÃƒÆ’Ã‚Âºblico.</p><label class="brc-setting-row"><span><b>InventÃƒÆ’Ã‚Â¡rio privado</b><small>Somente vocÃƒÆ’Ã‚Âª poderÃƒÆ’Ã‚Â¡ visualizar seu inventÃƒÆ’Ã‚Â¡rio.</small></span><input id="brcPrivateInventory" class="brc-toggle" type="checkbox" ' + (p.inventoryPrivate ? 'checked' : '') + '></label></section><div class="brc-settings-actions"><button class="primary" type="button" id="brcSavePrivacy">Salvar privacidade</button></div>';
+      document.getElementById('brcSavePrivacy').addEventListener('click', async function(){ var b=this; b.disabled=true; try{ await saveAccountPrefs(); }catch(e){ showToast(e.message || 'NÃƒÆ’Ã‚Â£o foi possÃƒÆ’Ã‚Â­vel salvar.'); b.disabled=false; } });
+      return;
+    }
+    var enrolled = []; try{ enrolled = authUser.multiFactor ? authUser.multiFactor.enrolledFactors || [] : []; }catch(e){}
+    body.innerHTML = '<section class="brc-settings-section"><h3>Conta</h3><p>Conta autenticada como <b>' + escapeUntrustedText(authUser.email || 'provedor externo') + '</b>.</p><div class="brc-settings-note">A troca de e-mail exige confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o no endereÃƒÆ’Ã‚Â§o novo. AlteraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Âµes de senha exigem a senha atual e uma nova autenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.</div></section>' +
+      '<section class="brc-settings-section"><h3>Alterar senha</h3><div class="field"><label>Senha atual</label><input id="brcCurrentPassword" type="password" autocomplete="current-password"></div><div class="field"><label>Nova senha (mÃƒÆ’Ã‚Â­nimo 12 caracteres)</label><input id="brcNewPassword" type="password" autocomplete="new-password"></div><div class="field"><label>Confirmar nova senha</label><input id="brcConfirmPassword" type="password" autocomplete="new-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangePassword">Atualizar senha</button></div></section>' +
+      '<section class="brc-settings-section"><h3>Alterar e-mail</h3><div class="field"><label>Novo e-mail</label><input id="brcNewEmail" type="email" autocomplete="email" placeholder="novo@email.com"></div><div class="field"><label>Senha atual</label><input id="brcEmailPassword" type="password" autocomplete="current-password"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcChangeEmail">Enviar confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de e-mail</button></div></section>' +
+      '<section class="brc-settings-section"><h3>AutenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de dois fatores</h3><p>Use um aplicativo autenticador compatÃƒÆ’Ã‚Â­vel com TOTP, como Google Authenticator ou Microsoft Authenticator.</p><div class="brc-settings-note ' + (enrolled.length ? '' : 'warn') + '">' + (enrolled.length ? 'Autenticador configurado nesta conta.' : 'A ativaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o depende de o Firebase Authentication permitir MFA por TOTP.') + '</div><div class="brc-settings-actions">' + (enrolled.length ? '<button class="secondary" type="button" id="brcDisableTotp">Desativar autenticador</button>' : '<button class="primary" type="button" id="brcStartTotp">Configurar autenticador</button>') + '</div><div id="brcTotpSetup"></div></section>';
+    document.getElementById('brcChangePassword').addEventListener('click', changePassword);
+    document.getElementById('brcChangeEmail').addEventListener('click', changeEmail);
+    var start=document.getElementById('brcStartTotp'); if(start) start.addEventListener('click',startTotp);
+    var disable=document.getElementById('brcDisableTotp'); if(disable) disable.addEventListener('click',disableTotp);
+  }
+  async function reauthenticate(password){
+    if(!authUser || !authUser.email) throw new Error('Esta conta usa login externo. FaÃƒÆ’Ã‚Â§a a reautenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o pelo provedor antes de alterar os dados.');
+    await authUser.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(authUser.email,password));
+  }
+  async function changePassword(){
+    var current=document.getElementById('brcCurrentPassword').value, next=document.getElementById('brcNewPassword').value, confirmPass=document.getElementById('brcConfirmPassword').value;
+    if(next!==confirmPass) return showToast('A confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o da nova senha nÃƒÆ’Ã‚Â£o confere.');
+    var err=validatePassword(next); if(err) return showToast(err);
+    try{ await reauthenticate(current); await authUser.updatePassword(next); showToast('Senha atualizada com sucesso.'); openSettings('security'); }
+    catch(e){ showToast(traduzErroAuth(e)); }
+  }
+  async function changeEmail(){
+    var next=String(document.getElementById('brcNewEmail').value||'').trim(), pass=document.getElementById('brcEmailPassword').value;
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) return showToast('Digite um e-mail vÃƒÆ’Ã‚Â¡lido.');
+    try{
+      await reauthenticate(pass);
+      if(typeof authUser.verifyBeforeUpdateEmail!=='function') throw new Error('Esta versÃƒÆ’Ã‚Â£o do Firebase nÃƒÆ’Ã‚Â£o oferece confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o segura de troca de e-mail.');
+      await authUser.verifyBeforeUpdateEmail(next);
+      showToast('Enviamos um link para confirmar o novo e-mail. O endereÃƒÆ’Ã‚Â§o sÃƒÆ’Ã‚Â³ muda depois da confirmaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o.');
+      openSettings('security');
+    }catch(e){ showToast(traduzErroAuth(e)); }
+  }
+  async function startTotp(){
+    var host=document.getElementById('brcTotpSetup');
+    try{
+      var gen=firebase.auth.TotpMultiFactorGenerator;
+      if(!authUser.multiFactor || !gen || typeof gen.generateSecret!=='function') throw new Error('TOTP nÃƒÆ’Ã‚Â£o estÃƒÆ’Ã‚Â¡ disponÃƒÆ’Ã‚Â­vel nesta configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o. Habilite MFA/TOTP no Firebase Authentication com Identity Platform.');
+      var current=prompt('Digite sua senha atual para confirmar sua identidade:'); if(current===null) return;
+      await reauthenticate(current);
+      var session=await authUser.multiFactor.getSession(); totpSecret=await gen.generateSecret(session);
+      host.innerHTML='<div class="brc-settings-note">Abra o Google Authenticator, escolha adicionar uma conta usando uma chave de configuraÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o e digite a chave abaixo. Depois informe o cÃƒÆ’Ã‚Â³digo de 6 dÃƒÆ’Ã‚Â­gitos.</div><code class="brc-totp-secret" id="brcTotpSecret"></code><div class="field"><label>CÃƒÆ’Ã‚Â³digo de 6 dÃƒÆ’Ã‚Â­gitos</label><input id="brcTotpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><div class="brc-settings-actions"><button class="primary" type="button" id="brcVerifyTotp">Verificar e ativar</button></div>';
+      document.getElementById('brcTotpSecret').textContent=totpSecret.secretKey;
+      document.getElementById('brcVerifyTotp').addEventListener('click',confirmTotp);
+    }catch(e){ showToast(e.message || traduzErroAuth(e)); }
+  }
+  async function confirmTotp(){
+    try{
+      var code=String(document.getElementById('brcTotpCode').value||'').replace(/\D/g,'');
+      if(!/^\d{6}$/.test(code)) return showToast('Digite o cÃƒÆ’Ã‚Â³digo de 6 dÃƒÆ’Ã‚Â­gitos do aplicativo.');
+      var gen=firebase.auth.TotpMultiFactorGenerator;
+      await authUser.multiFactor.enroll(gen.assertionForEnrollment(totpSecret,code),'Google Authenticator');
+      totpSecret=null; showToast('AutenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de dois fatores ativada.'); openSettings('security');
+    }catch(e){ showToast(traduzErroAuth(e)); }
+  }
+  async function disableTotp(){
+    try{
+      var factors=authUser.multiFactor.enrolledFactors||[]; if(!factors.length) return;
+      if(!confirm('Desativar a autenticaÃƒÆ’Ã‚Â§ÃƒÆ’Ã‚Â£o de dois fatores desta conta?')) return;
+      var pass=prompt('Digite sua senha atual para confirmar:'); if(pass===null) return;
+      await reauthenticate(pass); await authUser.multiFactor.unenroll(factors[0]);
+      showToast('Autenticador desativado.'); openSettings('security');
+    }catch(e){ showToast(traduzErroAuth(e)); }
+  }
+  document.addEventListener('click',function(e){
+    var t=e.target&&e.target.closest?e.target.closest('[data-account-menu],[data-account-open-settings],[data-account-my-profile],[data-account-signout]'):null;
+    if(t&&t.hasAttribute('data-account-menu')){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();if(menu)closeMenu();else openMenu(t);return;}
+    if(t&&t.hasAttribute('data-account-open-settings')){e.preventDefault();e.stopPropagation();closeMenu();openSettings('privacy');return;}
+    if(t&&t.hasAttribute('data-account-my-profile')){e.preventDefault();e.stopPropagation();closeMenu();activeTab='perfil';if(typeof render==='function')render();return;}
+    if(t&&t.hasAttribute('data-account-signout')){e.preventDefault();e.stopPropagation();closeMenu();firebase.auth().signOut();return;}
+    if(menu&&!e.target.closest('.brc-account-menu'))closeMenu();
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeMenu();var m=document.getElementById('brcSettingsOverlay');if(m)m.remove();}});
+  window.openBrcAccountSettings=openSettings;
 })();
 </script>
 </body>
