@@ -3762,7 +3762,7 @@ function renderNow(){
         </div>
       </div>
     <div class="tabs nav-groups">
-      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('comp',['perfil','historico','ranking','eventos','mapchooser','matchmaking']):'open'}" data-grp="comp">
+      <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('comp',['perfil','historico','ranking','eventos','mapchooser']):'open'}" data-grp="comp">
         <button class="nav-grp-h" type="button" data-navgrp="comp"><span class="nav-grp-ic"></span><span class="nav-grp-t">Competitivo</span><span class="nav-grp-n" hidden></span><svg class="nav-grp-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></button>
         <div class="nav-grp-b"><div class="nav-grp-i">
       <button class="tab-btn ${activeTab==='perfil'?'active':''}" data-tab="perfil">${ICONS.perfil}Meu Perfil</button>
@@ -3770,7 +3770,6 @@ function renderNow(){
       <button class="tab-btn ${activeTab==='ranking'?'active':''}" data-tab="ranking">${ICONS.ranking}Ranking</button>
       <button class="tab-btn ${activeTab==='eventos'?'active':''}" data-tab="eventos">${ICONS.eventos}Eventos ${(function(){const n=events.filter(ev=>!seenEventIds.includes(ev.id)&&ev.status!=='finished').length;return n>0?`<span class="pill">${n}</span>`:'';})()}</button>
       <button class="tab-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}Map Chooser</button>
-      <button class="tab-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}Matchmaking</button>
         </div></div>
       </div>
       <div class="nav-grp ${typeof brcNavOpen==='function'?brcNavOpen('loja',['mercado','jogos','changer','crates','inventario','trocas','economia','niveis']):'open'}" data-grp="loja">
@@ -3860,7 +3859,6 @@ function renderNow(){
       <button class="dock-btn ${activeTab==='ranking'?'active':''}" data-tab="ranking">${ICONS.ranking}<span>Ranking</span></button>
       <button class="dock-btn ${activeTab==='eventos'?'active':''}" data-tab="eventos">${ICONS.eventos}<span>Eventos</span></button>
       <button class="dock-btn ${activeTab==='mapchooser'?'active':''}" data-tab="mapchooser">${ICONS.mapchooser}<span>Mapas</span></button>
-      <button class="dock-btn ${activeTab==='matchmaking'?'active':''}" data-tab="matchmaking">${ICONS.matchmaking||''}<span>Jogar</span></button>
       <button class="dock-btn ${activeTab==='mercado'?'active':''}" data-tab="mercado">${ICONS.mercado}<span>Mercado</span></button>
       <button class="dock-btn ${activeTab==='jogos'?'active':''}" data-tab="jogos">${ICONS.jogos||''}<span>Arcade</span></button>
       <button class="dock-btn ${activeTab==='changer'?'active':''}" data-tab="changer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/><circle cx="12" cy="12" r="2.2"/></svg><span>Changer</span></button>
@@ -3930,7 +3928,6 @@ function renderTabRaw(){
   else if(activeTab === 'moderacao') el.innerHTML = moderacaoHTML();
   else if(activeTab === 'chat') el.innerHTML = chatHTML();
   else if(activeTab === 'mapchooser') el.innerHTML = mapChooserHTML();
-  else if(activeTab === 'matchmaking') el.innerHTML = mmHTML();
   else if(activeTab === 'jogos') el.innerHTML = jogosHTML();
   else if(activeTab === 'changer') el.innerHTML = skinChangerHTML();
   else if(activeTab === 'mercado') el.innerHTML = mercadoHTML();
@@ -3947,7 +3944,6 @@ function renderTabRaw(){
   if(activeTab === 'chat') attachChatEvents();
   if(activeTab === 'config') attachConfigEvents();
   if(activeTab === 'mapchooser') attachMapChooserEvents();
-  if(activeTab === 'matchmaking') mmAttach();
   if((activeTab === 'mercado' || activeTab === 'jogos') || activeTab === 'inventario' || activeTab === 'crates'){ attachMarketEvents(); mkSyncPrizes(); }
   if(activeTab === 'economia'){ attachEconomiaEvents(); mkSyncPrizes(); }
   if(activeTab === 'changer'){ attachSkinChangerEvents(); mkSyncPrizes(); }
@@ -10713,7 +10709,6 @@ function notificacoesHTML(){
     var n = nt[k], cls = 'soc-item' + (n.read ? '' : ' unread'), t, b = '';
     if(n.type === 'friend_req'){ t = '<b>' + esc(n.name) + '</b> quer ser seu amigo'; b = '<button class="primary small" type="button" data-fr-accept="' + esc(n.from) + '" data-name="' + esc(n.name) + '">Aceitar</button><button class="secondary small" type="button" data-fr-decline="' + esc(n.from) + '">Recusar</button>'; }
     else if(n.type === 'friend_ok') t = '<b>' + esc(n.name) + '</b> aceitou seu pedido de amizade';
-    else if(n.type === 'mm_party_invite'){ t = '<b>' + esc(n.name) + '</b> convidou você para um grupo no Matchmaking'; b = '<button class="primary small" type="button" data-mm-notif="party_accept">Aceitar</button><button class="secondary small" type="button" data-mm-notif="party_decline">Recusar</button>'; }
     else if(n.type === 'trade_req'){ t = '<b>' + esc(n.name) + '</b> quer fazer uma troca com você'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Ver troca</button>'; }
     else if(n.type === 'trade_ok'){ t = '<b>' + esc(n.name) + '</b> aceitou sua troca'; b = '<button class="primary small" type="button" data-tr-open="' + esc(n.tid || '') + '">Abrir troca</button>'; }
     else if(n.type === 'trade_no') t = 'A troca com <b>' + esc(n.name) + '</b> foi recusada ou cancelada';
@@ -11762,346 +11757,6 @@ document.addEventListener('click', function(e){
   var nav = t.closest('#brcTopbar [data-tb]');
   if(nav){ var tab = nav.dataset.tb; if(tab === 'economia') ecoMode = 'dep'; activeTab = tab; if(typeof render === 'function') render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
 });
-</script>
-<style id="mm-style">
-/* ===== BRCS2 MATCHMAKING ===== */
-.mm{ --mm-bg:#0c0c10; --mm-card:#14141a; --mm-line:rgba(255,255,255,.08); --mm-dim:#8d8d99; display:flex; flex-direction:column; gap:18px; }
-.mm-bar{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:linear-gradient(135deg,rgba(var(--accent-rgb),.14),rgba(255,255,255,.02)); border:1px solid rgba(var(--accent-rgb),.28); border-radius:16px; padding:16px 20px; }
-.mm-title{ font-family:'Orbitron','Inter',sans-serif; letter-spacing:.14em; font-size:15px; text-transform:uppercase; display:flex; align-items:center; gap:10px; }
-.mm-title b{ color:var(--accent); }
-.mm-srv{ display:flex; align-items:center; gap:8px; font-size:12px; color:var(--mm-dim); }
-.mm-dot{ width:9px; height:9px; border-radius:50%; background:#555; box-shadow:0 0 0 0 transparent; }
-.mm-dot.on{ background:#2fd573; animation:mmPulse 1.8s infinite; }
-.mm-dot.off{ background:var(--accent); }
-@keyframes mmPulse{ 0%{box-shadow:0 0 0 0 rgba(47,213,115,.6)} 70%{box-shadow:0 0 0 9px rgba(47,213,115,0)} 100%{box-shadow:0 0 0 0 rgba(47,213,115,0)} }
-.mm-panel{ background:var(--mm-card); border:1px solid var(--mm-line); border-radius:16px; padding:20px; }
-.mm-opts{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
-.mm-opts h4{ margin:0 0 10px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--mm-dim); }
-.mm-chips{ display:flex; gap:8px; flex-wrap:wrap; }
-.mm-chip{ padding:9px 14px; border-radius:10px; border:1px solid var(--mm-line); background:rgba(255,255,255,.03); color:#ddd; cursor:pointer; font-size:13px; font-weight:600; transition:.18s; }
-.mm-chip:hover{ border-color:rgba(var(--accent-rgb),.5); transform:translateY(-1px); }
-.mm-chip.on{ background:rgba(var(--accent-rgb),.2); border-color:var(--accent); color:#fff; box-shadow:0 0 18px -6px rgba(var(--accent-rgb),.8); }
-.mm select{ width:100%; }
-.mm-cta{ margin-top:6px; padding:16px 28px; font-size:15px; letter-spacing:.14em; font-weight:800; text-transform:uppercase; border-radius:12px; width:100%; }
-.mm-err{ color:#ff8a8f; background:rgba(var(--accent-rgb),.12); border:1px solid rgba(var(--accent-rgb),.35); padding:12px 14px; border-radius:12px; font-size:13px; }
-.mm-note{ color:var(--mm-dim); font-size:12px; }
-.mm-steps{ display:flex; gap:0; overflow-x:auto; padding:4px 2px 2px; }
-.mm-step{ flex:1 0 96px; text-align:center; position:relative; font-size:10.5px; color:var(--mm-dim); letter-spacing:.04em; padding-top:22px; }
-.mm-step::before{ content:''; position:absolute; top:6px; left:50%; width:12px; height:12px; margin-left:-6px; border-radius:50%; background:#2a2a33; border:2px solid #3a3a46; z-index:2; transition:.3s; }
-.mm-step::after{ content:''; position:absolute; top:11px; left:-50%; width:100%; height:2px; background:#2a2a33; z-index:1; }
-.mm-step:first-child::after{ display:none; }
-.mm-step.done{ color:#cfcfd6; } .mm-step.done::before{ background:var(--accent); border-color:var(--accent); } .mm-step.done::after{ background:var(--accent); }
-.mm-step.cur{ color:#fff; font-weight:700; } .mm-step.cur::before{ background:#fff; border-color:var(--accent); animation:mmPulseR 1.4s infinite; }
-@keyframes mmPulseR{ 0%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),.7)} 70%{box-shadow:0 0 0 10px rgba(var(--accent-rgb),0)} 100%{box-shadow:0 0 0 0 rgba(var(--accent-rgb),0)} }
-.mm-status{ display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
-.mm-status h3{ margin:0; font-size:20px; letter-spacing:.06em; text-transform:uppercase; }
-.mm-status h3.err{ color:#ff6b70; } .mm-status h3.ok{ color:#2fd573; }
-.mm-meta{ display:flex; gap:8px; flex-wrap:wrap; }
-.mm-tag{ font-size:11px; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,.06); border:1px solid var(--mm-line); color:#cfcfd6; letter-spacing:.06em; }
-.mm-vs{ display:grid; grid-template-columns:1fr 54px 1fr; gap:14px; align-items:start; }
-.mm-team{ background:var(--mm-card); border:1px solid var(--mm-line); border-radius:16px; overflow:hidden; }
-.mm-team-h{ display:flex; justify-content:space-between; align-items:center; padding:12px 16px; font-family:'Orbitron','Inter',sans-serif; font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
-.mm-team.ct .mm-team-h{ background:linear-gradient(90deg,rgba(80,140,255,.22),transparent); border-bottom:1px solid rgba(80,140,255,.35); }
-.mm-team.t .mm-team-h{ background:linear-gradient(90deg,rgba(var(--accent-rgb),.25),transparent); border-bottom:1px solid rgba(var(--accent-rgb),.4); }
-.mm-score{ font-size:22px; font-weight:800; }
-.mm-vsmid{ align-self:center; text-align:center; font-weight:900; font-size:18px; color:var(--accent); letter-spacing:.1em; }
-.mm-list{ display:flex; flex-direction:column; }
-.mm-pl{ display:grid; grid-template-columns:46px 1fr auto; gap:12px; align-items:center; padding:12px 16px; border-bottom:1px solid var(--mm-line); }
-.mm-pl:last-child{ border-bottom:none; }
-.mm-pl.mm-new{ animation:mmIn .45s ease both; }
-@keyframes mmIn{ from{opacity:0; transform:translateX(-14px)} to{opacity:1; transform:none} }
-.mm-av{ width:46px; height:46px; border-radius:12px; background:#1d1d25 center/cover no-repeat; border:1px solid var(--mm-line); display:flex; align-items:center; justify-content:center; font-weight:800; color:#aaa; font-size:17px; }
-.mm-pl.bot .mm-av{ color:var(--accent); }
-.mm-nm{ font-weight:700; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.mm-sub{ font-size:11px; color:var(--mm-dim); display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:3px; }
-.mm-mono{ font-family:ui-monospace,Consolas,monospace; font-size:10.5px; opacity:.8; }
-.mm-st{ font-size:10.5px; padding:4px 9px; border-radius:20px; letter-spacing:.05em; white-space:nowrap; border:1px solid var(--mm-line); color:#aaa; background:rgba(255,255,255,.04); }
-.mm-st.ok{ color:#2fd573; border-color:rgba(47,213,115,.4); background:rgba(47,213,115,.08); }
-.mm-st.wait{ color:#ffc54d; border-color:rgba(255,197,77,.4); background:rgba(255,197,77,.08); }
-.mm-st.bad{ color:#ff6b70; border-color:rgba(255,107,112,.4); background:rgba(255,107,112,.08); }
-.mm-empty .mm-av{ border-style:dashed; animation:mmBlink 1.6s infinite; }
-@keyframes mmBlink{ 50%{opacity:.35} }
-.mm-actions{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
-.mm-actions .grow{ flex:1; }
-.mm-log{ font-size:11.5px; color:var(--mm-dim); display:flex; flex-direction:column; gap:4px; max-height:140px; overflow:auto; }
-.mm-spin{ width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,.2); border-top-color:var(--accent); display:inline-block; animation:mmSp .8s linear infinite; vertical-align:-3px; margin-right:8px; }.mm-training{background:linear-gradient(135deg,rgba(47,213,115,.09),rgba(255,255,255,.018) 48%,rgba(var(--accent-rgb),.07));border:1px solid rgba(47,213,115,.25);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:16px}
-.mm-training-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.mm-training-kicker{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#62d995}
-.mm-training-head h3{font-size:20px;margin:3px 0 2px}
-.mm-training-head p{font-size:12px;color:var(--mm-dim);margin:0}
-.mm-training-state{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid var(--mm-line);border-radius:99px;font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.08em}
-.mm-training-state i{width:8px;height:8px;border-radius:50%;background:#777}
-.mm-training-state.online{color:#7de6a7;border-color:rgba(47,213,115,.35);background:rgba(47,213,115,.08)}
-.mm-training-state.online i{background:#2fd573;box-shadow:0 0 10px rgba(47,213,115,.65)}
-.mm-training-state.offline{color:#ff9297}
-.mm-training-state.offline i{background:#ff646b}
-.mm-training-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.mm-training-stats>div{min-width:0;padding:10px 12px;background:rgba(0,0,0,.18);border:1px solid var(--mm-line);border-radius:10px}
-.mm-training-stats small{display:block;color:var(--mm-dim);font:600 9px 'IBM Plex Mono',monospace;letter-spacing:.1em;margin-bottom:5px}
-.mm-training-stats b{display:block;font:700 14px 'Rajdhani',sans-serif;overflow-wrap:anywhere}
-.mm-training-roster{display:flex;flex-wrap:wrap;gap:6px}
-@media(max-width:820px){.mm-training-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:480px){.mm-training-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mm-training{padding:14px}}
-@keyframes mmSp{ to{ transform:rotate(360deg) } }
-@media (max-width:820px){ .mm-vs{ grid-template-columns:1fr; } .mm-vsmid{ padding:2px 0; } }
-
-</style>
-<script id="mm-script">
-/* ===== BRCS2 MATCHMAKING (site) =====
-   Lê em tempo real os documentos mm:* do Firestore (escritos SÓ pelo Worker, a partir do que o plugin vê no CS2).
-   Nenhum nick de bot é gerado aqui: tudo vem de match.roster. */
-const MM_MAP_LABEL = { de_dust2:'Dust II', de_mirage:'Mirage', de_inferno:'Inferno', de_nuke:'Nuke', de_overpass:'Overpass', de_ancient:'Ancient', de_anubis:'Anubis', de_vertigo:'Vertigo', de_train:'Train' };
-const MM_STEPS = [['found','Encontrada'],['queued','Confirmada'],['preparing','Preparando'],['creating_bots','Criando bots'],['syncing','Sincronizando'],['ready','Pronta'],['started','Iniciada']];
-const MM_HEAD = { found:'Aguardando confirmação', queued:'Partida confirmada', preparing:'Preparando servidor', creating_bots:'Criando bots', syncing:'Sincronizando jogadores', ready:'Partida pronta', started:'Partida iniciada', finished:'Partida finalizada', cancelled:'Partida cancelada', error:'Erro na inicialização' };
-const mm = { uid:null, serverId:null, ptrLoaded:false, codeDraft:'', match:null, matchId:null, hb:null, trainingHb:null, unsubTraining:null, unsubs:[], busy:false, err:'', opts:{ teamSize:5, map:'random' }, party:null, partyId:null, unsubPartyDoc:null, seen:new Set(), logOpen:false };
-
-function mmParse(snap){ if(!snap.exists) return null; const v = snap.data().value; try{ return typeof v === 'string' ? JSON.parse(v) : v; }catch(e){ return null; } }
-function mmStop(){ mm.unsubs.forEach(u => { try{ u(); }catch(e){} }); mm.unsubs = []; if(mm.unsubPartyDoc){ try{ mm.unsubPartyDoc(); }catch(e){} mm.unsubPartyDoc=null; } mm.party=null; mm.partyId=null; if(mm.unsubSrv){ try{ mm.unsubSrv(); }catch(e){} mm.unsubSrv = null; } if(mm.unsubTraining){ try{ mm.unsubTraining(); }catch(e){} mm.unsubTraining = null; } mm.trainingHb = null; mm.match = null; mm.matchId = null; mm.hb = null; mm.serverId = null; mm.ptrLoaded = false; }
-function mmWatchServer(id){
-  if(mm.serverId === id) return;
-  if(mm.unsubSrv){ try{ mm.unsubSrv(); }catch(e){} mm.unsubSrv = null; }
-  mm.serverId = id; mm.hb = null;
-  if(!id){ mmRefresh(); return; }
-  mm.unsubSrv = db.collection('brcsgo').doc('mm:h:' + id).onSnapshot(s => { mm.hb = mmParse(s); mmRefresh(); }, e => console.error('[MM] servidor', e));
-}
-function mmWatchMatch(id){
-  if(mm.matchId === id) return;
-  if(mm.unsubMatch){ try{ mm.unsubMatch(); }catch(e){} mm.unsubMatch = null; }
-  mm.matchId = id; mm.match = null;
-  if(!id){ mmRefresh(); return; }
-  mm.unsubMatch = db.collection('brcsgo').doc('mm:m:' + id).onSnapshot(s => { mm.match = mmParse(s); mmRefresh(); }, e => console.error('[MM] partida', e));
-}
-function mmWatchParty(){
-  if(!db || !authUser) return;
-  mm.unsubs.push(db.collection('brcsgo').doc('mm:pu:' + authUser.uid).onSnapshot(s => {
-    const ptr = mmParse(s), id = ptr && ptr.partyId || null;
-    if(id === mm.partyId) return;
-    if(mm.unsubPartyDoc){ try{ mm.unsubPartyDoc(); }catch(e){} mm.unsubPartyDoc=null; }
-    mm.partyId = id; mm.party = null;
-    if(id) mm.unsubPartyDoc = db.collection('brcsgo').doc('mm:party:' + id).onSnapshot(p => { mm.party = mmParse(p); mmRefresh(); }, e => console.error('[MM] grupo', e));
-    mmRefresh();
-  }, e => console.error('[MM] grupo do jogador', e)));
-}
-function mmStart(){
-  if(!db || !authUser){ return; }
-  if(mm.uid === authUser.uid) return;
-  mmStop(); mm.uid = authUser.uid; mmWatchTraining(); mmWatchParty();
-  mm.unsubs.push(db.collection('brcsgo').doc('mm:o:' + authUser.uid).onSnapshot(s => { const p = mmParse(s); mm.ptrLoaded = true; mmWatchServer(p && p.serverId || null); mmRefresh(); }, e => console.error('[MM] vínculo', e)));
-  mm.unsubs.push(db.collection('brcsgo').doc('mm:u:' + authUser.uid).onSnapshot(s => { const p = mmParse(s); mmWatchMatch(p && p.matchId || null); }, e => console.error('[MM] ponteiro', e)));
-  mm.unsubs.push(() => { if(mm.unsubMatch){ mm.unsubMatch(); mm.unsubMatch = null; } });
-}
-async function mmCall(action, body){
-  if(!authUser) throw new Error('Faça login no BRCS2 primeiro.');
-  const r = await fetch(STEAM_WORKER + '/mm/' + action, { method:'POST', headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer ' + await authUser.getIdToken() }, body: JSON.stringify(body || {}) });
-  const d = await r.json().catch(() => ({}));
-  if(!r.ok || d.ok === false) throw new Error(d.error || 'Falha na comunicação com o servidor BRCS2.');
-  return d;
-}
-const mmE = v => (typeof escapeUntrustedText === 'function' ? escapeUntrustedText(v == null ? '' : v) : String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
-const mmOnline = () => !!(mm.hb && Date.now() - Number(mm.hb.lastSeen || 0) < 90000);
-function mmTrainingOnline(){ return !!(mm.trainingHb && Date.now() - Number(mm.trainingHb.lastSeen || 0) < 90000); }
-function mmWatchTraining(){ if(!db || mm.unsubTraining) return; mm.unsubTraining = db.collection('brcsgo').doc('mm:h:treino-bots').onSnapshot(s => { mm.trainingHb = mmParse(s); mmRefresh(); }, e => console.error('[MM] treino', e)); }
-function mmTrainingView(){
-  const h=mm.trainingHb, on=mmTrainingOnline(), roster=Array.isArray(h && h.roster)?h.roster:[];
-  const map=h && h.map ? (MM_MAP_LABEL[h.map] || h.map) : 'N&atilde;o informado';
-  const bots=roster.filter(r=>r.kind==='bot').length, humans=roster.filter(r=>r.kind==='human').length;
-  const score=h && h.scores ? ('CT '+Number(h.scores.CT||0)+' x TR '+Number(h.scores.T||0)) : '-';
-  const players=roster.length ? roster.map(r=>'<span class="mm-tag">'+(r.kind==='bot'?'BOT ':'')+mmE(r.name||'(sem nome)')+'</span>').join('') : '<span class="mm-note">Aguardando dados dos jogadores do CS2...</span>';
-  return '<section class="mm-training"><div class="mm-training-head"><div><div class="mm-training-kicker">BRCS2 / SERVIDOR LOCAL</div><h3>Treino com bots</h3><p>Monitoramento ao vivo do servidor de treinamento</p></div><span class="mm-training-state '+(on?'online':'offline')+'"><i></i>'+(on?(h.sessionActive?'PARTIDA ATIVA':'SERVIDOR ONLINE'):'OFFLINE')+'</span></div>'+
-    '<div class="mm-training-stats"><div><small>MAPA</small><b>'+map+'</b></div><div><small>JOGADORES</small><b>'+roster.length+'</b></div><div><small>BOTS</small><b>'+bots+'</b></div><div><small>HUMANOS</small><b>'+humans+'</b></div><div><small>RODADA</small><b>'+(h&&h.round?mmE(h.round):'-')+'</b></div><div><small>PLACAR</small><b>'+score+'</b></div></div><div class="mm-training-roster">'+players+'</div></section>';
-}const mmTerminal = m => !m || ['finished','error','cancelled'].includes(m.phase);
-
-function mmElo(playerId){
-  try{
-    const row = getModeRanking('competitivo').find(r => r.p.id === playerId);
-    if(!row || row.s.calibrating) return null;
-    const hidden = isEloHidden(row.s.elo) && !canSeeHiddenElo();
-    return { elo: row.s.elo, hidden, tier: getTier(row.s.elo) };
-  }catch(e){ return null; }
-}
-function mmEloHTML(playerId){
-  const x = mmElo(playerId);
-  if(!x) return '<span>ELO —</span>';
-  let ico = ''; try{ if(typeof tierIconSVG === 'function') ico = `<span style="display:inline-flex;width:22px;height:22px">${tierIconSVG(x.tier, 22)}</span>`; }catch(e){}
-  return `${ico}<span>${x.hidden ? 'ELO oculto' : 'ELO ' + x.elo}</span><span>${mmE(x.tier.name || '')}</span>`;
-}
-
-function mmCard(m, r){
-  const key = m.id + ':' + r.kind + ':' + r.entityIndex + ':' + r.name;
-  const isNew = !mm.seen.has(key); mm.seen.add(key);
-  const human = r.kind === 'human';
-  const own = human ? ((m.humans || [m.owner]).find(h => h.uid === r.uid) || m.owner) : null;
-  const avUrl = r.avatar || (own && own.avatar) || '';
-  const av = avUrl ? `style="background-image:url('${mmE(avUrl)}')"` : '';
-  const ini = mmE((r.name || '?').trim().charAt(0).toUpperCase() || '?');
-  const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
-  const sub = human
-    ? `${mmEloHTML(own.playerId)}${own.name && own.name !== r.name ? `<span>BRCS2: ${mmE(own.name)}</span>` : ''}`
-    : `<span>BOT</span><span class="mm-mono">slot ${r.slot} · ent ${r.entityIndex}${r.steamId ? ' · ' + mmE(r.steamId) : ''}</span>`;
-  return `<div class="mm-pl ${human ? 'human' : 'bot'} ${isNew ? 'mm-new' : ''}"><div class="mm-av" ${av}>${av ? '' : (human ? ini : '🤖')}</div><div style="min-width:0"><div class="mm-nm">${mmE(r.name || '(sem nome)')}</div><div class="mm-sub">${sub}</div></div>${st}</div>`;
-}
-function mmOwnerPending(m, member){
-  const o = member || m.owner, confirmed = m.confirm && m.confirm.user, mine = o.uid === mm.uid;
-  const av = o.avatar ? `style="background-image:url('${mmE(o.avatar)}')"` : '';
-  return `<div class="mm-pl human"><div class="mm-av" ${av}>${av ? '' : mmE((o.name || '?').charAt(0).toUpperCase())}</div><div style="min-width:0"><div class="mm-nm">${mmE(o.name)}</div><div class="mm-sub">${mmEloHTML(o.playerId || o.uid)}<span>${mine ? 'Você' : 'Grupo'}</span></div></div>${confirmed ? '<span class="mm-st ok">Confirmado</span>' : '<span class="mm-st wait">Aguardando confirmação</span>'}</div>`;
-}
-function mmEmpty(m){
-  const t = m.phase === 'found' ? 'Definido pelo servidor ao confirmar' : 'Aguardando o servidor…';
-  return `<div class="mm-pl bot mm-empty"><div class="mm-av">🤖</div><div><div class="mm-nm" style="opacity:.55">Bot</div><div class="mm-sub">${t}</div></div><span class="mm-st">${m.phase === 'found' ? 'Pendente' : 'Aguardando'}</span></div>`;
-}
-function mmTeam(m, side){
-  const n = m.expected[side], real = (m.roster || []).filter(r => r.team === side);
-  const cards = real.map(r => mmCard(m, r));
-  if(side === 'CT'){
-    const humans = m.humans || [m.owner];
-    const missing = humans.filter(h => !real.some(r => r.kind === 'human' && r.uid === h.uid));
-    cards.unshift(...missing.map(h => mmOwnerPending(m, h)));
-  }
-  while(cards.length < n) cards.push(mmEmpty(m));
-  const sc = m.scores ? m.scores[side] : null;
-  return `<div class="mm-team ${side === 'CT' ? 'ct' : 't'}"><div class="mm-team-h"><span>${side === 'CT' ? 'Time 1 — CT' : 'Time 2 — TR'}</span>${sc != null && ['started','finished'].includes(m.phase) ? `<span class="mm-score">${sc}</span>` : `<span class="mm-note">${real.filter(r => r.connected).length}/${n}</span>`}</div><div class="mm-list">${cards.join('')}</div></div>`;
-}
-
-function mmLinkView(){
-  return `<div class="mm-panel"><h3 style="margin:0 0 6px;font-size:16px;letter-spacing:.06em;text-transform:uppercase">Vincule o seu servidor CS2</h3>
-    <div class="mm-note" style="line-height:1.6;margin-bottom:14px">Cada jogador usa o <b>próprio</b> servidor. 1) Instale o plugin <b>BRCS2 Matchmaking</b> (CounterStrikeSharp) no seu CS2. 2) Ao iniciar, ele gera uma chave só no seu PC e mostra um <b>código de pareamento</b> no console do servidor. 3) Digite o código aqui.</div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="mmCode" placeholder="ABCDE-FGH23" maxlength="11" autocomplete="off" value="${mmE(mm.codeDraft)}" style="flex:1;min-width:180px;letter-spacing:.2em;text-transform:uppercase;font-weight:700">
-    <button class="mm-cta" style="margin:0;width:auto" data-mm="claim" ${mm.busy ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Vinculando…' : 'Vincular'}</button></div>
-    ${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>`;
-}
-function mmUnassigned(m){
-  const un = (m.roster || []).filter(r => r.team !== 'CT' && r.team !== 'T');
-  if(!un.length) return '';
-  return `<div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Entrando no servidor — ainda sem time (${un.length})</div>${un.map(r => `<div class="mm-tag" style="display:inline-block;margin:0 6px 6px 0">${r.kind === 'bot' ? '🤖 ' : ''}${mmE(r.name || '(sem nome)')}${r.team === 'SPEC' ? ' · espectador' : ''}</div>`).join('')}</div>`;
-}
-function mmPreviewCard(r){
-  const bot = r.kind === "bot", name = mmE(r.name || "(sem nome)");
-  const ini = mmE((r.name || "?").trim().charAt(0).toUpperCase() || "?");
-  const st = r.connected ? '<span class="mm-st ok">Conectado</span>' : '<span class="mm-st bad">Desconectado</span>';
-  const sub = bot ? '<span>BOT - nome lido do CS2</span>' : '<span>Jogador conectado</span>';
-  return '<div class="mm-pl ' + (bot ? 'bot' : 'human') + '"><div class="mm-av">' + (bot ? 'BOT' : ini) + '</div><div style="min-width:0"><div class="mm-nm">' + name + '</div><div class="mm-sub">' + sub + '</div></div>' + st + '</div>';
-}
-function mmPreviewTeam(side){
-  const roster = Array.isArray(mm.hb && mm.hb.roster) ? mm.hb.roster : [];
-  const rows = roster.filter(r => r.team === side);
-  const bots = rows.filter(r => r.kind === 'bot').length;
-  const cards = rows.length ? rows.map(mmPreviewCard).join('') : '<div class="mm-pl mm-empty"><div class="mm-av">-</div><div class="mm-nm">Nenhum jogador detectado</div></div>';
-  return '<div class="mm-team ' + (side === 'CT' ? 'ct' : 't') + '"><div class="mm-team-h"><span>' + (side === 'CT' ? 'Time CT' : 'Time TR') + '</span><span class="mm-note">' + bots + ' bots / ' + rows.length + ' jogadores</span></div><div class="mm-list">' + cards + '</div></div>';
-}
-function mmPreviewView(){
-  const roster = Array.isArray(mm.hb && mm.hb.roster) ? mm.hb.roster : [];
-  if(!mmOnline()) return '';
-  if(!roster.length) return '<div class="mm-panel mm-note">Servidor online. Aguardando leitura da escala&ccedil;&atilde;o...</div>';
-  const botCount = roster.filter(r => r.kind === 'bot').length;
-  return '<div class="mm-panel"><div class="mm-status"><h3>Escala&ccedil;&atilde;o detectada no CS2</h3><span class="mm-tag">' + botCount + ' bots identificados</span></div><div class="mm-note" style="margin-top:6px">Estes s&atilde;o os nomes reais lidos diretamente da partida de treinamento. Os nomes dos bots ser&atilde;o restaurados ap&oacute;s a troca de mapa.</div></div><div class="mm-vs">' + mmPreviewTeam('CT') + '<div class="mm-vsmid">VS</div>' + mmPreviewTeam('T') + '</div>';
-}
-function mmPartyView(){
-  const p = mm.party, fr = SOC && SOC.d && SOC.d.fr || {}, members = p && p.members || [];
-  if(!p) return `<div class="mm-panel"><div class="mm-status"><h3>Grupo de amigos</h3><span class="mm-tag">Até 5 jogadores</span></div><p class="mm-note">Crie um grupo para convidar amigos pela sua lista atual. Também é possível jogar sozinho.</p><button class="mm-cta" data-mm="party_create" ${mm.busy?'disabled':''}>Criar grupo</button></div>`;
-  const leader = p.leaderUid === mm.uid, ids = members.map(x=>x.uid);
-  const rows = members.map(m=>`<div class="mm-tag" style="display:inline-flex;margin:0 6px 6px 0">${m.uid===p.leaderUid?'★ ':''}${mmE(m.name||'Jogador')}${m.uid===mm.uid?' (você)':''}</div>`).join('');
-  const friends = Object.keys(fr).filter(uid=>!ids.includes(uid)).map(uid=>{
-    const f=fr[uid], profile=(users||[]).find(x=>x&&x.uid===uid), name=(profile&&profile.playerName)||f.name||'Jogador';
-    return `<div class="soc-item"><div class="soc-t"><b>${mmE(name)}</b></div><div class="soc-b"><button class="secondary small" data-mm="party_invite" data-uid="${mmE(uid)}" ${mm.busy||members.length>=5?'disabled':''}>Convidar</button></div></div>`;
-  }).join('');
-  const inviteList = leader && members.length < 5 ? '<div class="mm-note" style="margin:8px 0">Convide amigos da sua lista:</div><div class="soc-list">' + (friends || '<p class="empty-note">Você não tem outros amigos disponíveis para convidar.</p>') + '</div>' : '';
-  return `<div class="mm-panel"><div class="mm-status"><h3>Grupo de amigos</h3><span class="mm-tag">${members.length}/5 jogadores</span></div><div style="margin:10px 0">${rows}</div>${inviteList}<div class="mm-actions" style="margin-top:12px">${leader?'<span class="mm-note grow">Você é o líder do grupo.</span>':'<span class="mm-note grow">Apenas o líder pode iniciar a busca.</span>'}<button class="secondary" data-mm="party_leave" ${mm.busy?'disabled':''}>${leader?'Dissolver grupo':'Sair do grupo'}</button></div></div>`;
-}
-function mmFindView(){
-  const o = mm.opts, last = mm.match && mmTerminal(mm.match) ? mm.match : null, on = mmOnline();
-  const chip = (k, v, label) => `<button type="button" class="mm-chip ${o[k] === v ? 'on' : ''}" data-mm="opt" data-k="${k}" data-v="${v}">${label}</button>`;
-  const maps = ['random', ...Object.keys(MM_MAP_LABEL)].map(k => `<option value="${k}" ${o.map === k ? 'selected' : ''}>${k === 'random' ? 'Aleatório' : MM_MAP_LABEL[k]}</option>`).join('');
-  let banner = '';
-  if(last && last.phase === 'error') banner = `<div class="mm-err"><b>Erro na inicialização.</b> ${mmE(last.error || 'Falha desconhecida.')}</div>`;
-  else if(last && last.phase === 'cancelled') banner = `<div class="mm-note">Última partida cancelada${last.error ? ': ' + mmE(last.error) : '.'}</div>`;
-  else if(last && last.phase === 'finished' && last.scores) banner = `<div class="mm-panel" style="border-color:rgba(47,213,115,.35)"><b>Última partida finalizada</b> — ${mmE(MM_MAP_LABEL[last.config.map] || last.config.map)} · CT ${last.scores.CT} × ${last.scores.T} TR</div>`;
-  return `${banner}${mmPartyView()}${mmPreviewView()}<div class="mm-panel"><div class="mm-opts">
-    <div><h4>Formato da partida</h4><div class="mm-tag">5v5 fixo · bots completam as vagas</div></div>
-    <div><h4>Mapa</h4><select id="mmMap">${maps}</select></div>
-    </div>
-    ${mm.err ? `<div class="mm-err" style="margin-top:14px">${mmE(mm.err)}</div>` : ''}
-    <button class="mm-cta" data-mm="find" ${mm.busy || !on || (mm.partyId && (!mm.party || mm.party.leaderUid !== mm.uid)) ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Procurando…' : (mm.partyId && mm.party && mm.party.leaderUid !== mm.uid ? 'Apenas o líder inicia' : 'Encontrar partida')}</button>
-    ${on ? '' : '<div class="mm-note" style="margin-top:10px">O seu servidor CS2 está offline. Abra o servidor com o plugin BRCS2 Matchmaking.</div>'}
-    <div style="margin-top:12px;text-align:right"><button type="button" class="mm-note" style="background:none;border:none;cursor:pointer;text-decoration:underline" data-mm="unlink">Desvincular servidor</button></div></div>`;
-}
-
-function mmMatchView(m){
-  const idx = MM_STEPS.findIndex(s => s[0] === m.phase), failed = ['error','cancelled'].includes(m.phase);
-  const steps = MM_STEPS.map((s, i) => `<div class="mm-step ${!failed && i < idx ? 'done' : ''} ${!failed && i === idx ? 'cur' : ''} ${m.phase === 'finished' ? 'done' : ''}">${s[1]}</div>`).join('');
-  const cls = m.phase === 'error' ? 'err' : (m.phase === 'ready' || m.phase === 'started' || m.phase === 'finished') ? 'ok' : '';
-  const working = ['queued','preparing','creating_bots','syncing'].includes(m.phase);
-  const mapNow = m.mapName || m.config.map;
-  let actions = '';
-  if(m.phase === 'found') actions = m.owner.uid === mm.uid
-    ? `<button class="mm-cta grow" data-mm="confirm" ${mm.busy ? 'disabled' : ''}>${mm.busy ? '<span class="mm-spin"></span>Confirmando…' : 'Confirmar'}</button><button class="secondary" data-mm="cancel" ${mm.busy ? 'disabled' : ''}>Recusar</button><span class="mm-note" id="mmExp"></span>`
-    : `<span class="grow mm-note">Aguardando o líder do grupo confirmar a partida.</span>`;
-  else if(!mmTerminal(m)) actions = `<span class="grow mm-note">${working ? '<span class="mm-spin"></span>' : ''}${m.phase === 'syncing' || m.phase === 'ready' ? 'Entre no servidor para a partida começar.' : m.phase === 'started' ? 'Partida em andamento no servidor.' : 'O servidor está preparando a partida…'}</span>${m.owner.uid === mm.uid ? `<button class="secondary" data-mm="cancel" ${mm.busy ? 'disabled' : ''}>Cancelar partida</button>` : ''}`;
-  else actions = `<button class="mm-cta grow" data-mm="again">Nova partida</button>`;
-  const addr = (mm.hb && mm.hb.connect) || m.connect;
-  const connect = addr && ['preparing','creating_bots','syncing','ready','started'].includes(m.phase)
-    ? `<a class="mm-chip on" style="text-decoration:none" href="steam://connect/${mmE(addr)}">Entrar no servidor (${mmE(addr)})</a>` : '';
-  const log = (m.log || []).slice(-8).reverse().map(l => `<div>${new Date(l.t).toLocaleTimeString('pt-BR')} — ${mmE(l.m)}</div>`).join('');
-  return `<div class="mm-panel"><div class="mm-status"><h3 class="${cls}">${MM_HEAD[m.phase] || m.phase}</h3><div class="mm-meta"><span class="mm-tag">${mmE(MM_MAP_LABEL[m.config.map] || m.config.map)}</span><span class="mm-tag">${m.config.teamSize} x ${m.config.teamSize}</span>${m.round ? `<span class="mm-tag">Round ${m.round}</span>` : ''}</div></div>
-    <div class="mm-steps" style="margin-top:14px">${steps}</div>
-    ${m.error && failed ? `<div class="mm-err" style="margin-top:12px">${mmE(m.error)}</div>` : ''}${mm.err ? `<div class="mm-err" style="margin-top:12px">${mmE(mm.err)}</div>` : ''}</div>
-    <div class="mm-vs">${mmTeam(m, 'CT')}<div class="mm-vsmid">VS</div>${mmTeam(m, 'T')}</div>
-    ${mmUnassigned(m)}
-    <div class="mm-panel"><div class="mm-actions">${actions}${connect}</div></div>
-    <div class="mm-panel"><div class="mm-note" style="margin-bottom:8px">Registro da partida</div><div class="mm-log">${log}</div></div>`;
-}
-
-function mmView(){
-  const on = mmOnline(), m = mm.match;
-  let body;
-  if(!authUser) body = '<div class="mm-panel">Faça login para jogar.</div>';
-  else if(!mm.ptrLoaded) body = '<div class="mm-panel mm-note"><span class="mm-spin"></span>Carregando…</div>';
-  else if(m && !(mmTerminal(m) && mm.dismissed === m.id)) body = mmMatchView(m);
-  else if(!mm.serverId && mm.party && mm.party.leaderUid !== mm.uid) body = mmPartyView() + '<div class="mm-panel mm-note">O líder do grupo precisa ter um servidor CS2 vinculado e online. Você não precisa vincular um servidor para jogar com o grupo.</div>';
-  else if(!mm.serverId) body = mmLinkView();   // partida encerrada fica visível até "Nova partida"
-  else body = mmFindView();
-  return `<div id="mmRoot" class="mm"><div class="mm-bar"><div class="mm-title"><span>⚔</span> BRCS2 <b>Matchmaking</b></div><div class="mm-srv" id="mmSrv"><span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}</div></div>${mmTrainingView()}${body}</div>`;
-}
-const mmHTML = () => { mmStart(); return mmView(); };
-function mmRefresh(){
-  if(typeof activeTab === 'undefined' || activeTab !== 'matchmaking') return;
-  const el = document.getElementById('mmRoot'); if(el) el.outerHTML = mmView();
-}
-function mmTickDom(){
-  if(activeTab !== 'matchmaking') return;
-  const s = document.getElementById('mmSrv');
-  if(s){ const on = mmOnline(); s.innerHTML = `<span class="mm-dot ${on ? 'on' : 'off'}"></span>${on ? 'Seu servidor online' + (mm.hb && mm.hb.map ? ' · ' + mmE(mm.hb.map) : '') : (mm.serverId ? 'Seu servidor está offline' : 'Nenhum servidor vinculado')}`; }
-  const e = document.getElementById('mmExp');
-  if(e && mm.match && mm.match.phase === 'found'){ const left = Math.max(0, 600 - Math.floor((Date.now() - mm.match.createdAt) / 1000)); e.textContent = 'Expira em ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); }
-}
-function mmAttach(){ mmStart(); mmTickDom(); }
-setInterval(mmTickDom, 1000);
-
-async function mmAction(a, el){
-  if(mm.busy && a !== 'opt') return;
-  try{
-    if(a === 'opt'){ mm.opts[el.dataset.k] = el.dataset.k === 'teamSize' ? +el.dataset.v : el.dataset.v; mm.err = ''; mmRefresh(); return; }
-    if(a === 'claim'){ const v = (document.getElementById('mmCode') || {}).value || mm.codeDraft; mm.codeDraft = v; }
-    mm.busy = true; mm.err = ''; mmRefresh();
-    if(a === 'claim'){ await mmCall('claim', { code: mm.codeDraft }); mm.codeDraft = ''; }
-    else if(a === 'unlink'){ if(!confirm('Desvincular este servidor da sua conta?')) { return; } await mmCall('unlink', {}); }
-    else if(a === 'find'){ const d = await mmCall('find', { map:mm.opts.map }); mmWatchMatch(d.matchId); }
-    else if(a === 'party_create') await mmCall('party_create', {});
-    else if(a === 'party_invite') await mmCall('party_invite', { uid:el.dataset.uid });
-    else if(a === 'party_accept') await mmCall('party_accept', {});
-    else if(a === 'party_decline') await mmCall('party_decline', {});
-    else if(a === 'party_leave') { if(confirm('Deseja sair ou dissolver o grupo?')) await mmCall('party_leave', {}); }
-    else if(a === 'confirm') await mmCall('confirm', { matchId: mm.matchId });
-    else if(a === 'cancel') await mmCall('cancel', { matchId: mm.matchId });
-    else if(a === 'again'){ if(mm.match) mm.dismissed = mm.match.id; }
-  }catch(e){ mm.err = e.message || String(e); if(a === 'party_accept' || a === 'party_decline') showToast(mm.err); }
-  finally{ mm.busy = false; mmRefresh(); }
-}
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mm]'); if(b && b.closest('#mmRoot')) mmAction(b.dataset.mm, b); });
-document.addEventListener('click', e => { const b=e.target.closest && e.target.closest('[data-mm-notif]'); if(b) mmAction(b.dataset.mmNotif, b); });
-document.addEventListener('input', e => { if(e.target && e.target.id === 'mmCode') mm.codeDraft = e.target.value; });
-document.addEventListener('change', e => { if(e.target && e.target.id === 'mmMap') mm.opts.map = e.target.value; });
-ICONS.matchmaking = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/><path d="M14.5 6.5L18 3h3v3l-3.5 3.5"/><path d="M5 14l4 4"/><path d="M7 17l-3 3"/></svg>';
-
 </script>
 <style id="lv-style">
 /* ===== NÍVEIS · PRESTÍGIO · BR POINTS ===== */
@@ -13994,18 +13649,18 @@ button.secondary:hover:not(:disabled){ background:rgba(255,255,255,.05)!importan
   /* As 6 seções. Para mudar a organização, é só editar esta lista. */
   var HUBS = [
     { id:'perfil',  label:'Perfil',   icon:svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>'),                                   tabs:['perfil','historico','niveis'] },
-    { id:'competir',label:'Competir', icon:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'), tabs:['matchmaking','mapchooser','eventos','ranking'] },
+    { id:'competir',label:'Competir', icon:svg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'), tabs:['mapchooser','eventos','ranking'] },
     { id:'mercado', label:'Mercado',  icon:svg('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>'),                                                   tabs:['mercado','inventario','trocas','sorteios','economia'] },
     { id:'arcade',  label:'Arcade',   icon:svg('<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18.4" cy="13.5" r=".8"/>'), tabs:['crates','jogos','changer'] },
     { id:'social',  label:'Social',   icon:svg('<path d="M21 12a8 8 0 0 1-11.5 7.2L4 20l1-4.6A8 8 0 1 1 21 12z"/>'),                                        tabs:['chat','amigos','notificacoes'] },
     { id:'conta',   label:'Conta',    icon:svg('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'), tabs:['apps','config','moderacao','emblemas'] }
   ];
-  var LBL = { mercado:'Loja', economia:'Saldo', crates:'Caixas', jogos:'Upgrader e apostas', changer:'Skin Changer', matchmaking:'Jogar', mapchooser:'Mapas', sorteios:'Sorteios', apps:'Aplicativos' };
-  var DESC = { perfil:'Seu nível, ELO e estatísticas', historico:'Partidas jogadas', niveis:'XP, prestígio e recompensas', matchmaking:'Entrar numa partida', mapchooser:'Escolha de mapas', eventos:'Campeonatos e prêmios', ranking:'Classificação geral',
+  var LBL = { mercado:'Loja', economia:'Saldo', crates:'Caixas', jogos:'Upgrader e apostas', changer:'Skin Changer', mapchooser:'Mapas', sorteios:'Sorteios', apps:'Aplicativos' };
+  var DESC = { perfil:'Seu nível, ELO e estatísticas', historico:'Partidas jogadas', niveis:'XP, prestígio e recompensas', mapchooser:'Escolha de mapas', eventos:'Campeonatos e prêmios', ranking:'Classificação geral',
     mercado:'Comprar skins, containers e name tags', inventario:'Suas skins e containers', trocas:'Trocar com jogadores', economia:'Depósito, saque e histórico', jogos:'Upgrader e apostas', changer:'Trocar suas skins por outras', crates:'Abrir caixas',
     chat:'Conversa da comunidade', amigos:'Membros e amigos', notificacoes:'Avisos e pedidos', config:'Sons, moeda e mais', moderacao:'Revisar partidas', emblemas:'Gerenciar emblemas', sorteios:'Concorra a skins de graça', apps:'Baixar BRCS2 Desktop, Flow e Boost' };
   var KW = { changer:'skin changer trocar troca skins filtro cor monkey', jogos:'arcade upgrader contrato battle coin flip crash roleta mines aposta', mercado:'loja comprar itens storage unit container name tag', inventario:'skins container guardar name tag renomear',
-    config:'configuracoes som sons volume moeda cambio streamer', economia:'deposito saque saldo tokens dinheiro', matchmaking:'jogar partida servidor bots fila', ranking:'rank elo top challenger', crates:'caixas cases abrir', sorteios:'sorteio giveaway rifa ganhar skins participar', changer:'skin changer trocar skin arcade' };
+    config:'configuracoes som sons volume moeda cambio streamer', economia:'deposito saque saldo tokens dinheiro', ranking:'rank elo top challenger', crates:'caixas cases abrir', sorteios:'sorteio giveaway rifa ganhar skins participar', changer:'skin changer trocar skin arcade' };
 
   var $ = function(s, r){ return (r || document).querySelector(s); };
   var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
