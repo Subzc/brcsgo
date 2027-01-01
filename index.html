@@ -1673,6 +1673,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--orange);
 /* ===== Mercado · painel de filtros (cor, arma, raridade, tipo, desgaste, preço) ===== */
 .mkf-top{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:stretch}
 .mkf-top input{flex:1;min-width:180px}
+.mk-ord{display:flex;flex-wrap:wrap;gap:6px}
+.mk-ord button{background:var(--panel2,#15151a);color:var(--muted,#9a9aa3);border:1px solid var(--line-strong,#33333d);border-radius:8px;padding:9px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.mk-ord button:hover{border-color:var(--accent);color:var(--white,#f4f4f5)}
+.mk-ord button.on{border-color:var(--accent);background:rgba(var(--accent-rgb),.18);color:var(--white,#f4f4f5)}
 .mkf-btn{position:relative;display:inline-flex;align-items:center;gap:8px}
 .mkf-btn .mkf-n{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px!important;background:var(--accent);color:#fff;font-size:10px}
 .mkf-panel{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px 22px;padding:14px;margin-bottom:12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px}
@@ -7224,7 +7228,7 @@ function mkSkinGrid(){
   let list = skinDB.filter(s => mkFOk(s, f, q));
   list.sort((a,b) => mk.sort === 'asc' ? a.low - b.low : b.low - a.low);
   const top = `<div class="mkf-top"><input id="mkQ" placeholder="Buscar skin (ex: AK-47 Vulcan, Blue Gem, Karambit)" value="${mkE(mk.q)}">
-    <select id="mkSort"><option value="asc" ${mk.sort==='asc'?'selected':''}>Menor preço</option><option value="desc" ${mk.sort==='desc'?'selected':''}>Maior preço</option></select>
+    <div class="mk-ord" role="group" aria-label="Ordenar por preço">${[['asc','Menor Preço > Maior Preço'],['desc','Maior Preço > Menor Preço']].map(o => `<button type="button" data-mksort="${o[0]}" class="${mk.sort===o[0]?'on':''}" aria-pressed="${mk.sort===o[0]}">${o[1]}</button>`).join('')}</div>
     <button class="secondary mkf-btn" id="mkfBtn" type="button" aria-expanded="${mk.fOpen ? 'true' : 'false'}">Filtros${nf ? `<span class="mkf-n">${nf}</span>` : ''}</button></div>`;
   return `${mkOffline ? '<div class="mk-count">Catálogo online indisponível — exibindo o catálogo offline (sem fotos oficiais).</div>' : ''}${top}${mk.fOpen ? mkFilterPanel() : ''}${mkActiveChips()}
     <div class="mk-count">${list.length} skins${f.colors.length ? ' · cores estimadas pelo visual de cada skin' : ''}</div>
@@ -7782,7 +7786,7 @@ function attachMarketEvents(){
   on('[data-mkchip]', 'click', e => { mk.cat = e.currentTarget.dataset.mkchip; mk.n = 48; renderTab(); });
   on('#mkCat', 'change', e => { mk.cat = e.target.value; mk.n = 48; renderTab(); });
   on('#mkRar', 'change', e => { mk.rar = e.target.value; mk.n = 48; renderTab(); });
-  on('#mkSort', 'change', e => { mk.sort = e.target.value; renderTab(); });
+  on('[data-mksort]', 'click', e => { mk.sort = e.currentTarget.dataset.mksort; mk.n = 48; renderTab(); });
   // ---- filtros do mercado ----
   const mkfRe = () => { mk.n = 48; const y = window.scrollY; renderTab(); window.scrollTo(0, y); };
   const mkfTog = (arr, v) => { const i = arr.indexOf(v); if(i >= 0) arr.splice(i, 1); else arr.push(v); };
